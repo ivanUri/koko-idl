@@ -11,8 +11,8 @@ from reusable compiler/runtime contracts.
 | CORE-WEBIDL-002 | Integer conversion (`src/core/js/WebIDLInteger.zig`, 638 vectors) | Pure `f64 -> integer` algorithm and mode policy | MAPPED / IMPLEMENTED independently in `src/conversion.zig` / VERIFIED by Zig tests |
 | CORE-WEBIDL-003 | Float conversion (`WebIDLFloat.zig`, 96 vectors) | Restricted/unrestricted f32/f64 policy | MAPPED / IMPLEMENTED independently / PARTIALLY VERIFIED |
 | CORE-WEBIDL-004 | DOMString, USVString, ByteString (`WebIDLString.zig`) | UTF-16 conversion contracts and ownership | MAPPED / IMPLEMENTED independently / VERIFIED unit tests |
-| CORE-WEBIDL-005 | Dictionary conversion (`WebIDLDictionary.zig`) | Property-order, required/default, one-Get-per-member contract | DISCOVERED / MAPPED / BLOCKED: no engine-neutral property/exception harness |
-| CORE-WEBIDL-006 | Sequence and iterator conversion (`WebIDLSequence.zig`) | Iterator and IteratorClose adapter contract | DISCOVERED / MAPPED / BLOCKED: engine-specific implementation remains in koko-core |
+| CORE-WEBIDL-005 | Dictionary conversion (`WebIDLDictionary.zig`) | Property-order, required/default, one-Get-per-member contract | DISCOVERED / MAPPED / PARTIAL: engine-neutral order/default/required contract is tested; engine exception semantics remain |
+| CORE-WEBIDL-006 | Sequence and iterator conversion (`WebIDLSequence.zig`) | Iterator and IteratorClose adapter contract | DISCOVERED / MAPPED / PARTIAL: sequence allocation/close contract is tested; engine-specific iterator behavior remains |
 | CORE-WEBIDL-007 | Union conversion (`WebIDLUnion.zig`) | Precomputed distinguishability and conversion policy metadata | DISCOVERED / MAPPED / PARTIAL |
 | CORE-WEBIDL-008 | Overload dispatch (`WebIDLOverload.zig`) | Effective overload metadata and argument-count/type dispatch | DISCOVERED / MAPPED / PARTIAL |
 | CORE-WEBIDL-009 | Callback contracts (`WebIDLCallback.zig`) | Engine-neutral callback signature/lifetime requirements | DISCOVERED / MAPPED / BLOCKED by engine handles |

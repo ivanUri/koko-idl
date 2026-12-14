@@ -2,7 +2,7 @@
 //! No JavaScript engine types or ownership rules are embedded here.
 const std = @import("std");
 
-pub const Error = error{ TypeError, Exception, OutOfMemory, Unsupported };
+pub const Error = error{ TypeError, Exception, OutOfMemory, Unsupported, RequiredMemberMissing };
 pub const ValueKind = enum { undefined, null, boolean, number, bigint, string, object, function, symbol };
 pub const Value = struct { handle: *anyopaque };
 pub const PropertyKey = []const u8;

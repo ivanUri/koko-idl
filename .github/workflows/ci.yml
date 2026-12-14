@@ -18,7 +18,9 @@ jobs:
       - name: Toolchain
         run: zig version
       - name: Format
-        run: |\n          zig fmt build.zig build.zig.zon src\n          git diff -- src/parser.zig
+        run: |
+          zig fmt build.zig build.zig.zon src
+          git diff -- src/parser.zig
       - name: Compile
         run: zig build
       - name: Unit tests

@@ -26,6 +26,8 @@ zig build run -- check examples/calculator.idl
 zig build run -- generate examples/calculator.idl calculator.generated.zig
 zig build run -- check examples/web-platform.idl
 zig build run -- dump-ir examples/web-platform.idl
+zig build run -- dump-ir --json examples/web-platform.idl
+zig build run -- check --json examples/calculator.idl
 zig build run -- version
 ```
 

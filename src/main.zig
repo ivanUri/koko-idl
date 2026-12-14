@@ -30,17 +30,36 @@ fn readDocument(init: std.process.Init, allocator: std.mem.Allocator, path: []co
     return .{ .source = source, .document = document, .arena = arena };
 }
 
-fn validate(init: std.process.Init, allocator: std.mem.Allocator, paths: []const []const u8) !void {
+fn validate(init: std.process.Init, allocator: std.mem.Allocator, paths: []const []const u8, json: bool) !void {
+    var arena = std.heap.ArenaAllocator.init(allocator);
+    defer arena.deinit();
+    var inputs: std.ArrayList(idl.compiler.Input) = .empty;
+    var sources: std.ArrayList([]u8) = .empty;
+    defer {
+        for (sources.items) |source| allocator.free(source);
+        sources.deinit(allocator);
+        inputs.deinit(allocator);
+    }
     for (paths) |path| {
-        var loaded = try readDocument(init, allocator, path);
-        defer loaded.arena.deinit();
-        defer allocator.free(loaded.source);
-        idl.semantic.analyze(loaded.document) catch |err| {
-            std.debug.print("{s}: semantic error: {s}\n", .{ path, @errorName(err) });
-            return err;
-        };
-        std.debug.print("{s}: valid ({d} interfaces, {d} dictionaries, {d} enums)\n", .{
-            path, loaded.document.interfaces.len, loaded.document.dictionaries.len, loaded.document.enumerations.len,
+        const source = try std.Io.Dir.cwd().readFileAlloc(init.io, path, allocator, .limited(64 * 1024 * 1024));
+        try sources.append(allocator, source);
+        try inputs.append(allocator, .{ .path = path, .source = source });
+    }
+    var report = idl.diagnostic.Report.init(allocator);
+    defer report.deinit();
+    const result = idl.compiler.compile(arena.allocator(), inputs.items, &report) catch |err| {
+        const output = try report.toJson(allocator);
+        defer allocator.free(output);
+        if (json) std.debug.print("{s}\n", .{output}) else std.debug.print("validation failed: {s}\n{s}\n", .{ @errorName(err), output });
+        return err;
+    };
+    if (json) {
+        std.debug.print("{{\"valid\":true,\"symbols\":{d},\"interfaces\":{d},\"dictionaries\":{d},\"enums\":{d}}}\n", .{
+            result.symbols.len, result.document.interfaces.len, result.document.dictionaries.len, result.document.enumerations.len,
+        });
+    } else {
+        std.debug.print("valid ({d} symbols, {d} interfaces, {d} dictionaries, {d} enums)\n", .{
+            result.symbols.len, result.document.interfaces.len, result.document.dictionaries.len, result.document.enumerations.len,
         });
     }
 }
@@ -59,14 +78,19 @@ pub fn main(init: std.process.Init) !void {
     }
     if (std.mem.eql(u8, args[1], "check") or std.mem.eql(u8, args[1], "validate")) {
         if (args.len < 3) return error.InvalidArguments;
-        return validate(init, allocator, args[2..]);
+        const json = std.mem.eql(u8, args[2], "--json");
+        const paths = if (json) args[3..] else args[2..];
+        if (paths.len == 0) return error.InvalidArguments;
+        return validate(init, allocator, paths, json);
     }
     if (args.len < 3) {
         usage();
         return error.InvalidArguments;
     }
 
-    var loaded = try readDocument(init, allocator, args[2]);
+    const dump_json = std.mem.eql(u8, args[1], "dump-ir") and args.len == 4 and std.mem.eql(u8, args[2], "--json");
+    const input_path = if (dump_json) args[3] else args[2];
+    var loaded = try readDocument(init, allocator, input_path);
     defer loaded.arena.deinit();
     defer allocator.free(loaded.source);
     try idl.semantic.analyze(loaded.document);
@@ -85,6 +109,12 @@ pub fn main(init: std.process.Init) !void {
     }
     if (std.mem.eql(u8, args[1], "dump-ir")) {
         const module = try idl.ir.lower(loaded.arena.allocator(), loaded.document);
+        if (dump_json) {
+            const json = try idl.ir.toJson(allocator, module);
+            defer allocator.free(json);
+            std.debug.print("{s}\n", .{json});
+            return;
+        }
         for (module.enumerations) |item| std.debug.print("enum {s} ({d} values)\n", .{ item.name, item.values.len });
         for (module.dictionaries) |item| std.debug.print("dictionary {s} ({d} members)\n", .{ item.name, item.members.len });
         for (module.interfaces) |item| std.debug.print("interface {s} ({d} members)\n", .{ item.name, item.members.len });

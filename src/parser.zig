@@ -4,6 +4,7 @@
 const std = @import("std");
 const lexer = @import("lexer.zig");
 const ast = @import("ast.zig");
+const diagnostic = @import("diagnostic.zig");
 
 pub const Error = lexer.Error || error{ UnexpectedToken, UnsupportedSyntax, TooManyDefinitions, OutOfMemory };
 pub const Summary = struct {
@@ -386,6 +387,21 @@ const Parser = struct {
 pub fn parseDocument(allocator: std.mem.Allocator, source: []const u8) Error!ast.Document {
     var p = try Parser.init(allocator, source);
     return p.document();
+}
+
+/// Parse one document and retain the exact token location for a failure.
+/// Recovery is intentionally conservative for now: a malformed document does
+/// not produce a partial AST, but embedding callers receive machine-readable
+/// diagnostics instead of only an error name.
+pub fn parseDocumentWithDiagnostics(allocator: std.mem.Allocator, source: []const u8, report: *diagnostic.Report, path: ?[]const u8) Error!ast.Document {
+    var p = Parser.init(allocator, source) catch |err| {
+        try report.add(.{ .code = diagnostic.codeFor(err), .message = @errorName(err), .path = path });
+        return err;
+    };
+    return p.document() catch |err| {
+        try report.addError(path, p.current, diagnostic.codeFor(err), @errorName(err));
+        return err;
+    };
 }
 
 pub fn parse(source: []const u8) Error!Summary {

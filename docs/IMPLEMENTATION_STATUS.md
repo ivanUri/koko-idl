@@ -9,7 +9,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 ## Verification
 
 - Local verification uses Zig 0.17.1 on Windows x86_64; current CI is pinned to the same toolchain.
-- Debug, ReleaseSafe and ReleaseFast unit tests pass locally; calculator and web-platform generated contracts compile locally.
+- Debug, ReleaseSafe, ReleaseFast and ReleaseSmall unit tests pass locally; calculator and web-platform generated contracts compile locally.
 - Strict formatting passes locally after the parser/AST expansion.
 - WebIDL2.js/WPT differential testing, fuzzing, and V8 execution are not yet claimed.
 
@@ -21,14 +21,16 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 | Lexer | PARTIALLY_IMPLEMENTED | source-backed identifiers, comments, strings, numeric forms and punctuation; Unicode identifier grammar remains |
 | AST + parser | PARTIALLY_IMPLEMENTED | interfaces, mixins, partials, dictionaries, enums, typedefs, callbacks, namespaces, includes, generics, unions and member metadata |
 | Semantic analyzer | PARTIALLY_IMPLEMENTED | symbols, duplicate checks, references, inheritance cycles, generic arity and argument ordering; full distinguishability remains |
-| Canonical IR | PARTIALLY_IMPLEMENTED | typed handles for interfaces, dictionaries, enums and composite types; stable numeric symbol IDs remain |
+| Canonical IR | PARTIALLY_VERIFIED | typed handles for interfaces, dictionaries, enums and composite types; deterministic JSON inspection and multi-file symbol IDs are implemented |
 | Zig contract generator | PARTIALLY_VERIFIED | deterministic declarations compile for calculator and web-platform corpus; runtime wrappers are not generated yet |
 | Code generation CLI | VERIFIED | check/validate/parse/inspect/dump-ir/generate/version/help |
 | Numeric conversions | PARTIALLY_VERIFIED | modulo/clamp/enforce-range and restricted/unrestricted float tests; JS coercion is adapter-owned |
 | String conversions | PARTIALLY_VERIFIED | distinct DOMString/USVString/ByteString UTF-16 behavior; UTF-8 transcoding adapter is pending |
 | Runtime adapter | IMPLEMENTED_UNVERIFIED | engine-neutral contracts and mock inspection test; no V8 implementation |
+| Diagnostics | PARTIALLY_VERIFIED | source-token locations and machine-readable JSON; recovery/multiple diagnostics pending |
+| Multi-file compiler | PARTIALLY_VERIFIED | cross-file references and stable sorted symbol IDs; imports/dependency metadata pending |
 | WebIDL conformance | NOT_IMPLEMENTED | no pinned WebIDL2.js/WPT differential suite yet |
-| Fuzzing / benchmarks | NOT_IMPLEMENTED | regression tests exist; reproducible compiler benchmark suite is pending |
+| Fuzzing / benchmarks | PARTIALLY_VERIFIED | reproducible ReleaseFast parse/semantic benchmark; fuzzing and memory counters pending |
 | koko-core migration | BLOCKED | requires native koko-core/V8 compatibility gates and an integration branch |
 
 ## Known limitations

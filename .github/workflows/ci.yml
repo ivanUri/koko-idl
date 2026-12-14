@@ -18,7 +18,7 @@ jobs:
       - name: Toolchain
         run: zig version
       - name: Format
-        run: zig fmt --check build.zig build.zig.zon src
+        run: zig fmt --check build.zig build.zig.zon src tools
       - name: Compile
         run: zig build
       - name: Unit tests
@@ -39,7 +39,9 @@ jobs:
       - name: Extended CLI smoke
         run: |
           zig build run -- check examples/web-platform.idl
+          zig build run -- check --json examples/calculator.idl
           zig build run -- dump-ir examples/web-platform.idl
+          zig build run -- dump-ir --json examples/web-platform.idl
       - name: Generated Zig contract smoke
         run: |
           zig build run -- generate examples/calculator.idl /tmp/koko-idl-generated.zig
@@ -48,3 +50,5 @@ jobs:
           zig build run -- generate examples/web-platform.idl /tmp/koko-idl-web-platform.zig
           zig fmt --check /tmp/koko-idl-web-platform.zig
           zig test /tmp/koko-idl-web-platform.zig
+      - name: Reproducible compiler benchmark
+        run: zig build bench -Doptimize=ReleaseFast

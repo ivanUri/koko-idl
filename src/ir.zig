@@ -187,6 +187,76 @@ pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
     return .{ .interfaces = interfaces, .dictionaries = dictionaries, .enumerations = enumerations };
 }
 
+fn jsonString(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: []const u8) !void {
+    try out.append(allocator, '"');
+    for (value) |byte| switch (byte) {
+        '"' => try out.appendSlice(allocator, "\\\""),
+        '\\' => try out.appendSlice(allocator, "\\\\"),
+        '\n' => try out.appendSlice(allocator, "\\n"),
+        else => try out.append(allocator, byte),
+    };
+    try out.append(allocator, '"');
+}
+
+fn jsonType(out: *std.ArrayList(u8), allocator: std.mem.Allocator, ty: Type) !void {
+    try out.appendSlice(allocator, "{\"kind\":");
+    try jsonString(out, allocator, @tagName(ty.kind));
+    try out.appendSlice(allocator, ",\"name\":");
+    try jsonString(out, allocator, ty.name);
+    try out.appendSlice(allocator, ",\"nullable\":");
+    try out.appendSlice(allocator, if (ty.nullable) "true}" else "false}");
+}
+
+/// Serialize validated IR in a stable, backend-independent shape.
+/// Caller owns the returned buffer.
+pub fn toJson(allocator: std.mem.Allocator, module: Module) ![]u8 {
+    var out: std.ArrayList(u8) = .empty;
+    errdefer out.deinit(allocator);
+    try out.appendSlice(allocator, "{\"enums\":[");
+    for (module.enumerations, 0..) |item, i| {
+        if (i != 0) try out.append(allocator, ',');
+        try out.appendSlice(allocator, "{\"name\":");
+        try jsonString(&out, allocator, item.name);
+        try out.appendSlice(allocator, ",\"values\":[");
+        for (item.values, 0..) |value, j| {
+            if (j != 0) try out.append(allocator, ',');
+            try jsonString(&out, allocator, value);
+        }
+        try out.appendSlice(allocator, "]}");
+    }
+    try out.appendSlice(allocator, "],\"dictionaries\":[");
+    for (module.dictionaries, 0..) |item, i| {
+        if (i != 0) try out.append(allocator, ',');
+        try out.appendSlice(allocator, "{\"name\":");
+        try jsonString(&out, allocator, item.name);
+        try out.appendSlice(allocator, ",\"members\":[");
+        for (item.members, 0..) |member, j| {
+            if (j != 0) try out.append(allocator, ',');
+            try out.appendSlice(allocator, "{\"name\":");
+            try jsonString(&out, allocator, member.name);
+            try out.appendSlice(allocator, ",\"required\":");
+            try out.appendSlice(allocator, if (member.required) "true" else "false");
+            try out.appendSlice(allocator, ",\"type\":");
+            try jsonType(&out, allocator, member.ty);
+            try out.appendSlice(allocator, "}");
+        }
+        try out.appendSlice(allocator, "]}");
+    }
+    try out.appendSlice(allocator, "],\"interfaces\":[");
+    for (module.interfaces, 0..) |item, i| {
+        if (i != 0) try out.append(allocator, ',');
+        try out.appendSlice(allocator, "{\"name\":");
+        try jsonString(&out, allocator, item.name);
+        try out.appendSlice(allocator, ",\"members\":");
+        var number: [32]u8 = undefined;
+        const count = std.fmt.bufPrint(&number, "{d}", .{item.members.len}) catch unreachable;
+        try out.appendSlice(allocator, count);
+        try out.appendSlice(allocator, "}");
+    }
+    try out.appendSlice(allocator, "]}");
+    return out.toOwnedSlice(allocator);
+}
+
 test "lower primitive signatures into typed IR" {
     const parser = @import("parser.zig");
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
@@ -196,4 +266,15 @@ test "lower primitive signatures into typed IR" {
     try std.testing.expectEqual(@as(usize, 1), result.interfaces.len);
     try std.testing.expectEqual(Kind.long, result.interfaces[0].members[0].operation.result.kind);
     try std.testing.expectEqual(Kind.long, result.interfaces[0].members[0].operation.parameters[1].ty.kind);
+}
+
+test "serialize IR deterministically" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const doc = try parser.parseDocument(arena.allocator(), "enum E { \"a\" }; interface X { long f(); };");
+    const module = try lower(arena.allocator(), doc);
+    const json = try toJson(std.testing.allocator, module);
+    defer std.testing.allocator.free(json);
+    try std.testing.expectEqualStrings("{\"enums\":[{\"name\":\"E\",\"values\":[\"\\\"a\\\"\"]}],\"dictionaries\":[],\"interfaces\":[{\"name\":\"X\",\"members\":1}]}", json);
 }

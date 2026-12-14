@@ -19,6 +19,9 @@ conformance suite was present.
 - Added deterministic generator output for enums, dictionaries, interfaces, constants, constructors and adapter-owned opaque composite values.
 - Added CLI commands: check, validate, parse, inspect, dump-ir, generate, version and help.
 - Added runtime-neutral adapter contracts and regression tests.
+- Added structured diagnostics with source locations and JSON output.
+- Added multi-file compilation with cross-file references and deterministic symbol IDs.
+- Added deterministic IR JSON inspection and a ReleaseFast compiler benchmark.
 - Added a realistic WebIDL corpus example and strict CI gates for Debug, ReleaseSafe, ReleaseFast and generated-code compilation.
 - Added architecture, coverage, conformance, performance, memory-safety, integration and remaining-work reports.
 

@@ -32,4 +32,17 @@ pub fn build(b: *std.Build) void {
     const fmt_step = b.step("fmt", "Check formatting");
     const fmt = b.addFmt(.{ .paths = b.pathList(&.{ "src", "build.zig", "build.zig.zon" }), .check = true });
     fmt_step.dependOn(&fmt.step);
+
+    const benchmark = b.addExecutable(.{
+        .name = "koko-idl-benchmark",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/benchmark.zig"),
+            .target = target,
+            .optimize = optimize,
+            .imports = &.{.{ .name = "koko_idl", .module = module }},
+        }),
+    });
+    const benchmark_run = b.addRunArtifact(benchmark);
+    const benchmark_step = b.step("bench", "Benchmark parsing and semantic analysis");
+    benchmark_step.dependOn(&benchmark_run.step);
 }

@@ -28,7 +28,5 @@ jobs:
       - name: Generated Zig contract smoke
         run: |
           zig build run -- generate examples/calculator.idl /tmp/koko-idl-generated.zig
-          cp /tmp/koko-idl-generated.zig /tmp/koko-idl-original.zig
-          zig fmt /tmp/koko-idl-generated.zig
-          diff -u /tmp/koko-idl-original.zig /tmp/koko-idl-generated.zig || true
+          zig fmt --check /tmp/koko-idl-generated.zig
           zig test /tmp/koko-idl-generated.zig

@@ -9,6 +9,8 @@ pub const codegen = @import("codegen.zig");
 
 pub const conversion = @import("conversion.zig");
 
+pub const strings = @import("strings.zig");
+
 test {
     _ = lexer;
     _ = ast;
@@ -17,4 +19,5 @@ test {
     _ = ir;
     _ = codegen;
     _ = conversion;
+    _ = strings;
 }

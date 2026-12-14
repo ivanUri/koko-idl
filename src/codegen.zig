@@ -67,7 +67,7 @@ fn emitEnum(out: *std.ArrayList(u8), allocator: std.mem.Allocator, enumeration: 
         if (isIdentifierSyntax(name) and !isZigKeyword(name)) try emit(out, allocator, name) else try emit(out, allocator, "value_");
         if (!(isIdentifierSyntax(name) and !isZigKeyword(name))) {
             var buffer: [20]u8 = undefined;
-            const suffix = std.fmt.bufPrint(&buffer, "{d}", .{i}) catch unreachable;
+            const suffix = std.fmt.bufPrint(&buffer, "{d}", .{i}) catch return error.OutOfMemory;
             try emit(out, allocator, suffix);
         }
     }
@@ -123,7 +123,7 @@ fn emitType(out: *std.ArrayList(u8), allocator: std.mem.Allocator, ty: ir.Type) 
         .double => "f64",
         .undefined => "void",
         .dom_string, .usv_string, .byte_string => "[]const u8",
-        else => unreachable,
+        else => return error.UnsupportedType,
     };
     try emit(out, allocator, name);
 }

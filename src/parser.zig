@@ -445,3 +445,13 @@ test "reject incomplete definitions" {
     try std.testing.expectError(error.UnexpectedToken, parse("interface X { attribute long x;"));
     try std.testing.expectError(error.UnsupportedSyntax, parse("implements A B;"));
 }
+
+fn allocationFailureParse(allocator: std.mem.Allocator) !void {
+    var arena = std.heap.ArenaAllocator.init(allocator);
+    defer arena.deinit();
+    _ = try parseDocument(arena.allocator(), "interface X { sequence<long> values(optional DOMString value); }; dictionary Options { required boolean enabled; };");
+}
+
+test "parser releases arena-owned allocations on every induced failure" {
+    try std.testing.checkAllAllocationFailures(std.testing.allocator, allocationFailureParse, .{});
+}

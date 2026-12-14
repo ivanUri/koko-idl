@@ -13,6 +13,7 @@ pub const strings = @import("strings.zig");
 pub const runtime = @import("runtime.zig");
 pub const diagnostic = @import("diagnostic.zig");
 pub const compiler = @import("compiler.zig");
+pub const fuzz = @import("fuzz.zig");
 
 test {
     _ = lexer;
@@ -26,4 +27,5 @@ test {
     _ = runtime;
     _ = diagnostic;
     _ = compiler;
+    _ = fuzz;
 }

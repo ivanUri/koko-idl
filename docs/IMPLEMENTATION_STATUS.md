@@ -9,7 +9,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 ## Verification
 
 - Local verification uses Zig 0.17.1 on Windows x86_64; current CI is pinned to the same toolchain.
-- Debug, ReleaseSafe, ReleaseFast and ReleaseSmall unit tests pass locally; calculator and web-platform generated contracts compile locally.
+- Debug, ReleaseSafe, ReleaseFast and ReleaseSmall unit tests pass locally; 28/28 direct tests pass and calculator/web-platform generated contracts compile locally.
 - Strict formatting passes locally after the parser/AST expansion.
 - WebIDL2.js/WPT differential testing, fuzzing, and V8 execution are not yet claimed.
 
@@ -30,7 +30,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 | Diagnostics | PARTIALLY_VERIFIED | source-token locations and machine-readable JSON; recovery/multiple diagnostics pending |
 | Multi-file compiler | PARTIALLY_VERIFIED | cross-file references and stable sorted symbol IDs; imports/dependency metadata pending |
 | WebIDL conformance | NOT_IMPLEMENTED | no pinned WebIDL2.js/WPT differential suite yet |
-| Fuzzing / benchmarks | PARTIALLY_VERIFIED | reproducible ReleaseFast parse/semantic benchmark; fuzzing and memory counters pending |
+| Fuzzing / benchmarks | PARTIALLY_VERIFIED | parser fuzz target and deterministic malformed-input stress exist; Linux LLVM fuzz CI and ReleaseFast benchmark are configured |
 | koko-core migration | BLOCKED | requires native koko-core/V8 compatibility gates and an integration branch |
 
 ## Known limitations
@@ -39,7 +39,8 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - Lexer uses an ASCII fast path; Unicode identifier validation and full escape normalization are pending.
 - Semantic analysis is deterministic but does not yet implement the complete WebIDL distinguishability algorithm or multi-file symbol graph.
 - Codegen emits native contracts and opaque adapter handles for Promise/union/record values; it does not generate executable JavaScript/V8 wrappers.
-- Diagnostics currently expose stable error names and token locations internally, but a structured machine-readable diagnostic API is pending.
+- Diagnostics expose stable codes, token locations and deterministic JSON; synchronization-based recovery and multiple diagnostics per malformed document remain pending.
+- Linux coverage-guided fuzzing is configured; Zig 0.17.1 reports fuzzing unsupported on the current Windows host.
 - The new repository's license requires rights-holder selection; no source has been copied from AGPL-licensed koko-core.
 
 ## Next acceptance gates

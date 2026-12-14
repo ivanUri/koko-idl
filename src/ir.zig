@@ -249,7 +249,7 @@ pub fn toJson(allocator: std.mem.Allocator, module: Module) ![]u8 {
         try jsonString(&out, allocator, item.name);
         try out.appendSlice(allocator, ",\"members\":");
         var number: [32]u8 = undefined;
-        const count = std.fmt.bufPrint(&number, "{d}", .{item.members.len}) catch unreachable;
+        const count = std.fmt.bufPrint(&number, "{d}", .{item.members.len}) catch return error.OutOfMemory;
         try out.appendSlice(allocator, count);
         try out.appendSlice(allocator, "}");
     }

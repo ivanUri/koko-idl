@@ -107,6 +107,10 @@ fn emitType(out: *std.ArrayList(u8), allocator: std.mem.Allocator, ty: ir.Type) 
             try emit(out, allocator, "*anyopaque");
             return;
         },
+        .any, .object, .symbol, .array_buffer, .data_view, .array_buffer_view, .buffer_source, .typed_array => {
+            try emit(out, allocator, "*anyopaque");
+            return;
+        },
         else => {},
     }
     const name = switch (ty.kind) {
@@ -120,7 +124,9 @@ fn emitType(out: *std.ArrayList(u8), allocator: std.mem.Allocator, ty: ir.Type) 
         .long_long => "i64",
         .unsigned_long_long => "u64",
         .float => "f32",
+        .unrestricted_float => "f32",
         .double => "f64",
+        .unrestricted_double => "f64",
         .undefined => "void",
         .dom_string, .usv_string, .byte_string => "[]const u8",
         else => return error.UnsupportedType,
@@ -128,19 +134,83 @@ fn emitType(out: *std.ArrayList(u8), allocator: std.mem.Allocator, ty: ir.Type) 
     try emit(out, allocator, name);
 }
 
-fn ensureUniqueOperationNames(iface: ir.Interface) Error!void {
-    for (iface.members, 0..) |member, i| {
-        const name = switch (member) {
-            .operation => |op| op.name,
-            else => continue,
-        };
-        for (iface.members[0..i]) |previous| {
-            switch (previous) {
-                .operation => |op| if (std.mem.eql(u8, name, op.name)) return error.UnsupportedOverload,
-                else => {},
-            }
-        }
+fn operationOrdinal(members: []const ir.Member, index: usize, name: []const u8) usize {
+    var ordinal: usize = 0;
+    for (members[0..index]) |member| switch (member) {
+        .operation => |op| {
+            if (std.mem.eql(u8, name, op.name)) ordinal += 1;
+        },
+        else => {},
+    };
+    return ordinal;
+}
+
+fn emitOperationIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator, name: []const u8, ordinal: usize) Error!void {
+    if (ordinal == 0) return emitIdentifier(out, allocator, name);
+    var suffix: [32]u8 = undefined;
+    const suffix_text = std.fmt.bufPrint(&suffix, "_overload_{d}", .{ordinal}) catch return error.OutOfMemory;
+    if (isIdentifierSyntax(name) and !isZigKeyword(name)) {
+        try emit(out, allocator, name);
+        try emit(out, allocator, suffix_text);
+    } else {
+        try emit(out, allocator, "@\"");
+        try emit(out, allocator, name);
+        try emit(out, allocator, suffix_text);
+        try emit(out, allocator, "\"");
     }
+}
+
+fn emitNamespace(out: *std.ArrayList(u8), allocator: std.mem.Allocator, namespace: ir.Namespace) Error!void {
+    try emit(out, allocator, "pub const ");
+    try emitIdentifier(out, allocator, namespace.name);
+    try emit(out, allocator, " = struct {\n");
+    for (namespace.members, 0..) |member, index| switch (member) {
+        .attribute => |attr| {
+            try emit(out, allocator, "    pub const get_");
+            try emitIdentifier(out, allocator, attr.name);
+            try emit(out, allocator, " = *const fn () ");
+            try emitType(out, allocator, attr.ty);
+            try emit(out, allocator, ";\n");
+            if (!attr.readonly) {
+                try emit(out, allocator, "    pub const set_");
+                try emitIdentifier(out, allocator, attr.name);
+                try emit(out, allocator, " = *const fn (value: ");
+                try emitType(out, allocator, attr.ty);
+                try emit(out, allocator, ") void;\n");
+            }
+        },
+        .operation => |op| {
+            try emit(out, allocator, "    pub const ");
+            try emitOperationIdentifier(out, allocator, op.name, operationOrdinal(namespace.members, index, op.name));
+            try emit(out, allocator, " = *const fn (");
+            for (op.parameters, 0..) |parameter, i| {
+                if (i != 0) try emit(out, allocator, ", ");
+                try emitIdentifier(out, allocator, parameter.name);
+                try emit(out, allocator, ": ");
+                try emitType(out, allocator, parameter.ty);
+            }
+            try emit(out, allocator, ") ");
+            try emitType(out, allocator, op.result);
+            try emit(out, allocator, ";\n");
+        },
+        .constant => |constant| {
+            try emit(out, allocator, "    pub const ");
+            try emitIdentifier(out, allocator, constant.name);
+            try emit(out, allocator, ": ");
+            try emitType(out, allocator, constant.ty);
+            try emit(out, allocator, " = ");
+            try emitStringLiteral(out, allocator, constant.value);
+            try emit(out, allocator, ";\n");
+        },
+        .constructor => return error.UnsupportedType,
+        .iterable => |item| {
+            try emit(out, allocator, "    pub const iterator = *const fn () *anyopaque;\n");
+            if (item.async) try emit(out, allocator, "    pub const async_iterator = *const fn () *anyopaque;\n");
+        },
+        .maplike => try emit(out, allocator, "    pub const maplike = *const fn () *anyopaque;\n"),
+        .setlike => try emit(out, allocator, "    pub const setlike = *const fn () *anyopaque;\n"),
+    };
+    try emit(out, allocator, "};\n");
 }
 
 /// Output owns its buffer. Caller must release it with allocator.free().
@@ -159,11 +229,10 @@ pub fn generateIR(allocator: std.mem.Allocator, doc: ir.Module) Error![]u8 {
     for (doc.enumerations) |enumeration| try emitEnum(&out, allocator, enumeration);
     for (doc.dictionaries) |dictionary| try emitDictionary(&out, allocator, dictionary);
     for (doc.interfaces) |iface| {
-        try ensureUniqueOperationNames(iface);
         try emit(&out, allocator, "pub const ");
         try emitIdentifier(&out, allocator, iface.name);
         try emit(&out, allocator, " = struct {\n");
-        for (iface.members) |member| {
+        for (iface.members, 0..) |member, member_index| {
             switch (member) {
                 .attribute => |attr| {
                     try emit(&out, allocator, "    pub const ");
@@ -181,7 +250,7 @@ pub fn generateIR(allocator: std.mem.Allocator, doc: ir.Module) Error![]u8 {
                 },
                 .operation => |op| {
                     try emit(&out, allocator, "    pub const ");
-                    try emitIdentifier(&out, allocator, op.name);
+                    try emitOperationIdentifier(&out, allocator, op.name, operationOrdinal(iface.members, member_index, op.name));
                     try emit(&out, allocator, " = *const fn (");
                     for (op.parameters, 0..) |arg, i| {
                         if (i != 0) try emit(&out, allocator, ", ");
@@ -213,9 +282,43 @@ pub fn generateIR(allocator: std.mem.Allocator, doc: ir.Module) Error![]u8 {
                     }
                     try emit(&out, allocator, ") void;\n");
                 },
+                .iterable => |iterable| {
+                    try emit(&out, allocator, "    pub const iterator = *const fn () *anyopaque;\n");
+                    if (iterable.async) try emit(&out, allocator, "    pub const async_iterator = *const fn () *anyopaque;\n");
+                },
+                .maplike => {
+                    try emit(&out, allocator, "    pub const maplike = *const fn () *anyopaque;\n");
+                },
+                .setlike => {
+                    try emit(&out, allocator, "    pub const setlike = *const fn () *anyopaque;\n");
+                },
             }
         }
         try emit(&out, allocator, "};\n");
+    }
+    for (doc.typedefs) |item| {
+        try emit(&out, allocator, "pub const ");
+        try emitIdentifier(&out, allocator, item.name);
+        try emit(&out, allocator, " = ");
+        try emitType(&out, allocator, item.ty);
+        try emit(&out, allocator, ";\n");
+    }
+    for (doc.callbacks) |callback| {
+        try emit(&out, allocator, "pub const ");
+        try emitIdentifier(&out, allocator, callback.name);
+        try emit(&out, allocator, " = *const fn (");
+        for (callback.parameters, 0..) |parameter, i| {
+            if (i != 0) try emit(&out, allocator, ", ");
+            try emitIdentifier(&out, allocator, parameter.name);
+            try emit(&out, allocator, ": ");
+            try emitType(&out, allocator, parameter.ty);
+        }
+        try emit(&out, allocator, ") ");
+        try emitType(&out, allocator, callback.result);
+        try emit(&out, allocator, ";\n");
+    }
+    for (doc.namespaces) |namespace| {
+        try emitNamespace(&out, allocator, namespace);
     }
     return out.toOwnedSlice(allocator);
 }
@@ -239,4 +342,15 @@ test "emit explicit UTF-8 storage for string contracts" {
     const generated = try generate(std.testing.allocator, doc);
     defer std.testing.allocator.free(generated);
     try std.testing.expect(std.mem.indexOf(u8, generated, "[]const u8") != null);
+}
+
+test "generate stable names for distinguishable overloads" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const doc = try parser.parseDocument(arena.allocator(), "interface X { undefined f(long value); undefined f(DOMString value); }; ");
+    const generated = try generate(std.testing.allocator, doc);
+    defer std.testing.allocator.free(generated);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "pub const f = *const fn") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "pub const f_overload_1 = *const fn") != null);
 }

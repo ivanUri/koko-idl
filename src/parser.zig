@@ -310,6 +310,19 @@ const Parser = struct {
         if (partial) try self.take();
         if (self.matches("interface")) return .{ .interface = try self.parseInterface(partial, attrs) };
         if (self.matches("dictionary")) return .{ .dictionary = try self.parseDictionary(partial, attrs) };
+        if (self.matches("namespace")) {
+            try self.take();
+            const name = try self.identifier();
+            try self.expect("{");
+            var members: std.ArrayList(ast.Member) = .empty;
+            while (!self.matches("}")) {
+                if (self.current.kind == .eof) return error.UnexpectedToken;
+                try members.append(self.allocator, try self.parseMember());
+            }
+            try self.expect("}");
+            try self.expect(";");
+            return .{ .namespace = .{ .name = name, .members = try members.toOwnedSlice(self.allocator), .partial = partial, .extended_attributes = attrs } };
+        }
         if (partial) return error.UnsupportedSyntax;
         if (self.matches("enum")) return .{ .enumeration = try self.parseEnum(attrs) };
         if (self.matches("typedef")) {
@@ -328,16 +341,6 @@ const Parser = struct {
             const arguments = try self.parseArguments();
             try self.expect(";");
             return .{ .callback = .{ .name = name, .result = result, .arguments = arguments } };
-        }
-        if (self.matches("namespace")) {
-            try self.take();
-            const name = try self.identifier();
-            try self.expect("{");
-            var members: std.ArrayList(ast.Member) = .empty;
-            while (!self.matches("}")) try members.append(self.allocator, try self.parseMember());
-            try self.expect("}");
-            try self.expect(";");
-            return .{ .namespace = .{ .name = name, .members = try members.toOwnedSlice(self.allocator), .extended_attributes = attrs } };
         }
         const target = try self.identifier();
         if (!self.matches("includes")) return error.UnsupportedSyntax;
@@ -489,13 +492,13 @@ test "parse interfaces, inheritance, optional and generic arguments" {
 test "parse dictionaries enums typedef callbacks namespaces and includes" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
-    const source = "enum Color { \"red\", \"blue\" }; typedef DOMString Name; callback Done = undefined(Name value); dictionary Options : Base { required Name name; long count = 1; }; namespace Util { static undefined ping(); }; A includes M;";
+    const source = "enum Color { \"red\", \"blue\" }; typedef DOMString Name; callback Done = undefined(Name value); dictionary Options : Base { required Name name; long count = 1; }; namespace Util { static undefined ping(); }; partial namespace Util { static undefined pong(); }; A includes M;";
     const doc = try parseDocument(arena.allocator(), source);
     try std.testing.expectEqual(@as(usize, 1), doc.enumerations.len);
     try std.testing.expectEqual(@as(usize, 1), doc.typedefs.len);
     try std.testing.expectEqual(@as(usize, 1), doc.callbacks.len);
     try std.testing.expectEqual(@as(usize, 1), doc.dictionaries.len);
-    try std.testing.expectEqual(@as(usize, 1), doc.namespaces.len);
+    try std.testing.expectEqual(@as(usize, 2), doc.namespaces.len);
     try std.testing.expectEqual(@as(usize, 1), doc.includes.len);
 }
 

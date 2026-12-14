@@ -11,6 +11,7 @@ pub const conversion = @import("conversion.zig");
 
 pub const strings = @import("strings.zig");
 pub const runtime = @import("runtime.zig");
+pub const composite = @import("composite.zig");
 pub const diagnostic = @import("diagnostic.zig");
 pub const compiler = @import("compiler.zig");
 pub const fuzz = @import("fuzz.zig");
@@ -25,6 +26,7 @@ test {
     _ = conversion;
     _ = strings;
     _ = runtime;
+    _ = composite;
     _ = diagnostic;
     _ = compiler;
     _ = fuzz;

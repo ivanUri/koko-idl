@@ -3,9 +3,11 @@
 const std = @import("std");
 
 pub const Error = error{ TypeError, Exception, OutOfMemory, Unsupported };
-pub const ValueKind = enum { undefined, null, boolean, number, string, object, function, symbol };
+pub const ValueKind = enum { undefined, null, boolean, number, bigint, string, object, function, symbol };
 pub const Value = struct { handle: *anyopaque };
 pub const PropertyKey = []const u8;
+pub const Lifetime = enum { borrowed, owned, shared, engine_managed, context_bound };
+pub const IteratorStep = struct { value: Value, done: bool };
 
 pub const Adapter = struct {
     userdata: *anyopaque,
@@ -14,6 +16,11 @@ pub const Adapter = struct {
     toStringUtf16: *const fn (userdata: *anyopaque, value: Value, allocator: std.mem.Allocator) Error![]u16,
     get: *const fn (userdata: *anyopaque, object: Value, key: PropertyKey) Error!Value,
     call: *const fn (userdata: *anyopaque, function: Value, this_value: Value, arguments: []const Value) Error!Value,
+    toBoolean: ?*const fn (userdata: *anyopaque, value: Value) Error!bool = null,
+    getIterator: ?*const fn (userdata: *anyopaque, value: Value) Error!Value = null,
+    iteratorNext: ?*const fn (userdata: *anyopaque, iterator: Value) Error!IteratorStep = null,
+    iteratorClose: ?*const fn (userdata: *anyopaque, iterator: Value) Error!void = null,
+    exceptionValue: ?*const fn (userdata: *anyopaque) ?Value = null,
 };
 
 /// A borrowed value remains valid only until the adapter operation returns.
@@ -21,6 +28,7 @@ pub const Adapter = struct {
 pub const BorrowedValue = struct {
     value: Value,
     adapter: *const Adapter,
+    lifetime: Lifetime = .borrowed,
 };
 
 /// Generated code can depend on this small contract without importing V8,
@@ -30,6 +38,26 @@ pub fn isObject(adapter: *const Adapter, value: Value) Error!bool {
         .object, .function => true,
         else => false,
     };
+}
+
+pub fn toBoolean(adapter: *const Adapter, value: Value) Error!bool {
+    const convert = adapter.toBoolean orelse return error.Unsupported;
+    return convert(adapter.userdata, value);
+}
+
+pub fn getIterator(adapter: *const Adapter, value: Value) Error!Value {
+    const get = adapter.getIterator orelse return error.Unsupported;
+    return get(adapter.userdata, value);
+}
+
+pub fn iteratorNext(adapter: *const Adapter, iterator: Value) Error!IteratorStep {
+    const next = adapter.iteratorNext orelse return error.Unsupported;
+    return next(adapter.userdata, iterator);
+}
+
+pub fn iteratorClose(adapter: *const Adapter, iterator: Value) Error!void {
+    const close = adapter.iteratorClose orelse return error.Unsupported;
+    return close(adapter.userdata, iterator);
 }
 
 test "adapter contract keeps object inspection runtime-neutral" {
@@ -60,4 +88,7 @@ test "adapter contract keeps object inspection runtime-neutral" {
         .call = Mock.call,
     };
     try std.testing.expect(try isObject(&adapter, .{ .handle = @ptrCast(&state) }));
+    try std.testing.expectError(error.Unsupported, toBoolean(&adapter, .{ .handle = @ptrCast(&state) }));
+    const borrowed: BorrowedValue = .{ .value = .{ .handle = @ptrCast(&state) }, .adapter = &adapter };
+    try std.testing.expectEqual(Lifetime.borrowed, borrowed.lifetime);
 }

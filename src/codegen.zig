@@ -60,10 +60,9 @@ fn emitStringLiteral(out: *std.ArrayList(u8), allocator: std.mem.Allocator, valu
 fn emitEnum(out: *std.ArrayList(u8), allocator: std.mem.Allocator, enumeration: ir.Enumeration) error{OutOfMemory}!void {
     try emit(out, allocator, "pub const ");
     try emitIdentifier(out, allocator, enumeration.name);
-    try emit(out, allocator, " = enum {\n");
+    try emit(out, allocator, " = enum { ");
     for (enumeration.values, 0..) |value, i| {
-        if (i != 0) try emit(out, allocator, ",\n");
-        try emit(out, allocator, "    ");
+        if (i != 0) try emit(out, allocator, ", ");
         const name = if (value.len >= 2 and value[0] == '"' and value[value.len - 1] == '"') value[1 .. value.len - 1] else value;
         if (isIdentifierSyntax(name) and !isZigKeyword(name)) try emit(out, allocator, name) else try emit(out, allocator, "value_");
         if (!(isIdentifierSyntax(name) and !isZigKeyword(name))) {
@@ -72,7 +71,7 @@ fn emitEnum(out: *std.ArrayList(u8), allocator: std.mem.Allocator, enumeration: 
             try emit(out, allocator, suffix);
         }
     }
-    try emit(out, allocator, "\n};\n");
+    try emit(out, allocator, " };\n");
 }
 
 fn emitDictionary(out: *std.ArrayList(u8), allocator: std.mem.Allocator, dictionary: ir.Dictionary) Error!void {

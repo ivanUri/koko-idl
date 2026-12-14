@@ -17,6 +17,7 @@ pub const Error = error{
     InheritanceCycle,
     UnknownMixin,
     InvalidUnion,
+    InvalidGenericArity,
 };
 
 fn equal(a: []const u8, b: []const u8) bool {
@@ -58,11 +59,13 @@ fn validateType(doc: ast.Document, ty: ast.Type) Error!void {
     }
     if (!typeExists(doc, ty.name)) return error.UnknownType;
     for (ty.generic_args) |arg| try validateType(doc, arg);
-    if (ty.generic_args.len != 0 and
-        !equal(ty.name, "sequence") and !equal(ty.name, "FrozenArray") and
-        !equal(ty.name, "ObservableArray") and !equal(ty.name, "Promise") and
-        !equal(ty.name, "record")) return error.InvalidUnion;
-    if (equal(ty.name, "record") and ty.generic_args.len != 2) return error.InvalidUnion;
+    if (equal(ty.name, "sequence") or equal(ty.name, "FrozenArray") or
+        equal(ty.name, "ObservableArray") or equal(ty.name, "Promise"))
+    {
+        if (ty.generic_args.len != 1) return error.InvalidGenericArity;
+    } else if (equal(ty.name, "record")) {
+        if (ty.generic_args.len != 2) return error.InvalidGenericArity;
+    } else if (ty.generic_args.len != 0) return error.InvalidGenericArity;
 }
 
 fn sameSignature(a: ast.Operation, b: ast.Operation) bool {
@@ -206,4 +209,14 @@ test "validate generic and union types" {
     const parser = @import("parser.zig");
     const doc = try parser.parseDocument(arena.allocator(), source);
     try analyze(doc);
+}
+
+test "validate generic arity" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const invalid = try parser.parseDocument(arena.allocator(), "interface X { sequence<long, long> bad(); }; ");
+    try std.testing.expectError(error.InvalidGenericArity, analyze(invalid));
+    const valid = try parser.parseDocument(arena.allocator(), "interface Y { Promise<long> ok(); record<DOMString, long> pair(); }; ");
+    try analyze(valid);
 }

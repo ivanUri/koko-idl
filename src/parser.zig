@@ -294,6 +294,7 @@ const Parser = struct {
         try self.expect("{");
         var values: std.ArrayList([]const u8) = .empty;
         while (!self.matches("}")) {
+            if (self.current.kind != .string) return error.UnexpectedToken;
             try values.append(self.allocator, try self.value());
             if (!self.matches(",")) break;
             try self.take();
@@ -444,6 +445,12 @@ test "parse dictionaries enums typedef callbacks namespaces and includes" {
 test "reject incomplete definitions" {
     try std.testing.expectError(error.UnexpectedToken, parse("interface X { attribute long x;"));
     try std.testing.expectError(error.UnsupportedSyntax, parse("implements A B;"));
+}
+
+test "enum values must be string literals" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    try std.testing.expectError(error.UnexpectedToken, parseDocument(arena.allocator(), "enum Color { red };"));
 }
 
 fn allocationFailureParse(allocator: std.mem.Allocator) !void {

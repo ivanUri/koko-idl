@@ -9,7 +9,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 ## Verification
 
 - Local verification uses Zig 0.17.1 on Windows x86_64; current CI is pinned to the same toolchain.
-- Debug, ReleaseSafe, ReleaseFast and ReleaseSmall unit tests pass locally; 28/28 direct tests pass and calculator/web-platform generated contracts compile locally.
+- Debug, ReleaseSafe, ReleaseFast and ReleaseSmall unit tests pass locally; 30/30 direct tests pass and calculator/web-platform generated contracts compile locally.
 - Strict formatting passes locally after the parser/AST expansion.
 - WebIDL2.js/WPT differential testing, fuzzing, and V8 execution are not yet claimed.
 
@@ -35,7 +35,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 
 ## Known limitations
 
-- Parser still does not cover every current/legacy WebIDL production, including full extended-attribute grammar, special operation constraints, and all buffer/Promise rules.
+- Parser still does not cover every current/legacy WebIDL production, including full extended-attribute grammar, special operation constraints, and all buffer/Promise rules. Enum members are restricted to string literals and supported generic containers enforce their required arity.
 - Lexer uses an ASCII fast path; Unicode identifier validation and full escape normalization are pending.
 - Semantic analysis is deterministic but does not yet implement the complete WebIDL distinguishability algorithm or multi-file symbol graph.
 - Codegen emits native contracts and opaque adapter handles for Promise/union/record values; it does not generate executable JavaScript/V8 wrappers.

@@ -10,7 +10,7 @@ conformance.
 | Members | Partial | attributes, constants, operations, constructors, iterable/maplike/setlike metadata |
 | Types | Partial | primitives, named types, nullable, sequence/FrozenArray/ObservableArray/Promise/record and unions |
 | Arguments | Partial | optional, variadic and literal defaults; complete default-value grammar pending |
-| Semantics | Partial | duplicate names, references, inheritance cycles, argument ordering, basic union/generic checks |
+| Semantics | Partial | duplicate names, references, inheritance cycles, argument ordering, union checks and generic arity validation; full distinguishability remains pending |
 | Diagnostics | Partial | explicit stable errors; structured recovery and multi-diagnostic reporting pending |
 
 Known deviations and unsupported productions are tracked in

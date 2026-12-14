@@ -12,6 +12,9 @@ the toolchain's supported Linux mode, and reproducible benchmark execution.
 It is not yet a complete browser binding runtime: full WHATWG conformance,
 V8 wrapper bodies, and koko-core migration remain explicit blockers.
 
+The parser now rejects non-string enum members, and semantic validation enforces
+the required arity for sequence-like, Promise and record generic types.
+
 ## Baseline and architecture
 
 Baseline HEAD was `9552ec7` on `main`, with a clean working tree, Zig 0.17.1,
@@ -70,7 +73,7 @@ Executed locally:
 
 ```text
 zig build                         PASS
-zig test src/root.zig             28/28 PASS, 1 fuzz test discovered
+zig test src/root.zig             30/30 PASS, 1 fuzz test discovered
 zig build test                    PASS
 zig build test -Doptimize=ReleaseSafe  PASS
 zig build test -Doptimize=ReleaseFast  PASS

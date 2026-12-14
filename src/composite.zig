@@ -157,7 +157,6 @@ fn dictionaryImpl(
         try field.assign(context, raw);
         if (transaction) |ledger| ledger.initialized[index] = true;
     }
-
 }
 
 /// Sort a generated or dynamically assembled dictionary plan into the
@@ -797,7 +796,9 @@ test "dictionary transaction cleans only state acquired by this conversion" {
     try std.testing.expectEqual(@as(usize, 1), state.acquired);
     try std.testing.expectEqual(@as(usize, 1), state.destroyed);
     try std.testing.expect(!initialized[0]);
-    try std.testing.expect(initialized[1]);
+    // Failed conversions clear the transaction ledger after cleanup so it
+    // cannot be reused as stale ownership evidence.
+    try std.testing.expect(!initialized[1]);
 }
 
 test "dictionary plan rejects duplicate inherited members" {

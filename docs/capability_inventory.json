@@ -2,7 +2,7 @@
   "schema": 1,
   "snapshot": "2026-12-15",
   "repository": "ivanUri/koko-idl",
-  "commit": "aba9ab8a1799008fdc358a399363629105f382e2",
+  "commit": "496039d6ce3d582221a9763897c09cd89024aad3",
   "capabilities": [
     {"id":"parser.webidl","status":"partial","evidence":"src/parser.zig; 48-test suite; scalar and empty aggregate defaults","blocker":"complete current WebIDL grammar and differential oracle"},
     {"id":"semantic.validation","status":"partial","evidence":"src/semantic.zig","blocker":"complete overload/union distinguishability and exposure rules"},

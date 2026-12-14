@@ -20,14 +20,13 @@ fn isIdentifierSyntax(name: []const u8) bool {
 
 fn isZigKeyword(name: []const u8) bool {
     const keywords = .{
-        "addrspace", "align", "allowzero", "and", "anyframe", "anytype", "asm",
-        "async", "await", "break", "callconv", "catch", "comptime", "const",
-        "continue", "defer", "else", "enum", "errdefer", "error", "export",
-        "extern", "fn", "for", "if", "inline", "linksection", "noalias",
-        "noinline", "nosuspend", "opaque", "or", "orelse", "packed", "pub",
-        "resume", "return", "struct", "suspend", "switch", "test",
-        "threadlocal", "try", "union", "unreachable", "usingnamespace",
-        "var", "volatile", "while",
+        "addrspace", "align",     "allowzero",   "and",            "anyframe", "anytype",     "asm",
+        "async",     "await",     "break",       "callconv",       "catch",    "comptime",    "const",
+        "continue",  "defer",     "else",        "enum",           "errdefer", "error",       "export",
+        "extern",    "fn",        "for",         "if",             "inline",   "linksection", "noalias",
+        "noinline",  "nosuspend", "opaque",      "or",             "orelse",   "packed",      "pub",
+        "resume",    "return",    "struct",      "suspend",        "switch",   "test",        "threadlocal",
+        "try",       "union",     "unreachable", "usingnamespace", "var",      "volatile",    "while",
     };
     inline for (keywords) |keyword| {
         if (std.mem.eql(u8, name, keyword)) return true;

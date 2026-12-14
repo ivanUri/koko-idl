@@ -155,8 +155,7 @@ pub fn parse(source: []const u8) Error!Summary {
 test "parse a typed source-backed AST" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
-    const doc = try parseDocument(arena.allocator(),
-        "interface Calculator { readonly attribute long count; long add(long a, long b); };");
+    const doc = try parseDocument(arena.allocator(), "interface Calculator { readonly attribute long count; long add(long a, long b); };");
     try std.testing.expectEqual(@as(usize, 1), doc.interfaces.len);
     try std.testing.expectEqualStrings("Calculator", doc.interfaces[0].name);
     try std.testing.expectEqualStrings("count", doc.interfaces[0].members[0].attribute.name);

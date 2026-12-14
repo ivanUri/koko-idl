@@ -1,0 +1,27 @@
+name: Zig CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+      - name: Toolchain
+        run: zig version
+      - name: Format
+        run: zig fmt --check build.zig build.zig.zon src
+      - name: Compile
+        run: zig build
+      - name: Unit tests
+        run: zig build test
+      - name: CLI smoke
+        run: zig build run -- check examples/calculator.idl

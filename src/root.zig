@@ -4,6 +4,7 @@ pub const lexer = @import("lexer.zig");
 pub const ast = @import("ast.zig");
 pub const parser = @import("parser.zig");
 pub const semantic = @import("semantic.zig");
+pub const ir = @import("ir.zig");
 pub const codegen = @import("codegen.zig");
 
 test {
@@ -11,5 +12,6 @@ test {
     _ = ast;
     _ = parser;
     _ = semantic;
+    _ = ir;
     _ = codegen;
 }

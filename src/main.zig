@@ -1,4 +1,4 @@
-//! Simple CLI for the initial compiler slice.
+//! CLI for the initial compiler slice.
 const std = @import("std");
 const idl = @import("koko_idl");
 
@@ -13,8 +13,21 @@ pub fn main(init: std.process.Init) !void {
     }
     const source = try std.Io.Dir.cwd().readFileAlloc(init.io, args[2], allocator, .limited(16 * 1024 * 1024));
     defer allocator.free(source);
-    const summary = try idl.parser.parse(source);
+
+    var arena = std.heap.ArenaAllocator.init(allocator);
+    defer arena.deinit();
+    const doc = try idl.parser.parseDocument(arena.allocator(), source);
+    try idl.semantic.analyze(doc);
+
+    var attributes: usize = 0;
+    var operations: usize = 0;
+    for (doc.interfaces) |iface| {
+        for (iface.members) |member| switch (member) {
+            .attribute => attributes += 1,
+            .operation => operations += 1,
+        };
+    }
     std.debug.print("Valid initial-subset WebIDL: {d} interfaces, {d} attributes, {d} operations\n", .{
-        summary.interfaces, summary.attributes, summary.operations,
+        doc.interfaces.len, attributes, operations,
     });
 }

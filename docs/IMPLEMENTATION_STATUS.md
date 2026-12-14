@@ -1,46 +1,53 @@
 # Implementation status — 2026-12-14
 
+## Scope and interpretation
+
+This is an **early, deliberately limited WebIDL compiler**. Passing tests for this subset does not imply WHATWG Web IDL conformance or production readiness.
+
+Source and AST identifiers are borrowed from the input text. AST and IR nodes are allocated from caller-supplied allocators; use an arena and preserve the source bytes until all references are discarded.
+
 ## Verification
 
-- Repository bootstrapped through GitHub API.
-- Zig compiler **not available** in the authoring environment; no build, test or CLI execution has been verified.
-- Source files and tests have been added but remain **IMPLEMENTED_UNVERIFIED**.
-- Compiler targets Zig 0.17.1; Zig 0.17's build and I/O APIs must be checked in actual native builds.
+- GitHub Actions run [49281142322](https://github.com/ivanUri/koko-idl/actions/runs/49281142322) succeeded on pinned Zig 0.17.1: format normalization, native build, unit tests and initial CLI smoke.
+- That run used temporary format normalization before testing; strict formatting and generated-code compilation must be verified separately.
+- The newest changes may not be included in that run. Check CI for the current main branch head before claiming verification.
+- No WPT, differential validation, fuzzing, or benchmark measurements have been executed.
+- No V8 or koko-core runtime integration has been executed.
 
 ## Feature matrix
 
-| Component | Status | Notes |
+| Component | State | Evidence / limits |
 | --- | --- | --- |
-| Repository initialization | IMPLEMENTED_UNVERIFIED | build and manifest authored |
-| Lexer | IMPLEMENTED_UNVERIFIED | identifiers, integer tokens, comments, punctuation, strings without escapes |
-| Parser | IMPLEMENTED_UNVERIFIED | limited interface/attribute/operation subset only |
-| AST | NOT_STARTED | parser returns summary counters |
-| Semantic analyzer | NOT_STARTED | no symbol table or resolution |
-| Interface IR | NOT_STARTED | no IR representation yet |
-| Zig generator | NOT_STARTED | no codegen yet |
-| Conversion runtime | NOT_STARTED | existing koko-core algorithms require license review |
-| V8 adapter | NOT_STARTED | optional, separate |
-| Conformance testing | NOT_STARTED | small unit tests are not conformance |
-| Differential testing | NOT_STARTED | no reference oracle connected |
-| Benchmarking | NOT_STARTED | no measurements |
-| Koko-core integration | NOT_STARTED | dependency direction not yet changed |
+| Build + CLI | PARTIALLY_VERIFIED | native build and check smoke on Zig 0.17.1 |
+| Lexer | PARTIALLY_VERIFIED | basic scanner tests, no full WebIDL token grammar |
+| AST + parser | PARTIALLY_VERIFIED | interfaces, primitive attributes, operation signatures |
+| Semantic analyzer | PARTIALLY_VERIFIED | duplicate names, duplicate argument names, nullable undefined |
+| Typed Interface IR | IMPLEMENTED_UNVERIFIED | AST lowering for primitive types and basic interfaces |
+| Zig contract generator | PARTIALLY_VERIFIED | tests for signatures; not executable V8 bindings |
+| Code generation CLI | IMPLEMENTED_UNVERIFIED | generated-source compilation CI recently introduced |
+| WebIDL conversions | NOT_STARTED | separate from parsing and IR |
+| V8 adapter | NOT_STARTED | optional runtime backend |
+| WebIDL conformance | NOT_STARTED | upstream fixtures and WPT not run |
+| Differential / fuzz tests | NOT_STARTED | no reference-oracle corpus |
+| Benchmarking | NOT_STARTED | no performance claims |
+| Koko-core migration | NOT_STARTED | dependency direction unchanged |
 
 ## Known limitations
 
-- The current frontend is intentionally a narrow validation slice, not a complete WebIDL compiler.
-- String escape sequences, extended attributes, dictionaries, callbacks, unions, inheritance, mixins, overload semantics, named interface types and many additional constructs are not supported.
-- Parser errors do not yet carry structured source diagnostics.
-- This milestone does not generate bindings.
-- License of the new repository has not been selected by the rights holder.
+- Parser rejects extended attributes, inheritance, partial interfaces, mixins, dictionaries, callbacks, sequences, unions, optional/default/variadic arguments, typedefs, enums, namespace definitions, and other grammar.
+- Lexer intentionally does not yet support WebIDL string escaping, Unicode identifiers, exponent literals, or the complete token grammar.
+- Semantic analyzer is not a full symbol resolver, type checker, or overload validator.
+- Initial Zig codegen emits **declaration-only function pointer types**, not working JS bindings, V8 conversions, or implementations.
+- String types are rejected by the declaration backend until representation/ownership semantics can be defined safely.
+- Parser diagnostic errors are currently enum values without detailed source-region reporting.
+- The new repository's license requires rights-holder selection; no source has been copied from AGPL-licensed koko-core.
 
-## Next required verification
+## Next acceptance gates
 
-```sh
-zig version
-zig fmt --check build.zig src
-zig build
-zig build test
-zig build run -- check examples/calculator.idl
-```
-
-After native verification, prioritize complete source-spanned AST, semantic checks and a typed IR, before production binding generation.
+1. Make strict formatting, native build, test and generated-code compilation CI green on the latest main HEAD.
+2. Extend typed IR and make codegen consume IR rather than AST directly.
+3. Add structured source diagnostics and an accurate grammar/conformance matrix.
+4. Compare accepted/rejected WebIDL syntax against pinned WebIDL2.js fixtures.
+5. Implement semantically correct runtime-independent conversions with explicit ownership and tests.
+6. Introduce V8 integration only after ABI and lifetime contracts are well defined.
+7. Integrate koko-core incrementally with native and WPT regression tests.

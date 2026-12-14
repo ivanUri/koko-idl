@@ -3,7 +3,7 @@ const std = @import("std");
 const idl = @import("koko_idl");
 
 pub fn main(init: std.process.Init) !void {
-    const allocator = init.gpa;
+    const allocator = std.heap.page_allocator;
     const args = try init.minimal.args.toSlice(allocator);
     defer allocator.free(args);
 

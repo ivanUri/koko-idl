@@ -8,6 +8,9 @@ generation, numeric/UTF-16 helpers, and a two-command CLI. Strict formatting
 failed on the checked-out baseline. No native koko-core integration or
 conformance suite was present.
 
+The audited baseline was commit `469794f`; the final validated commit for this
+report is `33cb7f1`.
+
 ## Implemented in this batch
 
 - Fixed parser scanner ownership so advancing tokens actually advances the stored scanner.
@@ -19,7 +22,8 @@ conformance suite was present.
 - Added deterministic generator output for enums, dictionaries, interfaces, constants, constructors and adapter-owned opaque composite values.
 - Added CLI commands: check, validate, parse, inspect, dump-ir, generate, version and help.
 - Added runtime-neutral adapter contracts and regression tests.
-- Added structured diagnostics with source locations and JSON output.
+- Added structured diagnostics with source locations, JSON output, and
+  conservative recovery across multiple malformed top-level definitions.
 - Added multi-file compilation with cross-file references and deterministic symbol IDs.
 - Added deterministic IR JSON inspection and a ReleaseFast compiler benchmark.
 - Added a realistic WebIDL corpus example and strict CI gates for Debug, ReleaseSafe, ReleaseFast and generated-code compilation.

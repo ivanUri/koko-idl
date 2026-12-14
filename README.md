@@ -37,7 +37,7 @@ These are intended commands; build and test success must be independently verifi
 
 1. Current slice: lexer, broad AST/parser, semantic validation, IR, CLI and deterministic Zig contracts.
 2. Current slice: integer/float and UTF-16 WebIDL conversion primitives plus runtime-neutral adapter contracts.
-3. Next: diagnostics with structured recovery, WebIDL2.js differential corpus and generated wrapper execution.
+3. Next: nested/member-level diagnostic recovery, WebIDL2.js differential corpus and generated wrapper execution.
 4. Later: optional koko-core migration and V8 adapter after ABI/lifetime compatibility gates pass.
 
 See [implementation status](docs/IMPLEMENTATION_STATUS.md), [architecture](docs/ARCHITECTURE.md), and the final reports under `docs/` for the verified scope and remaining deviations.

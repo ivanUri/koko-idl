@@ -1,6 +1,8 @@
 # Remaining work
 
-- Extend structured diagnostics with synchronization-based multi-error recovery.
+- Extend structured diagnostics with nested/member-level recovery and richer
+  source-map-aware multi-file output (top-level definition recovery is now
+  implemented).
 - Implement full current WebIDL grammar and the complete distinguishability/overload rules.
 - Add import/dependency diagnostics and source-map-aware multi-file CLI output.
 - Generate executable wrapper bodies, not only runtime-neutral contracts.

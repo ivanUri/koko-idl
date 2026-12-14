@@ -11,6 +11,11 @@ Native-first Interface Definition Language compiler infrastructure, implemented 
 - Runtime-neutral binding generation and explicit adapter contracts; V8 remains outside the core.
 - Evidence-based conformance and performance reporting.
 
+The public package also exposes engine-neutral iterator-backed sequence and
+single-branch union policies in `composite.zig`. These keep allocation,
+IteratorClose and conversion ordering in the native layer while leaving
+JavaScript observability to an adapter.
+
 ## Origins and licensing
 
 This project is informed by [koko-core](https://github.com/ivanUri/koko-core), which defaults to **AGPL-3.0-only**. No code is copied or relicensed from koko-core without a separate provenance and licensing review. The initial implementation is authored separately. The repository license remains to be selected by the rights holder; do not assume permissive licensing.
@@ -37,7 +42,7 @@ These are intended commands; build and test success must be independently verifi
 
 1. Current slice: lexer, broad AST/parser, semantic validation, IR, CLI and deterministic Zig contracts.
 2. Current slice: integer/float and UTF-16 WebIDL conversion primitives plus runtime-neutral adapter contracts.
-3. Next: nested/member-level diagnostic recovery, WebIDL2.js differential corpus and generated wrapper execution.
+3. Next: WebIDL2.js differential corpus, complete overload semantics and generated wrapper execution.
 4. Later: optional koko-core migration and V8 adapter after ABI/lifetime compatibility gates pass.
 
 See [implementation status](docs/IMPLEMENTATION_STATUS.md), [architecture](docs/ARCHITECTURE.md), and the final reports under `docs/` for the verified scope and remaining deviations.

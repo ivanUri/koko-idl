@@ -8,8 +8,8 @@ generation, numeric/UTF-16 helpers, and a two-command CLI. Strict formatting
 failed on the checked-out baseline. No native koko-core integration or
 conformance suite was present.
 
-The audited baseline was commit `469794f`; the final validated commit for this
-report is `33cb7f1`.
+The audited baseline was commit `c2efff6`; the feature code commit is
+`5937ac6` and the documentation commit follows it.
 
 ## Implemented in this batch
 
@@ -26,6 +26,13 @@ report is `33cb7f1`.
   conservative recovery across multiple malformed top-level definitions.
 - Added multi-file compilation with cross-file references and deterministic symbol IDs.
 - Added deterministic IR JSON inspection and a ReleaseFast compiler benchmark.
+- Extended semantic validation for partial groups, typedef/dictionary cycles,
+  record-key restrictions and common optional-overload ambiguities.
+- Extended canonical IR to retain all parsed definition kinds, stable type and
+  definition IDs, operation/argument metadata and iterable policies.
+- Added engine-neutral iterator-backed sequence conversion, union branch
+  selection, explicit lifetime metadata and optional iterator/exception adapter
+  hooks.
 - Added a realistic WebIDL corpus example and strict CI gates for Debug, ReleaseSafe, ReleaseFast and generated-code compilation.
 - Added architecture, coverage, conformance, performance, memory-safety, integration and remaining-work reports.
 
@@ -40,6 +47,7 @@ Verified locally with Zig 0.17.1 on Windows x86_64:
 - `zig fmt --check build.zig build.zig.zon src`
 - CLI check/parse/dump-ir/generate for calculator and web-platform examples
 - generated calculator and web-platform Zig source compile with `zig test`
+- composite sequence conversion regression and iterator-close contract tests
 
 Cross-platform CI and differential/conformance results must be reported from
 the GitHub run for the final commit; they are not fabricated here.
@@ -52,7 +60,7 @@ the GitHub run for the final commit; they are not fabricated here.
 | Lexer, parser and semantic slice | PARTIALLY_IMPLEMENTED |
 | IR and deterministic contract generator | PARTIALLY_VERIFIED |
 | Numeric/string conversion helpers | PARTIALLY_VERIFIED |
-| Runtime adapter | IMPLEMENTED_UNVERIFIED |
+| Runtime adapter and composite policies | PARTIALLY_VERIFIED |
 | Full WHATWG conformance | NOT_IMPLEMENTED |
 | koko-core/V8 integration | BLOCKED |
 

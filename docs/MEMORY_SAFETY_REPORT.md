@@ -5,7 +5,10 @@ parse units. Token scanning bounds-checks lookahead, rejects truncated comments
 and strings, and applies a 64 MiB CLI input limit. Parser definition count is
 bounded at 100,000.
 
-Unit tests exercise malformed input, duplicate symbols and numeric/string edge
-cases. Allocation-failure injection, fuzzing, deep-recursion limits, and full
-error-path leak testing remain outstanding. The report is therefore
-`PARTIALLY_IMPLEMENTED`, not a memory-safety certification.
+Unit tests exercise malformed input, duplicate symbols, multi-error recovery,
+numeric/string edge cases, iterator allocation and iterator-close contracts.
+Parser allocation-failure testing and deterministic malformed-input stress pass
+locally; coverage-guided fuzz is configured in Linux CI. Full engine-handle,
+detached-buffer, callback-lifetime and V8 teardown testing remain external
+integration gates. The report is therefore `PARTIALLY_VERIFIED`, not a
+memory-safety certification.

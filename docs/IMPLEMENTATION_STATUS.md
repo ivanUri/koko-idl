@@ -9,7 +9,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 ## Verification
 
 - Local verification uses Zig 0.17.1 on Windows x86_64; current CI is pinned to the same toolchain.
-- Debug, ReleaseSafe, ReleaseFast and ReleaseSmall unit tests pass locally; 31/31 direct tests pass and calculator/web-platform generated contracts compile locally.
+- Debug, ReleaseSafe, ReleaseFast and ReleaseSmall unit tests pass locally; 35/35 direct tests pass and calculator/web-platform generated contracts compile locally.
 - Strict formatting passes locally after the parser/AST expansion.
 - WebIDL2.js/WPT differential testing, fuzzing, and V8 execution are not yet claimed.
 
@@ -20,13 +20,13 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 | Build + CLI | VERIFIED | native build, tests, strict format and CLI smoke on Zig 0.17.1 |
 | Lexer | PARTIALLY_IMPLEMENTED | source-backed identifiers, comments, strings, numeric forms and punctuation; Unicode identifier grammar remains |
 | AST + parser | PARTIALLY_IMPLEMENTED | interfaces, mixins, partials, dictionaries, enums, typedefs, callbacks, namespaces, includes, generics, unions and member metadata |
-| Semantic analyzer | PARTIALLY_IMPLEMENTED | symbols, duplicate checks, references, inheritance cycles, generic arity and argument ordering; full distinguishability remains |
-| Canonical IR | PARTIALLY_VERIFIED | typed handles for interfaces, dictionaries, enums and composite types; deterministic JSON inspection and multi-file symbol IDs are implemented |
-| Zig contract generator | PARTIALLY_VERIFIED | deterministic declarations compile for calculator and web-platform corpus; runtime wrappers are not generated yet |
+| Semantic analyzer | PARTIALLY_IMPLEMENTED | symbols, partial groups, typedef/dictionary cycles, record keys, overload ambiguity, references, inheritance cycles, generic arity and argument ordering; full distinguishability remains |
+| Canonical IR | PARTIALLY_VERIFIED | complete parsed definition/member metadata, stable IDs and deterministic JSON inspection; type interning/resolution remains |
+| Zig contract generator | PARTIALLY_VERIFIED | deterministic declarations compile for calculator and web-platform corpus, including stable overload names; executable runtime wrappers are not generated yet |
 | Code generation CLI | VERIFIED | check/validate/parse/inspect/dump-ir/generate/version/help |
 | Numeric conversions | PARTIALLY_VERIFIED | modulo/clamp/enforce-range and restricted/unrestricted float tests; JS coercion is adapter-owned |
 | String conversions | PARTIALLY_VERIFIED | distinct DOMString/USVString/ByteString UTF-16 behavior; UTF-8 transcoding adapter is pending |
-| Runtime adapter | IMPLEMENTED_UNVERIFIED | engine-neutral contracts and mock inspection test; no V8 implementation |
+| Runtime adapter | PARTIALLY_VERIFIED | engine-neutral coercion/property/call/lifetime/iterator contracts and tests; no V8 implementation |
 | Diagnostics | PARTIALLY_VERIFIED | source-token locations, machine-readable JSON, and conservative top-level multi-error recovery; member-level recovery and source maps pending |
 | Multi-file compiler | PARTIALLY_VERIFIED | cross-file references and stable sorted symbol IDs; imports/dependency metadata pending |
 | WebIDL conformance | NOT_IMPLEMENTED | no pinned WebIDL2.js/WPT differential suite yet |
@@ -37,7 +37,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 
 - Parser still does not cover every current/legacy WebIDL production, including full extended-attribute grammar, special operation constraints, and all buffer/Promise rules. Enum members are restricted to string literals and supported generic containers enforce their required arity.
 - Lexer uses an ASCII fast path; Unicode identifier validation and full escape normalization are pending.
-- Semantic analysis is deterministic but does not yet implement the complete WebIDL distinguishability algorithm or multi-file symbol graph.
+- Semantic analysis is deterministic but does not yet implement the complete WebIDL distinguishability algorithm or multi-file dependency graph.
 - Codegen emits native contracts and opaque adapter handles for Promise/union/record values; it does not generate executable JavaScript/V8 wrappers.
 - Diagnostics expose stable codes, token locations, deterministic JSON, and
   conservative recovery across malformed top-level definitions. Nested/member
@@ -47,10 +47,9 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 
 ## Next acceptance gates
 
-1. Make strict formatting, native build, test and generated-code compilation CI green on the latest main HEAD.
-2. Extend typed IR and make codegen consume IR rather than AST directly.
-3. Add structured source diagnostics and an accurate grammar/conformance matrix.
-4. Compare accepted/rejected WebIDL syntax against pinned WebIDL2.js fixtures.
-5. Implement semantically correct runtime-independent conversions with explicit ownership and tests.
+1. Compare accepted/rejected WebIDL syntax against pinned WebIDL2.js fixtures.
+2. Complete semantic distinguishability, extended attributes and multi-file dependency metadata.
+3. Implement dictionary/union/overload policies against a deterministic reference adapter.
+4. Generate executable wrappers and test actual invocation, not only compilation.
 6. Introduce V8 integration only after ABI and lifetime contracts are well defined.
 7. Integrate koko-core incrementally with native and WPT regression tests.

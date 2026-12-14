@@ -23,10 +23,28 @@ jobs:
         run: zig build
       - name: Unit tests
         run: zig build test
+      - name: ReleaseSafe tests
+        run: zig build test -Doptimize=ReleaseSafe
+      - name: ReleaseFast tests
+        run: zig build test -Doptimize=ReleaseFast
+      - name: ReleaseSmall tests
+        run: zig build test -Doptimize=ReleaseSmall
+      - name: Cross-target compilation
+        run: |
+          zig build -Dtarget=x86_64-linux-gnu
+          zig build -Dtarget=aarch64-linux-gnu
+          zig build -Dtarget=x86_64-macos
       - name: CLI smoke
         run: zig build run -- check examples/calculator.idl
+      - name: Extended CLI smoke
+        run: |
+          zig build run -- check examples/web-platform.idl
+          zig build run -- dump-ir examples/web-platform.idl
       - name: Generated Zig contract smoke
         run: |
           zig build run -- generate examples/calculator.idl /tmp/koko-idl-generated.zig
           zig fmt --check /tmp/koko-idl-generated.zig
           zig test /tmp/koko-idl-generated.zig
+          zig build run -- generate examples/web-platform.idl /tmp/koko-idl-web-platform.zig
+          zig fmt --check /tmp/koko-idl-web-platform.zig
+          zig test /tmp/koko-idl-web-platform.zig

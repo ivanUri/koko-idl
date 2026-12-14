@@ -1,0 +1,53 @@
+# Final implementation report
+
+## Initial state
+
+The repository contained a small Zig 0.17.1 WebIDL subset: basic interfaces,
+primitive attributes/operations, duplicate checks, a primitive IR, declaration
+generation, numeric/UTF-16 helpers, and a two-command CLI. Strict formatting
+failed on the checked-out baseline. No native koko-core integration or
+conformance suite was present.
+
+## Implemented in this batch
+
+- Fixed parser scanner ownership so advancing tokens actually advances the stored scanner.
+- Expanded lexical handling for numeric forms, escaped strings, ellipsis and WebIDL punctuation.
+- Added source-span, extended-attribute, generic/union, optional/variadic/default metadata.
+- Added parsing for interfaces, inheritance, partials, mixins, dictionaries, enums, typedefs, callbacks, namespaces and includes.
+- Added deterministic semantic checks for references, duplicates, inheritance cycles, argument ordering, unions and generic arity.
+- Extended IR for named/composite types, dictionaries and enumerations.
+- Added deterministic generator output for enums, dictionaries, interfaces, constants, constructors and adapter-owned opaque composite values.
+- Added CLI commands: check, validate, parse, inspect, dump-ir, generate, version and help.
+- Added runtime-neutral adapter contracts and regression tests.
+- Added a realistic WebIDL corpus example and strict CI gates for Debug, ReleaseSafe, ReleaseFast and generated-code compilation.
+- Added architecture, coverage, conformance, performance, memory-safety, integration and remaining-work reports.
+
+## Verification
+
+Verified locally with Zig 0.17.1 on Windows x86_64:
+
+- `zig build`
+- `zig build test` — all tests pass
+- `zig build test -Doptimize=ReleaseSafe`
+- `zig build test -Doptimize=ReleaseFast`
+- `zig fmt --check build.zig build.zig.zon src`
+- CLI check/parse/dump-ir/generate for calculator and web-platform examples
+- generated calculator and web-platform Zig source compile with `zig test`
+
+Cross-platform CI and differential/conformance results must be reported from
+the GitHub run for the final commit; they are not fabricated here.
+
+## Classification
+
+| Component | Classification |
+| --- | --- |
+| Build, formatting and CLI | VERIFIED locally |
+| Lexer, parser and semantic slice | PARTIALLY_IMPLEMENTED |
+| IR and deterministic contract generator | PARTIALLY_VERIFIED |
+| Numeric/string conversion helpers | PARTIALLY_VERIFIED |
+| Runtime adapter | IMPLEMENTED_UNVERIFIED |
+| Full WHATWG conformance | NOT_IMPLEMENTED |
+| koko-core/V8 integration | BLOCKED |
+
+This report intentionally does not claim that the project is a complete browser
+binding generator. The remaining work is explicit in `REMAINING_WORK.md`.

@@ -1,0 +1,13 @@
+# Conformance report
+
+Status: `IMPLEMENTED_UNVERIFIED` for the declared native slice.
+
+The local corpus covers calculator declarations and a realistic sample with an
+extended attribute, enum, dictionary inheritance shape, sequence, constructor,
+named interface reference and Promise return. Parser/semantic tests exercise
+generic types, unions, callbacks, namespaces and includes.
+
+There is currently no pinned WebIDL2.js differential runner or WPT execution in
+this repository. Therefore syntax acceptance/rejection parity, complete
+overload distinguishability, exposure rules, and browser-observable conversion
+semantics remain unverified.

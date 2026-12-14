@@ -2,44 +2,42 @@
 
 ## Scope and interpretation
 
-This is an **early, deliberately limited WebIDL compiler**. Passing tests for this subset does not imply WHATWG Web IDL conformance or production readiness.
+This is a reusable, runtime-independent WebIDL compiler slice. Passing tests below does not imply complete WHATWG Web IDL conformance or production readiness for browser bindings.
 
 Source and AST identifiers are borrowed from the input text. AST and IR nodes are allocated from caller-supplied allocators; use an arena and preserve the source bytes until all references are discarded.
 
 ## Verification
 
-- GitHub Actions run [49281142322](https://github.com/ivanUri/koko-idl/actions/runs/49281142322) succeeded on pinned Zig 0.17.1: format normalization, native build, unit tests and initial CLI smoke.
-- That run used temporary format normalization before testing; strict formatting and generated-code compilation must be verified separately.
-- The newest changes may not be included in that run. Check CI for the current main branch head before claiming verification.
-- No WPT, differential validation, fuzzing, or benchmark measurements have been executed.
-- No V8 or koko-core runtime integration has been executed.
+- Local verification uses Zig 0.17.1 on Windows x86_64; current CI is pinned to the same toolchain.
+- Debug, ReleaseSafe and ReleaseFast unit tests pass locally; calculator and web-platform generated contracts compile locally.
+- Strict formatting passes locally after the parser/AST expansion.
+- WebIDL2.js/WPT differential testing, fuzzing, and V8 execution are not yet claimed.
 
 ## Feature matrix
 
 | Component | State | Evidence / limits |
 | --- | --- | --- |
-| Build + CLI | PARTIALLY_VERIFIED | native build and check smoke on Zig 0.17.1 |
-| Lexer | PARTIALLY_VERIFIED | basic scanner tests, no full WebIDL token grammar |
-| AST + parser | PARTIALLY_VERIFIED | interfaces, primitive attributes, operation signatures |
-| Semantic analyzer | PARTIALLY_VERIFIED | duplicate names, duplicate argument names, nullable undefined |
-| Typed Interface IR | IMPLEMENTED_UNVERIFIED | AST lowering for primitive types and basic interfaces |
-| Zig contract generator | PARTIALLY_VERIFIED | tests for signatures; not executable V8 bindings |
-| Code generation CLI | IMPLEMENTED_UNVERIFIED | generated-source compilation CI recently introduced |
-| WebIDL conversions | NOT_STARTED | separate from parsing and IR |
-| V8 adapter | NOT_STARTED | optional runtime backend |
-| WebIDL conformance | NOT_STARTED | upstream fixtures and WPT not run |
-| Differential / fuzz tests | NOT_STARTED | no reference-oracle corpus |
-| Benchmarking | NOT_STARTED | no performance claims |
-| Koko-core migration | NOT_STARTED | dependency direction unchanged |
+| Build + CLI | VERIFIED | native build, tests, strict format and CLI smoke on Zig 0.17.1 |
+| Lexer | PARTIALLY_IMPLEMENTED | source-backed identifiers, comments, strings, numeric forms and punctuation; Unicode identifier grammar remains |
+| AST + parser | PARTIALLY_IMPLEMENTED | interfaces, mixins, partials, dictionaries, enums, typedefs, callbacks, namespaces, includes, generics, unions and member metadata |
+| Semantic analyzer | PARTIALLY_IMPLEMENTED | symbols, duplicate checks, references, inheritance cycles, generic arity and argument ordering; full distinguishability remains |
+| Canonical IR | PARTIALLY_IMPLEMENTED | typed handles for interfaces, dictionaries, enums and composite types; stable numeric symbol IDs remain |
+| Zig contract generator | PARTIALLY_VERIFIED | deterministic declarations compile for calculator and web-platform corpus; runtime wrappers are not generated yet |
+| Code generation CLI | VERIFIED | check/validate/parse/inspect/dump-ir/generate/version/help |
+| Numeric conversions | PARTIALLY_VERIFIED | modulo/clamp/enforce-range and restricted/unrestricted float tests; JS coercion is adapter-owned |
+| String conversions | PARTIALLY_VERIFIED | distinct DOMString/USVString/ByteString UTF-16 behavior; UTF-8 transcoding adapter is pending |
+| Runtime adapter | IMPLEMENTED_UNVERIFIED | engine-neutral contracts and mock inspection test; no V8 implementation |
+| WebIDL conformance | NOT_IMPLEMENTED | no pinned WebIDL2.js/WPT differential suite yet |
+| Fuzzing / benchmarks | NOT_IMPLEMENTED | regression tests exist; reproducible compiler benchmark suite is pending |
+| koko-core migration | BLOCKED | requires native koko-core/V8 compatibility gates and an integration branch |
 
 ## Known limitations
 
-- Parser rejects extended attributes, inheritance, partial interfaces, mixins, dictionaries, callbacks, sequences, unions, optional/default/variadic arguments, typedefs, enums, namespace definitions, and other grammar.
-- Lexer intentionally does not yet support WebIDL string escaping, Unicode identifiers, exponent literals, or the complete token grammar.
-- Semantic analyzer is not a full symbol resolver, type checker, or overload validator.
-- Initial Zig codegen emits **declaration-only function pointer types**, not working JS bindings, V8 conversions, or implementations.
-- String types are rejected by the declaration backend until representation/ownership semantics can be defined safely.
-- Parser diagnostic errors are currently enum values without detailed source-region reporting.
+- Parser still does not cover every current/legacy WebIDL production, including full extended-attribute grammar, special operation constraints, and all buffer/Promise rules.
+- Lexer uses an ASCII fast path; Unicode identifier validation and full escape normalization are pending.
+- Semantic analysis is deterministic but does not yet implement the complete WebIDL distinguishability algorithm or multi-file symbol graph.
+- Codegen emits native contracts and opaque adapter handles for Promise/union/record values; it does not generate executable JavaScript/V8 wrappers.
+- Diagnostics currently expose stable error names and token locations internally, but a structured machine-readable diagnostic API is pending.
 - The new repository's license requires rights-holder selection; no source has been copied from AGPL-licensed koko-core.
 
 ## Next acceptance gates

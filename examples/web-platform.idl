@@ -1,0 +1,20 @@
+[Exposed=Window]
+enum ReadyState { "loading", "interactive", "complete" };
+
+dictionary RequestOptions {
+    DOMString method = "GET";
+    sequence<DOMString> headers;
+    boolean keepalive = false;
+};
+
+interface Request {
+    readonly attribute DOMString url;
+    readonly attribute ReadyState state;
+    constructor(RequestOptions options);
+    Promise<Response> send(optional DOMString body);
+};
+
+interface Response {
+    readonly attribute unsigned long status;
+    DOMString text();
+};

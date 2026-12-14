@@ -21,11 +21,20 @@ pub const Kind = enum {
     usv_string,
     byte_string,
     undefined,
+    sequence,
+    frozen_array,
+    observable_array,
+    promise,
+    record,
+    named,
+    union_type,
 };
 
 pub const Type = struct {
     kind: Kind,
     nullable: bool,
+    name: []const u8 = "",
+    arguments: []const Type = &.{},
 };
 
 pub const Parameter = struct {
@@ -45,9 +54,37 @@ pub const Operation = struct {
     parameters: []const Parameter,
 };
 
+pub const Constant = struct {
+    name: []const u8,
+    ty: Type,
+    value: []const u8,
+};
+
+pub const Constructor = struct {
+    parameters: []const Parameter,
+};
+
+pub const DictionaryMember = struct {
+    name: []const u8,
+    ty: Type,
+    required: bool,
+};
+
+pub const Dictionary = struct {
+    name: []const u8,
+    members: []const DictionaryMember,
+};
+
+pub const Enumeration = struct {
+    name: []const u8,
+    values: []const []const u8,
+};
+
 pub const Member = union(enum) {
     attribute: Attribute,
     operation: Operation,
+    constant: Constant,
+    constructor: Constructor,
 };
 
 pub const Interface = struct {
@@ -57,11 +94,13 @@ pub const Interface = struct {
 
 pub const Module = struct {
     interfaces: []const Interface,
+    dictionaries: []const Dictionary = &.{},
+    enumerations: []const Enumeration = &.{},
 };
 
 pub const Error = semantic.Error || error{ OutOfMemory, UnsupportedType };
 
-fn kindOf(name: []const u8) error{UnsupportedType}!Kind {
+fn kindOf(name: []const u8) Kind {
     const names = .{
         .{ "boolean", Kind.boolean },
         .{ "byte", Kind.byte },
@@ -78,15 +117,27 @@ fn kindOf(name: []const u8) error{UnsupportedType}!Kind {
         .{ "USVString", Kind.usv_string },
         .{ "ByteString", Kind.byte_string },
         .{ "undefined", Kind.undefined },
+        .{ "sequence", Kind.sequence },
+        .{ "FrozenArray", Kind.frozen_array },
+        .{ "ObservableArray", Kind.observable_array },
+        .{ "Promise", Kind.promise },
+        .{ "record", Kind.record },
     };
     inline for (names) |entry| {
         if (std.mem.eql(u8, name, entry[0])) return entry[1];
     }
-    return error.UnsupportedType;
+    return .named;
 }
 
-fn lowerType(ty: ast.Type) error{UnsupportedType}!Type {
-    return .{ .kind = try kindOf(ty.name), .nullable = ty.nullable };
+fn lowerType(allocator: std.mem.Allocator, ty: ast.Type) Error!Type {
+    if (ty.union_types.len != 0) {
+        const members = try allocator.alloc(Type, ty.union_types.len);
+        for (ty.union_types, 0..) |member, i| members[i] = try lowerType(allocator, member);
+        return .{ .kind = .union_type, .nullable = ty.nullable, .name = ty.name, .arguments = members };
+    }
+    const arguments = try allocator.alloc(Type, ty.generic_args.len);
+    for (ty.generic_args, 0..) |arg, i| arguments[i] = try lowerType(allocator, arg);
+    return .{ .kind = kindOf(ty.name), .nullable = ty.nullable, .name = ty.name, .arguments = arguments };
 }
 
 /// Use an arena allocator and retain source bytes while this IR is live.
@@ -100,25 +151,40 @@ pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
             members[j] = switch (member) {
                 .attribute => |attr| .{ .attribute = .{
                     .name = attr.name,
-                    .ty = try lowerType(attr.ty),
+                    .ty = try lowerType(allocator, attr.ty),
                     .readonly = attr.readonly,
                 } },
                 .operation => |op| blk: {
                     const params = try allocator.alloc(Parameter, op.arguments.len);
                     for (op.arguments, 0..) |arg, k| {
-                        params[k] = .{ .name = arg.name, .ty = try lowerType(arg.ty) };
+                        params[k] = .{ .name = arg.name, .ty = try lowerType(allocator, arg.ty) };
                     }
                     break :blk .{ .operation = .{
                         .name = op.name,
-                        .result = try lowerType(op.result),
+                        .result = try lowerType(allocator, op.result),
                         .parameters = params,
                     } };
                 },
+                .constant => |constant| .{ .constant = .{ .name = constant.name, .ty = try lowerType(allocator, constant.ty), .value = constant.value } },
+                .constructor => |constructor| blk: {
+                    const params = try allocator.alloc(Parameter, constructor.arguments.len);
+                    for (constructor.arguments, 0..) |arg, k| params[k] = .{ .name = arg.name, .ty = try lowerType(allocator, arg.ty) };
+                    break :blk .{ .constructor = .{ .parameters = params } };
+                },
+                .iterable, .maplike, .setlike => return error.UnsupportedType,
             };
         }
         interfaces[i] = .{ .name = iface.name, .members = members };
     }
-    return .{ .interfaces = interfaces };
+    const dictionaries = try allocator.alloc(Dictionary, doc.dictionaries.len);
+    for (doc.dictionaries, 0..) |dictionary, i| {
+        const members = try allocator.alloc(DictionaryMember, dictionary.members.len);
+        for (dictionary.members, 0..) |member, j| members[j] = .{ .name = member.name, .ty = try lowerType(allocator, member.ty), .required = member.required };
+        dictionaries[i] = .{ .name = dictionary.name, .members = members };
+    }
+    const enumerations = try allocator.alloc(Enumeration, doc.enumerations.len);
+    for (doc.enumerations, 0..) |enumeration, i| enumerations[i] = .{ .name = enumeration.name, .values = enumeration.values };
+    return .{ .interfaces = interfaces, .dictionaries = dictionaries, .enumerations = enumerations };
 }
 
 test "lower primitive signatures into typed IR" {

@@ -10,6 +10,7 @@ pub const codegen = @import("codegen.zig");
 pub const conversion = @import("conversion.zig");
 
 pub const strings = @import("strings.zig");
+pub const runtime = @import("runtime.zig");
 
 test {
     _ = lexer;
@@ -20,4 +21,5 @@ test {
     _ = codegen;
     _ = conversion;
     _ = strings;
+    _ = runtime;
 }

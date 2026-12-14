@@ -2,7 +2,7 @@
 
 Native-first Interface Definition Language compiler infrastructure, implemented in Zig.
 
-**Status:** early development; not production ready. Initial milestone: independent WebIDL lexer, parser, semantic analysis and Zig binding generation. No V8 or browser-engine dependency in the compiler core.
+**Status:** early development; not production ready. Initial milestone: independent WebIDL lexer, parser, semantic analysis and Zig declaration generation. No V8 or browser-engine dependency in the compiler core.
 
 ## Goals
 
@@ -23,13 +23,14 @@ Target Zig version: **0.17.1**, matching koko-core. The compiler does not requir
 zig build
 zig build test
 zig build run -- check examples/calculator.idl
+zig build run -- generate examples/calculator.idl calculator.generated.zig
 ```
 
 These are intended commands; build and test success must be independently verified. See [implementation status](docs/IMPLEMENTATION_STATUS.md).
 
 ## Roadmap
 
-1. Minimal scanner, parser and executable CLI, with deterministic tests.
+1. Minimal scanner, AST, semantic checks, typed IR, Zig declaration output and executable CLI, with deterministic tests.
 2. Standards-based WebIDL grammar, AST, diagnostics and semantic analysis.
 3. Canonical Interface IR and Zig code generation.
 4. WebIDL conversions and isolated runtime adapter contracts.

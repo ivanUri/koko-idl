@@ -21,10 +21,10 @@ zig build test -Doptimize=ReleaseSmall        PASS
 zig build test -Dllvm=true --fuzz=10K         NOT RUN locally (LLVM fuzzing is CI-only)
 ```
 
-The previously recorded GitHub Actions fuzz job completed successfully in run
-`49346077415` for an earlier commit. A new post-push run is required before
-this batch can be used as CI evidence; this local report does not turn the
-older run into evidence for the new commit.
+The GitHub Actions fuzz job for commit `9fb7ccc47deaf2c7bade22c960f39adcd92a060b`
+completed successfully in run `49356402858` (workflow run 44). The Linux
+coverage-guided parser smoke is evidence that the configured fuzz job ran; it
+is not a coverage percentage or proof of complete grammar coverage.
 
 ## Current limits
 

@@ -62,8 +62,9 @@ Verified locally with Zig 0.17.1 on Windows x86_64:
   status of executable V8 bindings, WPT/differential conformance or
   koko-core integration.
 
-Cross-platform CI and differential/conformance results must be reported from
-the GitHub run for the final commit; they are not fabricated here.
+GitHub Actions run `49356402858` (workflow run 44) passed on Linux and Windows,
+including the configured parser fuzz smoke. Differential/conformance results
+remain unverified because WebIDL2.js/WPT runtime suites have not run.
 
 ## Classification
 

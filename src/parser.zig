@@ -381,6 +381,67 @@ const Parser = struct {
             .definitions = try definitions.toOwnedSlice(self.allocator),
         };
     }
+
+    fn isDefinitionStart(self: *const Parser) bool {
+        for ([_][]const u8{ "interface", "dictionary", "enum", "typedef", "callback", "namespace", "partial", "[" }) |keyword| {
+            if (self.matches(keyword)) return true;
+        }
+        return false;
+    }
+
+    /// Recover only at a recognizable top-level definition boundary. This is
+    /// deliberately conservative: it never invents AST nodes from malformed
+    /// input, and the caller still receives an error after all diagnostics are
+    /// collected. A caller using an arena can discard the partial allocations.
+    fn synchronizeDefinition(self: *Parser) Error!void {
+        while (self.current.kind != .eof) {
+            if (self.isDefinitionStart()) return;
+            try self.take();
+        }
+    }
+
+    fn documentWithDiagnostics(self: *Parser, report: *diagnostic.Report, path: ?[]const u8) Error!ast.Document {
+        var definitions: std.ArrayList(ast.Definition) = .empty;
+        var interfaces: std.ArrayList(ast.Interface) = .empty;
+        var dictionaries: std.ArrayList(ast.Dictionary) = .empty;
+        var enumerations: std.ArrayList(ast.Enum) = .empty;
+        var typedefs: std.ArrayList(ast.Typedef) = .empty;
+        var callbacks: std.ArrayList(ast.Callback) = .empty;
+        var namespaces: std.ArrayList(ast.Namespace) = .empty;
+        var includes: std.ArrayList(ast.Include) = .empty;
+        var first_error: ?Error = null;
+        while (self.current.kind != .eof) {
+            if (definitions.items.len >= 100000) return error.TooManyDefinitions;
+            const definition = self.parseDefinition() catch |err| {
+                if (err == error.OutOfMemory) return err;
+                if (first_error == null) first_error = err;
+                try report.addError(path, self.current, diagnostic.codeFor(err), @errorName(err));
+                try self.synchronizeDefinition();
+                continue;
+            };
+            try definitions.append(self.allocator, definition);
+            switch (definition) {
+                .interface => |item| try interfaces.append(self.allocator, item),
+                .dictionary => |item| try dictionaries.append(self.allocator, item),
+                .enumeration => |item| try enumerations.append(self.allocator, item),
+                .typedef => |item| try typedefs.append(self.allocator, item),
+                .callback => |item| try callbacks.append(self.allocator, item),
+                .namespace => |item| try namespaces.append(self.allocator, item),
+                .include => |item| try includes.append(self.allocator, item),
+            }
+        }
+        if (first_error) |err| return err;
+        return .{
+            .interfaces = try interfaces.toOwnedSlice(self.allocator),
+            .dictionaries = try dictionaries.toOwnedSlice(self.allocator),
+            .enumerations = try enumerations.toOwnedSlice(self.allocator),
+            .typedefs = try typedefs.toOwnedSlice(self.allocator),
+            .callbacks = try callbacks.toOwnedSlice(self.allocator),
+            .namespaces = try namespaces.toOwnedSlice(self.allocator),
+            .includes = try includes.toOwnedSlice(self.allocator),
+            .definitions = try definitions.toOwnedSlice(self.allocator),
+        };
+    }
 };
 
 /// Caller must retain source bytes for the lifetime of the AST and release
@@ -390,19 +451,15 @@ pub fn parseDocument(allocator: std.mem.Allocator, source: []const u8) Error!ast
     return p.document();
 }
 
-/// Parse one document and retain the exact token location for a failure.
-/// Recovery is intentionally conservative for now: a malformed document does
-/// not produce a partial AST, but embedding callers receive machine-readable
-/// diagnostics instead of only an error name.
+/// Parse one document and retain exact token locations for failures. Recovery
+/// resumes at recognizable definition starts and returns the first parse error
+/// after reporting every recoverable error found in the source.
 pub fn parseDocumentWithDiagnostics(allocator: std.mem.Allocator, source: []const u8, report: *diagnostic.Report, path: ?[]const u8) Error!ast.Document {
     var p = Parser.init(allocator, source) catch |err| {
         try report.add(.{ .code = diagnostic.codeFor(err), .message = @errorName(err), .path = path });
         return err;
     };
-    return p.document() catch |err| {
-        try report.addError(path, p.current, diagnostic.codeFor(err), @errorName(err));
-        return err;
-    };
+    return p.documentWithDiagnostics(report, path);
 }
 
 pub fn parse(source: []const u8) Error!Summary {
@@ -451,6 +508,17 @@ test "enum values must be string literals" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     try std.testing.expectError(error.UnexpectedToken, parseDocument(arena.allocator(), "enum Color { red };"));
+}
+
+test "diagnostics recover across multiple malformed definitions" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    var report = diagnostic.Report.init(arena.allocator());
+    const source = "implements A B; interface Good {}; enum Bad { red }; interface GoodAgain {};";
+    try std.testing.expectError(error.UnsupportedSyntax, parseDocumentWithDiagnostics(arena.allocator(), source, &report, "broken.idl"));
+    try std.testing.expectEqual(@as(usize, 2), report.items.items.len);
+    try std.testing.expectEqualStrings("broken.idl", report.items.items[0].path.?);
+    try std.testing.expect(report.items.items[1].offset > report.items.items[0].offset);
 }
 
 fn allocationFailureParse(allocator: std.mem.Allocator) !void {

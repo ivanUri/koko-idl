@@ -113,8 +113,7 @@ test "generate native callable declarations for calculator" {
     const parser = @import("parser.zig");
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
-    const doc = try parser.parseDocument(arena.allocator(),
-        "interface Calculator { readonly attribute long count; long add(long a, long b); };");
+    const doc = try parser.parseDocument(arena.allocator(), "interface Calculator { readonly attribute long count; long add(long a, long b); };");
     const generated = try generate(std.testing.allocator, doc);
     defer std.testing.allocator.free(generated);
     try std.testing.expect(std.mem.indexOf(u8, generated, "pub const @\"Calculator\" = struct") != null);

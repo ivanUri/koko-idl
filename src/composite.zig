@@ -49,7 +49,15 @@ fn dictionaryFieldLess(_: void, left: DictionaryField, right: DictionaryField) b
 
 fn dictionaryFieldsOrdered(fields: []const DictionaryField) bool {
     if (fields.len < 2) return true;
-    for (fields[1..], 1..) |field, i| if (dictionaryFieldLess({}, field, fields[i - 1])) return false;
+    for (fields[1..], 1..) |field, i| {
+        if (!dictionaryFieldLess({}, fields[i - 1], field)) return false;
+    }
+    // Inherited members must not shadow a base dictionary member.
+    for (fields, 0..) |field, i| {
+        for (fields[0..i]) |previous| {
+            if (std.mem.eql(u8, previous.name, field.name)) return false;
+        }
+    }
     return true;
 }
 
@@ -91,6 +99,7 @@ pub fn dictionaryWithTransaction(
     transaction: *DictionaryTransaction,
 ) Error!void {
     if (!dictionaryFieldsOrdered(fields)) return error.InvalidDictionaryOrder;
+    if (transaction.current_field != null) return error.InvalidDictionaryCleanup;
     if (transaction.initialized.len < fields.len) return error.ResourceLimit;
     @memset(transaction.initialized[0..fields.len], false);
     return dictionaryImpl(adapter, input, context, fields, transaction);
@@ -107,8 +116,13 @@ fn dictionaryImpl(
     const empty = input_kind == .undefined or input_kind == .null;
     if (!empty and input_kind != .object and input_kind != .function) return error.TypeError;
 
-    var completed = false;
-    errdefer if (!completed) if (transaction) |ledger| cleanupDictionary(fields, context, ledger);
+    defer if (transaction) |ledger| {
+        ledger.current_field = null;
+    };
+    errdefer if (transaction) |ledger| {
+        cleanupDictionary(fields, context, ledger);
+        @memset(ledger.initialized[0..fields.len], false);
+    };
     for (fields, 0..) |field, index| {
         if (transaction) |ledger| ledger.current_field = index;
         // Null and undefined are converted to an empty dictionary. They do
@@ -143,8 +157,7 @@ fn dictionaryImpl(
         try field.assign(context, raw);
         if (transaction) |ledger| ledger.initialized[index] = true;
     }
-    completed = true;
-    if (transaction) |ledger| ledger.current_field = null;
+
 }
 
 /// Sort a generated or dynamically assembled dictionary plan into the
@@ -785,4 +798,16 @@ test "dictionary transaction cleans only state acquired by this conversion" {
     try std.testing.expectEqual(@as(usize, 1), state.destroyed);
     try std.testing.expect(!initialized[0]);
     try std.testing.expect(initialized[1]);
+}
+
+test "dictionary plan rejects duplicate inherited members" {
+    const Mock = struct {
+        fn assign(_: *anyopaque, _: runtime.Value) Error!void {}
+    };
+    const fields = [_]DictionaryField{
+        .{ .name = "x", .assign = Mock.assign },
+        .{ .name = "x", .order_group = 1, .assign = Mock.assign },
+    };
+    try std.testing.expect(!dictionaryFieldsOrdered(&fields));
+    try std.testing.expect(dictionaryFieldsOrdered(fields[0..1]));
 }

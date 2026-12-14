@@ -11,8 +11,9 @@ The public package is exported from `src/root.zig`:
 - `strings`: DOMString, USVString and ByteString UTF-16 helpers;
 - `runtime`: engine-neutral adapter, value/lifetime and iterator contracts;
 - `composite`: iterator-backed sequence conversion, optional element
-  destruction, dictionary order/default/required conversion and single-branch
-  union conversion with explicit resource limits;
+  destruction, dictionary order/default/required conversion, explicit
+  conversion-local dictionary transactions and single-branch union conversion
+  with explicit resource limits;
 - `diagnostic`: stable codes, source locations and JSON reports.
 
 AST and IR names borrow source storage. Callers should use an arena for one

@@ -8,6 +8,6 @@
 - Generate executable wrapper bodies, not only runtime-neutral contracts.
 - Add complete UTF-8/WTF-8 string boundaries, record/buffer/promise conversion and callback lifetime contracts; dictionary order/default/required semantics and sequence IteratorClose/element-destruction contracts now exist in the engine-neutral layer.
 - Pin WebIDL2.js/WebRef fixtures and run differential and WPT conformance suites.
-- Add parser/semantic/codegen/composite fuzz targets and expand allocation-failure tests to all conversion paths.
+- Add parser/semantic/codegen/composite fuzz targets and expand allocation-failure tests to all conversion paths; iterator and dictionary ownership failure paths now have focused coverage.
 - Expand compiler benchmarks with peak memory/allocation counts and variability reporting.
 - Integrate one koko-core interface on a dedicated branch after V8 and licensing gates pass.

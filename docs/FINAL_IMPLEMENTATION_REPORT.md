@@ -33,6 +33,15 @@ The audited baseline was commit `c2efff6`; the feature code commit is
 - Added engine-neutral iterator-backed sequence conversion, union branch
   selection, explicit lifetime metadata and optional iterator/exception adapter
   hooks.
+- Hardened sequence failure handling so a completed iterator is never closed
+  again if final slice ownership transfer fails; close failures preserve the
+  original conversion error.
+- Added conversion-local dictionary ownership transactions so cleanup cannot
+  destroy pre-existing caller state; partial assignments can explicitly mark
+  ownership before returning an error.
+- Changed the ReleaseFast benchmark to report a seven-sample median and ran a
+  controlled ten-run comparison against the previous implementation; no
+  material regression was observed.
 - Added a realistic WebIDL corpus example and strict CI gates for Debug, ReleaseSafe, ReleaseFast and generated-code compilation.
 - Added architecture, coverage, conformance, performance, memory-safety, integration and remaining-work reports.
 
@@ -47,7 +56,8 @@ Verified locally with Zig 0.17.1 on Windows x86_64:
 - `zig fmt --check build.zig build.zig.zon src`
 - CLI check/parse/dump-ir/generate for calculator and web-platform examples
 - generated calculator and web-platform Zig source compile with `zig test`
-- composite sequence conversion regression and iterator-close contract tests
+- composite sequence/dictionary conversion regression and iterator-close
+  contract tests; direct suite is now 47/47
 
 ## Current completion batch (2026-12-15)
 
@@ -58,7 +68,7 @@ Verified locally with Zig 0.17.1 on Windows x86_64:
   allocation-failure paths, with an allocation-failure regression test.
 - Added parsing and IR retention for empty `[]`/`{}` defaults and semantic
   rejection of required dictionary defaults and invalid enum defaults.
-- Direct source test count is now 44/44. This does not change the blocked
+- Direct source test count is now 47/47. This does not change the blocked
   status of executable V8 bindings, WPT/differential conformance or
   koko-core integration.
 

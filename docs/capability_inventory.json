@@ -4,11 +4,11 @@
   "repository": "ivanUri/koko-idl",
   "commit": "9fb7ccc47deaf2c7bade22c960f39adcd92a060b",
   "capabilities": [
-    {"id":"parser.webidl","status":"partial","evidence":"src/parser.zig; 44-test suite; scalar and empty aggregate defaults","blocker":"complete current WebIDL grammar and differential oracle"},
+    {"id":"parser.webidl","status":"partial","evidence":"src/parser.zig; 47-test suite; scalar and empty aggregate defaults","blocker":"complete current WebIDL grammar and differential oracle"},
     {"id":"semantic.validation","status":"partial","evidence":"src/semantic.zig","blocker":"complete overload/union distinguishability and exposure rules"},
     {"id":"canonical.ir","status":"partial","evidence":"src/ir.zig; deterministic JSON","blocker":"complete type interning/resolution and dependency metadata"},
     {"id":"conversion.integer-string","status":"partial","evidence":"src/conversion.zig; src/strings.zig","blocker":"adapter-backed UTF-8/WTF-8 and full oracle vectors"},
-    {"id":"conversion.sequence-dictionary","status":"partial","evidence":"src/composite.zig; one-Get/order/default/required/close/destructor tests","blocker":"records, buffers, promises, callbacks and engine exceptions"},
+    {"id":"conversion.sequence-dictionary","status":"partial","evidence":"src/composite.zig; one-Get/order/default/required/transaction/close/destructor tests","blocker":"records, buffers, promises, callbacks and engine exceptions"},
     {"id":"codegen.contracts","status":"partial","evidence":"src/codegen.zig; calculator/web-platform compile smoke","blocker":"executable wrapper bodies and registration"},
     {"id":"v8.integration","status":"blocked","evidence":"docs/V8_ADAPTER.md","blocker":"koko-v8/koko-core integration branch and native run"},
     {"id":"differential.wpt","status":"blocked","evidence":"docs/research/REFERENCE_IMPLEMENTATIONS.md","blocker":"pinned runner and runtime artifacts"},

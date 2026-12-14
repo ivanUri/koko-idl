@@ -9,7 +9,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 ## Verification
 
 - Local verification uses Zig 0.17.1 on Windows x86_64; current CI is pinned to the same toolchain.
-- Debug, ReleaseSafe, ReleaseFast and ReleaseSmall unit tests pass locally; 44/44 direct tests pass and calculator/web-platform generated contracts compile locally.
+- Debug, ReleaseSafe, ReleaseFast and ReleaseSmall unit tests pass locally; 47/47 direct tests pass and calculator/web-platform generated contracts compile locally.
 - Strict formatting passes locally after the parser/AST expansion.
 - WebIDL2.js/WPT differential testing and V8 execution are not yet claimed;
   the pinned Linux parser fuzz smoke passed in GitHub Actions run 44.
@@ -31,7 +31,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 | Diagnostics | PARTIALLY_VERIFIED | source-token locations, machine-readable JSON, and conservative top-level multi-error recovery; member-level recovery and source maps pending |
 | Multi-file compiler | PARTIALLY_VERIFIED | cross-file references and stable sorted symbol IDs; imports/dependency metadata pending |
 | WebIDL conformance | NOT_IMPLEMENTED | no pinned WebIDL2.js/WPT differential suite yet |
-| Fuzzing / benchmarks | PARTIALLY_VERIFIED | parser fuzz target and deterministic malformed-input stress exist; Linux LLVM fuzz CI and ReleaseFast benchmark are configured |
+| Fuzzing / benchmarks | PARTIALLY_VERIFIED | parser fuzz target and deterministic malformed-input stress exist; Linux LLVM fuzz CI and a seven-sample median ReleaseFast benchmark are configured |
 | koko-core migration | BLOCKED | requires native koko-core/V8 compatibility gates and an integration branch |
 
 ## Known limitations
@@ -40,6 +40,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - Lexer uses an ASCII fast path; Unicode identifier validation and full escape normalization are pending.
 - Semantic analysis is deterministic but does not yet implement the complete WebIDL distinguishability algorithm or multi-file dependency graph.
 - Codegen emits native contracts and opaque adapter handles for Promise/union/record values; it does not generate executable JavaScript/V8 wrappers.
+- Dictionary cleanup uses an explicit conversion-local transaction ledger; callers with owned fields must provide transaction scratch and mark a field when partial assignment acquires ownership.
 - Diagnostics expose stable codes, token locations, deterministic JSON, and
   conservative recovery across malformed top-level definitions. Nested/member
   recovery and source-map-aware multi-file output remain pending.

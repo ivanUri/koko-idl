@@ -10,11 +10,48 @@ fn emit(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: []const u8
     try out.appendSlice(allocator, value);
 }
 
+fn isIdentifierSyntax(name: []const u8) bool {
+    if (name.len == 0 or !(std.ascii.isAlphabetic(name[0]) or name[0] == '_')) return false;
+    for (name[1..]) |ch| {
+        if (!std.ascii.isAlphanumeric(ch) and ch != '_') return false;
+    }
+    return true;
+}
+
+fn isZigKeyword(name: []const u8) bool {
+    const keywords = .{
+        "addrspace", "align", "allowzero", "and", "anyframe", "anytype", "asm",
+        "async", "await", "break", "callconv", "catch", "comptime", "const",
+        "continue", "defer", "else", "enum", "errdefer", "error", "export",
+        "extern", "fn", "for", "if", "inline", "linksection", "noalias",
+        "noinline", "nosuspend", "opaque", "or", "orelse", "packed", "pub",
+        "resume", "return", "struct", "suspend", "switch", "test",
+        "threadlocal", "try", "union", "unreachable", "usingnamespace",
+        "var", "volatile", "while",
+    };
+    inline for (keywords) |keyword| {
+        if (std.mem.eql(u8, name, keyword)) return true;
+    }
+    return false;
+}
+
 fn emitIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: []const u8) error{OutOfMemory}!void {
-    // WebIDL identifiers are source-scanned; they cannot contain quote characters.
-    try emit(out, allocator, "@\"");
-    try emit(out, allocator, value);
-    try emit(out, allocator, "\"");
+    if (isIdentifierSyntax(value) and !isZigKeyword(value)) {
+        try emit(out, allocator, value);
+    } else {
+        // Names are scanner-validated and cannot contain quote characters.
+        try emit(out, allocator, "@\"");
+        try emit(out, allocator, value);
+        try emit(out, allocator, "\"");
+    }
+}
+
+fn emitAttributeIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator, prefix: []const u8, name: []const u8) error{OutOfMemory}!void {
+    const quoted = !isIdentifierSyntax(name);
+    if (quoted) try emit(out, allocator, "@\"");
+    try emit(out, allocator, prefix);
+    try emit(out, allocator, name);
+    if (quoted) try emit(out, allocator, "\"");
 }
 
 fn emitType(out: *std.ArrayList(u8), allocator: std.mem.Allocator, ty: ast.Type) Error!void {
@@ -74,15 +111,15 @@ pub fn generate(allocator: std.mem.Allocator, doc: ast.Document) Error![]u8 {
         for (iface.members) |member| {
             switch (member) {
                 .attribute => |attr| {
-                    try emit(&out, allocator, "    pub const @\"get_");
-                    try emit(&out, allocator, attr.name);
-                    try emit(&out, allocator, "\" = *const fn () ");
+                    try emit(&out, allocator, "    pub const ");
+                    try emitAttributeIdentifier(&out, allocator, "get_", attr.name);
+                    try emit(&out, allocator, " = *const fn () ");
                     try emitType(&out, allocator, attr.ty);
                     try emit(&out, allocator, ";\n");
                     if (!attr.readonly) {
-                        try emit(&out, allocator, "    pub const @\"set_");
-                        try emit(&out, allocator, attr.name);
-                        try emit(&out, allocator, "\" = *const fn (value: ");
+                        try emit(&out, allocator, "    pub const ");
+                        try emitAttributeIdentifier(&out, allocator, "set_", attr.name);
+                        try emit(&out, allocator, " = *const fn (value: ");
                         try emitType(&out, allocator, attr.ty);
                         try emit(&out, allocator, ") void;\n");
                     }
@@ -116,8 +153,8 @@ test "generate native callable declarations for calculator" {
     const doc = try parser.parseDocument(arena.allocator(), "interface Calculator { readonly attribute long count; long add(long a, long b); };");
     const generated = try generate(std.testing.allocator, doc);
     defer std.testing.allocator.free(generated);
-    try std.testing.expect(std.mem.indexOf(u8, generated, "pub const @\"Calculator\" = struct") != null);
-    try std.testing.expect(std.mem.indexOf(u8, generated, "pub const @\"add\" = *const fn (@\"a\": i32, @\"b\": i32) i32;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "pub const Calculator = struct") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "pub const add = *const fn (a: i32, b: i32) i32;") != null);
 }
 
 test "refuse unsafe string representations" {

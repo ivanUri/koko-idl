@@ -13,7 +13,7 @@ injection covers the parser arena path through
 Verified on the Windows x86_64 checkout with Zig 0.17.1:
 
 ```text
-zig test src/root.zig                         PASS (47/47)
+zig test src/root.zig                         PASS (48/48)
 zig build test -Doptimize=Debug               PASS
 zig build test -Doptimize=ReleaseSafe         PASS
 zig build test -Doptimize=ReleaseFast         PASS

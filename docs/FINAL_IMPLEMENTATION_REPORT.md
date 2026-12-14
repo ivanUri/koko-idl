@@ -57,7 +57,7 @@ Verified locally with Zig 0.17.1 on Windows x86_64:
 - CLI check/parse/dump-ir/generate for calculator and web-platform examples
 - generated calculator and web-platform Zig source compile with `zig test`
 - composite sequence/dictionary conversion regression and iterator-close
-  contract tests; direct suite is now 47/47
+  contract tests; direct suite is now 48/48
 
 ## Current completion batch (2026-12-15)
 
@@ -68,7 +68,7 @@ Verified locally with Zig 0.17.1 on Windows x86_64:
   allocation-failure paths, with an allocation-failure regression test.
 - Added parsing and IR retention for empty `[]`/`{}` defaults and semantic
   rejection of required dictionary defaults and invalid enum defaults.
-- Direct source test count is now 47/47. This does not change the blocked
+- Direct source test count is now 48/48. This does not change the blocked
   status of executable V8 bindings, WPT/differential conformance or
   koko-core integration.
 

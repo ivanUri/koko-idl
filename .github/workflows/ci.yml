@@ -18,12 +18,15 @@ jobs:
       - name: Toolchain
         run: zig version
       - name: Format
-        run: |
-          zig fmt build.zig build.zig.zon src
-          git diff -- src
+        run: zig fmt --check build.zig build.zig.zon src
       - name: Compile
         run: zig build
       - name: Unit tests
         run: zig build test
       - name: CLI smoke
         run: zig build run -- check examples/calculator.idl
+      - name: Generated Zig contract smoke
+        run: |
+          zig build run -- generate examples/calculator.idl /tmp/koko-idl-generated.zig
+          zig fmt --check /tmp/koko-idl-generated.zig
+          zig test /tmp/koko-idl-generated.zig

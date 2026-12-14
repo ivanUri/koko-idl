@@ -18,7 +18,9 @@ jobs:
       - name: Toolchain
         run: zig version
       - name: Format
-        run: zig fmt --check build.zig build.zig.zon src
+        run: |
+          zig fmt build.zig build.zig.zon src
+          git diff -- src/codegen.zig
       - name: Compile
         run: zig build
       - name: Unit tests

@@ -1,0 +1,4 @@
+interface Calculator {
+  readonly attribute long count;
+  long add(long a, long b);
+};

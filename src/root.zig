@@ -7,6 +7,8 @@ pub const semantic = @import("semantic.zig");
 pub const ir = @import("ir.zig");
 pub const codegen = @import("codegen.zig");
 
+pub const conversion = @import("conversion.zig");
+
 test {
     _ = lexer;
     _ = ast;
@@ -14,4 +16,5 @@ test {
     _ = semantic;
     _ = ir;
     _ = codegen;
+    _ = conversion;
 }

@@ -53,6 +53,23 @@ const Parser = struct {
         return result;
     }
 
+    fn defaultValue(self: *Parser) Error![]const u8 {
+        // DefaultValue also admits the two empty aggregate literals. They are
+        // represented by stable literals because they have no source payload
+        // to retain; all other values continue to borrow the input source.
+        if (self.matches("[")) {
+            try self.take();
+            try self.expect("]");
+            return "[]";
+        }
+        if (self.matches("{")) {
+            try self.take();
+            try self.expect("}");
+            return "{}";
+        }
+        return self.value();
+    }
+
     fn parseExtendedAttributes(self: *Parser) Error![]const ast.ExtendedAttribute {
         if (!self.matches("[")) return &.{};
         var result: std.ArrayList(ast.ExtendedAttribute) = .empty;
@@ -155,7 +172,7 @@ const Parser = struct {
             var arg = ast.Argument{ .name = name, .ty = ty, .optional = optional, .variadic = variadic };
             if (self.matches("=")) {
                 try self.take();
-                arg.default_value = try self.value();
+                arg.default_value = try self.defaultValue();
             }
             try args.append(self.allocator, arg);
             if (!self.matches(",")) break;
@@ -278,7 +295,7 @@ const Parser = struct {
             var default_value: ?[]const u8 = null;
             if (self.matches("=")) {
                 try self.take();
-                default_value = try self.value();
+                default_value = try self.defaultValue();
             }
             try self.expect(";");
             try members.append(self.allocator, .{ .name = member_name, .ty = ty, .required = required, .default_value = default_value });
@@ -500,6 +517,16 @@ test "parse dictionaries enums typedef callbacks namespaces and includes" {
     try std.testing.expectEqual(@as(usize, 1), doc.dictionaries.len);
     try std.testing.expectEqual(@as(usize, 2), doc.namespaces.len);
     try std.testing.expectEqual(@as(usize, 1), doc.includes.len);
+}
+
+test "parse empty aggregate defaults" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const doc = try parseDocument(arena.allocator(), "dictionary Options { sequence<long> values = []; object config = {}; }; interface X { undefined f(optional sequence<long> values = [], optional object config = {}); }; ");
+    try std.testing.expectEqualStrings("[]", doc.dictionaries[0].members[0].default_value.?);
+    try std.testing.expectEqualStrings("{}", doc.dictionaries[0].members[1].default_value.?);
+    try std.testing.expectEqualStrings("[]", doc.interfaces[0].members[0].operation.arguments[0].default_value.?);
+    try std.testing.expectEqualStrings("{}", doc.interfaces[0].members[0].operation.arguments[1].default_value.?);
 }
 
 test "reject incomplete definitions" {

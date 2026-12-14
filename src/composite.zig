@@ -6,35 +6,89 @@
 const std = @import("std");
 const runtime = @import("runtime.zig");
 
-pub const Error = runtime.Error || error{ ResourceLimit, NoUnionBranch };
+pub const Error = runtime.Error || error{ ResourceLimit, NoUnionBranch, InvalidDictionaryOrder, InvalidDictionaryCleanup };
+
+pub const DefaultValueFactory = *const fn (*const runtime.Adapter, *anyopaque) Error!runtime.Value;
+pub const DictionaryDestructor = *const fn (*anyopaque) void;
+pub const DictionaryInitialized = *const fn (*anyopaque) bool;
 
 pub const DictionaryField = struct {
     name: runtime.PropertyKey,
+    /// Zero is the base dictionary. Larger values are derived dictionaries;
+    /// fields within one group are ordered lexicographically by name.
+    order_group: usize = 0,
     required: bool = false,
     default_value: ?runtime.Value = null,
+    default_factory: ?DefaultValueFactory = null,
     assign: *const fn (context: *anyopaque, value: runtime.Value) Error!void,
+    /// A field with owned state should provide both callbacks. The initialized
+    /// predicate prevents cleanup of optional members that were not present.
+    is_initialized: ?DictionaryInitialized = null,
+    destroy: ?DictionaryDestructor = null,
 };
+
+fn dictionaryFieldLess(_: void, left: DictionaryField, right: DictionaryField) bool {
+    if (left.order_group != right.order_group) return left.order_group < right.order_group;
+    return std.mem.lessThan(u8, left.name, right.name);
+}
+
+fn dictionaryFieldsOrdered(fields: []const DictionaryField) bool {
+    if (fields.len < 2) return true;
+    for (fields[1..], 1..) |field, i| if (dictionaryFieldLess({}, field, fields[i - 1])) return false;
+    return true;
+}
+
+fn cleanupDictionary(fields: []const DictionaryField, context: *anyopaque) void {
+    var i = fields.len;
+    while (i != 0) {
+        i -= 1;
+        const field = fields[i];
+        if (field.destroy) |destroy| {
+            if (field.is_initialized == null or field.is_initialized.?(context)) destroy(context);
+        }
+    }
+}
 
 /// Convert an IDL dictionary while preserving WebIDL's observable rules:
 /// null/undefined are empty dictionaries, primitive values are rejected, and
-/// each declared member is read exactly once in declaration order. The field
-/// callback performs the member-specific conversion and assignment, keeping
-/// engine handles out of this module.
+/// each declared member is read exactly once in WebIDL dictionary order. The
+/// field callback performs the member-specific conversion and assignment,
+/// keeping engine handles out of this module. The input field slice must be
+/// ordered; use dictionaryOrdered when building a plan dynamically.
 pub fn dictionary(
     adapter: *const runtime.Adapter,
     input: runtime.Value,
     context: *anyopaque,
     fields: []const DictionaryField,
 ) Error!void {
+    if (!dictionaryFieldsOrdered(fields)) return error.InvalidDictionaryOrder;
+    for (fields) |field| if (field.destroy != null and field.is_initialized == null) return error.InvalidDictionaryCleanup;
     const input_kind = try adapter.typeOf(adapter.userdata, input);
     const empty = input_kind == .undefined or input_kind == .null;
     if (!empty and input_kind != .object and input_kind != .function) return error.TypeError;
 
+    var completed = false;
+    errdefer if (!completed) cleanupDictionary(fields, context);
     for (fields) |field| {
-        const raw: runtime.Value = if (empty) .{ .handle = input.handle } else try adapter.get(adapter.userdata, input, field.name);
+        // Null and undefined are converted to an empty dictionary. They do
+        // not become the value of every member; defaults and required-member
+        // checks are applied exactly as for a missing property.
+        if (empty) {
+            if (field.default_factory) |factory| {
+                try field.assign(context, try factory(adapter, context));
+            } else if (field.default_value) |default_value| {
+                try field.assign(context, default_value);
+            } else if (field.required) {
+                return error.RequiredMemberMissing;
+            }
+            continue;
+        }
+        const raw: runtime.Value = try adapter.get(adapter.userdata, input, field.name);
         const raw_kind = try adapter.typeOf(adapter.userdata, raw);
         if (raw_kind == .undefined) {
-            if (field.default_value) |default_value| {
+            if (field.default_factory) |factory| {
+                try field.assign(context, try factory(adapter, context));
+            } else if (field.default_value) |default_value| {
                 try field.assign(context, default_value);
             } else if (field.required) {
                 return error.RequiredMemberMissing;
@@ -43,8 +97,64 @@ pub fn dictionary(
         }
         try field.assign(context, raw);
     }
+    completed = true;
 }
 
+/// Sort a generated or dynamically assembled dictionary plan into the
+/// specification order without allocating. `scratch` is caller-owned and must
+/// remain valid for the duration of conversion.
+pub fn dictionaryOrdered(
+    adapter: *const runtime.Adapter,
+    input: runtime.Value,
+    context: *anyopaque,
+    fields: []const DictionaryField,
+    scratch: []DictionaryField,
+) Error!void {
+    if (scratch.len < fields.len) return error.ResourceLimit;
+    @memcpy(scratch[0..fields.len], fields);
+    std.mem.sort(DictionaryField, scratch[0..fields.len], {}, dictionaryFieldLess);
+    return dictionary(adapter, input, context, scratch[0..fields.len]);
+}
+
+pub fn sequenceWithDestroy(
+    comptime T: type,
+    allocator: std.mem.Allocator,
+    adapter: *const runtime.Adapter,
+    input: runtime.Value,
+    convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) Error!T,
+    max_items: usize,
+    destroy: ?*const fn (*const runtime.Adapter, *T, std.mem.Allocator) void,
+) Error![]T {
+    const iterator = try runtime.getIterator(adapter, input);
+    var items: std.ArrayList(T) = .empty;
+    var completed = false;
+    errdefer {
+        if (!completed) runtime.iteratorClose(adapter, iterator) catch {};
+        if (!completed) if (destroy) |drop| for (items.items) |*item| drop(adapter, item, allocator);
+        items.deinit(allocator);
+    }
+    while (true) {
+        const step = try runtime.iteratorNext(adapter, iterator);
+        if (step.done) {
+            const result = try items.toOwnedSlice(allocator);
+            completed = true;
+            return result;
+        }
+        if (items.items.len == max_items) return error.ResourceLimit;
+        // Convert exactly once. If conversion throws, errdefer performs the
+        // required IteratorClose while preserving the original error.
+        var converted = try convert(adapter, step.value, allocator);
+        items.append(allocator, converted) catch |err| {
+            // append did not take ownership when allocation failed.
+            if (destroy) |drop| drop(adapter, &converted, allocator);
+            return err;
+        };
+    }
+}
+
+/// Sequence conversion with no owned element destructor. This is the fast
+/// path for trivially destructible values such as integers and handles whose
+/// lifetime is owned by the adapter.
 pub fn sequence(
     comptime T: type,
     allocator: std.mem.Allocator,
@@ -53,24 +163,7 @@ pub fn sequence(
     convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) Error!T,
     max_items: usize,
 ) Error![]T {
-    const iterator = try runtime.getIterator(adapter, input);
-    var items: std.ArrayList(T) = .empty;
-    var completed = false;
-    errdefer {
-        if (!completed) runtime.iteratorClose(adapter, iterator) catch {};
-        items.deinit(allocator);
-    }
-    while (true) {
-        const step = try runtime.iteratorNext(adapter, iterator);
-        if (step.done) {
-            completed = true;
-            return items.toOwnedSlice(allocator);
-        }
-        if (items.items.len == max_items) return error.ResourceLimit;
-        // Convert exactly once. If conversion throws, errdefer performs the
-        // required IteratorClose while preserving the original error.
-        try items.append(allocator, try convert(adapter, step.value, allocator));
-    }
+    return sequenceWithDestroy(T, allocator, adapter, input, convert, max_items, null);
 }
 
 pub fn UnionBranch(comptime T: type) type {
@@ -147,6 +240,109 @@ test "sequence conversion closes only on abrupt completion" {
     defer std.testing.allocator.free(values);
     try std.testing.expectEqualSlices(u8, &.{ 1, 2, 3 }, values);
     try std.testing.expect(!state.closed);
+}
+
+test "sequence destroys converted elements on conversion failure" {
+    const Owned = struct { value: u8 };
+    const State = struct { next: usize = 0, destroyed: usize = 0, closed: bool = false };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn getIterator(_: *anyopaque, value: runtime.Value) runtime.Error!runtime.Value {
+            return value;
+        }
+        fn next(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.IteratorStep {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            if (state.next == 2) return .{ .value = .{ .handle = userdata }, .done = true };
+            state.next += 1;
+            return .{ .value = .{ .handle = userdata }, .done = false };
+        }
+        fn close(userdata: *anyopaque, _: runtime.Value) runtime.Error!void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.closed = true;
+        }
+        fn convert(adapter: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) Error!Owned {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            if (state.next == 2) return error.Exception;
+            return .{ .value = @intCast(state.next) };
+        }
+        fn destroy(adapter: *const runtime.Adapter, item: *Owned, _: std.mem.Allocator) void {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            state.destroyed += 1;
+            item.value = 0;
+        }
+    };
+    var state = State{};
+    const adapter = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call, .getIterator = Mock.getIterator, .iteratorNext = Mock.next, .iteratorClose = Mock.close };
+    try std.testing.expectError(error.Exception, sequenceWithDestroy(Owned, std.testing.allocator, &adapter, .{ .handle = @ptrCast(&state) }, Mock.convert, 8, Mock.destroy));
+    try std.testing.expectEqual(@as(usize, 1), state.destroyed);
+    try std.testing.expect(state.closed);
+}
+
+test "sequence allocation failures release converted owned elements" {
+    const Harness = struct {
+        const Owned = struct { bytes: []u8 };
+        const State = struct { next: usize = 0, destroyed: usize = 0 };
+        const Mock = struct {
+            fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+                return .object;
+            }
+            fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+                return 0;
+            }
+            fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+                return &.{};
+            }
+            fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+                return error.Unsupported;
+            }
+            fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+                return error.Unsupported;
+            }
+            fn getIterator(_: *anyopaque, value: runtime.Value) runtime.Error!runtime.Value {
+                return value;
+            }
+            fn next(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.IteratorStep {
+                const state: *State = @ptrCast(@alignCast(userdata));
+                if (state.next == 3) return .{ .value = .{ .handle = userdata }, .done = true };
+                state.next += 1;
+                return .{ .value = .{ .handle = userdata }, .done = false };
+            }
+            fn close(_: *anyopaque, _: runtime.Value) runtime.Error!void {}
+            fn convert(adapter: *const runtime.Adapter, _: runtime.Value, allocator: std.mem.Allocator) Error!Owned {
+                const state: *State = @ptrCast(@alignCast(adapter.userdata));
+                const bytes = try allocator.alloc(u8, 32);
+                bytes[0] = @intCast(state.next);
+                return .{ .bytes = bytes };
+            }
+            fn destroy(adapter: *const runtime.Adapter, item: *Owned, allocator: std.mem.Allocator) void {
+                const state: *State = @ptrCast(@alignCast(adapter.userdata));
+                allocator.free(item.bytes);
+                state.destroyed += 1;
+            }
+        };
+        fn run(allocator: std.mem.Allocator) !void {
+            var state = State{};
+            const adapter = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call, .getIterator = Mock.getIterator, .iteratorNext = Mock.next, .iteratorClose = Mock.close };
+            const values = try sequenceWithDestroy(Owned, allocator, &adapter, .{ .handle = @ptrCast(&state) }, Mock.convert, 8, Mock.destroy);
+            for (values) |*item| Mock.destroy(&adapter, item, allocator);
+            allocator.free(values);
+        }
+    };
+    try std.testing.checkAllAllocationFailures(std.testing.allocator, Harness.run, .{});
 }
 
 test "dictionary conversion gets fields once in declaration order and applies defaults" {
@@ -246,4 +442,118 @@ test "dictionary conversion rejects primitive input and missing required members
     try std.testing.expectError(error.TypeError, dictionary(&adapter, .{ .handle = @ptrCast(&number) }, @ptrCast(&object), &field));
     const missing_adapter = runtime.Adapter{ .userdata = @ptrCast(&missing), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call };
     try std.testing.expectError(error.RequiredMemberMissing, dictionary(&missing_adapter, .{ .handle = @ptrCast(&missing) }, @ptrCast(&object), &field));
+}
+
+test "null and undefined dictionary inputs use empty-dictionary semantics" {
+    const Cell = struct { kind: runtime.ValueKind };
+    const State = struct {
+        null_input: Cell = .{ .kind = .null },
+        undefined_input: Cell = .{ .kind = .undefined },
+        object_input: Cell = .{ .kind = .object },
+        null_member: Cell = .{ .kind = .null },
+        undefined_member: Cell = .{ .kind = .undefined },
+        default_member: Cell = .{ .kind = .number },
+        gets: usize = 0,
+        assigned: [2]runtime.ValueKind = .{ .undefined, .undefined },
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, value: runtime.Value) runtime.Error!runtime.ValueKind {
+            const cell: *Cell = @ptrCast(@alignCast(value.handle));
+            return cell.kind;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(userdata: *anyopaque, _: runtime.Value, key: runtime.PropertyKey) runtime.Error!runtime.Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.gets += 1;
+            if (std.mem.eql(u8, key, "value")) return .{ .handle = @ptrCast(&state.null_member) };
+            return .{ .handle = @ptrCast(&state.undefined_member) };
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn assignFirst(context: *anyopaque, value: runtime.Value) Error!void {
+            const state: *State = @ptrCast(@alignCast(context));
+            const cell: *Cell = @ptrCast(@alignCast(value.handle));
+            state.assigned[0] = cell.kind;
+        }
+        fn assignSecond(context: *anyopaque, value: runtime.Value) Error!void {
+            const state: *State = @ptrCast(@alignCast(context));
+            const cell: *Cell = @ptrCast(@alignCast(value.handle));
+            state.assigned[1] = cell.kind;
+        }
+        fn defaultValue(_: *const runtime.Adapter, context: *anyopaque) Error!runtime.Value {
+            const state: *State = @ptrCast(@alignCast(context));
+            return .{ .handle = @ptrCast(&state.default_member) };
+        }
+    };
+    var state = State{};
+    const adapter = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call };
+    const required_fields = [_]DictionaryField{
+        .{ .name = "default", .default_factory = Mock.defaultValue, .assign = Mock.assignFirst },
+        .{ .name = "required", .required = true, .assign = Mock.assignSecond },
+    };
+    try std.testing.expectError(error.RequiredMemberMissing, dictionary(&adapter, .{ .handle = @ptrCast(&state.null_input) }, @ptrCast(&state), &required_fields));
+    try std.testing.expectEqual(@as(usize, 0), state.gets);
+    try std.testing.expectEqual(runtime.ValueKind.number, state.assigned[0]);
+
+    state.assigned = .{ .undefined, .undefined };
+    try dictionary(&adapter, .{ .handle = @ptrCast(&state.undefined_input) }, @ptrCast(&state), required_fields[0..1]);
+    try std.testing.expectEqual(runtime.ValueKind.number, state.assigned[0]);
+
+    state.assigned = .{ .undefined, .undefined };
+    const present_fields = [_]DictionaryField{
+        .{ .name = "missing", .assign = Mock.assignFirst },
+        .{ .name = "value", .assign = Mock.assignSecond },
+    };
+    try dictionary(&adapter, .{ .handle = @ptrCast(&state.object_input) }, @ptrCast(&state), &present_fields);
+    try std.testing.expectEqual(@as(usize, 2), state.gets);
+    try std.testing.expectEqual(runtime.ValueKind.null, state.assigned[1]);
+}
+
+test "dictionaryOrdered sorts inherited groups and member names" {
+    const Cell = struct { kind: runtime.ValueKind = .object };
+    const State = struct { object: Cell = .{}, gets: [4][]const u8 = undefined, count: usize = 0 };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, value: runtime.Value) runtime.Error!runtime.ValueKind {
+            const cell: *Cell = @ptrCast(@alignCast(value.handle));
+            return cell.kind;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(userdata: *anyopaque, _: runtime.Value, key: runtime.PropertyKey) runtime.Error!runtime.Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.gets[state.count] = key;
+            state.count += 1;
+            return .{ .handle = @ptrCast(&state.object) };
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn assign(_: *anyopaque, _: runtime.Value) Error!void {
+            return;
+        }
+    };
+    var state = State{};
+    const adapter = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call };
+    const unsorted = [_]DictionaryField{
+        .{ .name = "z", .order_group = 0, .assign = Mock.assign },
+        .{ .name = "c", .order_group = 0, .assign = Mock.assign },
+        .{ .name = "b", .order_group = 1, .assign = Mock.assign },
+        .{ .name = "a", .order_group = 1, .assign = Mock.assign },
+    };
+    var scratch: [4]DictionaryField = undefined;
+    try dictionaryOrdered(&adapter, .{ .handle = @ptrCast(&state.object) }, @ptrCast(&state), &unsorted, &scratch);
+    try std.testing.expectEqualStrings("c", state.gets[0]);
+    try std.testing.expectEqualStrings("z", state.gets[1]);
+    try std.testing.expectEqualStrings("a", state.gets[2]);
+    try std.testing.expectEqualStrings("b", state.gets[3]);
 }

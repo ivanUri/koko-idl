@@ -6,7 +6,8 @@ and strings, and applies a 64 MiB CLI input limit. Parser definition count is
 bounded at 100,000.
 
 Unit tests exercise malformed input, duplicate symbols, multi-error recovery,
-numeric/string edge cases, iterator allocation and iterator-close contracts.
+numeric/string edge cases, iterator allocation, IteratorClose, converted
+element destruction and dictionary cleanup contracts.
 Parser allocation-failure testing and deterministic malformed-input stress pass
 locally; coverage-guided fuzz is configured in Linux CI. Full engine-handle,
 detached-buffer, callback-lifetime and V8 teardown testing remain external

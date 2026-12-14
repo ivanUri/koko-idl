@@ -49,6 +49,19 @@ Verified locally with Zig 0.17.1 on Windows x86_64:
 - generated calculator and web-platform Zig source compile with `zig test`
 - composite sequence conversion regression and iterator-close contract tests
 
+## Current completion batch (2026-12-15)
+
+- Corrected dictionary conversion for `null`/`undefined` empty-dictionary
+  semantics, one-Get-per-member behavior, inherited/member-name ordering and
+  reverse-order cleanup on assignment failure.
+- Added sequence element destruction for conversion, IteratorClose and
+  allocation-failure paths, with an allocation-failure regression test.
+- Added parsing and IR retention for empty `[]`/`{}` defaults and semantic
+  rejection of required dictionary defaults and invalid enum defaults.
+- Direct source test count is now 44/44. This does not change the blocked
+  status of executable V8 bindings, WPT/differential conformance or
+  koko-core integration.
+
 Cross-platform CI and differential/conformance results must be reported from
 the GitHub run for the final commit; they are not fabricated here.
 

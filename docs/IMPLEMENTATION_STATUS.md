@@ -1,4 +1,4 @@
-# Implementation status — 2026-12-14
+# Implementation status — 2026-12-15
 
 ## Scope and interpretation
 
@@ -9,7 +9,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 ## Verification
 
 - Local verification uses Zig 0.17.1 on Windows x86_64; current CI is pinned to the same toolchain.
-- Debug, ReleaseSafe, ReleaseFast and ReleaseSmall unit tests pass locally; 35/35 direct tests pass and calculator/web-platform generated contracts compile locally.
+- Debug, ReleaseSafe, ReleaseFast and ReleaseSmall unit tests pass locally; 44/44 direct tests pass and calculator/web-platform generated contracts compile locally.
 - Strict formatting passes locally after the parser/AST expansion.
 - WebIDL2.js/WPT differential testing, fuzzing, and V8 execution are not yet claimed.
 
@@ -19,9 +19,9 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 | --- | --- | --- |
 | Build + CLI | VERIFIED | native build, tests, strict format and CLI smoke on Zig 0.17.1 |
 | Lexer | PARTIALLY_IMPLEMENTED | source-backed identifiers, comments, strings, numeric forms and punctuation; Unicode identifier grammar remains |
-| AST + parser | PARTIALLY_IMPLEMENTED | interfaces, mixins, partials, dictionaries, enums, typedefs, callbacks, namespaces, includes, generics, unions and member metadata |
-| Semantic analyzer | PARTIALLY_IMPLEMENTED | symbols, partial groups, typedef/dictionary cycles, record keys, overload ambiguity, references, inheritance cycles, generic arity and argument ordering; full distinguishability remains |
-| Canonical IR | PARTIALLY_VERIFIED | complete parsed definition/member metadata, stable IDs and deterministic JSON inspection; type interning/resolution remains |
+| AST + parser | PARTIALLY_IMPLEMENTED | interfaces, mixins, partials, dictionaries, enums, typedefs, callbacks, namespaces, includes, generics, unions, literal defaults including `[]`/`{}`, and definition metadata |
+| Semantic analyzer | PARTIALLY_IMPLEMENTED | symbols, partial groups, typedef/dictionary cycles, record keys, enum/default checks, overload ambiguity, references, inheritance cycles, generic arity and argument ordering; full distinguishability remains |
+| Canonical IR | PARTIALLY_VERIFIED | parsed definition/member metadata including dictionary defaults, stable IDs and deterministic JSON inspection; type interning/resolution remains |
 | Zig contract generator | PARTIALLY_VERIFIED | deterministic declarations compile for calculator and web-platform corpus, including stable overload names; executable runtime wrappers are not generated yet |
 | Code generation CLI | VERIFIED | check/validate/parse/inspect/dump-ir/generate/version/help |
 | Numeric conversions | PARTIALLY_VERIFIED | modulo/clamp/enforce-range and restricted/unrestricted float tests; JS coercion is adapter-owned |
@@ -35,7 +35,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 
 ## Known limitations
 
-- Parser still does not cover every current/legacy WebIDL production, including full extended-attribute grammar, special operation constraints, and all buffer/Promise rules. Enum members are restricted to string literals and supported generic containers enforce their required arity.
+- Parser still does not cover every current/legacy WebIDL production, including full extended-attribute grammar, special operation constraints, and all buffer/Promise rules. Enum members are restricted to string literals and supported generic containers enforce their required arity. Default-value parsing covers scalar/string and empty `[]`/`{}` literals, with basic scalar/container/enum compatibility checks; the complete WebIDL default-value matrix remains pending.
 - Lexer uses an ASCII fast path; Unicode identifier validation and full escape normalization are pending.
 - Semantic analysis is deterministic but does not yet implement the complete WebIDL distinguishability algorithm or multi-file dependency graph.
 - Codegen emits native contracts and opaque adapter handles for Promise/union/record values; it does not generate executable JavaScript/V8 wrappers.

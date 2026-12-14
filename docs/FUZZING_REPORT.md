@@ -13,7 +13,7 @@ injection covers the parser arena path through
 Verified on the Windows x86_64 checkout with Zig 0.17.1:
 
 ```text
-zig test src/root.zig                         PASS (37/37)
+zig test src/root.zig                         PASS (44/44)
 zig build test -Doptimize=Debug               PASS
 zig build test -Doptimize=ReleaseSafe         PASS
 zig build test -Doptimize=ReleaseFast         PASS
@@ -21,9 +21,10 @@ zig build test -Doptimize=ReleaseSmall        PASS
 zig build test -Dllvm=true --fuzz=10K         NOT RUN locally (LLVM fuzzing is CI-only)
 ```
 
-The GitHub Actions fuzz job for commit `b8006d5` completed successfully in run
-`49346077415`. This is evidence that the configured Linux coverage-guided job
-ran; it is not a coverage percentage or proof of complete grammar coverage.
+The previously recorded GitHub Actions fuzz job completed successfully in run
+`49346077415` for an earlier commit. A new post-push run is required before
+this batch can be used as CI evidence; this local report does not turn the
+older run into evidence for the new commit.
 
 ## Current limits
 

@@ -5,7 +5,7 @@ Environment: Windows x86_64, Zig 0.17.1, ReleaseFast, local host on
 benchmark performs 1,000 parse + semantic-analysis iterations.
 
 ```json
-{"iterations":1000,"elapsed_ns":2141800,"ns_per_document":2141}
+{"iterations":1000,"elapsed_ns":18639600,"ns_per_document":18639}
 ```
 
 This is a reproducible compiler smoke result. The earlier baseline sample was

@@ -9,8 +9,10 @@ generic types, unions, callbacks, namespaces and includes.
 
 The current implementation additionally rejects ambiguous optional overloads,
 typedef cycles, dictionary inheritance cycles and invalid record keys. The IR
-retains all parsed definition kinds and member metadata, and generated overload
-names are deterministic.
+retains all parsed definition kinds, dictionary default metadata and member
+metadata, and generated overload names are deterministic. Dictionary defaults
+now include the empty aggregate literals `[]` and `{}`; required members with a
+default and invalid enum defaults are rejected during semantic analysis.
 
 There is currently no pinned WebIDL2.js differential runner or WPT execution in
 this repository. Therefore syntax acceptance/rejection parity, complete

@@ -85,6 +85,7 @@ pub const DictionaryMember = struct {
     name: []const u8,
     ty: Type,
     required: bool,
+    default_value: ?[]const u8 = null,
 };
 
 pub const Dictionary = struct {
@@ -252,7 +253,12 @@ pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
     const dictionaries = try allocator.alloc(Dictionary, doc.dictionaries.len);
     for (doc.dictionaries, 0..) |dictionary, i| {
         const members = try allocator.alloc(DictionaryMember, dictionary.members.len);
-        for (dictionary.members, 0..) |member, j| members[j] = .{ .name = member.name, .ty = try lowerType(allocator, member.ty), .required = member.required };
+        for (dictionary.members, 0..) |member, j| members[j] = .{
+            .name = member.name,
+            .ty = try lowerType(allocator, member.ty),
+            .required = member.required,
+            .default_value = member.default_value,
+        };
         dictionaries[i] = .{ .name = dictionary.name, .members = members, .inheritance = dictionary.inheritance, .partial = dictionary.partial };
     }
     const enumerations = try allocator.alloc(Enumeration, doc.enumerations.len);
@@ -325,4 +331,13 @@ test "serialize IR deterministically" {
     try std.testing.expect(std.mem.indexOf(u8, json, "\"interfaces\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"enumerations\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"operation\"") != null);
+}
+
+test "lower dictionary defaults into IR" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const doc = try parser.parseDocument(arena.allocator(), "dictionary Options { long count = 1; }; ");
+    const module = try lower(arena.allocator(), doc);
+    try std.testing.expectEqualStrings("1", module.dictionaries[0].members[0].default_value.?);
 }

@@ -24,6 +24,8 @@ pub const Error = error{
     InvalidDictionaryInheritanceCycle,
     TypedefCycle,
     InvalidMixinInheritance,
+    InvalidDictionaryDefault,
+    InvalidNullableDictionary,
 };
 
 fn equal(a: []const u8, b: []const u8) bool {
@@ -62,6 +64,7 @@ fn typeEquivalent(a: ast.Type, b: ast.Type) bool {
 
 fn validateType(doc: ast.Document, ty: ast.Type) Error!void {
     if (ty.nullable and equal(ty.name, "undefined")) return error.InvalidNullableVoid;
+    if (ty.nullable) for (doc.dictionaries) |dictionary| if (equal(dictionary.name, ty.name)) return error.InvalidNullableDictionary;
     if (ty.union_types.len != 0) {
         if (ty.union_types.len < 2) return error.InvalidUnion;
         for (ty.union_types, 0..) |item, i| {
@@ -155,6 +158,85 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member) Error!void {
             }
         }
     }
+}
+
+fn enumContains(doc: ast.Document, name: []const u8, value: []const u8) bool {
+    for (doc.enumerations) |item| {
+        if (!equal(item.name, name)) continue;
+        for (item.values) |candidate| if (equal(candidate, value)) return true;
+        return false;
+    }
+    return true;
+}
+
+fn isStringLiteral(value: []const u8) bool {
+    return value.len >= 2 and value[0] == '"' and value[value.len - 1] == '"';
+}
+
+fn isNumericLiteral(value: []const u8) bool {
+    if (equal(value, "Infinity") or equal(value, "-Infinity") or equal(value, "NaN")) return true;
+    if (value.len == 0) return false;
+    var index: usize = if (value[0] == '-') 1 else 0;
+    if (index == value.len) return false;
+    var digit = false;
+    while (index < value.len) : (index += 1) {
+        const c = value[index];
+        if (std.ascii.isDigit(c)) {
+            digit = true;
+            continue;
+        }
+        if (c == '.' or c == 'e' or c == 'E' or c == '+') continue;
+        return false;
+    }
+    return digit;
+}
+
+fn dictionaryNamed(doc: ast.Document, name: []const u8) bool {
+    for (doc.dictionaries) |dictionary| if (equal(dictionary.name, name)) return true;
+    return false;
+}
+
+fn defaultMatchesType(doc: ast.Document, ty: ast.Type, value: []const u8, depth: usize) bool {
+    if (depth > doc.typedefs.len + 1) return false;
+    if (equal(value, "null")) return ty.nullable or equal(ty.name, "any") or equal(ty.name, "object");
+    if (ty.union_types.len != 0) {
+        for (ty.union_types) |member| if (defaultMatchesType(doc, member, value, depth + 1)) return true;
+        return false;
+    }
+    if (ty.generic_args.len != 0) {
+        if (equal(ty.name, "sequence") or equal(ty.name, "FrozenArray") or equal(ty.name, "ObservableArray")) return equal(value, "[]");
+        if (equal(ty.name, "record")) return equal(value, "{}");
+        return false;
+    }
+    if (equal(ty.name, "boolean")) return equal(value, "true") or equal(value, "false");
+    if (equal(ty.name, "byte") or equal(ty.name, "octet") or equal(ty.name, "short") or
+        equal(ty.name, "unsigned short") or equal(ty.name, "long") or equal(ty.name, "unsigned long") or
+        equal(ty.name, "long long") or equal(ty.name, "unsigned long long") or equal(ty.name, "float") or
+        equal(ty.name, "unrestricted float") or equal(ty.name, "double") or equal(ty.name, "unrestricted double"))
+        return isNumericLiteral(value);
+    if (equal(ty.name, "DOMString") or equal(ty.name, "USVString") or equal(ty.name, "ByteString")) return isStringLiteral(value);
+    if (equal(ty.name, "undefined")) return equal(value, "undefined");
+    if (equal(value, "{}")) return dictionaryNamed(doc, ty.name);
+    for (doc.enumerations) |item| if (equal(item.name, ty.name)) return isStringLiteral(value) and enumContains(doc, ty.name, value);
+    for (doc.typedefs) |item| if (equal(item.name, ty.name)) return defaultMatchesType(doc, item.ty, value, depth + 1);
+    // Interface/callback defaults are nullable-only in the full algorithm;
+    // leave named types unresolved here so forward references remain valid.
+    return true;
+}
+
+fn validateDictionaryDefault(doc: ast.Document, member: ast.DictionaryMember) Error!void {
+    const default_value = member.default_value orelse return;
+    // The grammar permits defaults only on optional dictionary members. This
+    // is intentionally checked before conversion so an invalid declaration
+    // cannot be silently treated as a required member at runtime.
+    if (member.required) return error.InvalidDictionaryDefault;
+
+    // Enumeration defaults are the one named-type default whose value can be
+    // checked without invoking a runtime conversion. Keep the literal source
+    // spelling (including quotes), matching the parser's enum values.
+    if (member.ty.union_types.len == 0 and member.ty.generic_args.len == 0 and
+        !builtin(member.ty.name) and !typeExists(doc, member.ty.name)) return error.UnknownType;
+    if (!defaultMatchesType(doc, member.ty, default_value, 0)) return error.InvalidDictionaryDefault;
 }
 
 fn interfaceIndex(doc: ast.Document, name: []const u8) ?usize {
@@ -259,6 +341,7 @@ pub fn analyze(doc: ast.Document) Error!void {
         }
         for (dictionary.members, 0..) |member, j| {
             try validateType(doc, member.ty);
+            try validateDictionaryDefault(doc, member);
             for (dictionary.members[0..j]) |previous| if (equal(member.name, previous.name)) return error.DuplicateDictionaryMember;
         }
     }
@@ -342,4 +425,18 @@ test "reject typedef and dictionary inheritance cycles" {
     try std.testing.expectError(error.TypedefCycle, analyze(typedef_cycle));
     const dictionary_cycle = try parser.parseDocument(arena.allocator(), "dictionary A : B {}; dictionary B : A {};");
     try std.testing.expectError(error.InvalidDictionaryInheritanceCycle, analyze(dictionary_cycle));
+}
+
+test "reject required dictionary defaults and invalid enum defaults" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const required_default = try parser.parseDocument(arena.allocator(), "dictionary Options { required long count = 1; }; ");
+    try std.testing.expectError(error.InvalidDictionaryDefault, analyze(required_default));
+    const enum_default = try parser.parseDocument(arena.allocator(), "enum Color { \"red\", \"blue\" }; dictionary Options { Color color = \"green\"; }; ");
+    try std.testing.expectError(error.InvalidDictionaryDefault, analyze(enum_default));
+    const type_default = try parser.parseDocument(arena.allocator(), "dictionary Options { DOMString name = 1; }; ");
+    try std.testing.expectError(error.InvalidDictionaryDefault, analyze(type_default));
+    const nullable_dictionary = try parser.parseDocument(arena.allocator(), "dictionary Options {}; interface X { undefined f(Options? value); }; ");
+    try std.testing.expectError(error.InvalidNullableDictionary, analyze(nullable_dictionary));
 }

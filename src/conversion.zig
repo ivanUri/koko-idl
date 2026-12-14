@@ -8,7 +8,13 @@ pub const Error = error{TypeError};
 
 pub fn integer(comptime T: type, x: f64, mode: Mode) Error!T {
     const info = @typeInfo(T).int;
-    const U = std.meta.Int(.unsigned, info.bits);
+    const U = switch (info.bits) {
+        8 => u8,
+        16 => u16,
+        32 => u32,
+        64 => u64,
+        else => @compileError("unsupported IDL integer"),
+    };
     if (info.bits != 8 and info.bits != 16 and info.bits != 32 and info.bits != 64) @compileError("unsupported IDL integer");
     if (mode == .modulo) {
         const raw: u64 = @bitCast(x);
@@ -20,7 +26,7 @@ pub fn integer(comptime T: type, x: f64, mode: Mode) Error!T {
             significand << @as(u6, @intCast(shift))
         else
             significand >> @as(u6, @intCast(-shift));
-        const low: U = @truncate(magnitude);
+        const low: U = @intCast(magnitude & @as(u64, std.math.maxInt(U)));
         return @bitCast(if (raw >> 63 != 0) @as(U, 0) -% low else low);
     }
     const hi: f64 = if (info.bits == 64) 9007199254740991 else @floatFromInt(std.math.maxInt(T));

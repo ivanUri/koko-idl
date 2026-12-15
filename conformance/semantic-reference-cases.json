@@ -21,6 +21,8 @@
     "interface Shared {}; dictionary Shared {};",
     "interface mixin M {}; interface mixin N {}; M includes N;",
     "interface Types { attribute record<DOMString?, long> entries; };",
-    "interface Invalid { undefined f(long value = 1); };"
+    "interface Invalid { undefined f(long value = 1); };",
+    "interface NumericOverloads { undefined f(long value); undefined f(double value); };",
+    "interface UnionOverloads { undefined f((long or DOMString) value); undefined f(long value); };"
   ]
 }

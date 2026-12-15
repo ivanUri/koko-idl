@@ -67,12 +67,11 @@ fn builtin(name: []const u8) bool {
 
 fn typeExists(doc: ast.Document, name: []const u8) bool {
     if (builtin(name)) return true;
-    for (doc.interfaces) |item| if (equal(item.name, name)) return true;
+    for (doc.interfaces) |item| if (equal(item.name, name) and !item.mixin) return true;
     for (doc.dictionaries) |item| if (equal(item.name, name)) return true;
     for (doc.enumerations) |item| if (equal(item.name, name)) return true;
     for (doc.typedefs) |item| if (equal(item.name, name)) return true;
     for (doc.callbacks) |item| if (equal(item.name, name)) return true;
-    for (doc.namespaces) |item| if (equal(item.name, name)) return true;
     return false;
 }
 
@@ -108,6 +107,104 @@ fn validateType(doc: ast.Document, ty: ast.Type) Error!void {
     } else if (ty.generic_args.len != 0) return error.InvalidGenericArity;
 }
 
+const DistinguishCategory = enum {
+    unknown,
+    undefined,
+    boolean,
+    numeric,
+    bigint,
+    string,
+    object,
+    symbol,
+    interface_like,
+    callback_function,
+    dictionary_like,
+    async_sequence,
+    sequence_like,
+};
+
+fn distinguishCategory(doc: ast.Document, ty: ast.Type) DistinguishCategory {
+    if (equal(ty.name, "undefined")) return .undefined;
+    if (equal(ty.name, "boolean")) return .boolean;
+    if (equal(ty.name, "byte") or equal(ty.name, "octet") or equal(ty.name, "short") or
+        equal(ty.name, "unsigned short") or equal(ty.name, "long") or equal(ty.name, "unsigned long") or
+        equal(ty.name, "long long") or equal(ty.name, "unsigned long long") or equal(ty.name, "float") or
+        equal(ty.name, "unrestricted float") or equal(ty.name, "double") or equal(ty.name, "unrestricted double")) return .numeric;
+    if (equal(ty.name, "bigint")) return .bigint;
+    if (equal(ty.name, "DOMString") or equal(ty.name, "USVString") or equal(ty.name, "ByteString")) return .string;
+    if (equal(ty.name, "object")) return .object;
+    if (equal(ty.name, "symbol")) return .symbol;
+    if (equal(ty.name, "sequence") or equal(ty.name, "FrozenArray") or equal(ty.name, "ObservableArray")) return .sequence_like;
+    if (equal(ty.name, "async_sequence")) return .async_sequence;
+    if (equal(ty.name, "record")) return .dictionary_like;
+    for (doc.interfaces) |item| if (equal(item.name, ty.name)) return if (item.callback) .dictionary_like else .interface_like;
+    for (doc.dictionaries) |item| if (equal(item.name, ty.name)) return .dictionary_like;
+    for (doc.callbacks) |item| if (equal(item.name, ty.name)) return .callback_function;
+    if (equal(ty.name, "ArrayBuffer") or equal(ty.name, "DataView") or equal(ty.name, "ArrayBufferView") or
+        equal(ty.name, "BufferSource") or equal(ty.name, "Int8Array") or equal(ty.name, "Int16Array") or
+        equal(ty.name, "Int32Array") or equal(ty.name, "Uint8Array") or equal(ty.name, "Uint8ClampedArray") or
+        equal(ty.name, "Uint16Array") or equal(ty.name, "Uint32Array") or equal(ty.name, "Float32Array") or
+        equal(ty.name, "Float64Array") or equal(ty.name, "BigInt64Array") or equal(ty.name, "BigUint64Array")) return .interface_like;
+    return .unknown;
+}
+
+fn includesNullable(ty: ast.Type) bool {
+    if (ty.nullable) return true;
+    for (ty.union_types) |member| if (includesNullable(member)) return true;
+    return false;
+}
+
+fn includesDictionaryLike(doc: ast.Document, ty: ast.Type) bool {
+    if (distinguishCategory(doc, ty) == .dictionary_like) return true;
+    for (ty.union_types) |member| if (includesDictionaryLike(doc, member)) return true;
+    return false;
+}
+
+fn baseTypesDistinguishable(doc: ast.Document, left: ast.Type, right: ast.Type) bool {
+    const a = distinguishCategory(doc, left);
+    const b = distinguishCategory(doc, right);
+    if (a == .unknown or b == .unknown) return false;
+    if (a == .interface_like and b == .interface_like) return !equal(left.name, right.name);
+    if (a == .callback_function and b == .dictionary_like) return false;
+    if (a == .dictionary_like and b == .callback_function) return false;
+    if (a == .interface_like and b == .interface_like) return !equal(left.name, right.name);
+    if (a == .numeric and b == .numeric) return false;
+    if (a == .bigint and b == .bigint) return false;
+    if (a == .string and b == .string) return false;
+    if (a == .object and b == .object) return false;
+    if (a == .symbol and b == .symbol) return false;
+    if (a == .boolean and b == .boolean) return false;
+    if (a == .undefined and b == .undefined) return false;
+    if (a == .dictionary_like and b == .dictionary_like) return false;
+    if (a == .callback_function and b == .callback_function) return false;
+    if (a == .async_sequence and b == .async_sequence) return false;
+    if (a == .sequence_like and b == .sequence_like) return false;
+    if ((a == .object and b != .symbol) or (b == .object and a != .symbol)) return false;
+    if ((a == .async_sequence and (b == .object or b == .sequence_like)) or
+        (b == .async_sequence and (a == .object or a == .sequence_like))) return false;
+    return true;
+}
+
+fn typesDistinguishable(doc: ast.Document, left: ast.Type, right: ast.Type) bool {
+    const left_nullable = includesNullable(left);
+    const right_nullable = includesNullable(right);
+    if (left_nullable and (right_nullable or includesDictionaryLike(doc, right))) return false;
+    if (right_nullable and includesDictionaryLike(doc, left)) return false;
+    if (left.union_types.len != 0 and right.union_types.len != 0) {
+        for (left.union_types) |a| for (right.union_types) |b| if (!typesDistinguishable(doc, a, b)) return false;
+        return true;
+    }
+    if (left.union_types.len != 0) {
+        for (left.union_types) |member| if (!typesDistinguishable(doc, member, right)) return false;
+        return true;
+    }
+    if (right.union_types.len != 0) {
+        for (right.union_types) |member| if (!typesDistinguishable(doc, left, member)) return false;
+        return true;
+    }
+    return baseTypesDistinguishable(doc, left, right);
+}
+
 fn minimumArguments(args: []const ast.Argument) usize {
     for (args, 0..) |arg, i| if (arg.optional or arg.variadic) return i;
     return args.len;
@@ -122,7 +219,7 @@ fn maximumArguments(args: []const ast.Argument) ?usize {
 /// prefixes are indistinguishable. This catches duplicate signatures and the
 /// common optional-argument ambiguity without pretending to implement an
 /// engine-specific conversion probe.
-fn distinguishable(a: ast.Operation, b: ast.Operation) bool {
+fn distinguishable(doc: ast.Document, a: ast.Operation, b: ast.Operation) bool {
     const min = @max(minimumArguments(a.arguments), minimumArguments(b.arguments));
     const amax = maximumArguments(a.arguments) orelse min + 64;
     const bmax = maximumArguments(b.arguments) orelse min + 64;
@@ -130,16 +227,17 @@ fn distinguishable(a: ast.Operation, b: ast.Operation) bool {
     if (min > max) return true;
     var arity = min;
     while (arity <= max) : (arity += 1) {
-        var same_prefix = true;
+        if (arity == 0) return false;
+        var all_distinguishable = true;
         for (0..arity) |i| {
-            if (!typeEquivalent(a.arguments[@min(i, a.arguments.len - 1)].ty, b.arguments[@min(i, b.arguments.len - 1)].ty)) {
-                same_prefix = false;
+            if (!typesDistinguishable(doc, a.arguments[i].ty, b.arguments[i].ty)) {
+                all_distinguishable = false;
                 break;
             }
         }
-        if (same_prefix) return false;
+        if (all_distinguishable) return true;
     }
-    return true;
+    return false;
 }
 
 fn validateArguments(doc: ast.Document, args: []const ast.Argument) Error!void {
@@ -193,7 +291,7 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member) Error!void {
             if (!equal(member.name(), previous.name())) continue;
             switch (member) {
                 .operation => |operation| switch (previous) {
-                    .operation => |old| if (!distinguishable(operation, old)) return error.InvalidOverload,
+                    .operation => |old| if (!distinguishable(doc, operation, old)) return error.InvalidOverload,
                     else => return error.DuplicateMember,
                 },
                 else => return error.DuplicateMember,
@@ -348,7 +446,7 @@ fn validatePartialGroups(doc: ast.Document) Error!void {
             for (iface.members) |member| for (previous.members) |old| if (equal(member.name(), old.name())) {
                 switch (member) {
                     .operation => |op| switch (old) {
-                        .operation => |old_op| if (distinguishable(op, old_op)) continue,
+                        .operation => |old_op| if (distinguishable(doc, op, old_op)) continue,
                         else => {},
                     },
                     else => {},
@@ -632,6 +730,20 @@ test "reject ambiguous optional overloads and invalid records" {
     try std.testing.expectError(error.InvalidRecordKey, analyze(invalid_record));
 }
 
+test "apply WHATWG distinguishability categories to overloads" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const numeric = try parser.parseDocument(arena.allocator(), "interface X { undefined f(long value); undefined f(double value); }; ");
+    try std.testing.expectError(error.InvalidOverload, analyze(numeric));
+    const numeric_string = try parser.parseDocument(arena.allocator(), "interface X { undefined f(long value); undefined f(DOMString value); }; ");
+    try analyze(numeric_string);
+    const union_overlap = try parser.parseDocument(arena.allocator(), "interface X { undefined f((long or DOMString) value); undefined f(long value); }; ");
+    try std.testing.expectError(error.InvalidOverload, analyze(union_overlap));
+    const nullable_dictionary = try parser.parseDocument(arena.allocator(), "dictionary Options {}; interface Obj {}; interface X { undefined f(Obj? value); undefined f(Options value); }; ");
+    try std.testing.expectError(error.InvalidOverload, analyze(nullable_dictionary));
+}
+
 test "reject typedef and dictionary inheritance cycles" {
     const parser = @import("parser.zig");
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
@@ -722,6 +834,16 @@ test "reject invalid optional argument defaults and record keys" {
     try std.testing.expectError(error.InvalidArgumentOrder, analyze(variadic_optional));
     const nullable_key = try parser.parseDocument(arena.allocator(), "interface X { attribute record<DOMString?, long> values; }; ");
     try std.testing.expectError(error.InvalidRecordKey, analyze(nullable_key));
+}
+
+test "reject namespace and mixin names as value types" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const mixin_type = try parser.parseDocument(arena.allocator(), "interface mixin M {}; interface X { attribute M value; }; ");
+    try std.testing.expectError(error.UnknownType, analyze(mixin_type));
+    const namespace_type = try parser.parseDocument(arena.allocator(), "namespace N {}; interface X { attribute N value; }; ");
+    try std.testing.expectError(error.UnknownType, analyze(namespace_type));
 }
 
 test "validate stringifier rules across mixins and inheritance" {

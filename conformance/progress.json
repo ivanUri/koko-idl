@@ -18,7 +18,7 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "IN_PROGRESS: operation and attribute extended-attribute applicability implemented; tests pending stable commit. Semantic corpus currently 13 accepted/29 rejected."
+      "checkpoint": "7a32fc0: operation and attribute extended-attribute applicability committed. Semantic corpus passes 13 accepted/29 rejected; coverage includes NewObject, Default, PutForwards and no-argument SecureContext/CrossOriginIsolated rules. Next: audit remaining extended-attribute applicability and conversion package."
     }
   },
   "requirements": {
@@ -230,7 +230,10 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_newobject.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "7a32fc0",
+      "evidence": "Semantic corpus passed 13 accepted and 29 rejected cases covering NewObject on interface and Promise returns plus invalid return types."
     },
     "gecko.parser.test_nullable_equivalency.py": {
       "status": "UNTESTED"
@@ -257,7 +260,10 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_putForwards.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "7a32fc0",
+      "evidence": "Semantic corpus passed 13 accepted and 29 rejected cases covering readonly interface-typed PutForwards attributes and invalid writable/non-interface forms."
     },
     "gecko.parser.test_record.py": {
       "status": "PASS",
@@ -275,7 +281,10 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_securecontext_extended_attribute.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "7a32fc0",
+      "evidence": "Semantic corpus passed 13 accepted and 29 rejected cases; SecureContext and related conditional exposure qualifiers reject values and arguments."
     },
     "gecko.parser.test_special_method_signature_mismatch.py": {
       "status": "PASS",
@@ -299,7 +308,10 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_toJSON.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "7a32fc0",
+      "evidence": "Semantic corpus passed 13 accepted and 29 rejected cases covering no-argument Default operation qualifiers and invalid valued forms."
     },
     "gecko.parser.test_treatNonCallableAsNull.py": {
       "status": "UNTESTED"
@@ -1253,7 +1265,10 @@
       "status": "UNTESTED"
     },
     "whatwg.extended_attributes.Default": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "7a32fc0",
+      "evidence": "Semantic corpus passed 13 accepted and 29 rejected cases; Default is restricted to unvalued regular operations."
     },
     "whatwg.extended_attributes.EnforceRange": {
       "status": "PASS",
@@ -1274,10 +1289,16 @@
       "evidence": "Semantic corpus passed 12 accepted and 25 rejected cases; Global accepts an identifier or unique identifier list, rejects wildcard and non-interface targets."
     },
     "whatwg.extended_attributes.NewObject": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "7a32fc0",
+      "evidence": "Semantic corpus passed 13 accepted and 29 rejected cases; NewObject is unvalued and restricted to operations returning an interface or Promise type."
     },
     "whatwg.extended_attributes.PutForwards": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "7a32fc0",
+      "evidence": "Semantic corpus passed 13 accepted and 29 rejected cases; PutForwards is restricted to readonly attributes with an identifier argument and declared interface type."
     },
     "whatwg.extended_attributes.Replaceable": {
       "status": "UNTESTED"

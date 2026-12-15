@@ -36,7 +36,13 @@ pub const Error = error{
     InvalidStringifier,
     InvalidInheritedAttribute,
     InvalidIdentifier,
+    InvalidArgumentDefault,
+    InvalidDictionaryMemberCycle,
+    DuplicateEnumValue,
+    InvalidIncludesTarget,
 };
+
+const CollectionKind = enum { none, iterable, async_iterable, maplike, setlike };
 
 fn equal(a: []const u8, b: []const u8) bool {
     return std.mem.eql(u8, a, b);
@@ -97,7 +103,8 @@ fn validateType(doc: ast.Document, ty: ast.Type) Error!void {
         if (ty.generic_args.len != 1) return error.InvalidGenericArity;
     } else if (equal(ty.name, "record")) {
         if (ty.generic_args.len != 2) return error.InvalidGenericArity;
-        if (!equal(ty.generic_args[0].name, "DOMString") and !equal(ty.generic_args[0].name, "USVString") and !equal(ty.generic_args[0].name, "ByteString")) return error.InvalidRecordKey;
+        if (ty.generic_args[0].nullable or ty.generic_args[0].union_types.len != 0 or
+            (!equal(ty.generic_args[0].name, "DOMString") and !equal(ty.generic_args[0].name, "USVString") and !equal(ty.generic_args[0].name, "ByteString"))) return error.InvalidRecordKey;
     } else if (ty.generic_args.len != 0) return error.InvalidGenericArity;
 }
 
@@ -140,6 +147,8 @@ fn validateArguments(doc: ast.Document, args: []const ast.Argument) Error!void {
     for (args, 0..) |arg, i| {
         try validateType(doc, arg.ty);
         if (arg.variadic and i + 1 != args.len) return error.InvalidArgumentOrder;
+        if (arg.variadic and arg.optional) return error.InvalidArgumentOrder;
+        if (arg.default_value != null and (!arg.optional or arg.variadic)) return error.InvalidArgumentDefault;
         if (arg.optional or arg.variadic) saw_optional = true;
         if (saw_optional and !arg.optional and !arg.variadic) return error.InvalidArgumentOrder;
         for (args[0..i]) |previous| if (equal(arg.name, previous.name)) return error.DuplicateArgument;
@@ -273,9 +282,10 @@ fn defaultMatchesType(doc: ast.Document, ty: ast.Type, value: []const u8, depth:
     if (equal(value, "{}")) return dictionaryNamed(doc, ty.name);
     for (doc.enumerations) |item| if (equal(item.name, ty.name)) return isStringLiteral(value) and enumContains(doc, ty.name, value);
     for (doc.typedefs) |item| if (equal(item.name, ty.name)) return defaultMatchesType(doc, item.ty, value, depth + 1);
-    // Interface/callback defaults are nullable-only in the full algorithm;
-    // leave named types unresolved here so forward references remain valid.
-    return true;
+    // Named interface/callback/namespace values have no non-null literal
+    // default. The grammar accepts the token, but the semantic default-value
+    // rules must reject it rather than silently accepting an arbitrary value.
+    return false;
 }
 
 fn validateDictionaryDefault(doc: ast.Document, member: ast.DictionaryMember) Error!void {
@@ -373,6 +383,25 @@ fn hasAncestor(doc: ast.Document, start: usize, target: []const u8, depth: usize
     return hasAncestor(doc, parent_index, target, depth + 1);
 }
 
+fn directCollectionKind(members: []const ast.Member) CollectionKind {
+    for (members) |member| switch (member) {
+        .iterable => |item| return if (item.async) .async_iterable else .iterable,
+        .maplike => return .maplike,
+        .setlike => return .setlike,
+        else => {},
+    };
+    return .none;
+}
+
+fn collectionKind(doc: ast.Document, start: usize, depth: usize) Error!CollectionKind {
+    if (depth > doc.interfaces.len) return error.InheritanceCycle;
+    const direct = directCollectionKind(doc.interfaces[start].members);
+    if (direct != .none) return direct;
+    const parent = doc.interfaces[start].inheritance orelse return .none;
+    const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
+    return collectionKind(doc, parent_index, depth + 1);
+}
+
 fn stringifierCount(doc: ast.Document, name: []const u8) usize {
     var count: usize = 0;
     for (doc.interfaces) |iface| {
@@ -400,8 +429,59 @@ fn inheritedStringifier(doc: ast.Document, start: usize, depth: usize) Error!boo
     return inheritedStringifier(doc, parent_index, depth + 1);
 }
 
+fn validateNamedDefinitionCollisions(doc: ast.Document) Error!void {
+    for (doc.interfaces) |item| {
+        for (doc.dictionaries) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
+        for (doc.enumerations) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
+        for (doc.typedefs) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
+        for (doc.callbacks) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
+        for (doc.namespaces) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
+    }
+    for (doc.dictionaries) |item| {
+        for (doc.enumerations) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
+        for (doc.typedefs) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
+        for (doc.callbacks) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
+        for (doc.namespaces) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
+    }
+    for (doc.enumerations) |item| {
+        for (doc.typedefs) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
+        for (doc.callbacks) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
+        for (doc.namespaces) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
+    }
+    for (doc.typedefs) |item| {
+        for (doc.callbacks) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
+        for (doc.namespaces) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
+    }
+    for (doc.callbacks) |item| for (doc.namespaces) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
+}
+
+fn inheritedDictionaryHasMember(doc: ast.Document, start: usize, name: []const u8, depth: usize) Error!bool {
+    if (depth > doc.dictionaries.len) return error.InvalidDictionaryInheritanceCycle;
+    for (doc.dictionaries[start].members) |member| if (equal(member.name, name)) return true;
+    const parent = doc.dictionaries[start].inheritance orelse return false;
+    const parent_index = dictionaryIndex(doc, parent) orelse return error.UnknownInheritance;
+    return inheritedDictionaryHasMember(doc, parent_index, name, depth + 1);
+}
+
+fn typeIncludesDictionary(doc: ast.Document, ty: ast.Type, target: []const u8, depth: usize) Error!bool {
+    if (depth > doc.dictionaries.len + doc.typedefs.len + 1) return error.InvalidDictionaryMemberCycle;
+    if (equal(ty.name, target)) return true;
+    for (ty.generic_args) |arg| if (try typeIncludesDictionary(doc, arg, target, depth + 1)) return true;
+    for (ty.union_types) |member| if (try typeIncludesDictionary(doc, member, target, depth + 1)) return true;
+    if (dictionaryIndex(doc, ty.name)) |index| {
+        for (doc.dictionaries[index].members) |member| if (try typeIncludesDictionary(doc, member.ty, target, depth + 1)) return true;
+        if (doc.dictionaries[index].inheritance) |parent| {
+            const parent_index = dictionaryIndex(doc, parent) orelse return error.UnknownInheritance;
+            if (try typeIncludesDictionary(doc, .{ .name = doc.dictionaries[parent_index].name }, target, depth + 1)) return true;
+        }
+    }
+    if (typedefIndex(doc, ty.name)) |index| return typeIncludesDictionary(doc, doc.typedefs[index].ty, target, depth + 1);
+    return false;
+}
+
 /// Validate all definitions and references without mutating ownership.
 pub fn analyze(doc: ast.Document) Error!void {
+    try validateNamedDefinitionCollisions(doc);
     try validatePartialGroups(doc);
     for (doc.typedefs) |item| if (try typedefReaches(doc, item.ty, item.name, 0)) return error.TypedefCycle;
     for (doc.interfaces, 0..) |iface, i| {
@@ -443,6 +523,10 @@ pub fn analyze(doc: ast.Document) Error!void {
         if (collections > 1) return error.MultipleCollectionDeclarations;
         if ((has_iterable or has_async_iterable) and (has_maplike or has_setlike)) return error.ConflictingCollectionDeclarations;
         if (has_maplike and has_setlike) return error.ConflictingCollectionDeclarations;
+        if (collections != 0) if (iface.inheritance) |parent| {
+            const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
+            if (try collectionKind(doc, parent_index, 0) != .none) return error.ConflictingCollectionDeclarations;
+        };
         if (stringifierCount(doc, iface.name) > 1) return error.InvalidStringifier;
         if (iface.inheritance) |parent| {
             const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
@@ -456,14 +540,17 @@ pub fn analyze(doc: ast.Document) Error!void {
         if (dictionary.inheritance) |parent| {
             const parent_index = dictionaryIndex(doc, parent) orelse return error.UnknownInheritance;
             if (try hasDictionaryAncestor(doc, parent_index, dictionary.name, 0)) return error.InvalidDictionaryInheritanceCycle;
+            for (dictionary.members) |member| if (try inheritedDictionaryHasMember(doc, parent_index, member.name, 0)) return error.DuplicateDictionaryMember;
         }
         for (dictionary.members, 0..) |member, j| {
             try validateIdentifier(member.name, false);
             try validateType(doc, member.ty);
+            if (try typeIncludesDictionary(doc, member.ty, dictionary.name, 0)) return error.InvalidDictionaryMemberCycle;
             try validateDictionaryDefault(doc, member);
             for (dictionary.members[0..j]) |previous| if (equal(member.name, previous.name)) return error.DuplicateDictionaryMember;
         }
     }
+    for (doc.enumerations) |enumeration| for (enumeration.values, 0..) |value, i| for (enumeration.values[0..i]) |previous| if (equal(value, previous)) return error.DuplicateEnumValue;
     for (doc.typedefs) |item| {
         try validateIdentifier(item.name, false);
         try validateType(doc, item.ty);
@@ -479,7 +566,8 @@ pub fn analyze(doc: ast.Document) Error!void {
         try validateNamespaceMembers(doc, item.members);
     }
     for (doc.includes) |item| {
-        if (interfaceIndex(doc, item.target) == null) return error.UnknownMixin;
+        const target_index = interfaceIndex(doc, item.target) orelse return error.UnknownMixin;
+        if (doc.interfaces[target_index].mixin) return error.InvalidIncludesTarget;
         var found = false;
         for (doc.interfaces) |candidate| {
             if (candidate.mixin and equal(candidate.name, item.mixin)) {
@@ -588,6 +676,52 @@ test "validate async iterable, namespace and collection restrictions" {
     try std.testing.expectError(error.InvalidNamespaceMember, analyze(namespace_invalid));
     const collections_invalid = try parser.parseDocument(arena.allocator(), "interface X { iterable<long>; setlike<long>; }; ");
     try std.testing.expectError(error.MultipleCollectionDeclarations, analyze(collections_invalid));
+}
+
+test "reject collection declarations inherited across interfaces" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const inherited_iterable = try parser.parseDocument(arena.allocator(), "interface Parent { iterable<long>; }; interface Child : Parent { readonly maplike<DOMString, long>; }; ");
+    try std.testing.expectError(error.ConflictingCollectionDeclarations, analyze(inherited_iterable));
+    const inherited_async = try parser.parseDocument(arena.allocator(), "interface Parent { async_iterable<long>; }; interface Child : Parent { setlike<long>; }; ");
+    try std.testing.expectError(error.ConflictingCollectionDeclarations, analyze(inherited_async));
+}
+
+test "reject semantic name and enum collisions" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const cross_kind = try parser.parseDocument(arena.allocator(), "interface Shared {}; dictionary Shared {}; ");
+    try std.testing.expectError(error.DuplicateDefinition, analyze(cross_kind));
+    const duplicate_enum = try parser.parseDocument(arena.allocator(), "enum Color { \"red\", \"red\" }; ");
+    try std.testing.expectError(error.DuplicateEnumValue, analyze(duplicate_enum));
+    const invalid_target = try parser.parseDocument(arena.allocator(), "interface mixin M {}; interface mixin N {}; M includes N; ");
+    try std.testing.expectError(error.InvalidIncludesTarget, analyze(invalid_target));
+}
+
+test "reject inherited and recursive dictionary members" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const inherited_duplicate = try parser.parseDocument(arena.allocator(), "dictionary Parent { DOMString value; }; dictionary Child : Parent { long value; }; ");
+    try std.testing.expectError(error.DuplicateDictionaryMember, analyze(inherited_duplicate));
+    const direct_cycle = try parser.parseDocument(arena.allocator(), "dictionary Node { Node child; }; ");
+    try std.testing.expectError(error.InvalidDictionaryMemberCycle, analyze(direct_cycle));
+    const typedef_cycle = try parser.parseDocument(arena.allocator(), "dictionary Node { Alias child; }; typedef Node Alias; ");
+    try std.testing.expectError(error.InvalidDictionaryMemberCycle, analyze(typedef_cycle));
+}
+
+test "reject invalid optional argument defaults and record keys" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const required_default = try parser.parseDocument(arena.allocator(), "interface X { undefined f(long value = 1); }; ");
+    try std.testing.expectError(error.InvalidArgumentDefault, analyze(required_default));
+    const variadic_optional = try parser.parseDocument(arena.allocator(), "interface X { undefined f(optional long... values); }; ");
+    try std.testing.expectError(error.InvalidArgumentOrder, analyze(variadic_optional));
+    const nullable_key = try parser.parseDocument(arena.allocator(), "interface X { attribute record<DOMString?, long> values; }; ");
+    try std.testing.expectError(error.InvalidRecordKey, analyze(nullable_key));
 }
 
 test "validate stringifier rules across mixins and inheritance" {

@@ -75,6 +75,9 @@ def main():
         result = subprocess.run([sys.executable, str(ROOT / "test_parser_reference.py")], cwd=ROOT.parent)
         if result.returncode:
             return result.returncode
+        result = subprocess.run([sys.executable, str(ROOT / "test_semantic_reference.py")], cwd=ROOT.parent)
+        if result.returncode:
+            return result.returncode
     return 0
 if __name__ == "__main__":
     try:

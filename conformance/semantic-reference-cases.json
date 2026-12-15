@@ -1,0 +1,26 @@
+{
+  "references": {
+    "whatwg_webidl_commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+    "gecko_bootstrap_commit": "e2c6354c87ff8366ceaea959a7726221ca630341"
+  },
+  "accepted": [
+    "interface Parent {}; interface Child : Parent {};",
+    "dictionary Parent { DOMString value; }; dictionary Child : Parent { long count; };",
+    "enum Color { \"red\", \"blue\" };",
+    "dictionary Options { boolean enabled = false; sequence<long> values = []; };",
+    "interface Collection { iterable<DOMString>; };",
+    "interface mixin M {}; interface Target {}; Target includes M;",
+    "interface Overloads { undefined f(long value); undefined f(DOMString value); };",
+    "interface Types { attribute (long or DOMString)? value; attribute record<DOMString, long> entries; };"
+  ],
+  "rejected": [
+    "enum Color { \"red\", \"red\" };",
+    "interface Parent { iterable<long>; }; interface Child : Parent { setlike<long>; };",
+    "dictionary Parent { DOMString value; }; dictionary Child : Parent { long value; };",
+    "dictionary Node { Node child; };",
+    "interface Shared {}; dictionary Shared {};",
+    "interface mixin M {}; interface mixin N {}; M includes N;",
+    "interface Types { attribute record<DOMString?, long> entries; };",
+    "interface Invalid { undefined f(long value = 1); };"
+  ]
+}

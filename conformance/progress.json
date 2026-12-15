@@ -18,7 +18,7 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "IN_PROGRESS: shared semantic cluster committed in a312671. Independent corpus passes 8 accepted and 8 rejected; added collection inheritance conflicts, cross-kind definition collisions, duplicate enum values, inherited dictionary member collisions, dictionary member cycles, argument default/record-key validation. Next: complete distinguishability and remaining Gecko/WHATWG semantic rules."
+      "checkpoint": "IN_PROGRESS: distinguishability category matrix and strict type resolution committed in 830f9bc. Workflow passes 72/72 Zig tests plus semantic corpus 8 accepted/10 rejected and parser corpus 31 accepted/6 rejected. Next: audit remaining Gecko semantic rows and extended-attribute/exposure policy."
     }
   },
   "requirements": {
@@ -118,11 +118,14 @@
     "gecko.parser.test_dictionary.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "a312671",
-      "evidence": "Pinned semantic reference corpus passed 8 accepted and 8 rejected cases; Zig semantic tests and the full workflow passed, including this shared rule family."
+      "commit": "830f9bc",
+      "evidence": "Pinned semantic corpus passed 8 accepted and 10 rejected cases; Zig semantic suite passed 72/72, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "gecko.parser.test_distinguishability.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "830f9bc",
+      "evidence": "Pinned semantic corpus passed 8 accepted and 10 rejected cases; Zig semantic suite passed 72/72, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "gecko.parser.test_double_null.py": {
       "status": "UNTESTED"
@@ -142,8 +145,8 @@
     "gecko.parser.test_enum_duplicate_values.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "a312671",
-      "evidence": "Pinned semantic reference corpus passed 8 accepted and 8 rejected cases; Zig semantic tests and the full workflow passed, including this shared rule family."
+      "commit": "830f9bc",
+      "evidence": "Pinned semantic corpus passed 8 accepted and 10 rejected cases; Zig semantic suite passed 72/72, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "gecko.parser.test_error_colno.py": {
       "status": "UNTESTED"
@@ -169,8 +172,8 @@
     "gecko.parser.test_identifier_conflict.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "a312671",
-      "evidence": "Pinned semantic reference corpus passed 8 accepted and 8 rejected cases; Zig semantic tests and the full workflow passed, including this shared rule family."
+      "commit": "830f9bc",
+      "evidence": "Pinned semantic corpus passed 8 accepted and 10 rejected cases; Zig semantic suite passed 72/72, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "gecko.parser.test_incomplete_parent.py": {
       "status": "UNTESTED"
@@ -190,8 +193,8 @@
     "gecko.parser.test_interface_maplikesetlikeiterable.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "a312671",
-      "evidence": "Pinned semantic reference corpus passed 8 accepted and 8 rejected cases; Zig semantic tests and the full workflow passed, including this shared rule family."
+      "commit": "830f9bc",
+      "evidence": "Pinned semantic corpus passed 8 accepted and 10 rejected cases; Zig semantic suite passed 72/72, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "gecko.parser.test_interfacemixin.py": {
       "status": "UNTESTED"
@@ -238,8 +241,8 @@
     "gecko.parser.test_record.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "a312671",
-      "evidence": "Pinned semantic reference corpus passed 8 accepted and 8 rejected cases; Zig semantic tests and the full workflow passed, including this shared rule family."
+      "commit": "830f9bc",
+      "evidence": "Pinned semantic corpus passed 8 accepted and 10 rejected cases; Zig semantic suite passed 72/72, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "gecko.parser.test_reflected_attribute.py": {
       "status": "UNTESTED"
@@ -1004,7 +1007,10 @@
       "status": "UNTESTED"
     },
     "whatwg.types.idl-interface": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "830f9bc",
+      "evidence": "Pinned semantic corpus passed 8 accepted and 10 rejected cases; Zig semantic suite passed 72/72, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "whatwg.types.idl-callback-interface": {
       "status": "UNTESTED"
@@ -1012,14 +1018,14 @@
     "whatwg.types.idl-dictionary": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "a312671",
-      "evidence": "Pinned semantic reference corpus passed 8 accepted and 8 rejected cases; Zig semantic tests and the full workflow passed, including this shared rule family."
+      "commit": "830f9bc",
+      "evidence": "Pinned semantic corpus passed 8 accepted and 10 rejected cases; Zig semantic suite passed 72/72, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "whatwg.types.idl-enumeration": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "a312671",
-      "evidence": "Pinned semantic reference corpus passed 8 accepted and 8 rejected cases; Zig semantic tests and the full workflow passed, including this shared rule family."
+      "commit": "830f9bc",
+      "evidence": "Pinned semantic corpus passed 8 accepted and 10 rejected cases; Zig semantic suite passed 72/72, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "whatwg.types.idl-callback-function": {
       "status": "UNTESTED"
@@ -1027,14 +1033,14 @@
     "whatwg.types.idl-nullable-type": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "a312671",
-      "evidence": "Pinned semantic reference corpus passed 8 accepted and 8 rejected cases; Zig semantic tests and the full workflow passed, including this shared rule family."
+      "commit": "830f9bc",
+      "evidence": "Pinned semantic corpus passed 8 accepted and 10 rejected cases; Zig semantic suite passed 72/72, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "whatwg.types.idl-sequence": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "a312671",
-      "evidence": "Pinned semantic reference corpus passed 8 accepted and 8 rejected cases; Zig semantic tests and the full workflow passed, including this shared rule family."
+      "commit": "830f9bc",
+      "evidence": "Pinned semantic corpus passed 8 accepted and 10 rejected cases; Zig semantic suite passed 72/72, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "whatwg.types.idl-async-iterable-type": {
       "status": "UNTESTED"
@@ -1042,8 +1048,8 @@
     "whatwg.types.idl-record": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "a312671",
-      "evidence": "Pinned semantic reference corpus passed 8 accepted and 8 rejected cases; Zig semantic tests and the full workflow passed, including this shared rule family."
+      "commit": "830f9bc",
+      "evidence": "Pinned semantic corpus passed 8 accepted and 10 rejected cases; Zig semantic suite passed 72/72, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "whatwg.types.idl-promise": {
       "status": "UNTESTED"
@@ -1051,14 +1057,17 @@
     "whatwg.types.idl-union": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "a312671",
-      "evidence": "Pinned semantic reference corpus passed 8 accepted and 8 rejected cases; Zig semantic tests and the full workflow passed, including this shared rule family."
+      "commit": "830f9bc",
+      "evidence": "Pinned semantic corpus passed 8 accepted and 10 rejected cases; Zig semantic suite passed 72/72, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "whatwg.types.idl-annotated-types": {
       "status": "UNTESTED"
     },
     "whatwg.types.idl-buffer-source-types": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "830f9bc",
+      "evidence": "Pinned semantic corpus passed 8 accepted and 10 rejected cases; Zig semantic suite passed 72/72, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "whatwg.types.idl-frozen-array": {
       "status": "UNTESTED"

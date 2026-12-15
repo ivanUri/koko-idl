@@ -37,6 +37,7 @@ pub const Attribute = struct {
     name: []const u8,
     ty: Type,
     readonly: bool,
+    inherit: bool = false,
     static: bool = false,
     stringifier: bool = false,
     extended_attributes: []const ExtendedAttribute = &.{},

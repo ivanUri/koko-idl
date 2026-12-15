@@ -55,13 +55,29 @@ const Parser = struct {
 
     fn parseLiteral(self: *Parser) Error![]const u8 {
         const start = self.current.offset;
+        if (self.matches("-Infinity")) {
+            try self.take();
+            return self.scanner.source[start..self.current.offset];
+        }
         if (self.matches("-")) {
             try self.take();
             if (!self.matches("Infinity")) return error.UnexpectedToken;
             try self.take();
             return self.scanner.source[start..self.current.offset];
         }
+        if (self.matches("*")) {
+            try self.take();
+            return self.scanner.source[start..self.current.offset];
+        }
         return self.value();
+    }
+
+    fn parseExtendedAttributeArguments(self: *Parser) Error![]const []const u8 {
+        const start = self.current.offset;
+        _ = try self.parseArguments();
+        var args: std.ArrayList([]const u8) = .empty;
+        try args.append(self.allocator, self.scanner.source[start..self.current.offset]);
+        return args.toOwnedSlice(self.allocator);
     }
 
     fn defaultValue(self: *Parser) Error![]const u8 {
@@ -105,27 +121,11 @@ const Parser = struct {
                 } else {
                     attr.value = try self.parseLiteral();
                     if (self.matches("(")) {
-                        try self.take();
-                        var args: std.ArrayList([]const u8) = .empty;
-                        while (!self.matches(")")) {
-                            try args.append(self.allocator, try self.parseLiteral());
-                            if (!self.matches(",")) break;
-                            try self.take();
-                        }
-                        try self.expect(")");
-                        attr.arguments = try args.toOwnedSlice(self.allocator);
+                        attr.arguments = try self.parseExtendedAttributeArguments();
                     }
                 }
             } else if (self.matches("(")) {
-                try self.take();
-                var args: std.ArrayList([]const u8) = .empty;
-                while (!self.matches(")")) {
-                    try args.append(self.allocator, try self.parseLiteral());
-                    if (!self.matches(",")) break;
-                    try self.take();
-                }
-                try self.expect(")");
-                attr.arguments = try args.toOwnedSlice(self.allocator);
+                attr.arguments = try self.parseExtendedAttributeArguments();
             }
             attr.span.end = self.current.offset;
             try result.append(self.allocator, attr);
@@ -174,6 +174,14 @@ const Parser = struct {
                 name = "long long";
                 try self.take();
             }
+        } else if (self.matches("unrestricted")) {
+            try self.take();
+            if (self.matches("float")) {
+                name = "unrestricted float";
+            } else if (self.matches("double")) {
+                name = "unrestricted double";
+            } else return error.UnsupportedSyntax;
+            try self.take();
         } else if (self.current.kind == .identifier) {
             name = self.current.lexeme;
             try self.take();
@@ -274,6 +282,8 @@ const Parser = struct {
 
         const static = self.matches("static");
         if (static) try self.take();
+        const inherit = self.matches("inherit");
+        if (inherit) try self.take();
         const readonly = leading_readonly or self.matches("readonly");
         if (readonly and !leading_readonly) try self.take();
         if (self.matches("attribute")) {
@@ -281,9 +291,9 @@ const Parser = struct {
             const ty = try self.parseType();
             const name = try self.identifier();
             try self.expect(";");
-            return .{ .attribute = .{ .name = name, .ty = ty, .readonly = readonly, .static = static, .extended_attributes = extended_attributes } };
+            return .{ .attribute = .{ .name = name, .ty = ty, .readonly = readonly, .inherit = inherit, .static = static, .extended_attributes = extended_attributes } };
         }
-        if (readonly) return error.UnexpectedToken;
+        if (readonly or inherit) return error.UnexpectedToken;
         if (self.matches("const")) {
             if (static) return error.UnexpectedToken;
             try self.take();
@@ -296,7 +306,7 @@ const Parser = struct {
         }
 
         var special: ?[]const u8 = null;
-        if (self.matches("getter") or self.matches("setter") or self.matches("deleter") or self.matches("stringifier")) {
+        if (self.matches("getter") or self.matches("setter") or self.matches("deleter") or self.matches("legacycaller") or self.matches("stringifier")) {
             special = self.current.lexeme;
             try self.take();
         }
@@ -305,14 +315,14 @@ const Parser = struct {
             const ty = try self.parseType();
             const name = try self.identifier();
             try self.expect(";");
-            return .{ .attribute = .{ .name = name, .ty = ty, .readonly = readonly, .static = static, .stringifier = true, .extended_attributes = extended_attributes } };
+            return .{ .attribute = .{ .name = name, .ty = ty, .readonly = readonly, .inherit = inherit, .static = static, .stringifier = true, .extended_attributes = extended_attributes } };
         }
         if (special != null and self.matches(";")) {
             try self.take();
             return .{ .operation = .{ .name = "stringifier", .result = .{ .name = "DOMString" }, .arguments = &.{}, .special = special, .extended_attributes = extended_attributes } };
         }
         const result = try self.parseType();
-        const name = try self.identifier();
+        const name: []const u8 = if (self.matches("(")) "" else try self.identifier();
         const arguments = try self.parseArguments();
         try self.expect(";");
         return .{ .operation = .{ .name = name, .result = result, .arguments = arguments, .static = static, .special = special, .extended_attributes = extended_attributes } };
@@ -600,6 +610,52 @@ test "parse empty aggregate defaults" {
     try std.testing.expectEqualStrings("{}", doc.interfaces[0].members[0].operation.arguments[1].default_value.?);
 }
 
+test "parse extended attributes with named argument lists and special literals" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const source = "[Constructor(DOMString value), LegacyFactoryFunction=Image(DOMString src), Exposed=(Window,Worker), Reflect=*, Default=-Infinity] interface X {};";
+    const doc = try parseDocument(arena.allocator(), source);
+    const attrs = doc.interfaces[0].extended_attributes;
+    try std.testing.expectEqual(@as(usize, 5), attrs.len);
+    try std.testing.expectEqualStrings("(DOMString value)", attrs[0].arguments[0]);
+    try std.testing.expectEqualStrings("Image", attrs[1].value.?);
+    try std.testing.expectEqualStrings("(DOMString src)", attrs[1].arguments[0]);
+    try std.testing.expectEqualStrings("Window", attrs[2].arguments[0]);
+    try std.testing.expectEqualStrings("Worker", attrs[2].arguments[1]);
+    try std.testing.expectEqualStrings("*", attrs[3].value.?);
+    try std.testing.expectEqualStrings("-Infinity", attrs[4].value.?);
+}
+
+test "parse unrestricted floating types and legacy caller operations" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const doc = try parseDocument(arena.allocator(), "interface Numeric { unrestricted float sample(unrestricted double value); legacycaller any call(optional any value); }; ");
+    try std.testing.expectEqualStrings("unrestricted float", doc.interfaces[0].members[0].operation.result.name);
+    try std.testing.expectEqualStrings("unrestricted double", doc.interfaces[0].members[0].operation.arguments[0].ty.name);
+    try std.testing.expectEqualStrings("legacycaller", doc.interfaces[0].members[1].operation.special.?);
+}
+
+test "parse unnamed and special operations" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const doc = try parseDocument(arena.allocator(), "interface Callable { undefined (DOMString value); getter undefined (unsigned long index); }; ");
+    try std.testing.expectEqualStrings("", doc.interfaces[0].members[0].operation.name);
+    try std.testing.expectEqualStrings("getter", doc.interfaces[0].members[1].operation.special.?);
+}
+
+test "parse current generic and buffer-related type forms" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const source = "interface Types { attribute Promise<DOMString> promise; attribute record<DOMString, long> records; attribute FrozenArray<unrestricted double> frozen; attribute ObservableArray<ArrayBuffer> observed; attribute (ArrayBuffer or ArrayBufferView)? unionValue; }; ";
+    const doc = try parseDocument(arena.allocator(), source);
+    try std.testing.expectEqualStrings("Promise", doc.interfaces[0].members[0].attribute.ty.name);
+    try std.testing.expectEqual(@as(usize, 2), doc.interfaces[0].members[1].attribute.ty.generic_args.len);
+    try std.testing.expectEqualStrings("unrestricted double", doc.interfaces[0].members[2].attribute.ty.generic_args[0].name);
+    try std.testing.expectEqualStrings("ArrayBuffer", doc.interfaces[0].members[3].attribute.ty.generic_args[0].name);
+    try std.testing.expect(doc.interfaces[0].members[4].attribute.ty.nullable);
+    try std.testing.expectEqual(@as(usize, 2), doc.interfaces[0].members[4].attribute.ty.union_types.len);
+}
+
 test "parse current WebIDL member and attribute grammar" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
@@ -625,6 +681,14 @@ test "parse current WebIDL member and attribute grammar" {
     try std.testing.expectEqual(@as(usize, 1), doc.interfaces[0].members[6].maplike.value.generic_args.len);
     try std.testing.expect(doc.interfaces[1].mixin);
     try std.testing.expect(doc.interfaces[3].callback);
+}
+
+test "parse inherited attributes" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const doc = try parseDocument(arena.allocator(), "interface Legacy { inherit attribute DOMString value; }; ");
+    try std.testing.expect(doc.interfaces[0].members[0].attribute.inherit);
+    try std.testing.expectEqualStrings("value", doc.interfaces[0].members[0].attribute.name);
 }
 
 test "reject incomplete definitions" {

@@ -62,6 +62,7 @@ pub const Attribute = struct {
     name: []const u8,
     ty: Type,
     readonly: bool,
+    inherit: bool = false,
     static: bool = false,
     stringifier: bool = false,
     extended_attributes: []const ast.ExtendedAttribute = &.{},
@@ -265,7 +266,7 @@ fn lowerParameters(allocator: std.mem.Allocator, arguments: []const ast.Argument
 
 fn lowerMember(allocator: std.mem.Allocator, member: ast.Member) Error!Member {
     return switch (member) {
-        .attribute => |attr| .{ .attribute = .{ .name = attr.name, .ty = try lowerType(allocator, attr.ty), .readonly = attr.readonly, .static = attr.static, .stringifier = attr.stringifier, .extended_attributes = attr.extended_attributes } },
+        .attribute => |attr| .{ .attribute = .{ .name = attr.name, .ty = try lowerType(allocator, attr.ty), .readonly = attr.readonly, .inherit = attr.inherit, .static = attr.static, .stringifier = attr.stringifier, .extended_attributes = attr.extended_attributes } },
         .operation => |op| .{ .operation = .{ .name = op.name, .result = try lowerType(allocator, op.result), .parameters = try lowerParameters(allocator, op.arguments), .static = op.static, .special = op.special, .extended_attributes = op.extended_attributes } },
         .constant => |constant| .{ .constant = .{ .name = constant.name, .ty = try lowerType(allocator, constant.ty), .value = constant.value, .extended_attributes = constant.extended_attributes } },
         .constructor => |constructor| .{ .constructor = .{ .parameters = try lowerParameters(allocator, constructor.arguments), .extended_attributes = constructor.extended_attributes } },

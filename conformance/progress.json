@@ -10,6 +10,10 @@
       "status": "DONE",
       "scope_review": "Pinned seven lexical productions implemented with longest-match regression coverage; Unicode scalar normalization remains outside this ASCII grammar slice.",
       "checkpoint": "672583f"
+    },
+    "parser": {
+      "status": "IN_PROGRESS",
+      "checkpoint": "IN_PROGRESS: parser regression slice covers named extended-attribute argument lists, wildcard/-Infinity literals, unrestricted float/double, legacycaller, unnamed operations, current generic/buffer forms, and inherited readonly attributes; Zig fmt/build/test and CLI smoke pass. Full 117-production grammar and independent reference differential suite remain open."
     }
   },
   "requirements": {

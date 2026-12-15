@@ -34,6 +34,7 @@ pub const Error = error{
     InvalidConstantValue,
     InvalidCallbackInterface,
     InvalidStringifier,
+    InvalidInheritedAttribute,
 };
 
 fn equal(a: []const u8, b: []const u8) bool {
@@ -144,6 +145,7 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member) Error!void {
         switch (member) {
             .attribute => |attr| {
                 try validateType(doc, attr.ty);
+                if (attr.inherit and (!attr.readonly or attr.static)) return error.InvalidInheritedAttribute;
                 if (attr.stringifier and !equal(attr.ty.name, "DOMString") and !equal(attr.ty.name, "USVString")) return error.InvalidStringifier;
             },
             .operation => |op| {
@@ -575,4 +577,14 @@ test "validate stringifier rules across mixins and inheritance" {
     try std.testing.expectError(error.InvalidStringifier, analyze(invalid_duplicate));
     const invalid_inherited = try parser.parseDocument(arena.allocator(), "interface Parent { stringifier; }; interface Child : Parent { stringifier; }; ");
     try std.testing.expectError(error.InvalidStringifier, analyze(invalid_inherited));
+}
+
+test "validate inherited attribute restrictions" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const valid = try parser.parseDocument(arena.allocator(), "interface Legacy { inherit readonly attribute DOMString value; }; ");
+    try analyze(valid);
+    const invalid = try parser.parseDocument(arena.allocator(), "interface Legacy { inherit attribute DOMString value; }; ");
+    try std.testing.expectError(error.InvalidInheritedAttribute, analyze(invalid));
 }

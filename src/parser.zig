@@ -74,17 +74,28 @@ const Parser = struct {
 
     fn parseExtendedAttributeArguments(self: *Parser) Error![]const []const u8 {
         const start = self.current.offset;
-        var depth: usize = 0;
+        var parentheses: usize = 0;
+        var brackets: usize = 0;
+        var braces: usize = 0;
         while (true) {
             if (self.current.kind == .eof) return error.UnexpectedToken;
-            if (self.matches("(")) {
-                depth += 1;
-            } else if (self.matches(")")) {
-                if (depth == 0) return error.UnexpectedToken;
-                depth -= 1;
+            if (self.matches("(")) parentheses += 1;
+            if (self.matches("[")) brackets += 1;
+            if (self.matches("{")) braces += 1;
+            if (self.matches(")")) {
+                if (parentheses == 0) return error.UnexpectedToken;
+                parentheses -= 1;
+            }
+            if (self.matches("]")) {
+                if (brackets == 0) return error.UnexpectedToken;
+                brackets -= 1;
+            }
+            if (self.matches("}")) {
+                if (braces == 0) return error.UnexpectedToken;
+                braces -= 1;
             }
             try self.take();
-            if (depth == 0) break;
+            if (parentheses == 0 and brackets == 0 and braces == 0) break;
         }
         var args: std.ArrayList([]const u8) = .empty;
         try args.append(self.allocator, self.scanner.source[start..self.current.offset]);
@@ -265,14 +276,13 @@ const Parser = struct {
         }
         const leading_readonly = self.matches("readonly");
         if (leading_readonly) try self.take();
-        if (self.matches("iterable") or self.matches("async_iterable") or self.matches("async")) {
+        if (self.matches("iterable") or self.matches("async_iterable")) {
             if (leading_readonly) return error.UnsupportedSyntax;
-            const is_async = self.matches("async_iterable") or self.matches("async");
+            const is_async = self.matches("async_iterable");
             if (self.matches("async_iterable")) {
                 try self.take();
             } else {
-                if (self.matches("async")) try self.take();
-                try self.expect("iterable");
+                try self.take();
             }
             try self.expect("<");
             const first = try self.parseType();
@@ -664,8 +674,8 @@ test "parse extended attributes with named argument lists and special literals" 
 test "parse balanced extended attribute arguments" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
-    const doc = try parseDocument(arena.allocator(), "[Custom=(foo / bar, [nested], {value})] interface X {}; ");
-    try std.testing.expectEqualStrings("(foo / bar, [nested], {value})", doc.interfaces[0].extended_attributes[0].arguments[0]);
+    const doc = try parseDocument(arena.allocator(), "[Custom=(foo / bar, [nested=(x)], {value=(y)})] interface X {}; ");
+    try std.testing.expectEqualStrings("(foo / bar, [nested=(x)], {value=(y)})", doc.interfaces[0].extended_attributes[0].arguments[0]);
 }
 
 test "parse unrestricted floating types and legacy caller operations" {
@@ -750,6 +760,10 @@ test "parse keyword argument names and buffer-related types" {
     try std.testing.expectEqual(@as(usize, 24), doc.interfaces[0].members[0].operation.arguments.len);
     try std.testing.expectEqualStrings("attribute", doc.interfaces[0].members[0].operation.arguments[0].name);
     try std.testing.expectEqualStrings("long", doc.interfaces[0].members[0].operation.arguments[1].ty.name);
+}
+
+test "reject legacy two-token async iterable spelling" {
+    try std.testing.expectError(error.UnexpectedToken, parse("interface X { async iterable<long>; }; "));
 }
 
 test "parse inherited attributes" {

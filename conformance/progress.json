@@ -13,7 +13,7 @@
     },
     "parser": {
       "status": "IN_PROGRESS",
-      "checkpoint": "IN_PROGRESS: reference corpus now passes 23 accepted and 5 rejected cases; keyword argument names and buffer-related types added. 54 grammar rows have direct evidence; 63 parser rows remain UNTESTED. Full 117-production grammar and differential suite are not claimed complete."
+      "checkpoint": "IN_PROGRESS: strict current async_iterable spelling enforced; extended-attribute scanner balances nested (), [] and {}. Workflow test passes 67/67 Zig tests plus 23 accepted/6 rejected reference cases. 63 grammar rows remain UNTESTED; next action is cover remaining definition/type/attribute productions."
     }
   },
   "requirements": {

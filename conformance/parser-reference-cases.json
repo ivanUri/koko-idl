@@ -27,13 +27,14 @@
     "interface X { undefined (DOMString value); getter undefined (unsigned long index); };",
     "interface X { const double x = -Infinity; };",
     "interface X { iterable<DOMString>; };",
-    "[Custom=(foo / bar, [nested], {value})] interface X {};"
+    "[Custom=(foo / bar, [nested=(x)], {value=(y)})] interface X {};"
   ],
   "rejected": [
     "interface X { attribute long x;",
     "interface constructor {};",
     "interface X { inherit readonly attribute DOMString value; };",
     "interface X { attribute Promise<DOMString, long> value; };",
+    "interface X { async iterable<long>; };",
     "implements A B;"
   ]
 }

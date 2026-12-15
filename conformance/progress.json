@@ -18,7 +18,7 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "IN_PROGRESS: exposure attribute cluster implemented. Semantic corpus passes 12 accepted/25 rejected; validates Exposed identifier/list/wildcard forms, duplicate exposure values, Global identifier/list forms, Global wildcard rejection, member exposure and invalid definition targets. Next: audit remaining extended-attribute applicability and conversion package."
+      "checkpoint": "074843f: exposure attribute cluster committed. Semantic corpus passes 12 accepted/25 rejected; validates Exposed identifier/list/wildcard forms, duplicate exposure values, Global identifier/list forms, Global wildcard rejection, member exposure and invalid definition targets. Next: audit remaining extended-attribute applicability and conversion package."
     }
   },
   "requirements": {
@@ -167,7 +167,10 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_exposed_extended_attribute.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "074843f",
+      "evidence": "Semantic corpus passed 12 accepted and 25 rejected cases covering Exposed identifier, list, wildcard, duplicate and invalid-target forms on definitions and members."
     },
     "gecko.parser.test_extended_attributes.py": {
       "status": "UNTESTED"
@@ -179,7 +182,10 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_global_extended_attr.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "074843f",
+      "evidence": "Semantic corpus passed 12 accepted and 25 rejected cases covering Global identifier/list forms and rejection of wildcard Global and non-interface targets."
     },
     "gecko.parser.test_identifier_conflict.py": {
       "status": "PASS",
@@ -1256,10 +1262,16 @@
       "evidence": "Semantic corpus passed 11 accepted and 22 rejected cases with integer-only [EnforceRange], no arguments/values, conflict rejection, and readonly-attribute rejection."
     },
     "whatwg.extended_attributes.Exposed": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "074843f",
+      "evidence": "Semantic corpus passed 12 accepted and 25 rejected cases; Exposed accepts an identifier, unique identifier list or wildcard, and is restricted to definitions/members where the pinned rule permits it."
     },
     "whatwg.extended_attributes.Global": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "074843f",
+      "evidence": "Semantic corpus passed 12 accepted and 25 rejected cases; Global accepts an identifier or unique identifier list, rejects wildcard and non-interface targets."
     },
     "whatwg.extended_attributes.NewObject": {
       "status": "UNTESTED"

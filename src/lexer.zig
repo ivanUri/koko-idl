@@ -39,18 +39,67 @@ pub const Scanner = struct {
         return self.source[self.index + lookahead];
     }
 
-    fn isIdentStart(c: u8) bool {
-        return std.ascii.isAlphabetic(c) or c == '_';
+    fn isAsciiLetter(c: u8) bool {
+        return (c >= 'A' and c <= 'Z') or (c >= 'a' and c <= 'z');
+    }
+
+    fn beginsIdentifier(self: *const Scanner) bool {
+        const c = self.peek(0);
+        return isAsciiLetter(c) or
+            ((c == '_' or c == '-') and isAsciiLetter(self.peek(1)));
     }
 
     fn isIdentContinue(c: u8) bool {
-        return isIdentStart(c) or std.ascii.isDigit(c) or c == '-';
+        return isAsciiLetter(c) or std.ascii.isDigit(c) or c == '_' or c == '-';
+    }
+
+    fn consumeExponent(self: *Scanner) void {
+        if (self.peek(0) != 'e' and self.peek(0) != 'E') return;
+        var lookahead: usize = 1;
+        if (self.peek(lookahead) == '+' or self.peek(lookahead) == '-') lookahead += 1;
+        if (!std.ascii.isDigit(self.peek(lookahead))) return;
+        _ = self.advance();
+        if (self.peek(0) == '+' or self.peek(0) == '-') _ = self.advance();
+        while (std.ascii.isDigit(self.peek(0))) _ = self.advance();
+    }
+
+    fn consumeNumber(self: *Scanner) void {
+        if (self.peek(0) == '-') _ = self.advance();
+
+        if (self.peek(0) == '0' and (self.peek(1) == 'x' or self.peek(1) == 'X') and
+            std.ascii.isHex(self.peek(2)))
+        {
+            _ = self.advance();
+            _ = self.advance();
+            while (std.ascii.isHex(self.peek(0))) _ = self.advance();
+            return;
+        }
+
+        if (self.peek(0) == '.') {
+            _ = self.advance();
+            while (std.ascii.isDigit(self.peek(0))) _ = self.advance();
+            consumeExponent(self);
+            return;
+        }
+
+        if (self.peek(0) == '0') {
+            _ = self.advance();
+            while (self.peek(0) >= '0' and self.peek(0) <= '7') _ = self.advance();
+        } else {
+            while (std.ascii.isDigit(self.peek(0))) _ = self.advance();
+        }
+
+        if (self.peek(0) == '.') {
+            _ = self.advance();
+            while (std.ascii.isDigit(self.peek(0))) _ = self.advance();
+        }
+        consumeExponent(self);
     }
 
     pub fn next(self: *Scanner) Error!Token {
         while (self.index < self.source.len) {
             const c = self.peek(0);
-            if (std.ascii.isWhitespace(c)) {
+            if (c == ' ' or c == '\t' or c == '\n' or c == '\r') {
                 _ = self.advance();
             } else if (c == '/' and self.peek(1) == '/') {
                 while (self.index < self.source.len and self.peek(0) != '\n') _ = self.advance();
@@ -78,8 +127,9 @@ pub const Scanner = struct {
 
         const c = self.peek(0);
         var kind: Kind = undefined;
-        if (isIdentStart(c)) {
+        if (self.beginsIdentifier()) {
             kind = .identifier;
+            if (c == '_' or c == '-') _ = self.advance();
             _ = self.advance();
             while (isIdentContinue(self.peek(0))) _ = self.advance();
         } else if (std.ascii.isDigit(c) or
@@ -87,29 +137,7 @@ pub const Scanner = struct {
             (c == '-' and (std.ascii.isDigit(self.peek(1)) or (self.peek(1) == '.' and std.ascii.isDigit(self.peek(2))))))
         {
             kind = .number;
-            if (c == '-') _ = self.advance();
-            if (self.peek(0) == '0' and (self.peek(1) == 'x' or self.peek(1) == 'X')) {
-                _ = self.advance();
-                _ = self.advance();
-                const hex_start = self.index;
-                while (std.ascii.isHex(self.peek(0))) _ = self.advance();
-                if (self.index == hex_start) return error.InvalidNumber;
-            } else {
-                const integer_start = self.index;
-                while (std.ascii.isDigit(self.peek(0))) _ = self.advance();
-                if (self.peek(0) == '.') {
-                    _ = self.advance();
-                    while (std.ascii.isDigit(self.peek(0))) _ = self.advance();
-                }
-                if (self.index == integer_start) return error.InvalidNumber;
-                if (self.peek(0) == 'e' or self.peek(0) == 'E') {
-                    _ = self.advance();
-                    if (self.peek(0) == '+' or self.peek(0) == '-') _ = self.advance();
-                    const exponent_start = self.index;
-                    while (std.ascii.isDigit(self.peek(0))) _ = self.advance();
-                    if (self.index == exponent_start) return error.InvalidNumber;
-                }
-            }
+            self.consumeNumber();
         } else if (c == '"') {
             kind = .string;
             _ = self.advance();
@@ -120,14 +148,6 @@ pub const Scanner = struct {
                     closed = true;
                     break;
                 }
-                if (self.peek(0) == '\\') {
-                    _ = self.advance();
-                    if (self.index == self.source.len) return error.UnterminatedString;
-                    if (self.peek(0) == '\n' or self.peek(0) == '\r') return error.InvalidEscape;
-                    _ = self.advance();
-                    continue;
-                }
-                if (self.peek(0) == '\n' or self.peek(0) == '\r') return error.InvalidEscape;
                 _ = self.advance();
             }
             if (!closed) return error.UnterminatedString;
@@ -136,11 +156,9 @@ pub const Scanner = struct {
             _ = self.advance();
             _ = self.advance();
             _ = self.advance();
-        } else if (std.mem.indexOfScalar(u8, "{}();,?[]=<>:|&=+-", c) != null) {
+        } else {
             kind = .punctuation;
             _ = self.advance();
-        } else {
-            return error.InvalidCharacter;
         }
         return .{ .kind = kind, .lexeme = self.source[start..self.index], .offset = start, .line = line, .column = column };
     }
@@ -161,17 +179,36 @@ test "scanner rejects incomplete tokens" {
     try std.testing.expectError(error.UnterminatedString, string_scanner.next());
 }
 
-test "scanner handles WebIDL numeric forms, ellipsis and escaped strings" {
-    var scanner = Scanner.init("-1.25e+2 0x2a ... \"a\\\"b\"");
+test "scanner handles WebIDL numeric forms, ellipsis and strings" {
+    var scanner = Scanner.init("-1.25e+2 0x2a 077 ... \"a\\\\b\"");
     try std.testing.expectEqualStrings("-1.25e+2", (try scanner.next()).lexeme);
     try std.testing.expectEqualStrings("0x2a", (try scanner.next()).lexeme);
+    try std.testing.expectEqualStrings("077", (try scanner.next()).lexeme);
     try std.testing.expectEqualStrings("...", (try scanner.next()).lexeme);
-    try std.testing.expectEqualStrings("\"a\\\"b\"", (try scanner.next()).lexeme);
+    try std.testing.expectEqualStrings("\"a\\\\b\"", (try scanner.next()).lexeme);
 }
 
-test "scanner rejects malformed exponents and hexadecimal numbers" {
-    var exponent = Scanner.init("1e+");
-    try std.testing.expectError(error.InvalidNumber, exponent.next());
-    var hexadecimal = Scanner.init("0x");
-    try std.testing.expectError(error.InvalidNumber, hexadecimal.next());
+test "scanner uses lexical longest-match boundaries" {
+    var scanner = Scanner.init("-name 08 1e+ 0x");
+    try std.testing.expectEqualStrings("-name", (try scanner.next()).lexeme);
+    try std.testing.expectEqualStrings("0", (try scanner.next()).lexeme);
+    try std.testing.expectEqualStrings("8", (try scanner.next()).lexeme);
+    try std.testing.expectEqualStrings("1", (try scanner.next()).lexeme);
+    try std.testing.expectEqualStrings("e", (try scanner.next()).lexeme);
+    try std.testing.expectEqualStrings("+", (try scanner.next()).lexeme);
+    try std.testing.expectEqualStrings("0", (try scanner.next()).lexeme);
+    try std.testing.expectEqualStrings("x", (try scanner.next()).lexeme);
+}
+
+test "scanner follows whitespace, string and other productions" {
+    var whitespace = Scanner.init("\x0bfoo");
+    try std.testing.expectEqual(Kind.punctuation, (try whitespace.next()).kind);
+    try std.testing.expectEqualStrings("foo", (try whitespace.next()).lexeme);
+
+    var string = Scanner.init("\"line\n\\\"\"");
+    try std.testing.expectEqualStrings("\"line\n\\\"", (try string.next()).lexeme);
+
+    var other = Scanner.init("@!");
+    try std.testing.expectEqualStrings("@", (try other.next()).lexeme);
+    try std.testing.expectEqualStrings("!", (try other.next()).lexeme);
 }

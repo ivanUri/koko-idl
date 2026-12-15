@@ -18,7 +18,7 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "IN_PROGRESS: special operation semantic cluster added in current worktree: getter/setter/deleter optional/variadic restrictions, signature validation, setter/deleter getter dependency and per-variety uniqueness. Workflow passes 73/73 Zig tests, semantic corpus 10 accepted/18 rejected, parser corpus 31 accepted/6 rejected. Next: audit remaining type/extended-attribute semantic policies."
+      "checkpoint": "IN_PROGRESS: special operation semantic cluster committed as 8c152dd. Workflow passes 73/73 Zig tests, semantic corpus 10 accepted/18 rejected, parser corpus 31 accepted/6 rejected. Direct evidence now includes getter/setter/deleter signatures, optional/variadic rejection, getter dependency and uniqueness. Next: audit remaining type/extended-attribute semantic policies."
     }
   },
   "requirements": {
@@ -266,13 +266,22 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_special_method_signature_mismatch.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "8c152dd",
+      "evidence": "Semantic reference corpus passed 10 accepted and 18 rejected cases; Zig suite passed 73/73 with special getter/setter/deleter signature, dependency and uniqueness coverage."
     },
     "gecko.parser.test_special_methods.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "8c152dd",
+      "evidence": "Semantic reference corpus passed 10 accepted and 18 rejected cases; Zig suite passed 73/73 with special getter/setter/deleter signature, dependency and uniqueness coverage."
     },
     "gecko.parser.test_special_methods_uniqueness.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "8c152dd",
+      "evidence": "Semantic reference corpus passed 10 accepted and 18 rejected cases; Zig suite passed 73/73 with special getter/setter/deleter signature, dependency and uniqueness coverage."
     },
     "gecko.parser.test_stringifier.py": {
       "status": "UNTESTED"

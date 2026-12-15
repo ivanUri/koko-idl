@@ -12,9 +12,9 @@
       "checkpoint": "672583f"
     },
     "parser": {
-      "status": "IN_PROGRESS",
-      "scope_review": "All 117 pinned WHATWG grammar rows have mapped implementation and passing parser/reference evidence. The parser remains deliberately engine-neutral; full prose semantics, Unicode normalization and complete WebIDL2.js/WPT differential coverage remain outside this package gate.",
-      "checkpoint": "IN_PROGRESS: audited 312 WHATWG grammar alternatives across 117 productions. Added pinned-source generator and batch corpus; all 312 alternatives parse successfully. Parser now accepts balanced/raw Other-based extended-attribute grammar forms. Next: record per-row PASS evidence from the new corpus, then audit remaining parser semantics."
+      "status": "DONE",
+      "scope_review": "All 117 pinned WHATWG grammar rows now have generated evidence covering all 312 grammar alternatives. The parser remains engine-neutral; full prose semantics, Unicode normalization and complete WebIDL2.js/WPT differential coverage remain outside this package gate.",
+      "checkpoint": "96ed486"
     },
     "semantic": {
       "status": "IN_PROGRESS",
@@ -1313,355 +1313,706 @@
       "status": "UNTESTED"
     },
     "whatwg.grammar.Definitions": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.Definition": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ArgumentNameKeyword": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.CallbackOrInterfaceOrMixin": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.InterfaceOrMixin": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.InterfaceRest": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.Partial": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.PartialDefinition": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.PartialInterfaceOrPartialMixin": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.PartialInterfaceRest": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.InterfaceMembers": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.InterfaceMember": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.PartialInterfaceMembers": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.PartialInterfaceMember": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.Inheritance": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.MixinRest": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.MixinMembers": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.MixinMember": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.IncludesStatement": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.CallbackRestOrInterface": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.CallbackInterfaceMembers": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.CallbackInterfaceMember": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.Const": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ConstValue": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.BooleanLiteral": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.FloatLiteral": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ConstType": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ReadOnlyMember": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ReadOnlyMemberRest": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ReadWriteAttribute": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.InheritAttribute": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.AttributeRest": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.AttributeName": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.AttributeNameKeyword": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.OptionalReadOnly": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.DefaultValue": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.Operation": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.RegularOperation": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.SpecialOperation": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.Special": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.OperationRest": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.OptionalOperationName": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.OperationName": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.OperationNameKeyword": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ArgumentList": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.Arguments": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.Argument": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ArgumentRest": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ArgumentName": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.Ellipsis": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.Constructor": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.Stringifier": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.StringifierRest": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.StaticMember": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.StaticMemberRest": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.Iterable": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.OptionalType": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.AsyncIterable": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.OptionalArgumentList": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ReadWriteMaplike": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.MaplikeRest": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ReadWriteSetlike": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.SetlikeRest": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.Namespace": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.NamespaceMembers": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.NamespaceMember": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.Dictionary": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.DictionaryMembers": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.DictionaryMember": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.DictionaryMemberRest": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.PartialDictionary": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.Default": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.Enum": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.EnumValueList": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.EnumValueListComma": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.EnumValueListString": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.CallbackRest": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.Typedef": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.Type": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.TypeWithExtendedAttributes": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.SingleType": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.UnionType": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.UnionMemberType": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.UnionMemberTypes": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.DistinguishableType": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.PrimitiveType": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.UnrestrictedFloatType": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.FloatType": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.UnsignedIntegerType": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.IntegerType": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.OptionalLong": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.StringType": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.PromiseType": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.RecordType": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.Null": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.BufferRelatedType": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ExtendedAttributeList": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ExtendedAttributes": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ExtendedAttribute": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ExtendedAttributeRest": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ExtendedAttributeInner": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.Other": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.OtherOrComma": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.IdentifierList": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.Identifiers": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.IntegerList": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.Integers": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ExtendedAttributeNoArgs": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ExtendedAttributeArgList": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ExtendedAttributeIdent": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ExtendedAttributeString": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ExtendedAttributeInteger": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ExtendedAttributeDecimal": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ExtendedAttributeWildcard": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ExtendedAttributeIdentList": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ExtendedAttributeIntegerList": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.grammar.ExtendedAttributeNamedArgList": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
+      "commit": "96ed486",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
     },
     "whatwg.lexical.integer": {
       "status": "PASS",

@@ -29,7 +29,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 | String conversions | PARTIALLY_VERIFIED | distinct DOMString/USVString/ByteString UTF-16 behavior; UTF-8 transcoding adapter is pending |
 | Runtime adapter | PARTIALLY_VERIFIED | engine-neutral coercion/property/call/lifetime/iterator contracts and tests; no V8 implementation |
 | Diagnostics | PARTIALLY_VERIFIED | source-token locations, machine-readable JSON, and conservative top-level multi-error recovery; member-level recovery and source maps pending |
-| Multi-file compiler | PARTIALLY_VERIFIED | cross-file references and stable sorted symbol IDs; imports/dependency metadata pending |
+| Multi-file compiler | VERIFIED for dependency graph slice | cross-file references, stable sorted symbol IDs and deterministic inheritance/include/type-reference metadata; module loading remains caller-owned |
 | WebIDL conformance | NOT_IMPLEMENTED | no pinned WebIDL2.js/WPT differential suite yet |
 | Fuzzing / benchmarks | PARTIALLY_VERIFIED | parser fuzz target and deterministic malformed-input stress exist; Linux LLVM fuzz CI and a seven-sample median ReleaseFast benchmark are configured |
 | koko-core migration | BLOCKED | requires native koko-core/V8 compatibility gates and an integration branch |
@@ -38,7 +38,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 
 - Parser still does not cover every current/legacy WebIDL production, including full extended-attribute grammar, special operation constraints, and all buffer/Promise rules. Enum members are restricted to string literals and supported generic containers enforce their required arity. Default-value parsing covers scalar/string and empty `[]`/`{}` literals, with basic scalar/container/enum compatibility checks; the complete WebIDL default-value matrix remains pending.
 - Lexer uses an ASCII fast path; Unicode identifier validation and full escape normalization are pending.
-- Semantic analysis is deterministic but does not yet implement the complete WebIDL distinguishability algorithm or multi-file dependency graph.
+- Semantic analysis is deterministic but does not yet implement the complete WebIDL distinguishability algorithm. The compiler now emits a deterministic dependency graph for cross-file planning; module loading remains caller-owned.
 - Codegen emits native contracts and opaque adapter handles for Promise/union/record values; it does not generate executable JavaScript/V8 wrappers.
 - Dictionary cleanup uses an explicit conversion-local transaction ledger; callers with owned fields must provide transaction scratch and mark a field when partial assignment acquires ownership.
 - Diagnostics expose stable codes, token locations, deterministic JSON, and

@@ -17,9 +17,18 @@ pub const Symbol = struct {
     path: []const u8,
     kind: SymbolKind,
 };
+
+pub const DependencyKind = enum { inheritance, include, type_reference };
+pub const Dependency = struct {
+    path: []const u8,
+    from: []const u8,
+    to: []const u8,
+    kind: DependencyKind,
+};
 pub const Compilation = struct {
     document: ast.Document,
     symbols: []const Symbol,
+    dependencies: []const Dependency,
 };
 pub const Error = parser.Error || semantic.Error || error{OutOfMemory};
 
@@ -50,6 +59,71 @@ fn appendSymbol(symbols: *std.ArrayList(Symbol), allocator: std.mem.Allocator, s
     }
 }
 
+fn appendDependency(dependencies: *std.ArrayList(Dependency), allocator: std.mem.Allocator, dependency: Dependency) !void {
+    try dependencies.append(allocator, dependency);
+}
+
+fn lessDependency(left: Dependency, right: Dependency) bool {
+    const path_order = std.mem.order(u8, left.path, right.path);
+    if (path_order != .eq) return path_order == .lt;
+    const from_order = std.mem.order(u8, left.from, right.from);
+    if (from_order != .eq) return from_order == .lt;
+    const to_order = std.mem.order(u8, left.to, right.to);
+    if (to_order != .eq) return to_order == .lt;
+    return @backingInt(left.kind) < @backingInt(right.kind);
+}
+
+fn appendTypeDependencies(
+    dependencies: *std.ArrayList(Dependency),
+    allocator: std.mem.Allocator,
+    path: []const u8,
+    from: []const u8,
+    ty: ast.Type,
+) !void {
+    if (ty.union_types.len != 0) {
+        for (ty.union_types) |member| try appendTypeDependencies(dependencies, allocator, path, from, member);
+        return;
+    }
+    if (ty.generic_args.len != 0) {
+        for (ty.generic_args) |argument| try appendTypeDependencies(dependencies, allocator, path, from, argument);
+        if (std.mem.eql(u8, ty.name, "sequence") or std.mem.eql(u8, ty.name, "FrozenArray") or
+            std.mem.eql(u8, ty.name, "ObservableArray") or std.mem.eql(u8, ty.name, "Promise") or
+            std.mem.eql(u8, ty.name, "record")) return;
+    }
+    const builtins = [_][]const u8{
+        "any",          "boolean",            "byte",           "octet",              "short",             "unsigned short",      "long",            "unsigned long",
+        "long long",    "unsigned long long", "float",          "unrestricted float", "double",            "unrestricted double", "DOMString",       "USVString",
+        "ByteString",   "undefined",          "object",         "symbol",             "ArrayBuffer",       "DataView",            "ArrayBufferView", "BufferSource",
+        "Int8Array",    "Int16Array",         "Int32Array",     "Uint8Array",         "Uint8ClampedArray", "Uint16Array",         "Uint32Array",     "Float32Array",
+        "Float64Array", "BigInt64Array",      "BigUint64Array",
+    };
+    for (builtins) |builtin| if (std.mem.eql(u8, ty.name, builtin)) return;
+    try appendDependency(dependencies, allocator, .{ .path = path, .from = from, .to = ty.name, .kind = .type_reference });
+}
+
+fn appendMemberDependencies(
+    dependencies: *std.ArrayList(Dependency),
+    allocator: std.mem.Allocator,
+    path: []const u8,
+    owner: []const u8,
+    members: []const ast.Member,
+) !void {
+    for (members) |member| switch (member) {
+        .attribute => |item| try appendTypeDependencies(dependencies, allocator, path, owner, item.ty),
+        .operation => |item| {
+            try appendTypeDependencies(dependencies, allocator, path, owner, item.result);
+            for (item.arguments) |argument| try appendTypeDependencies(dependencies, allocator, path, owner, argument.ty);
+        },
+        .constant => |item| try appendTypeDependencies(dependencies, allocator, path, owner, item.ty),
+        .constructor => |item| for (item.arguments) |argument| try appendTypeDependencies(dependencies, allocator, path, owner, argument.ty),
+        .iterable => |item| {
+            try appendTypeDependencies(dependencies, allocator, path, owner, item.value);
+            if (item.key) |key| try appendTypeDependencies(dependencies, allocator, path, owner, key);
+        },
+        .maplike, .setlike => |item| try appendTypeDependencies(dependencies, allocator, path, owner, item),
+    };
+}
+
 pub fn compile(allocator: std.mem.Allocator, inputs: []const Input, report: *diagnostic.Report) Error!Compilation {
     var interfaces: std.ArrayList(ast.Interface) = .empty;
     var dictionaries: std.ArrayList(ast.Dictionary) = .empty;
@@ -60,6 +134,7 @@ pub fn compile(allocator: std.mem.Allocator, inputs: []const Input, report: *dia
     var includes: std.ArrayList(ast.Include) = .empty;
     var definitions: std.ArrayList(ast.Definition) = .empty;
     var symbols: std.ArrayList(Symbol) = .empty;
+    var dependencies: std.ArrayList(Dependency) = .empty;
 
     for (inputs) |input| {
         const doc = parser.parseDocumentWithDiagnostics(allocator, input.source, report, input.path) catch |err| return err;
@@ -67,11 +142,15 @@ pub fn compile(allocator: std.mem.Allocator, inputs: []const Input, report: *dia
             try interfaces.append(allocator, item);
             try definitions.append(allocator, .{ .interface = item });
             try appendSymbol(&symbols, allocator, .{ .id = hash(.interface, item.name), .name = item.name, .path = input.path, .kind = .interface });
+            if (item.inheritance) |parent| try appendDependency(&dependencies, allocator, .{ .path = input.path, .from = item.name, .to = parent, .kind = .inheritance });
+            try appendMemberDependencies(&dependencies, allocator, input.path, item.name, item.members);
         }
         for (doc.dictionaries) |item| {
             try dictionaries.append(allocator, item);
             try definitions.append(allocator, .{ .dictionary = item });
             try appendSymbol(&symbols, allocator, .{ .id = hash(.dictionary, item.name), .name = item.name, .path = input.path, .kind = .dictionary });
+            if (item.inheritance) |parent| try appendDependency(&dependencies, allocator, .{ .path = input.path, .from = item.name, .to = parent, .kind = .inheritance });
+            for (item.members) |member| try appendTypeDependencies(&dependencies, allocator, input.path, item.name, member.ty);
         }
         for (doc.enumerations) |item| {
             try enumerations.append(allocator, item);
@@ -82,20 +161,25 @@ pub fn compile(allocator: std.mem.Allocator, inputs: []const Input, report: *dia
             try typedefs.append(allocator, item);
             try definitions.append(allocator, .{ .typedef = item });
             try appendSymbol(&symbols, allocator, .{ .id = hash(.typedef, item.name), .name = item.name, .path = input.path, .kind = .typedef });
+            try appendTypeDependencies(&dependencies, allocator, input.path, item.name, item.ty);
         }
         for (doc.callbacks) |item| {
             try callbacks.append(allocator, item);
             try definitions.append(allocator, .{ .callback = item });
             try appendSymbol(&symbols, allocator, .{ .id = hash(.callback, item.name), .name = item.name, .path = input.path, .kind = .callback });
+            try appendTypeDependencies(&dependencies, allocator, input.path, item.name, item.result);
+            for (item.arguments) |argument| try appendTypeDependencies(&dependencies, allocator, input.path, item.name, argument.ty);
         }
         for (doc.namespaces) |item| {
             try namespaces.append(allocator, item);
             try definitions.append(allocator, .{ .namespace = item });
             try appendSymbol(&symbols, allocator, .{ .id = hash(.namespace, item.name), .name = item.name, .path = input.path, .kind = .namespace });
+            try appendMemberDependencies(&dependencies, allocator, input.path, item.name, item.members);
         }
         for (doc.includes) |item| {
             try includes.append(allocator, item);
             try definitions.append(allocator, .{ .include = item });
+            try appendDependency(&dependencies, allocator, .{ .path = input.path, .from = item.target, .to = item.mixin, .kind = .include });
         }
     }
 
@@ -113,7 +197,13 @@ pub fn compile(allocator: std.mem.Allocator, inputs: []const Input, report: *dia
         try report.add(.{ .code = .semantic_error, .message = @errorName(err) });
         return err;
     };
-    return .{ .document = document, .symbols = try symbols.toOwnedSlice(allocator) };
+    const dependency_items = try dependencies.toOwnedSlice(allocator);
+    std.mem.sort(Dependency, dependency_items, {}, struct {
+        fn lessThan(_: void, left: Dependency, right: Dependency) bool {
+            return lessDependency(left, right);
+        }
+    }.lessThan);
+    return .{ .document = document, .symbols = try symbols.toOwnedSlice(allocator), .dependencies = dependency_items };
 }
 
 test "compile multiple files with cross-file references and stable symbols" {
@@ -121,13 +211,20 @@ test "compile multiple files with cross-file references and stable symbols" {
     defer arena.deinit();
     var report = diagnostic.Report.init(arena.allocator());
     const inputs = [_]Input{
-        .{ .path = "child.idl", .source = "interface Child : Base {};" },
-        .{ .path = "base.idl", .source = "interface Base {};" },
+        .{ .path = "child.idl", .source = "interface Child : Base { Base getBase(); sequence<Base> getMany(); }; Child includes Mixin;" },
+        .{ .path = "base.idl", .source = "interface Base {}; interface mixin Mixin {};" },
     };
     const result = try compile(arena.allocator(), &inputs, &report);
-    try std.testing.expectEqual(@as(usize, 2), result.document.interfaces.len);
+    try std.testing.expectEqual(@as(usize, 3), result.document.interfaces.len);
     try std.testing.expectEqualStrings("Base", result.symbols[0].name);
     try std.testing.expectEqualStrings("Child", result.symbols[1].name);
+    try std.testing.expectEqual(@as(usize, 4), result.dependencies.len);
+    try std.testing.expectEqualStrings("Base", result.dependencies[0].to);
+    try std.testing.expectEqualStrings("Base", result.dependencies[1].to);
+    try std.testing.expectEqual(DependencyKind.inheritance, result.dependencies[0].kind);
+    try std.testing.expectEqual(DependencyKind.type_reference, result.dependencies[1].kind);
+    try std.testing.expectEqual(DependencyKind.type_reference, result.dependencies[2].kind);
+    try std.testing.expectEqual(DependencyKind.include, result.dependencies[3].kind);
     try std.testing.expectEqual(@as(usize, 0), report.items.items.len);
 }
 

@@ -18,7 +18,7 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "IN_PROGRESS: nullable/undefined semantic cluster committed in 21684a5. Workflow passes 73/73 Zig tests, semantic corpus 8 accepted/15 rejected and parser corpus 31 accepted/6 rejected. Direct evidence now includes invalid nullable any/promise/observable-array, nullable dictionary unions, undefined arguments/members and nullable-void guards. Remaining semantic rows stay UNTESTED unless directly covered."
+      "checkpoint": "IN_PROGRESS: special operation semantic cluster added in current worktree: getter/setter/deleter optional/variadic restrictions, signature validation, setter/deleter getter dependency and per-variety uniqueness. Workflow passes 73/73 Zig tests, semantic corpus 10 accepted/18 rejected, parser corpus 31 accepted/6 rejected. Next: audit remaining type/extended-attribute semantic policies."
     }
   },
   "requirements": {

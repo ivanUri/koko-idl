@@ -42,6 +42,9 @@ pub const Error = error{
     InvalidIncludesTarget,
     InvalidNullableType,
     InvalidUndefinedArgument,
+    InvalidSpecialOperation,
+    DuplicateSpecialOperation,
+    MissingSpecialGetter,
 };
 
 const CollectionKind = enum { none, iterable, async_iterable, maplike, setlike };
@@ -285,6 +288,7 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member) Error!void {
                 try validateIdentifier(op.name, true);
                 try validateType(doc, op.result);
                 try validateArguments(doc, op.arguments);
+                try validateSpecialOperation(op);
                 if (op.special) |special| if (equal(special, "stringifier") and
                     (op.static or op.arguments.len != 0 or (!equal(op.result.name, "DOMString") and !equal(op.result.name, "USVString")))) return error.InvalidStringifier;
             },
@@ -317,6 +321,63 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member) Error!void {
             }
         }
     }
+}
+
+fn validateSpecialOperation(operation: ast.Operation) Error!void {
+    const special = operation.special orelse return;
+    if (equal(special, "stringifier")) return;
+    for (operation.arguments) |argument| if (argument.optional or argument.variadic) return error.InvalidSpecialOperation;
+    if (equal(special, "getter")) {
+        if (operation.arguments.len != 1) return error.InvalidSpecialOperation;
+        const index_type = operation.arguments[0].ty.name;
+        if (!equal(index_type, "unsigned long") and !equal(index_type, "DOMString")) return error.InvalidSpecialOperation;
+    } else if (equal(special, "setter")) {
+        if (operation.arguments.len != 2) return error.InvalidSpecialOperation;
+        const index_type = operation.arguments[0].ty.name;
+        if (!equal(index_type, "unsigned long") and !equal(index_type, "DOMString")) return error.InvalidSpecialOperation;
+        if (!equal(operation.result.name, "undefined")) return error.InvalidSpecialOperation;
+    } else if (equal(special, "deleter")) {
+        if (operation.arguments.len != 1 or !equal(operation.arguments[0].ty.name, "DOMString")) return error.InvalidSpecialOperation;
+        if (!equal(operation.result.name, "undefined")) return error.InvalidSpecialOperation;
+    }
+}
+
+fn validateSpecialOperationSet(members: []const ast.Member) Error!void {
+    var getter_indexed = false;
+    var getter_named = false;
+    var setter_indexed = false;
+    var setter_named = false;
+    var named_deleter = false;
+    for (members) |member| {
+        const operation = switch (member) {
+            .operation => |item| item,
+            else => continue,
+        };
+        const special = operation.special orelse continue;
+        if (equal(special, "stringifier") or equal(special, "legacycaller")) continue;
+        const indexed = equal(operation.arguments[0].ty.name, "unsigned long");
+        if (equal(special, "getter")) {
+            if (indexed) {
+                if (getter_indexed) return error.DuplicateSpecialOperation;
+                getter_indexed = true;
+            } else {
+                if (getter_named) return error.DuplicateSpecialOperation;
+                getter_named = true;
+            }
+        } else if (equal(special, "setter")) {
+            if (indexed) {
+                if (setter_indexed) return error.DuplicateSpecialOperation;
+                setter_indexed = true;
+            } else {
+                if (setter_named) return error.DuplicateSpecialOperation;
+                setter_named = true;
+            }
+        } else if (equal(special, "deleter")) {
+            if (named_deleter) return error.DuplicateSpecialOperation;
+            named_deleter = true;
+        }
+    }
+    if ((setter_indexed and !getter_indexed) or (setter_named and !getter_named) or (named_deleter and !getter_named)) return error.MissingSpecialGetter;
 }
 
 fn validateNamespaceMembers(doc: ast.Document, members: []const ast.Member) Error!void {
@@ -609,6 +670,7 @@ pub fn analyze(doc: ast.Document) Error!void {
             if (equal(iface.name, previous.name) and !iface.partial and !previous.partial) return error.DuplicateInterface;
         }
         try validateMembers(doc, iface.members);
+        try validateSpecialOperationSet(iface.members);
         var collections: usize = 0;
         var has_iterable = false;
         var has_async_iterable = false;
@@ -881,6 +943,20 @@ test "enforce nullable type restrictions from WHATWG" {
     try std.testing.expectError(error.InvalidNullableType, analyze(nullable_observable));
     const nullable_union_dictionary = try parser.parseDocument(arena.allocator(), "dictionary Options {}; interface X { attribute (Options or long)? value; }; ");
     try std.testing.expectError(error.InvalidNullableType, analyze(nullable_union_dictionary));
+}
+
+test "validate special operation signatures and uniqueness" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const valid = try parser.parseDocument(arena.allocator(), "interface Indexed { attribute unsigned long length; getter DOMString (unsigned long index); setter undefined (unsigned long index, DOMString value); }; ");
+    try analyze(valid);
+    const optional_getter = try parser.parseDocument(arena.allocator(), "interface X { getter DOMString (optional DOMString name); }; ");
+    try std.testing.expectError(error.InvalidSpecialOperation, analyze(optional_getter));
+    const duplicate_getter = try parser.parseDocument(arena.allocator(), "interface X { getter DOMString (DOMString first); getter DOMString (DOMString second); }; ");
+    try std.testing.expectError(error.InvalidOverload, analyze(duplicate_getter));
+    const setter_without_getter = try parser.parseDocument(arena.allocator(), "interface X { setter undefined (DOMString name, DOMString value); }; ");
+    try std.testing.expectError(error.MissingSpecialGetter, analyze(setter_without_getter));
 }
 
 test "validate stringifier rules across mixins and inheritance" {

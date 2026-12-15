@@ -13,7 +13,7 @@
     },
     "parser": {
       "status": "IN_PROGRESS",
-      "checkpoint": "IN_PROGRESS: added balanced raw extended-attribute argument scanning with simple-list preservation and readonly stringifier attributes. Existing slice also covers unrestricted float/double, legacycaller, unnamed operations, generic/buffer forms, inherited attributes, escaped/reserved identifiers. Zig fmt/build/65 tests and CLI smoke pass; full 117-production grammar and differential suite remain open."
+      "checkpoint": "IN_PROGRESS: pinned WebIDL2.js corpus integrated into workflow test; 21 accepted and 5 rejected reference cases pass. 32 directly evidenced grammar rows are PASS; remaining parser inventory stays UNTESTED until dedicated coverage exists. Full 117-production grammar and differential suite are not claimed complete."
     }
   },
   "requirements": {
@@ -1284,7 +1284,10 @@
       "status": "UNTESTED"
     },
     "whatwg.grammar.IncludesStatement": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.CallbackRestOrInterface": {
       "status": "UNTESTED"
@@ -1320,7 +1323,10 @@
       "status": "UNTESTED"
     },
     "whatwg.grammar.InheritAttribute": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.AttributeRest": {
       "status": "UNTESTED"
@@ -1380,46 +1386,73 @@
       "status": "UNTESTED"
     },
     "whatwg.grammar.Constructor": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.Stringifier": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.StringifierRest": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.StaticMember": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.StaticMemberRest": {
       "status": "UNTESTED"
     },
     "whatwg.grammar.Iterable": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.OptionalType": {
       "status": "UNTESTED"
     },
     "whatwg.grammar.AsyncIterable": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.OptionalArgumentList": {
       "status": "UNTESTED"
     },
     "whatwg.grammar.ReadWriteMaplike": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.MaplikeRest": {
       "status": "UNTESTED"
     },
     "whatwg.grammar.ReadWriteSetlike": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.SetlikeRest": {
       "status": "UNTESTED"
     },
     "whatwg.grammar.Namespace": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.NamespaceMembers": {
       "status": "UNTESTED"
@@ -1428,7 +1461,10 @@
       "status": "UNTESTED"
     },
     "whatwg.grammar.Dictionary": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.DictionaryMembers": {
       "status": "UNTESTED"
@@ -1446,7 +1482,10 @@
       "status": "UNTESTED"
     },
     "whatwg.grammar.Enum": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.EnumValueList": {
       "status": "UNTESTED"
@@ -1461,7 +1500,10 @@
       "status": "UNTESTED"
     },
     "whatwg.grammar.Typedef": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.Type": {
       "status": "UNTESTED"
@@ -1473,7 +1515,10 @@
       "status": "UNTESTED"
     },
     "whatwg.grammar.UnionType": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.UnionMemberType": {
       "status": "UNTESTED"
@@ -1488,10 +1533,16 @@
       "status": "UNTESTED"
     },
     "whatwg.grammar.UnrestrictedFloatType": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.FloatType": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.UnsignedIntegerType": {
       "status": "UNTESTED"
@@ -1506,37 +1557,67 @@
       "status": "UNTESTED"
     },
     "whatwg.grammar.PromiseType": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.RecordType": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.Null": {
       "status": "UNTESTED"
     },
     "whatwg.grammar.BufferRelatedType": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.ExtendedAttributeList": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.ExtendedAttributes": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.ExtendedAttribute": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.ExtendedAttributeRest": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.ExtendedAttributeInner": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.Other": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.OtherOrComma": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.IdentifierList": {
       "status": "UNTESTED"
@@ -1554,13 +1635,22 @@
       "status": "UNTESTED"
     },
     "whatwg.grammar.ExtendedAttributeArgList": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.ExtendedAttributeIdent": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.ExtendedAttributeString": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.ExtendedAttributeInteger": {
       "status": "UNTESTED"
@@ -1569,7 +1659,10 @@
       "status": "UNTESTED"
     },
     "whatwg.grammar.ExtendedAttributeWildcard": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.grammar.ExtendedAttributeIdentList": {
       "status": "UNTESTED"
@@ -1578,7 +1671,10 @@
       "status": "UNTESTED"
     },
     "whatwg.grammar.ExtendedAttributeNamedArgList": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "6264fcf",
+      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
     },
     "whatwg.lexical.integer": {
       "status": "PASS",

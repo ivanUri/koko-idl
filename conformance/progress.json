@@ -18,7 +18,7 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "074843f: exposure attribute cluster committed. Semantic corpus passes 12 accepted/25 rejected; validates Exposed identifier/list/wildcard forms, duplicate exposure values, Global identifier/list forms, Global wildcard rejection, member exposure and invalid definition targets. Next: audit remaining extended-attribute applicability and conversion package."
+      "checkpoint": "IN_PROGRESS: operation and attribute extended-attribute applicability implemented; tests pending stable commit. Semantic corpus currently 13 accepted/29 rejected."
     }
   },
   "requirements": {

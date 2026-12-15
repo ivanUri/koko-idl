@@ -874,7 +874,8 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:declaredInterface"
       ],
       "tests": [
         "src/semantic.zig#tests",
@@ -1002,7 +1003,8 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:declaredInterface"
       ],
       "tests": [
         "src/semantic.zig#tests",
@@ -1082,6 +1084,7 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
+        "src/semantic.zig:validateNoArgumentExtendedAttributes",
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
@@ -1162,7 +1165,8 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:validateNoArgumentExtendedAttributes"
       ],
       "tests": [
         "src/semantic.zig#tests",
@@ -6302,7 +6306,8 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:validateNoArgumentExtendedAttributes"
       ],
       "tests": [
         "src/semantic.zig#tests",
@@ -6373,7 +6378,8 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:declaredInterface"
       ],
       "tests": [
         "src/semantic.zig#tests",
@@ -6390,7 +6396,8 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:declaredInterface"
       ],
       "tests": [
         "src/semantic.zig#tests",

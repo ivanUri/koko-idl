@@ -15,7 +15,8 @@
     "interface Indexed { attribute unsigned long length; getter DOMString (unsigned long index); setter undefined (unsigned long index, DOMString value); };",
     "interface Named { getter DOMString (DOMString name); setter undefined (DOMString name, DOMString value); };",
     "interface Annotated { undefined f([Clamp] long value, [EnforceRange] octet other); };",
-    "[Exposed=Window] interface ExposedSingle {}; [Exposed=(Window,Worker)] interface ExposedList {}; [Exposed=*] interface ExposedWildcard {}; [Exposed=Window, Global=(Window,Worker)] interface GlobalInterface {}; [Exposed=Window] interface mixin ExposedMixin { [Exposed=Worker] undefined f(); };"
+    "[Exposed=Window] interface ExposedSingle {}; [Exposed=(Window,Worker)] interface ExposedList {}; [Exposed=*] interface ExposedWildcard {}; [Exposed=Window, Global=(Window,Worker)] interface GlobalInterface {}; [Exposed=Window] interface mixin ExposedMixin { [Exposed=Worker] undefined f(); };",
+    "interface Target { attribute DOMString value; }; interface ExtendedAttributes { [PutForwards=value] readonly attribute Target target; [NewObject] Target make(); [NewObject] Promise<Target> makeAsync(); [Default] object toJSON(); };"
   ],
   "rejected": [
     "enum Color { \"red\", \"red\" };",
@@ -42,6 +43,10 @@
     "interface InvalidAnnotatedArguments { undefined f([Clamp=foo] long value); };",
     "[Exposed=(Window,Window)] interface DuplicateExposure {};",
     "[Global=*] interface InvalidGlobalWildcard {};",
-    "[Exposed=Window] dictionary InvalidExposureTarget {};"
+    "[Exposed=Window] dictionary InvalidExposureTarget {};",
+    "interface InvalidNewObject { [NewObject] DOMString make(); };",
+    "interface Target {}; interface InvalidPutForwards { [PutForwards=value] attribute Target target; };",
+    "interface InvalidDefault { [Default=foo] object toJSON(); };",
+    "[SecureContext=Window] interface InvalidSecureContext {};"
   ]
 }

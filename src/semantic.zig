@@ -48,6 +48,7 @@ pub const Error = error{
     InvalidTypeExtendedAttribute,
     InvalidExposedAttribute,
     InvalidGlobalAttribute,
+    InvalidExtendedAttribute,
 };
 
 const CollectionKind = enum { none, iterable, async_iterable, maplike, setlike };
@@ -259,6 +260,22 @@ fn validateExposureAttributes(attrs: []const ast.ExtendedAttribute, allow_expose
         if (!allow_global) return error.InvalidGlobalAttribute;
         try validateExposureValue(attribute, false);
     }
+    try validateNoArgumentExtendedAttributes(attrs);
+}
+
+fn validateNoArgumentExtendedAttributes(attrs: []const ast.ExtendedAttribute) Error!void {
+    for (attrs) |attribute| {
+        if (equal(attribute.name, "CrossOriginIsolated") or equal(attribute.name, "SecureContext") or
+            equal(attribute.name, "NewObject") or equal(attribute.name, "Default"))
+        {
+            if (attribute.value != null or attribute.arguments.len != 0) return error.InvalidExtendedAttribute;
+        }
+    }
+}
+
+fn declaredInterface(doc: ast.Document, name: []const u8) bool {
+    for (doc.interfaces) |item| if (equal(item.name, name) and !item.mixin) return true;
+    return false;
 }
 
 fn baseTypesDistinguishable(doc: ast.Document, left: ast.Type, right: ast.Type) bool {
@@ -374,6 +391,10 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member) Error!void {
                 try validateIdentifier(attr.name, false);
                 try validateType(doc, attr.ty);
                 if (attr.readonly and (hasTypeExtendedAttribute(attr.ty, "Clamp") or hasTypeExtendedAttribute(attr.ty, "EnforceRange"))) return error.InvalidTypeExtendedAttribute;
+                if (extendedAttribute(attr.extended_attributes, "PutForwards")) |put_forwards| {
+                    if (!attr.readonly or put_forwards.value == null or put_forwards.arguments.len != 0 or
+                        !declaredInterface(doc, attr.ty.name)) return error.InvalidExtendedAttribute;
+                }
                 if (attr.inherit and (attr.readonly or attr.static)) return error.InvalidInheritedAttribute;
                 if (attr.stringifier and !equal(attr.ty.name, "DOMString") and !equal(attr.ty.name, "USVString")) return error.InvalidStringifier;
             },
@@ -382,6 +403,13 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member) Error!void {
                 try validateType(doc, op.result);
                 try validateArguments(doc, op.arguments);
                 try validateSpecialOperation(op);
+                if (extendedAttribute(op.extended_attributes, "NewObject")) |new_object| {
+                    if (new_object.value != null or new_object.arguments.len != 0 or
+                        !(declaredInterface(doc, op.result.name) or equal(op.result.name, "Promise"))) return error.InvalidExtendedAttribute;
+                }
+                if (extendedAttribute(op.extended_attributes, "Default")) |default_attribute| {
+                    if (default_attribute.value != null or default_attribute.arguments.len != 0 or op.special != null) return error.InvalidExtendedAttribute;
+                }
                 if (op.special) |special| if (equal(special, "stringifier") and
                     (op.static or op.arguments.len != 0 or (!equal(op.result.name, "DOMString") and !equal(op.result.name, "USVString")))) return error.InvalidStringifier;
             },
@@ -1102,6 +1130,25 @@ test "validate exposure attribute forms" {
     try std.testing.expectError(error.InvalidGlobalAttribute, analyze(invalid_wildcard));
     const invalid_target = try parser.parseDocument(arena.allocator(), "[Exposed=Window] dictionary Options {}; ");
     try std.testing.expectError(error.InvalidExposedAttribute, analyze(invalid_target));
+}
+
+test "validate operation and attribute extended attribute applicability" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const valid = try parser.parseDocument(
+        arena.allocator(),
+        "interface Target { attribute DOMString value; }; interface X { [PutForwards=value] readonly attribute Target target; [NewObject] Target make(); [NewObject] Promise<Target> makeAsync(); [Default] object toJSON(); }; ",
+    );
+    try analyze(valid);
+    const invalid_new_object = try parser.parseDocument(arena.allocator(), "interface X { [NewObject] DOMString make(); }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_new_object));
+    const invalid_put_forwards = try parser.parseDocument(arena.allocator(), "interface Target {}; interface X { [PutForwards=value] attribute Target target; }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_put_forwards));
+    const invalid_default = try parser.parseDocument(arena.allocator(), "interface X { [Default=foo] object toJSON(); }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_default));
+    const invalid_secure_context = try parser.parseDocument(arena.allocator(), "[SecureContext=Window] interface X {}; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_secure_context));
 }
 
 test "validate stringifier rules across mixins and inheritance" {

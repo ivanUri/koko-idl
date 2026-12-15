@@ -36,7 +36,7 @@ class InventoryTests(unittest.TestCase):
         self.assertTrue(all(entry["review"] for entry in entries))
         self.assertTrue(all(entry["package"] for entry in entries))
 
-    def test_every_inventory_requirement_is_mapped_and_unverified_by_default(self):
+    def test_every_requirement_is_mapped_with_status_evidence(self):
         requirements = self.mapping["requirements"]
         for key in self.progress["requirements"]:
             self.assertIn(key, requirements)
@@ -45,8 +45,14 @@ class InventoryTests(unittest.TestCase):
             self.assertTrue(row["source"])
             self.assertTrue(row["implementation"])
             self.assertTrue(row["tests"])
-            if not key.startswith("inventory."):
-                self.assertEqual("UNTESTED", self.progress["requirements"][key]["status"])
+            progress = self.progress["requirements"][key]
+            self.assertIn(progress["status"], {"PASS", "FAIL", "BLOCKED", "UNTESTED"})
+            if progress["status"] == "PASS":
+                self.assertTrue(progress.get("command"))
+                self.assertTrue(progress.get("commit"))
+                self.assertTrue(progress.get("evidence"))
+            if key.startswith("whatwg.grammar."):
+                self.assertTrue(any("test_parser_reference.py" in test for test in row["tests"]))
 
 
 if __name__ == "__main__":

@@ -11,8 +11,9 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - Local verification uses Zig 0.17.1 on Windows x86_64; current CI is pinned to the same toolchain.
 - Debug, ReleaseSafe, ReleaseFast and ReleaseSmall unit tests pass locally; the direct Zig test suite passes and calculator/web-platform generated contracts compile locally.
 - Strict formatting passes locally after the parser/AST expansion.
-- WebIDL2.js/WPT differential testing and V8 execution are not yet claimed;
-  the pinned Linux parser fuzz smoke passed in GitHub Actions run 44.
+- A pinned WebIDL2.js parser smoke corpus is verified (31 accepted, 6 rejected);
+  full WebIDL2.js/WPT differential coverage and V8 execution are not yet claimed.
+  The pinned Linux parser fuzz smoke passed in GitHub Actions run 44.
 
 ## Feature matrix
 

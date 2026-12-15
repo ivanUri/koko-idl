@@ -1,0 +1,37 @@
+{
+  "reference": {
+    "name": "WebIDL2.js",
+    "repository": "https://github.com/w3c/webidl2.js",
+    "commit": "f4ceaded4739406321c219bfe889475071b4e34e"
+  },
+  "accepted": [
+    "interface X {};",
+    "interface mixin M { readonly attribute DOMString value; };",
+    "interface X {}; partial interface X { undefined f(optional long x = 1); };",
+    "callback interface C { undefined call(); };",
+    "dictionary B {}; dictionary D : B { required DOMString name; long count = 1; };",
+    "enum E { \"a\", \"b\", };",
+    "typedef sequence<DOMString> Names;",
+    "callback C = undefined(optional DOMString value);",
+    "namespace N { readonly attribute DOMString value; undefined f(); };",
+    "interface mixin M {}; interface X {}; X includes M;",
+    "interface X { attribute Promise<DOMString> p; attribute record<DOMString, long> r; attribute (ArrayBuffer or ArrayBufferView)? b; };",
+    "[Constructor(DOMString value), Exposed=(Window,Worker)] interface X {};",
+    "interface X { inherit attribute DOMString value; };",
+    "interface X { stringifier readonly attribute DOMString name; };",
+    "interface X { async_iterable<DOMString>(optional boolean includeEmpty); };",
+    "interface X { readonly maplike<DOMString, Promise<X>>; };",
+    "interface X { static readonly attribute long value; static undefined f(); };",
+    "interface X { undefined (DOMString value); getter undefined (unsigned long index); };",
+    "interface X { const double x = -Infinity; };",
+    "interface X { iterable<DOMString>; };",
+    "[Custom=(foo / bar, [nested], {value})] interface X {};"
+  ],
+  "rejected": [
+    "interface X { attribute long x;",
+    "interface constructor {};",
+    "interface X { inherit readonly attribute DOMString value; };",
+    "interface X { attribute Promise<DOMString, long> value; };",
+    "implements A B;"
+  ]
+}

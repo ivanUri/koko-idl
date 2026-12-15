@@ -24,7 +24,7 @@
     "interface Keywords { undefined f(long attribute, long callback, long const, long constructor, long deleter, long dictionary, long enum, long getter, long includes, long inherit, long interface, long iterable, long maplike, long mixin, long namespace, long partial, long readonly, long required, long setlike, long setter, long static, long stringifier, long typedef, long unrestricted); };",
     "interface Buffers { attribute [Clamp] ArrayBuffer buffer; attribute DataView view; attribute Int8Array i8; attribute Uint8ClampedArray u8c; attribute Float64Array f64; attribute BigUint64Array u64; attribute ArrayBufferView viewUnion; attribute BufferSource source; };",
     "interface Names { attribute DOMString required; undefined includes(); const boolean yes = true; const double ratio = 1.5; const double infinity = Infinity; const double notNumber = NaN; };",
-    "dictionary Defaults { boolean flag = false; double ratio = 1.5; DOMString text = \"x\"; long count = 1; sequence<long> list = []; any nothing = null; undefined missing = undefined; };",
+    "dictionary Defaults { boolean flag = false; double ratio = 1.5; DOMString text = \"x\"; long count = 1; sequence<long> list = []; any nothing = null; };",
     "[NoArgs, Ident=Thing, Str=\"text\", Int=1, Dec=1.5, Wild=*, IdList=(A,B), IntList=(1,2)] interface X {};",
     "interface X { iterable<long, DOMString>; };",
     "interface X { async_iterable<long, DOMString>(optional DOMString prefix); };",

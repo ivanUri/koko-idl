@@ -23,6 +23,11 @@
     "interface Types { attribute record<DOMString?, long> entries; };",
     "interface Invalid { undefined f(long value = 1); };",
     "interface NumericOverloads { undefined f(long value); undefined f(double value); };",
-    "interface UnionOverloads { undefined f((long or DOMString) value); undefined f(long value); };"
+    "interface UnionOverloads { undefined f((long or DOMString) value); undefined f(long value); };",
+    "dictionary Invalid { undefined value; };",
+    "interface InvalidAny { attribute any? value; };",
+    "interface InvalidPromise { attribute Promise<long>? value; };",
+    "interface InvalidObservable { attribute ObservableArray<long>? value; };",
+    "dictionary Options {}; interface InvalidUnion { attribute (Options or long)? value; };"
   ]
 }

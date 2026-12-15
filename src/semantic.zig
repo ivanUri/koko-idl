@@ -40,6 +40,8 @@ pub const Error = error{
     InvalidDictionaryMemberCycle,
     DuplicateEnumValue,
     InvalidIncludesTarget,
+    InvalidNullableType,
+    InvalidUndefinedArgument,
 };
 
 const CollectionKind = enum { none, iterable, async_iterable, maplike, setlike };
@@ -84,7 +86,7 @@ fn typeEquivalent(a: ast.Type, b: ast.Type) bool {
 
 fn validateType(doc: ast.Document, ty: ast.Type) Error!void {
     if (ty.nullable and equal(ty.name, "undefined")) return error.InvalidNullableVoid;
-    if (ty.nullable) for (doc.dictionaries) |dictionary| if (equal(dictionary.name, ty.name)) return error.InvalidNullableDictionary;
+    if (ty.nullable and (equal(ty.name, "any") or equal(ty.name, "Promise") or equal(ty.name, "ObservableArray"))) return error.InvalidNullableType;
     if (ty.union_types.len != 0) {
         if (ty.union_types.len < 2) return error.InvalidUnion;
         for (ty.union_types, 0..) |item, i| {
@@ -92,6 +94,7 @@ fn validateType(doc: ast.Document, ty: ast.Type) Error!void {
             try validateType(doc, item);
             for (ty.union_types[0..i]) |previous| if (typeEquivalent(previous, item)) return error.InvalidUnion;
         }
+        if (ty.nullable) for (ty.union_types) |item| if (includesDictionaryLike(doc, item)) return error.InvalidNullableType;
         return;
     }
     if (!typeExists(doc, ty.name)) return error.UnknownType;
@@ -157,6 +160,20 @@ fn includesNullable(ty: ast.Type) bool {
 fn includesDictionaryLike(doc: ast.Document, ty: ast.Type) bool {
     if (distinguishCategory(doc, ty) == .dictionary_like) return true;
     for (ty.union_types) |member| if (includesDictionaryLike(doc, member)) return true;
+    return false;
+}
+
+fn typeContainsUndefined(ty: ast.Type) bool {
+    if (equal(ty.name, "undefined")) return true;
+    for (ty.union_types) |member| if (typeContainsUndefined(member)) return true;
+    for (ty.generic_args) |member| if (typeContainsUndefined(member)) return true;
+    return false;
+}
+
+fn typeContainsNullableDictionary(doc: ast.Document, ty: ast.Type) bool {
+    if (ty.nullable and dictionaryIndex(doc, ty.name) != null) return true;
+    for (ty.union_types) |member| if (typeContainsNullableDictionary(doc, member)) return true;
+    for (ty.generic_args) |member| if (typeContainsNullableDictionary(doc, member)) return true;
     return false;
 }
 
@@ -244,6 +261,8 @@ fn validateArguments(doc: ast.Document, args: []const ast.Argument) Error!void {
     var saw_optional = false;
     for (args, 0..) |arg, i| {
         try validateType(doc, arg.ty);
+        if (typeContainsUndefined(arg.ty)) return error.InvalidUndefinedArgument;
+        if (typeContainsNullableDictionary(doc, arg.ty)) return error.InvalidNullableDictionary;
         if (arg.variadic and i + 1 != args.len) return error.InvalidArgumentOrder;
         if (arg.variadic and arg.optional) return error.InvalidArgumentOrder;
         if (arg.default_value != null and (!arg.optional or arg.variadic)) return error.InvalidArgumentDefault;
@@ -392,6 +411,8 @@ fn validateDictionaryDefault(doc: ast.Document, member: ast.DictionaryMember) Er
     // is intentionally checked before conversion so an invalid declaration
     // cannot be silently treated as a required member at runtime.
     if (member.required) return error.InvalidDictionaryDefault;
+    if (typeContainsUndefined(member.ty)) return error.InvalidUndefinedArgument;
+    if (typeContainsNullableDictionary(doc, member.ty)) return error.InvalidNullableDictionary;
 
     // Enumeration defaults are the one named-type default whose value can be
     // checked without invoking a runtime conversion. Keep the literal source
@@ -643,6 +664,8 @@ pub fn analyze(doc: ast.Document) Error!void {
         for (dictionary.members, 0..) |member, j| {
             try validateIdentifier(member.name, false);
             try validateType(doc, member.ty);
+            if (typeContainsUndefined(member.ty)) return error.InvalidUndefinedArgument;
+            if (typeContainsNullableDictionary(doc, member.ty)) return error.InvalidNullableDictionary;
             if (try typeIncludesDictionary(doc, member.ty, dictionary.name, 0)) return error.InvalidDictionaryMemberCycle;
             try validateDictionaryDefault(doc, member);
             for (dictionary.members[0..j]) |previous| if (equal(member.name, previous.name)) return error.DuplicateDictionaryMember;
@@ -844,6 +867,20 @@ test "reject namespace and mixin names as value types" {
     try std.testing.expectError(error.UnknownType, analyze(mixin_type));
     const namespace_type = try parser.parseDocument(arena.allocator(), "namespace N {}; interface X { attribute N value; }; ");
     try std.testing.expectError(error.UnknownType, analyze(namespace_type));
+}
+
+test "enforce nullable type restrictions from WHATWG" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const nullable_any = try parser.parseDocument(arena.allocator(), "interface X { attribute any? value; }; ");
+    try std.testing.expectError(error.InvalidNullableType, analyze(nullable_any));
+    const nullable_promise = try parser.parseDocument(arena.allocator(), "interface X { attribute Promise<long>? value; }; ");
+    try std.testing.expectError(error.InvalidNullableType, analyze(nullable_promise));
+    const nullable_observable = try parser.parseDocument(arena.allocator(), "interface X { attribute ObservableArray<long>? value; }; ");
+    try std.testing.expectError(error.InvalidNullableType, analyze(nullable_observable));
+    const nullable_union_dictionary = try parser.parseDocument(arena.allocator(), "dictionary Options {}; interface X { attribute (Options or long)? value; }; ");
+    try std.testing.expectError(error.InvalidNullableType, analyze(nullable_union_dictionary));
 }
 
 test "validate stringifier rules across mixins and inheritance" {

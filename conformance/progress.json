@@ -18,7 +18,7 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "IN_PROGRESS: distinguishability category matrix and strict type resolution committed in 830f9bc. Workflow passes 72/72 Zig tests plus semantic corpus 8 accepted/10 rejected and parser corpus 31 accepted/6 rejected. Next: audit remaining Gecko semantic rows and extended-attribute/exposure policy."
+      "checkpoint": "IN_PROGRESS: semantic nullability cluster committed next: WHATWG rejects nullable any/promise/observable-array and nullable unions containing dictionaries; undefined is rejected for arguments/dictionary members while undefined? remains an invalid type. Workflow passes 73/73 Zig tests, semantic corpus 8 accepted/15 rejected, parser corpus 31 accepted/6 rejected. Remaining semantic rows stay UNTESTED unless directly covered."
     }
   },
   "requirements": {

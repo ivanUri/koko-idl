@@ -21,6 +21,8 @@
     "interface X { stringifier readonly attribute DOMString name; };",
     "interface X { async_iterable<DOMString>(optional boolean includeEmpty); };",
     "interface X { readonly maplike<DOMString, Promise<X>>; };",
+    "interface Keywords { undefined f(long attribute, long callback, long const, long constructor, long deleter, long dictionary, long enum, long getter, long includes, long inherit, long interface, long iterable, long maplike, long mixin, long namespace, long partial, long readonly, long required, long setlike, long setter, long static, long stringifier, long typedef, long unrestricted); };",
+    "interface Buffers { attribute [Clamp] ArrayBuffer buffer; attribute DataView view; attribute Int8Array i8; attribute Uint8ClampedArray u8c; attribute Float64Array f64; attribute BigUint64Array u64; attribute ArrayBufferView viewUnion; attribute BufferSource source; };",
     "interface X { static readonly attribute long value; static undefined f(); };",
     "interface X { undefined (DOMString value); getter undefined (unsigned long index); };",
     "interface X { const double x = -Infinity; };",

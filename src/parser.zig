@@ -734,6 +734,24 @@ test "parse readonly stringifier attributes" {
     try std.testing.expect(attr.readonly);
 }
 
+test "parse keyword argument names and buffer-related types" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const source =
+        "interface Keywords { " ++
+        "undefined f(long attribute, long callback, long const, long constructor, long deleter, long dictionary, long enum, " ++
+        "long getter, long includes, long inherit, long interface, long iterable, long maplike, long mixin, long namespace, " ++
+        "long partial, long readonly, long required, long setlike, long setter, long static, long stringifier, long typedef, long unrestricted); " ++
+        "attribute [Clamp] ArrayBuffer buffer; attribute DataView view; attribute Int8Array i8; attribute Int16Array i16; " ++
+        "attribute Int32Array i32; attribute Uint8Array u8; attribute Uint8ClampedArray u8c; attribute Uint16Array u16; " ++
+        "attribute Uint32Array u32; attribute Float32Array f32; attribute Float64Array f64; attribute BigInt64Array i64; " ++
+        "attribute BigUint64Array u64; attribute ArrayBufferView viewUnion; attribute BufferSource source; }; ";
+    const doc = try parseDocument(arena.allocator(), source);
+    try std.testing.expectEqual(@as(usize, 24), doc.interfaces[0].members[0].operation.arguments.len);
+    try std.testing.expectEqualStrings("attribute", doc.interfaces[0].members[0].operation.arguments[0].name);
+    try std.testing.expectEqualStrings("long", doc.interfaces[0].members[0].operation.arguments[1].ty.name);
+}
+
 test "parse inherited attributes" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();

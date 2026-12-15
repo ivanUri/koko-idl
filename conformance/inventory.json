@@ -1,0 +1,2087 @@
+{
+  "schema_version": 1,
+  "scope": "bootstrap; Gecko test files are discovery units, not individual requirements; not a complete standard inventory",
+  "audited_commit": "f127929e303a0a802ffb893e6f19a6c791479e14",
+  "sources": {
+    "whatwg": {
+      "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+      "url": "https://github.com/whatwg/webidl"
+    },
+    "gecko": {
+      "commit": "e2c6354c87ff8366ceaea959a7726221ca630341",
+      "url": "https://github.com/mozilla-firefox/firefox"
+    }
+  },
+  "entries": [
+    {
+      "id": "gecko.parser.test_any_null.py",
+      "group": "gecko.parser",
+      "requirement": "test_any_null.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_any_null.py",
+        "blob": "e76935d0056a094b586bea67d94b3fbb90ca4922"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_argument_identifier_conflicts.py",
+      "group": "gecko.parser",
+      "requirement": "test_argument_identifier_conflicts.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_argument_identifier_conflicts.py",
+        "blob": "b6d603451602cec5702526e8873deadc7d35618f"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_argument_keywords.py",
+      "group": "gecko.parser",
+      "requirement": "test_argument_keywords.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_argument_keywords.py",
+        "blob": "bbed33df92625c9eaba3ee1cd1c05b70e1558a71"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_argument_novoid.py",
+      "group": "gecko.parser",
+      "requirement": "test_argument_novoid.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_argument_novoid.py",
+        "blob": "a72865e35b4f0a7b0db3e7458ca92d14279ccd5e"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_arraybuffer.py",
+      "group": "gecko.parser",
+      "requirement": "test_arraybuffer.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_arraybuffer.py",
+        "blob": "4a7f010703f25c51d21f90e1408e60e030810fa9"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_attr.py",
+      "group": "gecko.parser",
+      "requirement": "test_attr.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_attr.py",
+        "blob": "03ec7cf7697f9a5cb4c203108a7d6cbb956a92ca"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_attr_sequence_type.py",
+      "group": "gecko.parser",
+      "requirement": "test_attr_sequence_type.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_attr_sequence_type.py",
+        "blob": "80c89aff7474fa9a93f8eda7409ab6dee2228130"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_attributes_on_types.py",
+      "group": "gecko.parser",
+      "requirement": "test_attributes_on_types.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_attributes_on_types.py",
+        "blob": "c4e7f73ee67def3bdb4276c9fb65225d68866254"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_builtin_filename.py",
+      "group": "gecko.parser",
+      "requirement": "test_builtin_filename.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_builtin_filename.py",
+        "blob": "97e8cb061f565d5a184bfdfbff58376b0dbb3dd7"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_builtins.py",
+      "group": "gecko.parser",
+      "requirement": "test_builtins.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_builtins.py",
+        "blob": "a75a12e814367e47feb1b5d101a97eee77343f52"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_bytestring.py",
+      "group": "gecko.parser",
+      "requirement": "test_bytestring.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_bytestring.py",
+        "blob": "324582bf71734d4f6fe36252a2ead50f90ff4836"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_callback.py",
+      "group": "gecko.parser",
+      "requirement": "test_callback.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_callback.py",
+        "blob": "1d05553c69fa680ecca8faf2b3bbb55863f812e1"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_callback_constructor.py",
+      "group": "gecko.parser",
+      "requirement": "test_callback_constructor.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_callback_constructor.py",
+        "blob": "d03802eb2ce9e790035eff4cc2ed30f4e2709d9f"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_callback_interface.py",
+      "group": "gecko.parser",
+      "requirement": "test_callback_interface.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_callback_interface.py",
+        "blob": "03b8971691781997c1799c5c0bf6d532b2513dcd"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_cereactions.py",
+      "group": "gecko.parser",
+      "requirement": "test_cereactions.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_cereactions.py",
+        "blob": "25740cabfd82c93beedc73e6300593a603c479d0"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_conditional_dictionary_member.py",
+      "group": "gecko.parser",
+      "requirement": "test_conditional_dictionary_member.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_conditional_dictionary_member.py",
+        "blob": "2aef8ebe8ff3a6d61bc5a14da63156d017ee0c81"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_const.py",
+      "group": "gecko.parser",
+      "requirement": "test_const.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_const.py",
+        "blob": "e69d34184e574743ea3a53156e6ab34443c2f915"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_constructor.py",
+      "group": "gecko.parser",
+      "requirement": "test_constructor.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_constructor.py",
+        "blob": "282ef049a7f413b453a56bfb3e48d395e3bb5dbf"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_constructor_global.py",
+      "group": "gecko.parser",
+      "requirement": "test_constructor_global.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_constructor_global.py",
+        "blob": "387698d9dd54603eee23fc7dbcf8d19e77367b29"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_constructor_no_interface_object.py",
+      "group": "gecko.parser",
+      "requirement": "test_constructor_no_interface_object.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_constructor_no_interface_object.py",
+        "blob": "b8f8589f2808ae4b9e50a1354c6342f5e7228eeb"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_deduplicate.py",
+      "group": "gecko.parser",
+      "requirement": "test_deduplicate.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_deduplicate.py",
+        "blob": "2308f6201e4626ffe729e2bcc555b1d8baca697e"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_dictionary.py",
+      "group": "gecko.parser",
+      "requirement": "test_dictionary.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_dictionary.py",
+        "blob": "77fa7295e48457fd7699be17a5938d9afdb0effb"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_distinguishability.py",
+      "group": "gecko.parser",
+      "requirement": "test_distinguishability.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_distinguishability.py",
+        "blob": "e5079cab31a702968082002f4d09dac1d3169318"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_double_null.py",
+      "group": "gecko.parser",
+      "requirement": "test_double_null.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_double_null.py",
+        "blob": "28166020c1049a6964c411f84cf884ec1c3468b8"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_duplicate_qualifiers.py",
+      "group": "gecko.parser",
+      "requirement": "test_duplicate_qualifiers.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_duplicate_qualifiers.py",
+        "blob": "bb02f96acfb5098b7055b45dd4ea0d1f22fb7f66"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_empty_enum.py",
+      "group": "gecko.parser",
+      "requirement": "test_empty_enum.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_empty_enum.py",
+        "blob": "ad002caa4ee8a303bd70b139a82d72efb5b7e18e"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_empty_sequence_default_value.py",
+      "group": "gecko.parser",
+      "requirement": "test_empty_sequence_default_value.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_empty_sequence_default_value.py",
+        "blob": "a89703f16f1937a19078f0e4f1a3f0ba250097cd"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_enum.py",
+      "group": "gecko.parser",
+      "requirement": "test_enum.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_enum.py",
+        "blob": "4eb26f7eaf9f7f78b99639f62c907200b94dd4ea"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_enum_duplicate_values.py",
+      "group": "gecko.parser",
+      "requirement": "test_enum_duplicate_values.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_enum_duplicate_values.py",
+        "blob": "f40a178442bbdfd1f851378c7b1ca1e70f0c26be"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_error_colno.py",
+      "group": "gecko.parser",
+      "requirement": "test_error_colno.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_error_colno.py",
+        "blob": "b08ba7cc172bb6abb21677134fa4082dc94da68b"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_error_lineno.py",
+      "group": "gecko.parser",
+      "requirement": "test_error_lineno.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_error_lineno.py",
+        "blob": "fdc6816e102dbfebaf57754091a74425526e7572"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_exposed_extended_attribute.py",
+      "group": "gecko.parser",
+      "requirement": "test_exposed_extended_attribute.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_exposed_extended_attribute.py",
+        "blob": "5768e6b45b8adb0057e7f044740e623678675df2"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_extended_attributes.py",
+      "group": "gecko.parser",
+      "requirement": "test_extended_attributes.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_extended_attributes.py",
+        "blob": "96c8ee9acbbeabce6f8db67a2ce0086316d29070"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_float_types.py",
+      "group": "gecko.parser",
+      "requirement": "test_float_types.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_float_types.py",
+        "blob": "3ad1a73d954e024a80d95cfbf713175a4ba7b356"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_forward_decl.py",
+      "group": "gecko.parser",
+      "requirement": "test_forward_decl.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_forward_decl.py",
+        "blob": "1ba19e42fc76c4f2f91402cbacc28d1ec9f0db65"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_global_extended_attr.py",
+      "group": "gecko.parser",
+      "requirement": "test_global_extended_attr.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_global_extended_attr.py",
+        "blob": "ef2c9e9dffbc95cff995e1ae093ec05c4b59e901"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_identifier_conflict.py",
+      "group": "gecko.parser",
+      "requirement": "test_identifier_conflict.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_identifier_conflict.py",
+        "blob": "424f4d6285b72958c425d2ab36222da466263282"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_incomplete_parent.py",
+      "group": "gecko.parser",
+      "requirement": "test_incomplete_parent.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_incomplete_parent.py",
+        "blob": "80662a7848fcca50bf1ed707f52edec5fe16f87c"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_incomplete_types.py",
+      "group": "gecko.parser",
+      "requirement": "test_incomplete_types.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_incomplete_types.py",
+        "blob": "0d54f708bba72dea69bcd0354597770166ccfdcc"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_interface.py",
+      "group": "gecko.parser",
+      "requirement": "test_interface.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_interface.py",
+        "blob": "02c73a0f3b29e40523e63e1150c3bb4b7c8d6522"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_interface_const_identifier_conflicts.py",
+      "group": "gecko.parser",
+      "requirement": "test_interface_const_identifier_conflicts.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_interface_const_identifier_conflicts.py",
+        "blob": "84f9eeb1f45a2eac1a1e8c93110e067946129cba"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_interface_identifier_conflicts_across_members.py",
+      "group": "gecko.parser",
+      "requirement": "test_interface_identifier_conflicts_across_members.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_interface_identifier_conflicts_across_members.py",
+        "blob": "32c0b24704f02e1aae8f1d764fec20a9af7cb05c"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_interface_maplikesetlikeiterable.py",
+      "group": "gecko.parser",
+      "requirement": "test_interface_maplikesetlikeiterable.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_interface_maplikesetlikeiterable.py",
+        "blob": "a121e0e5519897e0e5f90a41167a68f66480ba41"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_interfacemixin.py",
+      "group": "gecko.parser",
+      "requirement": "test_interfacemixin.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_interfacemixin.py",
+        "blob": "6d9a51aed9a5b113ee7c6a17fa597f4a8e7d1972"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_legacyTreatNonObjectAsNull.py",
+      "group": "gecko.parser",
+      "requirement": "test_legacyTreatNonObjectAsNull.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_legacyTreatNonObjectAsNull.py",
+        "blob": "380ccdc4e72358c9d4cd9a0084a9c8243ecaad9d"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_lenientSetter.py",
+      "group": "gecko.parser",
+      "requirement": "test_lenientSetter.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_lenientSetter.py",
+        "blob": "7767b6b29564069ec5c36f576515525c7ba1f458"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_method.py",
+      "group": "gecko.parser",
+      "requirement": "test_method.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_method.py",
+        "blob": "825153717863e098d5fafcd72a3b0b85995258cf"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_namespace.py",
+      "group": "gecko.parser",
+      "requirement": "test_namespace.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_namespace.py",
+        "blob": "23f823305999fade091344cda33db48fe5480090"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_newobject.py",
+      "group": "gecko.parser",
+      "requirement": "test_newobject.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_newobject.py",
+        "blob": "b30e9c5816016b4b22552f8803c0b46e1db7e138"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_nullable_equivalency.py",
+      "group": "gecko.parser",
+      "requirement": "test_nullable_equivalency.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_nullable_equivalency.py",
+        "blob": "d7ebe7c19199c5d5a13e4f18b8636a3dbc83237f"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_nullable_void.py",
+      "group": "gecko.parser",
+      "requirement": "test_nullable_void.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_nullable_void.py",
+        "blob": "f2a0177ced574a4fa211627e29b62b2b555425bf"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_observableArray.py",
+      "group": "gecko.parser",
+      "requirement": "test_observableArray.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_observableArray.py",
+        "blob": "7fe9511e07496644011774bf1f5d55614f2f0c49"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_optional_constraints.py",
+      "group": "gecko.parser",
+      "requirement": "test_optional_constraints.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_optional_constraints.py",
+        "blob": "3391179535b2c14917dc0c7525bc995eb9419205"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_overload.py",
+      "group": "gecko.parser",
+      "requirement": "test_overload.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_overload.py",
+        "blob": "2c0fe2f406b687bccdeff8f648a4b6a56f8eddea"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_promise.py",
+      "group": "gecko.parser",
+      "requirement": "test_promise.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_promise.py",
+        "blob": "9e59eb5d9870194c063539944150eb42a4490626"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_prototype_ident.py",
+      "group": "gecko.parser",
+      "requirement": "test_prototype_ident.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_prototype_ident.py",
+        "blob": "5e4d3a200020bed02bb90218fc98bbfa8370b704"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_putForwards.py",
+      "group": "gecko.parser",
+      "requirement": "test_putForwards.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_putForwards.py",
+        "blob": "ee4441416c9668b11dd9cd5a1311b47d47c0f7bb"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_record.py",
+      "group": "gecko.parser",
+      "requirement": "test_record.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_record.py",
+        "blob": "bee5c83953d6877794e3fc61ad2b5525f79e9e17"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_reflected_attribute.py",
+      "group": "gecko.parser",
+      "requirement": "test_reflected_attribute.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_reflected_attribute.py",
+        "blob": "f70d7b6aa30719b69b116489d28a2125a3d88300"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_replaceable.py",
+      "group": "gecko.parser",
+      "requirement": "test_replaceable.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_replaceable.py",
+        "blob": "bae9683187160adb24be48622b0159d8fce90467"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_sanity.py",
+      "group": "gecko.parser",
+      "requirement": "test_sanity.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_sanity.py",
+        "blob": "d3184c00731dbdbc384b92c72b0dd3dc61be5fc3"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_securecontext_extended_attribute.py",
+      "group": "gecko.parser",
+      "requirement": "test_securecontext_extended_attribute.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_securecontext_extended_attribute.py",
+        "blob": "d145b9f626e56f0e50b86e77eaf0662457821bb2"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_special_method_signature_mismatch.py",
+      "group": "gecko.parser",
+      "requirement": "test_special_method_signature_mismatch.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_special_method_signature_mismatch.py",
+        "blob": "0d4d31a44488d7b9aaaf08e26ec972ef57ff3219"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_special_methods.py",
+      "group": "gecko.parser",
+      "requirement": "test_special_methods.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_special_methods.py",
+        "blob": "16eb10cc85a477a1fe5395acb458bdc63b62b3e7"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_special_methods_uniqueness.py",
+      "group": "gecko.parser",
+      "requirement": "test_special_methods_uniqueness.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_special_methods_uniqueness.py",
+        "blob": "948c6392040cf632aa277c27665987ebc8212535"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_stringifier.py",
+      "group": "gecko.parser",
+      "requirement": "test_stringifier.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_stringifier.py",
+        "blob": "d10c62b90386488145c3f175cbe1050db35f914b"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_toJSON.py",
+      "group": "gecko.parser",
+      "requirement": "test_toJSON.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_toJSON.py",
+        "blob": "af8f1dcfb89be6fbb386f4f750f580754b373326"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_treatNonCallableAsNull.py",
+      "group": "gecko.parser",
+      "requirement": "test_treatNonCallableAsNull.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_treatNonCallableAsNull.py",
+        "blob": "8ad7f942b1264eaf6f0786d10901c7e80021d2ed"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_typedef.py",
+      "group": "gecko.parser",
+      "requirement": "test_typedef.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_typedef.py",
+        "blob": "d4f658f0b3adaab0030b2b4e84b4a57f5ceb8bdc"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_typedef_identifier_conflict.py",
+      "group": "gecko.parser",
+      "requirement": "test_typedef_identifier_conflict.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_typedef_identifier_conflict.py",
+        "blob": "90e45ddb7dfc3eda7b28aba9e11b466a7211ec03"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_undefined.py",
+      "group": "gecko.parser",
+      "requirement": "test_undefined.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_undefined.py",
+        "blob": "91d7deb3dff13dc30acd2166f74b7ea5005bb37a"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_unenumerable_own_properties.py",
+      "group": "gecko.parser",
+      "requirement": "test_unenumerable_own_properties.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_unenumerable_own_properties.py",
+        "blob": "f465598efd5f3a1811e7fbb1d274f52a0721020d"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_unforgeable.py",
+      "group": "gecko.parser",
+      "requirement": "test_unforgeable.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_unforgeable.py",
+        "blob": "0f7d52349a5ab336f66251d838d88260834cf904"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_union.py",
+      "group": "gecko.parser",
+      "requirement": "test_union.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_union.py",
+        "blob": "247c5eb5dbefed98fafadf88ff76b3703aaae152"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_union_any.py",
+      "group": "gecko.parser",
+      "requirement": "test_union_any.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_union_any.py",
+        "blob": "7bde16a622af24f99a6505f62e91e6fa5df2fd05"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_union_as_length_attr.py",
+      "group": "gecko.parser",
+      "requirement": "test_union_as_length_attr.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_union_as_length_attr.py",
+        "blob": "69e267e09ddbb8648b386714a85b12e6ada1dd37"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_union_callback_dict.py",
+      "group": "gecko.parser",
+      "requirement": "test_union_callback_dict.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_union_callback_dict.py",
+        "blob": "3e87e16ad471edc4f4d2875bda7a0162acefee40"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_union_nullable.py",
+      "group": "gecko.parser",
+      "requirement": "test_union_nullable.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_union_nullable.py",
+        "blob": "7c2a1b26f69fa7b28c6f29268fdda468642c6fd5"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_usvstring.py",
+      "group": "gecko.parser",
+      "requirement": "test_usvstring.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_usvstring.py",
+        "blob": "37bb690c8310d621aaa761eb20aedbac90da22e3"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_variadic_callback.py",
+      "group": "gecko.parser",
+      "requirement": "test_variadic_callback.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_variadic_callback.py",
+        "blob": "fab1c7ef1099ce9e012f44478e5b51dd4a4be2f4"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "gecko.parser.test_variadic_constraints.py",
+      "group": "gecko.parser",
+      "requirement": "test_variadic_constraints.py",
+      "source": {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/e2c6354c87ff8366ceaea959a7726221ca630341/dom/bindings/parser/tests/test_variadic_constraints.py",
+        "blob": "6a7743b16420820816932b964e4714de6ab2aeea"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.byte.modulo",
+      "group": "conversion.integer",
+      "requirement": "byte.modulo",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-byte"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.byte.clamp",
+      "group": "conversion.integer",
+      "requirement": "byte.clamp",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-byte"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.byte.enforce_range",
+      "group": "conversion.integer",
+      "requirement": "byte.enforce_range",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-byte"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.octet.modulo",
+      "group": "conversion.integer",
+      "requirement": "octet.modulo",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-octet"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.octet.clamp",
+      "group": "conversion.integer",
+      "requirement": "octet.clamp",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-octet"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.octet.enforce_range",
+      "group": "conversion.integer",
+      "requirement": "octet.enforce_range",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-octet"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.short.modulo",
+      "group": "conversion.integer",
+      "requirement": "short.modulo",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-short"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.short.clamp",
+      "group": "conversion.integer",
+      "requirement": "short.clamp",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-short"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.short.enforce_range",
+      "group": "conversion.integer",
+      "requirement": "short.enforce_range",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-short"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.unsigned_short.modulo",
+      "group": "conversion.integer",
+      "requirement": "unsigned_short.modulo",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-unsigned-short"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.unsigned_short.clamp",
+      "group": "conversion.integer",
+      "requirement": "unsigned_short.clamp",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-unsigned-short"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.unsigned_short.enforce_range",
+      "group": "conversion.integer",
+      "requirement": "unsigned_short.enforce_range",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-unsigned-short"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.long.modulo",
+      "group": "conversion.integer",
+      "requirement": "long.modulo",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-long"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.long.clamp",
+      "group": "conversion.integer",
+      "requirement": "long.clamp",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-long"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.long.enforce_range",
+      "group": "conversion.integer",
+      "requirement": "long.enforce_range",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-long"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.unsigned_long.modulo",
+      "group": "conversion.integer",
+      "requirement": "unsigned_long.modulo",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-unsigned-long"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.unsigned_long.clamp",
+      "group": "conversion.integer",
+      "requirement": "unsigned_long.clamp",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-unsigned-long"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.unsigned_long.enforce_range",
+      "group": "conversion.integer",
+      "requirement": "unsigned_long.enforce_range",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-unsigned-long"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.long_long.modulo",
+      "group": "conversion.integer",
+      "requirement": "long_long.modulo",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-long-long"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.long_long.clamp",
+      "group": "conversion.integer",
+      "requirement": "long_long.clamp",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-long-long"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.long_long.enforce_range",
+      "group": "conversion.integer",
+      "requirement": "long_long.enforce_range",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-long-long"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.unsigned_long_long.modulo",
+      "group": "conversion.integer",
+      "requirement": "unsigned_long_long.modulo",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-unsigned-long-long"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.unsigned_long_long.clamp",
+      "group": "conversion.integer",
+      "requirement": "unsigned_long_long.clamp",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-unsigned-long-long"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.integer.unsigned_long_long.enforce_range",
+      "group": "conversion.integer",
+      "requirement": "unsigned_long_long.enforce_range",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-unsigned-long-long"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "integer"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.float.float",
+      "group": "conversion.float",
+      "requirement": "float",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-float"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "floating"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.float.unrestricted_float",
+      "group": "conversion.float",
+      "requirement": "unrestricted_float",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-unrestricted-float"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "floating"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.float.double",
+      "group": "conversion.float",
+      "requirement": "double",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-double"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "floating"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.float.unrestricted_double",
+      "group": "conversion.float",
+      "requirement": "unrestricted_double",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-unrestricted-double"
+      },
+      "implementation": {
+        "file": "src/conversion.zig",
+        "symbol": "floating"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.string.DOMString",
+      "group": "conversion.string",
+      "requirement": "DOMString",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-DOMString"
+      },
+      "implementation": {
+        "file": "src/strings.zig",
+        "symbol": "domString"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.string.USVString",
+      "group": "conversion.string",
+      "requirement": "USVString",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-USVString"
+      },
+      "implementation": {
+        "file": "src/strings.zig",
+        "symbol": "usvString"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "conversion.string.ByteString",
+      "group": "conversion.string",
+      "requirement": "ByteString",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#es-ByteString"
+      },
+      "implementation": {
+        "file": "src/strings.zig",
+        "symbol": "byteString"
+      },
+      "implementation_status": "CANDIDATE",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.AllowResizable",
+      "group": "attribute",
+      "requirement": "AllowResizable",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#AllowResizable"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.AllowShared",
+      "group": "attribute",
+      "requirement": "AllowShared",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#AllowShared"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.Clamp",
+      "group": "attribute",
+      "requirement": "Clamp",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#Clamp"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.CrossOriginIsolated",
+      "group": "attribute",
+      "requirement": "CrossOriginIsolated",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#CrossOriginIsolated"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.Default",
+      "group": "attribute",
+      "requirement": "Default",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#Default"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.EnforceRange",
+      "group": "attribute",
+      "requirement": "EnforceRange",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#EnforceRange"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.Exposed",
+      "group": "attribute",
+      "requirement": "Exposed",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#Exposed"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.Global",
+      "group": "attribute",
+      "requirement": "Global",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#Global"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.NewObject",
+      "group": "attribute",
+      "requirement": "NewObject",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#NewObject"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.PutForwards",
+      "group": "attribute",
+      "requirement": "PutForwards",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#PutForwards"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.Replaceable",
+      "group": "attribute",
+      "requirement": "Replaceable",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#Replaceable"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.SameObject",
+      "group": "attribute",
+      "requirement": "SameObject",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#SameObject"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.SecureContext",
+      "group": "attribute",
+      "requirement": "SecureContext",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#SecureContext"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.Unscopable",
+      "group": "attribute",
+      "requirement": "Unscopable",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#Unscopable"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.LegacyFactoryFunction",
+      "group": "attribute",
+      "requirement": "LegacyFactoryFunction",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#LegacyFactoryFunction"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.LegacyLenientSetter",
+      "group": "attribute",
+      "requirement": "LegacyLenientSetter",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#LegacyLenientSetter"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.LegacyLenientThis",
+      "group": "attribute",
+      "requirement": "LegacyLenientThis",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#LegacyLenientThis"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.LegacyNamespace",
+      "group": "attribute",
+      "requirement": "LegacyNamespace",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#LegacyNamespace"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.LegacyNoInterfaceObject",
+      "group": "attribute",
+      "requirement": "LegacyNoInterfaceObject",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#LegacyNoInterfaceObject"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.LegacyNullToEmptyString",
+      "group": "attribute",
+      "requirement": "LegacyNullToEmptyString",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#LegacyNullToEmptyString"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.LegacyOverrideBuiltIns",
+      "group": "attribute",
+      "requirement": "LegacyOverrideBuiltIns",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#LegacyOverrideBuiltIns"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.LegacyTreatNonObjectAsNull",
+      "group": "attribute",
+      "requirement": "LegacyTreatNonObjectAsNull",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#LegacyTreatNonObjectAsNull"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.LegacyUnenumerableNamedProperties",
+      "group": "attribute",
+      "requirement": "LegacyUnenumerableNamedProperties",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#LegacyUnenumerableNamedProperties"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.LegacyUnforgeable",
+      "group": "attribute",
+      "requirement": "LegacyUnforgeable",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#LegacyUnforgeable"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "attribute.LegacyWindowAlias",
+      "group": "attribute",
+      "requirement": "LegacyWindowAlias",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#LegacyWindowAlias"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "binding.maplike.size",
+      "group": "binding.maplike",
+      "requirement": "size",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "binding.maplike.iterator",
+      "group": "binding.maplike",
+      "requirement": "iterator",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "binding.maplike.entries",
+      "group": "binding.maplike",
+      "requirement": "entries",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "binding.maplike.keys",
+      "group": "binding.maplike",
+      "requirement": "keys",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "binding.maplike.values",
+      "group": "binding.maplike",
+      "requirement": "values",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "binding.maplike.forEach",
+      "group": "binding.maplike",
+      "requirement": "forEach",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "binding.maplike.get",
+      "group": "binding.maplike",
+      "requirement": "get",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "binding.maplike.has",
+      "group": "binding.maplike",
+      "requirement": "has",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "binding.maplike.set",
+      "group": "binding.maplike",
+      "requirement": "set",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "binding.maplike.delete",
+      "group": "binding.maplike",
+      "requirement": "delete",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "binding.maplike.clear",
+      "group": "binding.maplike",
+      "requirement": "clear",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "binding.setlike.size",
+      "group": "binding.setlike",
+      "requirement": "size",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "binding.setlike.iterator",
+      "group": "binding.setlike",
+      "requirement": "iterator",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "binding.setlike.entries",
+      "group": "binding.setlike",
+      "requirement": "entries",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "binding.setlike.keys",
+      "group": "binding.setlike",
+      "requirement": "keys",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "binding.setlike.values",
+      "group": "binding.setlike",
+      "requirement": "values",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "binding.setlike.forEach",
+      "group": "binding.setlike",
+      "requirement": "forEach",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "binding.setlike.has",
+      "group": "binding.setlike",
+      "requirement": "has",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "binding.setlike.add",
+      "group": "binding.setlike",
+      "requirement": "add",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "binding.setlike.delete",
+      "group": "binding.setlike",
+      "requirement": "delete",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    },
+    {
+      "id": "binding.setlike.clear",
+      "group": "binding.setlike",
+      "requirement": "clear",
+      "source": {
+        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+      },
+      "implementation": null,
+      "implementation_status": "UNAUDITED",
+      "verification": "UNTESTED",
+      "tests": []
+    }
+  ]
+}

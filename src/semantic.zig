@@ -45,6 +45,7 @@ pub const Error = error{
     InvalidSpecialOperation,
     DuplicateSpecialOperation,
     MissingSpecialGetter,
+    InvalidTypeExtendedAttribute,
 };
 
 const CollectionKind = enum { none, iterable, async_iterable, maplike, setlike };
@@ -88,6 +89,7 @@ fn typeEquivalent(a: ast.Type, b: ast.Type) bool {
 }
 
 fn validateType(doc: ast.Document, ty: ast.Type) Error!void {
+    try validateTypeExtendedAttributes(ty);
     if (ty.nullable and equal(ty.name, "undefined")) return error.InvalidNullableVoid;
     if (ty.nullable and (equal(ty.name, "any") or equal(ty.name, "Promise") or equal(ty.name, "ObservableArray"))) return error.InvalidNullableType;
     if (ty.union_types.len != 0) {
@@ -180,6 +182,49 @@ fn typeContainsNullableDictionary(doc: ast.Document, ty: ast.Type) bool {
     return false;
 }
 
+fn isIntegerType(name: []const u8) bool {
+    return equal(name, "byte") or equal(name, "octet") or equal(name, "short") or
+        equal(name, "unsigned short") or equal(name, "long") or equal(name, "unsigned long") or
+        equal(name, "long long") or equal(name, "unsigned long long");
+}
+
+fn hasTypeExtendedAttribute(ty: ast.Type, name: []const u8) bool {
+    for (ty.extended_attributes) |attribute| if (equal(attribute.name, name)) return true;
+    for (ty.generic_args) |argument| if (hasTypeExtendedAttribute(argument, name)) return true;
+    for (ty.union_types) |member| if (hasTypeExtendedAttribute(member, name)) return true;
+    return false;
+}
+
+fn validateTypeExtendedAttributesWithExtra(ty: ast.Type, extra: []const ast.ExtendedAttribute) Error!void {
+    var clamp = false;
+    var enforce_range = false;
+    for (ty.extended_attributes) |attribute| {
+        if (equal(attribute.name, "Clamp")) {
+            clamp = true;
+            if (attribute.value != null or attribute.arguments.len != 0 or !isIntegerType(ty.name)) return error.InvalidTypeExtendedAttribute;
+        } else if (equal(attribute.name, "EnforceRange")) {
+            enforce_range = true;
+            if (attribute.value != null or attribute.arguments.len != 0 or !isIntegerType(ty.name)) return error.InvalidTypeExtendedAttribute;
+        }
+    }
+    for (extra) |attribute| {
+        if (equal(attribute.name, "Clamp")) {
+            clamp = true;
+            if (attribute.value != null or attribute.arguments.len != 0 or !isIntegerType(ty.name)) return error.InvalidTypeExtendedAttribute;
+        } else if (equal(attribute.name, "EnforceRange")) {
+            enforce_range = true;
+            if (attribute.value != null or attribute.arguments.len != 0 or !isIntegerType(ty.name)) return error.InvalidTypeExtendedAttribute;
+        }
+    }
+    if (clamp and enforce_range) return error.InvalidTypeExtendedAttribute;
+    for (ty.generic_args) |argument| try validateTypeExtendedAttributes(argument);
+    for (ty.union_types) |member| try validateTypeExtendedAttributes(member);
+}
+
+fn validateTypeExtendedAttributes(ty: ast.Type) Error!void {
+    try validateTypeExtendedAttributesWithExtra(ty, &.{});
+}
+
 fn baseTypesDistinguishable(doc: ast.Document, left: ast.Type, right: ast.Type) bool {
     const a = distinguishCategory(doc, left);
     const b = distinguishCategory(doc, right);
@@ -264,6 +309,7 @@ fn validateArguments(doc: ast.Document, args: []const ast.Argument) Error!void {
     var saw_optional = false;
     for (args, 0..) |arg, i| {
         try validateType(doc, arg.ty);
+        try validateTypeExtendedAttributesWithExtra(arg.ty, arg.extended_attributes);
         if (typeContainsUndefined(arg.ty)) return error.InvalidUndefinedArgument;
         if (typeContainsNullableDictionary(doc, arg.ty)) return error.InvalidNullableDictionary;
         if (arg.variadic and i + 1 != args.len) return error.InvalidArgumentOrder;
@@ -281,6 +327,7 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member) Error!void {
             .attribute => |attr| {
                 try validateIdentifier(attr.name, false);
                 try validateType(doc, attr.ty);
+                if (attr.readonly and (hasTypeExtendedAttribute(attr.ty, "Clamp") or hasTypeExtendedAttribute(attr.ty, "EnforceRange"))) return error.InvalidTypeExtendedAttribute;
                 if (attr.inherit and (attr.readonly or attr.static)) return error.InvalidInheritedAttribute;
                 if (attr.stringifier and !equal(attr.ty.name, "DOMString") and !equal(attr.ty.name, "USVString")) return error.InvalidStringifier;
             },
@@ -726,6 +773,7 @@ pub fn analyze(doc: ast.Document) Error!void {
         for (dictionary.members, 0..) |member, j| {
             try validateIdentifier(member.name, false);
             try validateType(doc, member.ty);
+            try validateTypeExtendedAttributesWithExtra(member.ty, member.extended_attributes);
             if (typeContainsUndefined(member.ty)) return error.InvalidUndefinedArgument;
             if (typeContainsNullableDictionary(doc, member.ty)) return error.InvalidNullableDictionary;
             if (try typeIncludesDictionary(doc, member.ty, dictionary.name, 0)) return error.InvalidDictionaryMemberCycle;
@@ -957,6 +1005,20 @@ test "validate special operation signatures and uniqueness" {
     try std.testing.expectError(error.InvalidOverload, analyze(duplicate_getter));
     const setter_without_getter = try parser.parseDocument(arena.allocator(), "interface X { setter undefined (DOMString name, DOMString value); }; ");
     try std.testing.expectError(error.MissingSpecialGetter, analyze(setter_without_getter));
+}
+
+test "validate numeric annotated type attributes" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const valid = try parser.parseDocument(arena.allocator(), "interface X { undefined f([Clamp] long value, [EnforceRange] octet other); }; ");
+    try analyze(valid);
+    const non_numeric = try parser.parseDocument(arena.allocator(), "interface X { undefined f([Clamp] DOMString value); }; ");
+    try std.testing.expectError(error.InvalidTypeExtendedAttribute, analyze(non_numeric));
+    const conflicting = try parser.parseDocument(arena.allocator(), "interface X { undefined f([Clamp, EnforceRange] long value); }; ");
+    try std.testing.expectError(error.InvalidTypeExtendedAttribute, analyze(conflicting));
+    const readonly = try parser.parseDocument(arena.allocator(), "interface X { readonly attribute [Clamp] long value; }; ");
+    try std.testing.expectError(error.InvalidTypeExtendedAttribute, analyze(readonly));
 }
 
 test "validate stringifier rules across mixins and inheritance" {

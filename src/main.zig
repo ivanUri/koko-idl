@@ -93,7 +93,6 @@ pub fn main(init: std.process.Init) !void {
     var loaded = try readDocument(init, allocator, input_path);
     defer loaded.arena.deinit();
     defer allocator.free(loaded.source);
-    try idl.semantic.analyze(loaded.document);
 
     if (std.mem.eql(u8, args[1], "parse") or std.mem.eql(u8, args[1], "inspect")) {
         std.debug.print("interfaces={d} dictionaries={d} enums={d} typedefs={d} callbacks={d} namespaces={d} includes={d}\n", .{
@@ -107,6 +106,7 @@ pub fn main(init: std.process.Init) !void {
         });
         return;
     }
+    try idl.semantic.analyze(loaded.document);
     if (std.mem.eql(u8, args[1], "dump-ir")) {
         const module = try idl.ir.lower(loaded.arena.allocator(), loaded.document);
         if (dump_json) {

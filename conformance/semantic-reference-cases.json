@@ -13,7 +13,8 @@
     "interface Overloads { undefined f(long value); undefined f(DOMString value); };",
     "interface Types { attribute (long or DOMString)? value; attribute record<DOMString, long> entries; };",
     "interface Indexed { attribute unsigned long length; getter DOMString (unsigned long index); setter undefined (unsigned long index, DOMString value); };",
-    "interface Named { getter DOMString (DOMString name); setter undefined (DOMString name, DOMString value); };"
+    "interface Named { getter DOMString (DOMString name); setter undefined (DOMString name, DOMString value); };",
+    "interface Annotated { undefined f([Clamp] long value, [EnforceRange] octet other); };"
   ],
   "rejected": [
     "enum Color { \"red\", \"red\" };",
@@ -33,6 +34,10 @@
     "dictionary Options {}; interface InvalidUnion { attribute (Options or long)? value; };",
     "interface InvalidGetter { getter DOMString (optional DOMString name); };",
     "interface InvalidSetter { setter undefined (DOMString name, DOMString value); };",
-    "interface DuplicateGetter { getter DOMString (DOMString first); getter DOMString (DOMString second); };"
+    "interface DuplicateGetter { getter DOMString (DOMString first); getter DOMString (DOMString second); };",
+    "interface InvalidClampType { undefined f([Clamp] DOMString value); };",
+    "interface InvalidConflictingAnnotations { undefined f([Clamp, EnforceRange] long value); };",
+    "interface InvalidReadonlyAnnotation { readonly attribute [Clamp] long value; };",
+    "interface InvalidAnnotatedArguments { undefined f([Clamp=foo] long value); };"
   ]
 }

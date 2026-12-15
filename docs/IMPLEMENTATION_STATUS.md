@@ -37,7 +37,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 
 ## Known limitations
 
-- Parser still does not cover every current/legacy WebIDL production, including Unicode identifier normalization and all buffer/Promise rules. Extended attributes retain balanced raw argument slices, while the defined simple identifier/integer lists remain split into values. Enum members are restricted to string literals and supported generic containers enforce their required arity. Default-value parsing covers scalar/string and empty `[]`/`{}` literals, with basic scalar/container/enum compatibility checks; the complete WebIDL default-value matrix remains pending. Inherited attributes are represented in AST/IR and semantic validation rejects readonly/static combinations; leading-underscore identifier escaping and reserved definition/member names are enforced.
+- Parser still does not cover every current/legacy WebIDL production, including Unicode identifier normalization and all buffer/Promise rules. Extended attributes retain balanced raw argument slices, while the defined simple identifier/integer lists remain split into values. Enum members are restricted to string literals and supported generic containers enforce their required arity. Default-value parsing covers scalar/string and empty `[]`/`{}` literals, with basic scalar/container/enum compatibility checks; the complete WebIDL default-value matrix remains pending. Inherited attributes are represented in AST/IR and semantic validation rejects readonly/static combinations; leading-underscore identifier escaping and reserved definition/member names are enforced. Semantic validation now checks `[Clamp]`/`[EnforceRange]` as integer-only, argument/member qualifiers, mutual exclusion, and readonly-attribute restrictions.
 - Lexer uses an ASCII fast path; Unicode identifier validation and full escape normalization are pending.
 - Semantic analysis is deterministic and now applies the WHATWG distinguishability category matrix for unions, nullable types and overloads, but callback extended-attribute exceptions and the complete prose/exposure policy remain pending. The compiler now emits a deterministic dependency graph for cross-file planning; module loading remains caller-owned.
 - Codegen emits native contracts and opaque adapter handles for Promise/union/record values; it does not generate executable JavaScript/V8 wrappers.
@@ -51,7 +51,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 ## Next acceptance gates
 
 1. Compare accepted/rejected WebIDL syntax against pinned WebIDL2.js fixtures.
-2. Complete semantic distinguishability, residual extended-attribute rules, exposure handling and collection inheritance constraints.
+2. Complete semantic distinguishability, residual extended-attribute rules, exposure handling and collection inheritance constraints. The checked-in semantic corpus currently covers 11 accepted and 22 rejected cases; this is evidence for implemented clusters, not a claim of full WebIDL conformance.
 3. Implement dictionary/union/overload policies against a deterministic reference adapter.
 4. Generate executable wrappers and test actual invocation, not only compilation.
 6. Introduce V8 integration only after ABI and lifetime contracts are well defined.

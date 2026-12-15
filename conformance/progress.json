@@ -18,7 +18,7 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "IN_PROGRESS: special operation semantic cluster committed as 8c152dd. Workflow passes 73/73 Zig tests, semantic corpus 10 accepted/18 rejected, parser corpus 31 accepted/6 rejected. Direct evidence now includes getter/setter/deleter signatures, optional/variadic rejection, getter dependency and uniqueness. Next: audit remaining type/extended-attribute semantic policies."
+      "checkpoint": "IN_PROGRESS: annotated integer type qualifiers implemented. Workflow test passes Zig suite plus parser corpus 31 accepted/6 rejected and semantic corpus 11 accepted/22 rejected. Next: audit remaining extended-attribute applicability and exposure policies."
     }
   },
   "requirements": {

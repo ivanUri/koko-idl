@@ -13,7 +13,7 @@
     },
     "parser": {
       "status": "IN_PROGRESS",
-      "checkpoint": "IN_PROGRESS: parser slice now covers named extended-attribute argument lists, wildcard/-Infinity literals, unrestricted float/double, legacycaller, unnamed operations, generic/buffer forms, inherited attributes, leading-underscore unescaping, and reserved identifier checks aligned to pinned WHATWG rules. Zig fmt/build/63 tests and CLI smoke pass; full 117-production grammar and differential suite remain open."
+      "checkpoint": "IN_PROGRESS: added balanced raw extended-attribute argument scanning with simple-list preservation and readonly stringifier attributes. Existing slice also covers unrestricted float/double, legacycaller, unnamed operations, generic/buffer forms, inherited attributes, escaped/reserved identifiers. Zig fmt/build/65 tests and CLI smoke pass; full 117-production grammar and differential suite remain open."
     }
   },
   "requirements": {

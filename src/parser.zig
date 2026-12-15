@@ -74,9 +74,32 @@ const Parser = struct {
 
     fn parseExtendedAttributeArguments(self: *Parser) Error![]const []const u8 {
         const start = self.current.offset;
-        _ = try self.parseArguments();
+        var depth: usize = 0;
+        while (true) {
+            if (self.current.kind == .eof) return error.UnexpectedToken;
+            if (self.matches("(")) {
+                depth += 1;
+            } else if (self.matches(")")) {
+                if (depth == 0) return error.UnexpectedToken;
+                depth -= 1;
+            }
+            try self.take();
+            if (depth == 0) break;
+        }
         var args: std.ArrayList([]const u8) = .empty;
         try args.append(self.allocator, self.scanner.source[start..self.current.offset]);
+        return args.toOwnedSlice(self.allocator);
+    }
+
+    fn parseExtendedAttributeValueList(self: *Parser) Error![]const []const u8 {
+        try self.expect("(");
+        var args: std.ArrayList([]const u8) = .empty;
+        while (!self.matches(")")) {
+            try args.append(self.allocator, try self.parseLiteral());
+            if (!self.matches(",")) break;
+            try self.take();
+        }
+        try self.expect(")");
         return args.toOwnedSlice(self.allocator);
     }
 
@@ -109,15 +132,19 @@ const Parser = struct {
             if (self.matches("=")) {
                 try self.take();
                 if (self.matches("(")) {
-                    try self.take();
-                    var args: std.ArrayList([]const u8) = .empty;
-                    while (!self.matches(")")) {
-                        try args.append(self.allocator, try self.parseLiteral());
-                        if (!self.matches(",")) break;
-                        try self.take();
+                    var probe = self.*;
+                    const parsed = probe.parseExtendedAttributeValueList() catch |err| blk: {
+                        switch (err) {
+                            error.UnexpectedToken, error.UnsupportedSyntax => break :blk null,
+                            else => return err,
+                        }
+                    };
+                    if (parsed) |values| {
+                        self.* = probe;
+                        attr.arguments = values;
+                    } else {
+                        attr.arguments = try self.parseExtendedAttributeArguments();
                     }
-                    try self.expect(")");
-                    attr.arguments = try args.toOwnedSlice(self.allocator);
                 } else {
                     attr.value = try self.parseLiteral();
                     if (self.matches("(")) {
@@ -316,6 +343,14 @@ const Parser = struct {
             const name = try self.identifier();
             try self.expect(";");
             return .{ .attribute = .{ .name = name, .ty = ty, .readonly = readonly, .inherit = inherit, .static = static, .stringifier = true, .extended_attributes = extended_attributes } };
+        }
+        if (special != null and std.mem.eql(u8, special.?, "stringifier") and self.matches("readonly")) {
+            try self.take();
+            try self.expect("attribute");
+            const ty = try self.parseType();
+            const name = try self.identifier();
+            try self.expect(";");
+            return .{ .attribute = .{ .name = name, .ty = ty, .readonly = true, .inherit = inherit, .static = static, .stringifier = true, .extended_attributes = extended_attributes } };
         }
         if (special != null and self.matches(";")) {
             try self.take();
@@ -626,6 +661,13 @@ test "parse extended attributes with named argument lists and special literals" 
     try std.testing.expectEqualStrings("-Infinity", attrs[4].value.?);
 }
 
+test "parse balanced extended attribute arguments" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const doc = try parseDocument(arena.allocator(), "[Custom=(foo / bar, [nested], {value})] interface X {}; ");
+    try std.testing.expectEqualStrings("(foo / bar, [nested], {value})", doc.interfaces[0].extended_attributes[0].arguments[0]);
+}
+
 test "parse unrestricted floating types and legacy caller operations" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
@@ -681,6 +723,15 @@ test "parse current WebIDL member and attribute grammar" {
     try std.testing.expectEqual(@as(usize, 1), doc.interfaces[0].members[6].maplike.value.generic_args.len);
     try std.testing.expect(doc.interfaces[1].mixin);
     try std.testing.expect(doc.interfaces[3].callback);
+}
+
+test "parse readonly stringifier attributes" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const doc = try parseDocument(arena.allocator(), "interface Stringifiable { stringifier readonly attribute DOMString name; }; ");
+    const attr = doc.interfaces[0].members[0].attribute;
+    try std.testing.expect(attr.stringifier);
+    try std.testing.expect(attr.readonly);
 }
 
 test "parse inherited attributes" {

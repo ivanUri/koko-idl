@@ -18,7 +18,7 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "IN_PROGRESS: SameObject/Replaceable attribute applicability implemented; tests pass locally with semantic corpus 14 accepted/32 rejected. Next: record evidence after stable commit and continue remaining extended attributes."
+      "checkpoint": "ef33852: SameObject/Replaceable attribute applicability committed. Semantic corpus passes 14 accepted/32 rejected; coverage includes readonly/interface-or-object SameObject, readonly Replaceable, and conflict rejection with PutForwards. Next: continue remaining extended attributes."
     }
   },
   "requirements": {
@@ -275,7 +275,10 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_replaceable.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "ef33852",
+      "evidence": "Semantic corpus passed 14 accepted and 32 rejected cases covering readonly Replaceable, no arguments, static/namespace restrictions and PutForwards conflict."
     },
     "gecko.parser.test_sanity.py": {
       "status": "UNTESTED"
@@ -1301,10 +1304,16 @@
       "evidence": "Semantic corpus passed 13 accepted and 29 rejected cases; PutForwards is restricted to readonly attributes with an identifier argument and declared interface type."
     },
     "whatwg.extended_attributes.Replaceable": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "ef33852",
+      "evidence": "Semantic corpus passed 14 accepted and 32 rejected cases; Replaceable is restricted to unvalued readonly non-static interface attributes and conflicts with PutForwards."
     },
     "whatwg.extended_attributes.SameObject": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "ef33852",
+      "evidence": "Semantic corpus passed 14 accepted and 32 rejected cases; SameObject is restricted to unvalued readonly attributes of declared interface or object type."
     },
     "whatwg.extended_attributes.SecureContext": {
       "status": "UNTESTED"

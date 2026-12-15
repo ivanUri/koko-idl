@@ -82,7 +82,10 @@ pub const Scanner = struct {
             kind = .identifier;
             _ = self.advance();
             while (isIdentContinue(self.peek(0))) _ = self.advance();
-        } else if (std.ascii.isDigit(c) or (c == '-' and std.ascii.isDigit(self.peek(1)))) {
+        } else if (std.ascii.isDigit(c) or
+            (c == '.' and std.ascii.isDigit(self.peek(1))) or
+            (c == '-' and (std.ascii.isDigit(self.peek(1)) or (self.peek(1) == '.' and std.ascii.isDigit(self.peek(2))))))
+        {
             kind = .number;
             if (c == '-') _ = self.advance();
             if (self.peek(0) == '0' and (self.peek(1) == 'x' or self.peek(1) == 'X')) {

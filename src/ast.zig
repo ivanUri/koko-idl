@@ -19,6 +19,7 @@ pub const Type = struct {
     nullable: bool = false,
     generic_args: []const Type = &.{},
     union_types: []const Type = &.{},
+    extended_attributes: []const ExtendedAttribute = &.{},
     span: Span = .{},
 };
 
@@ -28,6 +29,7 @@ pub const Argument = struct {
     optional: bool = false,
     variadic: bool = false,
     default_value: ?[]const u8 = null,
+    extended_attributes: []const ExtendedAttribute = &.{},
     span: Span = .{},
 };
 
@@ -36,6 +38,8 @@ pub const Attribute = struct {
     ty: Type,
     readonly: bool,
     static: bool = false,
+    stringifier: bool = false,
+    extended_attributes: []const ExtendedAttribute = &.{},
     span: Span = .{},
 };
 
@@ -45,6 +49,7 @@ pub const Operation = struct {
     arguments: []const Argument,
     static: bool = false,
     special: ?[]const u8 = null,
+    extended_attributes: []const ExtendedAttribute = &.{},
     span: Span = .{},
 };
 
@@ -52,11 +57,13 @@ pub const Constant = struct {
     name: []const u8,
     ty: Type,
     value: []const u8,
+    extended_attributes: []const ExtendedAttribute = &.{},
     span: Span = .{},
 };
 
 pub const Constructor = struct {
     arguments: []const Argument,
+    extended_attributes: []const ExtendedAttribute = &.{},
     span: Span = .{},
 };
 
@@ -64,6 +71,23 @@ pub const Iterable = struct {
     key: ?Type = null,
     value: Type,
     async: bool = false,
+    arguments: []const Argument = &.{},
+    extended_attributes: []const ExtendedAttribute = &.{},
+    span: Span = .{},
+};
+
+pub const Maplike = struct {
+    key: Type,
+    value: Type,
+    readonly: bool = false,
+    extended_attributes: []const ExtendedAttribute = &.{},
+    span: Span = .{},
+};
+
+pub const Setlike = struct {
+    value: Type,
+    readonly: bool = false,
+    extended_attributes: []const ExtendedAttribute = &.{},
     span: Span = .{},
 };
 
@@ -73,8 +97,8 @@ pub const Member = union(enum) {
     constant: Constant,
     constructor: Constructor,
     iterable: Iterable,
-    maplike: Type,
-    setlike: Type,
+    maplike: Maplike,
+    setlike: Setlike,
 
     pub fn name(self: Member) []const u8 {
         return switch (self) {
@@ -95,6 +119,7 @@ pub const Interface = struct {
     inheritance: ?[]const u8 = null,
     partial: bool = false,
     mixin: bool = false,
+    callback: bool = false,
     extended_attributes: []const ExtendedAttribute = &.{},
     span: Span = .{},
 };
@@ -104,6 +129,7 @@ pub const DictionaryMember = struct {
     ty: Type,
     required: bool = false,
     default_value: ?[]const u8 = null,
+    extended_attributes: []const ExtendedAttribute = &.{},
     span: Span = .{},
 };
 
@@ -121,8 +147,8 @@ pub const Enum = struct {
     extended_attributes: []const ExtendedAttribute = &.{},
 };
 
-pub const Typedef = struct { name: []const u8, ty: Type };
-pub const Callback = struct { name: []const u8, result: Type, arguments: []const Argument };
+pub const Typedef = struct { name: []const u8, ty: Type, extended_attributes: []const ExtendedAttribute = &.{} };
+pub const Callback = struct { name: []const u8, result: Type, arguments: []const Argument, extended_attributes: []const ExtendedAttribute = &.{} };
 pub const Namespace = struct {
     name: []const u8,
     members: []const Member,

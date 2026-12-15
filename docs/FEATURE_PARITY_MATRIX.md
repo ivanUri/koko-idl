@@ -8,14 +8,14 @@ portion exists but does not cover the complete specification behavior.
 | Area | koko-idl evidence | koko-core reference | Status | Next gate |
 | --- | --- | --- | --- | --- |
 | Lexer and source spans | `src/lexer.zig`, lexer tests | upstream parser adapter | PARTIAL | Unicode identifier and complete span audit |
-| Interfaces/inheritance | `src/parser.zig`, `src/semantic.zig` | WebIDL fixtures | VERIFIED for implemented slice | merge partials and full grammar |
+| Interfaces/inheritance | `src/parser.zig`, `src/semantic.zig`, `src/codegen.zig` | WebIDL fixtures | VERIFIED for implemented slice | full grammar and complete inheritance rules |
 | Dictionaries | parser/AST/semantic/IR | `WebIDLDictionary.zig` | PARTIAL | engine-neutral exception/value adapter and full member kinds |
 | Enums/typedefs | parser/semantic/IR/codegen | WebRef IDL corpus | VERIFIED for implemented slice | typedef expansion in canonical IR |
 | Callbacks/callback interfaces | parser AST, semantic callback checks | `WebIDLCallback.zig` | PARTIAL | callback lifetime contract and generated wrapper |
-| Namespaces | parser/AST/semantic | generated namespace bindings | PARTIAL | partial namespaces and executable backend |
+| Namespaces | parser/AST/semantic/codegen | generated namespace bindings | PARTIAL | executable backend and complete namespace rules |
 | Constructors/attributes/constants | AST/IR/declaration generator | `Caller.zig`, bridge | PARTIAL | generated receiver/return conversion |
 | Special operations | AST parser | indexed/named bridge callbacks | PARTIAL | semantic restrictions and IR metadata |
-| Iterable/maplike/setlike | AST parser | `WebIDLSequence.zig` and DOM bindings | PARTIAL | IR/backend metadata and iterator adapter |
+| Iterable/maplike/setlike | AST/parser/semantic/IR | `WebIDLSequence.zig` and DOM bindings | PARTIAL | iterator adapter and generated collection operations |
 | Sequence/record/FrozenArray/Promise | generic parser and type checks | sequence/promise paths | PARTIAL | canonical conversion policies |
 | Union normalization/distinguishability | basic duplicate checks | `WebIDLUnion.zig` | PARTIAL | complete distinguishability algorithm |
 | Overload resolution | duplicate-signature check | `WebIDLOverload.zig` | PARTIAL | effective overload set and dispatch plan |

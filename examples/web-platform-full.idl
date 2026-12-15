@@ -1,0 +1,37 @@
+[Exposed=(Window,Worker), SecureContext]
+interface ParentObject {};
+
+interface PlatformObject : ParentObject {
+    [SameObject] readonly attribute DOMString id;
+    stringifier;
+    stringifier attribute DOMString label;
+    stringifier DOMString toString();
+    constructor(optional DOMString name = "default");
+    readonly maplike<DOMString, Promise<PlatformObject>>;
+};
+
+interface AsyncPlatformObject {
+    async_iterable<DOMString>(optional boolean includeEmpty);
+};
+
+interface mixin PlatformOperations {
+    const long MAX_VALUE = 42;
+    undefined run([Clamp] optional long count = -Infinity);
+};
+
+partial interface mixin PlatformOperations {
+    DOMString describe();
+};
+
+PlatformObject includes PlatformOperations;
+
+callback interface PlatformCallback {
+    undefined invoke();
+};
+
+enum ReadyState { "loading", "interactive", "complete" };
+
+dictionary PlatformOptions {
+    required DOMString name;
+    boolean enabled = true;
+};

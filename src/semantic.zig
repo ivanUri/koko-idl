@@ -26,6 +26,13 @@ pub const Error = error{
     InvalidMixinInheritance,
     InvalidDictionaryDefault,
     InvalidNullableDictionary,
+    InvalidNamespaceMember,
+    InvalidMixinMember,
+    InvalidAsyncIterableArguments,
+    MultipleCollectionDeclarations,
+    ConflictingCollectionDeclarations,
+    InvalidConstantValue,
+    InvalidCallbackInterface,
 };
 
 fn equal(a: []const u8, b: []const u8) bool {
@@ -139,13 +146,22 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member) Error!void {
                 try validateType(doc, op.result);
                 try validateArguments(doc, op.arguments);
             },
-            .constant => |constant| try validateType(doc, constant.ty),
+            .constant => |constant| {
+                try validateType(doc, constant.ty);
+                if (!defaultMatchesType(doc, constant.ty, constant.value, 0)) return error.InvalidConstantValue;
+            },
             .constructor => |constructor| try validateArguments(doc, constructor.arguments),
             .iterable => |item| {
                 try validateType(doc, item.value);
                 if (item.key) |key| try validateType(doc, key);
+                try validateArguments(doc, item.arguments);
+                if (item.async) for (item.arguments) |argument| if (!argument.optional and !argument.variadic) return error.InvalidAsyncIterableArguments;
             },
-            .maplike, .setlike => |ty| try validateType(doc, ty),
+            .maplike => |item| {
+                try validateType(doc, item.key);
+                try validateType(doc, item.value);
+            },
+            .setlike => |item| try validateType(doc, item.value),
         }
         for (members[0..i]) |previous| {
             if (!equal(member.name(), previous.name())) continue;
@@ -158,6 +174,22 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member) Error!void {
             }
         }
     }
+}
+
+fn validateNamespaceMembers(doc: ast.Document, members: []const ast.Member) Error!void {
+    for (members) |member| switch (member) {
+        .attribute => |item| {
+            if (!item.readonly or item.static) return error.InvalidNamespaceMember;
+            try validateType(doc, item.ty);
+        },
+        .operation => |item| {
+            if (item.static) return error.InvalidNamespaceMember;
+            try validateType(doc, item.result);
+            try validateArguments(doc, item.arguments);
+        },
+        .constant => |item| try validateType(doc, item.ty),
+        else => return error.InvalidNamespaceMember,
+    };
 }
 
 fn enumContains(doc: ast.Document, name: []const u8, value: []const u8) bool {
@@ -328,6 +360,39 @@ pub fn analyze(doc: ast.Document) Error!void {
             if (equal(iface.name, previous.name) and !iface.partial and !previous.partial) return error.DuplicateInterface;
         }
         try validateMembers(doc, iface.members);
+        var collections: usize = 0;
+        var has_iterable = false;
+        var has_async_iterable = false;
+        var has_maplike = false;
+        var has_setlike = false;
+        for (iface.members) |member| switch (member) {
+            .iterable => |item| {
+                collections += 1;
+                if (item.async) has_async_iterable = true else has_iterable = true;
+                if (iface.mixin) return error.InvalidMixinMember;
+            },
+            .maplike => {
+                collections += 1;
+                has_maplike = true;
+                if (iface.mixin) return error.InvalidMixinMember;
+            },
+            .setlike => {
+                collections += 1;
+                has_setlike = true;
+                if (iface.mixin) return error.InvalidMixinMember;
+            },
+            .attribute => |item| if (iface.mixin and item.static) return error.InvalidMixinMember,
+            .operation => |item| if (iface.mixin and (item.static or item.special != null)) return error.InvalidMixinMember,
+            else => {},
+        };
+        if (iface.callback) for (iface.members) |member| switch (member) {
+            .operation => |item| if (item.static or item.special != null) return error.InvalidCallbackInterface,
+            .constant => {},
+            else => return error.InvalidCallbackInterface,
+        };
+        if (collections > 1) return error.MultipleCollectionDeclarations;
+        if ((has_iterable or has_async_iterable) and (has_maplike or has_setlike)) return error.ConflictingCollectionDeclarations;
+        if (has_maplike and has_setlike) return error.ConflictingCollectionDeclarations;
         if (iface.inheritance) |parent| {
             const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
             if (try hasAncestor(doc, parent_index, iface.name, 0)) return error.InheritanceCycle;
@@ -350,7 +415,7 @@ pub fn analyze(doc: ast.Document) Error!void {
         try validateType(doc, item.result);
         try validateArguments(doc, item.arguments);
     }
-    for (doc.namespaces) |item| try validateMembers(doc, item.members);
+    for (doc.namespaces) |item| try validateNamespaceMembers(doc, item.members);
     for (doc.includes) |item| {
         if (interfaceIndex(doc, item.target) == null) return error.UnknownMixin;
         var found = false;
@@ -439,4 +504,26 @@ test "reject required dictionary defaults and invalid enum defaults" {
     try std.testing.expectError(error.InvalidDictionaryDefault, analyze(type_default));
     const nullable_dictionary = try parser.parseDocument(arena.allocator(), "dictionary Options {}; interface X { undefined f(Options? value); }; ");
     try std.testing.expectError(error.InvalidNullableDictionary, analyze(nullable_dictionary));
+}
+
+test "validate special literals and constants" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const valid = try parser.parseDocument(arena.allocator(), "interface Numbers { const double a = .5; const double b = -Infinity; const double c = NaN; }; ");
+    try analyze(valid);
+    const invalid = try parser.parseDocument(arena.allocator(), "interface Numbers { const boolean a = 1; }; ");
+    try std.testing.expectError(error.InvalidConstantValue, analyze(invalid));
+}
+
+test "validate async iterable, namespace and collection restrictions" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const async_invalid = try parser.parseDocument(arena.allocator(), "interface X { async_iterable<long>(long value); }; ");
+    try std.testing.expectError(error.InvalidAsyncIterableArguments, analyze(async_invalid));
+    const namespace_invalid = try parser.parseDocument(arena.allocator(), "namespace N { attribute long value; }; ");
+    try std.testing.expectError(error.InvalidNamespaceMember, analyze(namespace_invalid));
+    const collections_invalid = try parser.parseDocument(arena.allocator(), "interface X { iterable<long>; setlike<long>; }; ");
+    try std.testing.expectError(error.MultipleCollectionDeclarations, analyze(collections_invalid));
 }

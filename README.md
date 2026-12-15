@@ -2,7 +2,7 @@
 
 Native-first Interface Definition Language compiler infrastructure, implemented in Zig.
 
-**Status:** independently usable compiler slice; production integration is still partial. The core now parses and validates a broad WebIDL definition set, lowers validated input to a typed IR, emits deterministic runtime-neutral Zig contracts, and exposes conversion and adapter primitives. It does not claim full WHATWG Web IDL conformance or V8 integration.
+**Status:** independently usable, runtime-neutral WebIDL compiler slice. The parser now covers the main current definition/member/type grammar, including callback interfaces, mixins, extended attributes, asynchronous iterables, maplike/setlike declarations, special literals and source-backed diagnostics. Semantic validation and generated Zig contracts remain deliberately separate from JavaScript/V8 execution, so full WHATWG conformance still requires a pinned WebIDL2.js/WPT differential gate.
 
 ## Goals
 
@@ -30,6 +30,7 @@ zig build test
 zig build run -- check examples/calculator.idl
 zig build run -- generate examples/calculator.idl calculator.generated.zig
 zig build run -- check examples/web-platform.idl
+zig build run -- check examples/web-platform-full.idl
 zig build run -- dump-ir examples/web-platform.idl
 zig build run -- dump-ir --json examples/web-platform.idl
 zig build run -- check --json examples/calculator.idl

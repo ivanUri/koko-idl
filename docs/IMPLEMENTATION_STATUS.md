@@ -9,7 +9,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 ## Verification
 
 - Local verification uses Zig 0.17.1 on Windows x86_64; current CI is pinned to the same toolchain.
-- Debug, ReleaseSafe, ReleaseFast and ReleaseSmall unit tests pass locally; 48/48 direct tests pass and calculator/web-platform generated contracts compile locally.
+- Debug, ReleaseSafe, ReleaseFast and ReleaseSmall unit tests pass locally; 53/53 direct tests pass and calculator/web-platform generated contracts compile locally.
 - Strict formatting passes locally after the parser/AST expansion.
 - WebIDL2.js/WPT differential testing and V8 execution are not yet claimed;
   the pinned Linux parser fuzz smoke passed in GitHub Actions run 44.
@@ -20,7 +20,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 | --- | --- | --- |
 | Build + CLI | VERIFIED | native build, tests, strict format and CLI smoke on Zig 0.17.1 |
 | Lexer | PARTIALLY_IMPLEMENTED | source-backed identifiers, comments, strings, numeric forms and punctuation; Unicode identifier grammar remains |
-| AST + parser | PARTIALLY_IMPLEMENTED | interfaces, mixins, partials, dictionaries, enums, typedefs, callbacks, namespaces, includes, generics, unions, literal defaults including `[]`/`{}`, and definition metadata |
+| AST + parser | PARTIALLY_IMPLEMENTED | interfaces, mixins, partials, callback interfaces, dictionaries, enums, typedefs, callbacks, namespaces, includes, generics, unions, extended attributes, stringifiers, collection declarations and literal defaults |
 | Semantic analyzer | PARTIALLY_IMPLEMENTED | symbols, partial groups, typedef/dictionary cycles, record keys, enum/default checks, overload ambiguity, references, inheritance cycles, generic arity and argument ordering; full distinguishability remains |
 | Canonical IR | PARTIALLY_VERIFIED | parsed definition/member metadata including dictionary defaults, stable IDs and deterministic JSON inspection; type interning/resolution remains |
 | Zig contract generator | PARTIALLY_VERIFIED | deterministic declarations compile for calculator and web-platform corpus, including stable overload names; executable runtime wrappers are not generated yet |
@@ -36,7 +36,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 
 ## Known limitations
 
-- Parser still does not cover every current/legacy WebIDL production, including full extended-attribute grammar, special operation constraints, and all buffer/Promise rules. Enum members are restricted to string literals and supported generic containers enforce their required arity. Default-value parsing covers scalar/string and empty `[]`/`{}` literals, with basic scalar/container/enum compatibility checks; the complete WebIDL default-value matrix remains pending.
+- Parser still does not cover every current/legacy WebIDL production, including the full extended-attribute grammar, Unicode identifier normalization, and all buffer/Promise rules. Enum members are restricted to string literals and supported generic containers enforce their required arity. Default-value parsing covers scalar/string and empty `[]`/`{}` literals, with basic scalar/container/enum compatibility checks; the complete WebIDL default-value matrix remains pending.
 - Lexer uses an ASCII fast path; Unicode identifier validation and full escape normalization are pending.
 - Semantic analysis is deterministic but does not yet implement the complete WebIDL distinguishability algorithm. The compiler now emits a deterministic dependency graph for cross-file planning; module loading remains caller-owned.
 - Codegen emits native contracts and opaque adapter handles for Promise/union/record values; it does not generate executable JavaScript/V8 wrappers.
@@ -50,7 +50,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 ## Next acceptance gates
 
 1. Compare accepted/rejected WebIDL syntax against pinned WebIDL2.js fixtures.
-2. Complete semantic distinguishability, extended attributes and multi-file dependency metadata.
+2. Complete semantic distinguishability, residual extended-attribute rules, exposure handling and collection inheritance constraints.
 3. Implement dictionary/union/overload policies against a deterministic reference adapter.
 4. Generate executable wrappers and test actual invocation, not only compilation.
 6. Introduce V8 integration only after ABI and lifetime contracts are well defined.

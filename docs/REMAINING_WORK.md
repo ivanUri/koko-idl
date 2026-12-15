@@ -3,7 +3,8 @@
 - Extend structured diagnostics with nested/member-level recovery and richer
   source-map-aware multi-file output (top-level definition recovery is now
   implemented).
-- Implement full current WebIDL grammar and the complete distinguishability/overload rules; the current pass rejects common optional-arity ambiguities but is not the full algorithm.
+- Pin a WebIDL2.js/WebRef grammar corpus and close the remaining grammar edge cases (especially nested extended-attribute values and the full constant/default-value productions); the current parser now covers the main current definition/member/type forms.
+- Implement the complete WebIDL distinguishability/overload-resolution rules; the current pass rejects common optional-arity ambiguities but is not the full algorithm.
 - Add import/dependency diagnostics and source-map-aware multi-file CLI output; the compiler now exposes deterministic dependency metadata for planning.
 - Generate executable wrapper bodies, not only runtime-neutral contracts.
 - Add complete UTF-8/WTF-8 string boundaries, record/buffer/promise conversion and callback lifetime contracts; dictionary order/default/required semantics and sequence IteratorClose/element-destruction contracts now exist in the engine-neutral layer.

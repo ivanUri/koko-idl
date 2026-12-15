@@ -45,6 +45,7 @@ pub const Type = struct {
     nullable: bool,
     name: []const u8 = "",
     arguments: []const Type = &.{},
+    extended_attributes: []const ast.ExtendedAttribute = &.{},
     id: u64 = 0,
 };
 
@@ -54,6 +55,7 @@ pub const Parameter = struct {
     optional: bool = false,
     variadic: bool = false,
     default_value: ?[]const u8 = null,
+    extended_attributes: []const ast.ExtendedAttribute = &.{},
 };
 
 pub const Attribute = struct {
@@ -61,6 +63,8 @@ pub const Attribute = struct {
     ty: Type,
     readonly: bool,
     static: bool = false,
+    stringifier: bool = false,
+    extended_attributes: []const ast.ExtendedAttribute = &.{},
 };
 
 pub const Operation = struct {
@@ -69,16 +73,19 @@ pub const Operation = struct {
     parameters: []const Parameter,
     static: bool = false,
     special: ?[]const u8 = null,
+    extended_attributes: []const ast.ExtendedAttribute = &.{},
 };
 
 pub const Constant = struct {
     name: []const u8,
     ty: Type,
     value: []const u8,
+    extended_attributes: []const ast.ExtendedAttribute = &.{},
 };
 
 pub const Constructor = struct {
     parameters: []const Parameter,
+    extended_attributes: []const ast.ExtendedAttribute = &.{},
 };
 
 pub const DictionaryMember = struct {
@@ -86,6 +93,7 @@ pub const DictionaryMember = struct {
     ty: Type,
     required: bool,
     default_value: ?[]const u8 = null,
+    extended_attributes: []const ast.ExtendedAttribute = &.{},
 };
 
 pub const Dictionary = struct {
@@ -93,18 +101,39 @@ pub const Dictionary = struct {
     members: []const DictionaryMember,
     inheritance: ?[]const u8 = null,
     partial: bool = false,
+    extended_attributes: []const ast.ExtendedAttribute = &.{},
 };
 
 pub const Enumeration = struct {
     name: []const u8,
     values: []const []const u8,
+    extended_attributes: []const ast.ExtendedAttribute = &.{},
 };
 
-pub const Typedef = struct { name: []const u8, ty: Type };
-pub const Callback = struct { name: []const u8, result: Type, parameters: []const Parameter };
+pub const Typedef = struct { name: []const u8, ty: Type, extended_attributes: []const ast.ExtendedAttribute = &.{} };
+pub const Callback = struct { name: []const u8, result: Type, parameters: []const Parameter, extended_attributes: []const ast.ExtendedAttribute = &.{} };
 pub const Include = struct { target: []const u8, mixin: []const u8 };
 
-pub const Iterable = struct { key: ?Type = null, value: Type, async: bool = false };
+pub const Iterable = struct {
+    key: ?Type = null,
+    value: Type,
+    async: bool = false,
+    parameters: []const Parameter = &.{},
+    extended_attributes: []const ast.ExtendedAttribute = &.{},
+};
+
+pub const Maplike = struct {
+    key: Type,
+    value: Type,
+    readonly: bool = false,
+    extended_attributes: []const ast.ExtendedAttribute = &.{},
+};
+
+pub const Setlike = struct {
+    value: Type,
+    readonly: bool = false,
+    extended_attributes: []const ast.ExtendedAttribute = &.{},
+};
 
 pub const Member = union(enum) {
     attribute: Attribute,
@@ -112,11 +141,16 @@ pub const Member = union(enum) {
     constant: Constant,
     constructor: Constructor,
     iterable: Iterable,
-    maplike: Type,
-    setlike: Type,
+    maplike: Maplike,
+    setlike: Setlike,
 };
 
-pub const Namespace = struct { name: []const u8, members: []const Member };
+pub const Namespace = struct {
+    name: []const u8,
+    members: []const Member,
+    partial: bool = false,
+    extended_attributes: []const ast.ExtendedAttribute = &.{},
+};
 
 pub const Interface = struct {
     name: []const u8,
@@ -124,6 +158,8 @@ pub const Interface = struct {
     inheritance: ?[]const u8 = null,
     partial: bool = false,
     mixin: bool = false,
+    callback: bool = false,
+    extended_attributes: []const ast.ExtendedAttribute = &.{},
     id: u64 = 0,
 };
 
@@ -206,12 +242,12 @@ fn lowerType(allocator: std.mem.Allocator, ty: ast.Type) Error!Type {
     if (ty.union_types.len != 0) {
         const members = try allocator.alloc(Type, ty.union_types.len);
         for (ty.union_types, 0..) |member, i| members[i] = try lowerType(allocator, member);
-        return .{ .kind = .union_type, .nullable = ty.nullable, .name = ty.name, .arguments = members, .id = stableId("union", ty.name) };
+        return .{ .kind = .union_type, .nullable = ty.nullable, .name = ty.name, .arguments = members, .extended_attributes = ty.extended_attributes, .id = stableId("union", ty.name) };
     }
     const arguments = try allocator.alloc(Type, ty.generic_args.len);
     for (ty.generic_args, 0..) |arg, i| arguments[i] = try lowerType(allocator, arg);
     const kind = kindOf(ty.name);
-    return .{ .kind = kind, .nullable = ty.nullable, .name = ty.name, .arguments = arguments, .id = stableId(@tagName(kind), ty.name) };
+    return .{ .kind = kind, .nullable = ty.nullable, .name = ty.name, .arguments = arguments, .extended_attributes = ty.extended_attributes, .id = stableId(@tagName(kind), ty.name) };
 }
 
 fn lowerParameters(allocator: std.mem.Allocator, arguments: []const ast.Argument) Error![]const Parameter {
@@ -222,19 +258,20 @@ fn lowerParameters(allocator: std.mem.Allocator, arguments: []const ast.Argument
         .optional = arg.optional,
         .variadic = arg.variadic,
         .default_value = arg.default_value,
+        .extended_attributes = arg.extended_attributes,
     };
     return params;
 }
 
 fn lowerMember(allocator: std.mem.Allocator, member: ast.Member) Error!Member {
     return switch (member) {
-        .attribute => |attr| .{ .attribute = .{ .name = attr.name, .ty = try lowerType(allocator, attr.ty), .readonly = attr.readonly, .static = attr.static } },
-        .operation => |op| .{ .operation = .{ .name = op.name, .result = try lowerType(allocator, op.result), .parameters = try lowerParameters(allocator, op.arguments), .static = op.static, .special = op.special } },
-        .constant => |constant| .{ .constant = .{ .name = constant.name, .ty = try lowerType(allocator, constant.ty), .value = constant.value } },
-        .constructor => |constructor| .{ .constructor = .{ .parameters = try lowerParameters(allocator, constructor.arguments) } },
-        .iterable => |item| .{ .iterable = .{ .key = if (item.key) |key| try lowerType(allocator, key) else null, .value = try lowerType(allocator, item.value), .async = item.async } },
-        .maplike => |ty| .{ .maplike = try lowerType(allocator, ty) },
-        .setlike => |ty| .{ .setlike = try lowerType(allocator, ty) },
+        .attribute => |attr| .{ .attribute = .{ .name = attr.name, .ty = try lowerType(allocator, attr.ty), .readonly = attr.readonly, .static = attr.static, .stringifier = attr.stringifier, .extended_attributes = attr.extended_attributes } },
+        .operation => |op| .{ .operation = .{ .name = op.name, .result = try lowerType(allocator, op.result), .parameters = try lowerParameters(allocator, op.arguments), .static = op.static, .special = op.special, .extended_attributes = op.extended_attributes } },
+        .constant => |constant| .{ .constant = .{ .name = constant.name, .ty = try lowerType(allocator, constant.ty), .value = constant.value, .extended_attributes = constant.extended_attributes } },
+        .constructor => |constructor| .{ .constructor = .{ .parameters = try lowerParameters(allocator, constructor.arguments), .extended_attributes = constructor.extended_attributes } },
+        .iterable => |item| .{ .iterable = .{ .key = if (item.key) |key| try lowerType(allocator, key) else null, .value = try lowerType(allocator, item.value), .async = item.async, .parameters = try lowerParameters(allocator, item.arguments), .extended_attributes = item.extended_attributes } },
+        .maplike => |item| .{ .maplike = .{ .key = try lowerType(allocator, item.key), .value = try lowerType(allocator, item.value), .readonly = item.readonly, .extended_attributes = item.extended_attributes } },
+        .setlike => |item| .{ .setlike = .{ .value = try lowerType(allocator, item.value), .readonly = item.readonly, .extended_attributes = item.extended_attributes } },
     };
 }
 
@@ -248,7 +285,7 @@ pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
         for (iface.members, 0..) |member, j| {
             members[j] = try lowerMember(allocator, member);
         }
-        interfaces[i] = .{ .name = iface.name, .members = members, .inheritance = iface.inheritance, .partial = iface.partial, .mixin = iface.mixin, .id = stableId("interface", iface.name) };
+        interfaces[i] = .{ .name = iface.name, .members = members, .inheritance = iface.inheritance, .partial = iface.partial, .mixin = iface.mixin, .callback = iface.callback, .extended_attributes = iface.extended_attributes, .id = stableId("interface", iface.name) };
     }
     const dictionaries = try allocator.alloc(Dictionary, doc.dictionaries.len);
     for (doc.dictionaries, 0..) |dictionary, i| {
@@ -258,20 +295,21 @@ pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
             .ty = try lowerType(allocator, member.ty),
             .required = member.required,
             .default_value = member.default_value,
+            .extended_attributes = member.extended_attributes,
         };
-        dictionaries[i] = .{ .name = dictionary.name, .members = members, .inheritance = dictionary.inheritance, .partial = dictionary.partial };
+        dictionaries[i] = .{ .name = dictionary.name, .members = members, .inheritance = dictionary.inheritance, .partial = dictionary.partial, .extended_attributes = dictionary.extended_attributes };
     }
     const enumerations = try allocator.alloc(Enumeration, doc.enumerations.len);
-    for (doc.enumerations, 0..) |enumeration, i| enumerations[i] = .{ .name = enumeration.name, .values = enumeration.values };
+    for (doc.enumerations, 0..) |enumeration, i| enumerations[i] = .{ .name = enumeration.name, .values = enumeration.values, .extended_attributes = enumeration.extended_attributes };
     const typedefs = try allocator.alloc(Typedef, doc.typedefs.len);
-    for (doc.typedefs, 0..) |item, i| typedefs[i] = .{ .name = item.name, .ty = try lowerType(allocator, item.ty) };
+    for (doc.typedefs, 0..) |item, i| typedefs[i] = .{ .name = item.name, .ty = try lowerType(allocator, item.ty), .extended_attributes = item.extended_attributes };
     const callbacks = try allocator.alloc(Callback, doc.callbacks.len);
-    for (doc.callbacks, 0..) |item, i| callbacks[i] = .{ .name = item.name, .result = try lowerType(allocator, item.result), .parameters = try lowerParameters(allocator, item.arguments) };
+    for (doc.callbacks, 0..) |item, i| callbacks[i] = .{ .name = item.name, .result = try lowerType(allocator, item.result), .parameters = try lowerParameters(allocator, item.arguments), .extended_attributes = item.extended_attributes };
     const namespaces = try allocator.alloc(Namespace, doc.namespaces.len);
     for (doc.namespaces, 0..) |item, i| {
         const members = try allocator.alloc(Member, item.members.len);
         for (item.members, 0..) |member, j| members[j] = try lowerMember(allocator, member);
-        namespaces[i] = .{ .name = item.name, .members = members };
+        namespaces[i] = .{ .name = item.name, .members = members, .partial = item.partial, .extended_attributes = item.extended_attributes };
     }
     const includes = try allocator.alloc(Include, doc.includes.len);
     for (doc.includes, 0..) |item, i| includes[i] = .{ .target = item.target, .mixin = item.mixin };

@@ -10,7 +10,7 @@ pub const Input = struct {
     source: []const u8,
 };
 
-pub const SymbolKind = enum { interface, dictionary, enumeration, typedef, callback, namespace };
+pub const SymbolKind = enum { interface, callback_interface, dictionary, enumeration, typedef, callback, namespace };
 pub const Symbol = struct {
     id: u64,
     name: []const u8,
@@ -120,7 +120,11 @@ fn appendMemberDependencies(
             try appendTypeDependencies(dependencies, allocator, path, owner, item.value);
             if (item.key) |key| try appendTypeDependencies(dependencies, allocator, path, owner, key);
         },
-        .maplike, .setlike => |item| try appendTypeDependencies(dependencies, allocator, path, owner, item),
+        .maplike => |item| {
+            try appendTypeDependencies(dependencies, allocator, path, owner, item.key);
+            try appendTypeDependencies(dependencies, allocator, path, owner, item.value);
+        },
+        .setlike => |item| try appendTypeDependencies(dependencies, allocator, path, owner, item.value),
     };
 }
 
@@ -141,7 +145,8 @@ pub fn compile(allocator: std.mem.Allocator, inputs: []const Input, report: *dia
         for (doc.interfaces) |item| {
             try interfaces.append(allocator, item);
             try definitions.append(allocator, .{ .interface = item });
-            try appendSymbol(&symbols, allocator, .{ .id = hash(.interface, item.name), .name = item.name, .path = input.path, .kind = .interface });
+            const symbol_kind: SymbolKind = if (item.callback) .callback_interface else .interface;
+            try appendSymbol(&symbols, allocator, .{ .id = hash(symbol_kind, item.name), .name = item.name, .path = input.path, .kind = symbol_kind });
             if (item.inheritance) |parent| try appendDependency(&dependencies, allocator, .{ .path = input.path, .from = item.name, .to = parent, .kind = .inheritance });
             try appendMemberDependencies(&dependencies, allocator, input.path, item.name, item.members);
         }

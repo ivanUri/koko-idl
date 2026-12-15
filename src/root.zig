@@ -1,5 +1,6 @@
-//! koko-idl: native-first interface definition compiler.
-//! Experimental subset of WebIDL; unsupported grammar returns errors.
+//! koko-idl: native-first, runtime-neutral WebIDL compiler.
+//! Unsupported grammar returns explicit diagnostics; JavaScript/V8 execution
+//! remains outside this package's scope.
 pub const lexer = @import("lexer.zig");
 pub const ast = @import("ast.zig");
 pub const parser = @import("parser.zig");

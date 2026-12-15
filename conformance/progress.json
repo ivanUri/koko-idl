@@ -2,25 +2,46 @@
   "version": 2,
   "packages": {
     "inventory": {
-      "status": "IN_PROGRESS",
-      "checkpoint": "Expanded 561 pinned WHATWG structural entries, preserved 158 Gecko/bootstrap entries, mapped all 719 entries to dependency-aware packages, and passed independent inventory checks plus Zig 0.17.1 fmt/build/test. Next: mark inventory scope evidence after checkpoint commit, then begin lexer cluster."
+      "status": "DONE",
+      "scope_review": "Pinned WHATWG structural groups classified; Gecko/bootstrap denominator preserved; behavior remains UNTESTED.",
+      "checkpoint": "dea95fc"
+    },
+    "lexer": {
+      "status": "DONE",
+      "scope_review": "Pinned seven lexical productions implemented with longest-match regression coverage; Unicode scalar normalization remains outside this ASCII grammar slice.",
+      "checkpoint": "672583f"
     }
   },
   "requirements": {
     "inventory.whatwg_source_pin": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py -m unittest conformance/test_inventory.py -v; py conformance/workflow.py test",
+      "commit": "dea95fc",
+      "evidence": "3 independent inventory tests passed; Zig 0.17.1 fmt, build and unit tests passed; 719 entries mapped and no behavior requirement marked PASS."
     },
     "inventory.gecko_source_pin": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py -m unittest conformance/test_inventory.py -v; py conformance/workflow.py test",
+      "commit": "dea95fc",
+      "evidence": "3 independent inventory tests passed; Zig 0.17.1 fmt, build and unit tests passed; 719 entries mapped and no behavior requirement marked PASS."
     },
     "inventory.structural_classification": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py -m unittest conformance/test_inventory.py -v; py conformance/workflow.py test",
+      "commit": "dea95fc",
+      "evidence": "3 independent inventory tests passed; Zig 0.17.1 fmt, build and unit tests passed; 719 entries mapped and no behavior requirement marked PASS."
     },
     "inventory.package_assignment": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py -m unittest conformance/test_inventory.py -v; py conformance/workflow.py test",
+      "commit": "dea95fc",
+      "evidence": "3 independent inventory tests passed; Zig 0.17.1 fmt, build and unit tests passed; 719 entries mapped and no behavior requirement marked PASS."
     },
     "inventory.independent_checks": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py -m unittest conformance/test_inventory.py -v; py conformance/workflow.py test",
+      "commit": "dea95fc",
+      "evidence": "3 independent inventory tests passed; Zig 0.17.1 fmt, build and unit tests passed; 719 entries mapped and no behavior requirement marked PASS."
     },
     "gecko.parser.test_any_null.py": {
       "status": "UNTESTED"
@@ -1556,25 +1577,46 @@
       "status": "UNTESTED"
     },
     "whatwg.lexical.integer": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "672583f",
+      "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters."
     },
     "whatwg.lexical.decimal": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "672583f",
+      "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters."
     },
     "whatwg.lexical.identifier": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "672583f",
+      "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters."
     },
     "whatwg.lexical.string": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "672583f",
+      "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters."
     },
     "whatwg.lexical.whitespace": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "672583f",
+      "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters."
     },
     "whatwg.lexical.comment": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "672583f",
+      "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters."
     },
     "whatwg.lexical.other": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "672583f",
+      "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters."
     },
     "whatwg.algorithm_blocks.algorithm-line-707": {
       "status": "UNTESTED"

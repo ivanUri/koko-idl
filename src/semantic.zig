@@ -33,6 +33,7 @@ pub const Error = error{
     ConflictingCollectionDeclarations,
     InvalidConstantValue,
     InvalidCallbackInterface,
+    InvalidStringifier,
 };
 
 fn equal(a: []const u8, b: []const u8) bool {
@@ -141,10 +142,15 @@ fn validateArguments(doc: ast.Document, args: []const ast.Argument) Error!void {
 fn validateMembers(doc: ast.Document, members: []const ast.Member) Error!void {
     for (members, 0..) |member, i| {
         switch (member) {
-            .attribute => |attr| try validateType(doc, attr.ty),
+            .attribute => |attr| {
+                try validateType(doc, attr.ty);
+                if (attr.stringifier and !equal(attr.ty.name, "DOMString") and !equal(attr.ty.name, "USVString")) return error.InvalidStringifier;
+            },
             .operation => |op| {
                 try validateType(doc, op.result);
                 try validateArguments(doc, op.arguments);
+                if (op.special) |special| if (equal(special, "stringifier") and
+                    (op.static or op.arguments.len != 0 or (!equal(op.result.name, "DOMString") and !equal(op.result.name, "USVString")))) return error.InvalidStringifier;
             },
             .constant => |constant| {
                 try validateType(doc, constant.ty);
@@ -183,7 +189,7 @@ fn validateNamespaceMembers(doc: ast.Document, members: []const ast.Member) Erro
             try validateType(doc, item.ty);
         },
         .operation => |item| {
-            if (item.static) return error.InvalidNamespaceMember;
+            if (item.static or item.special != null) return error.InvalidNamespaceMember;
             try validateType(doc, item.result);
             try validateArguments(doc, item.arguments);
         },
@@ -351,6 +357,33 @@ fn hasAncestor(doc: ast.Document, start: usize, target: []const u8, depth: usize
     return hasAncestor(doc, parent_index, target, depth + 1);
 }
 
+fn stringifierCount(doc: ast.Document, name: []const u8) usize {
+    var count: usize = 0;
+    for (doc.interfaces) |iface| {
+        if (!equal(iface.name, name)) continue;
+        for (iface.members) |member| switch (member) {
+            .attribute => |item| {
+                if (item.stringifier) count += 1;
+            },
+            .operation => |item| {
+                if (item.special) |special| {
+                    if (equal(special, "stringifier")) count += 1;
+                }
+            },
+            else => {},
+        };
+    }
+    return count;
+}
+
+fn inheritedStringifier(doc: ast.Document, start: usize, depth: usize) Error!bool {
+    if (depth > doc.interfaces.len) return error.InheritanceCycle;
+    if (stringifierCount(doc, doc.interfaces[start].name) != 0) return true;
+    const parent = doc.interfaces[start].inheritance orelse return false;
+    const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
+    return inheritedStringifier(doc, parent_index, depth + 1);
+}
+
 /// Validate all definitions and references without mutating ownership.
 pub fn analyze(doc: ast.Document) Error!void {
     try validatePartialGroups(doc);
@@ -382,7 +415,7 @@ pub fn analyze(doc: ast.Document) Error!void {
                 if (iface.mixin) return error.InvalidMixinMember;
             },
             .attribute => |item| if (iface.mixin and item.static) return error.InvalidMixinMember,
-            .operation => |item| if (iface.mixin and (item.static or item.special != null)) return error.InvalidMixinMember,
+            .operation => |item| if (iface.mixin and (item.static or (item.special != null and !equal(item.special.?, "stringifier")))) return error.InvalidMixinMember,
             else => {},
         };
         if (iface.callback) for (iface.members) |member| switch (member) {
@@ -393,8 +426,10 @@ pub fn analyze(doc: ast.Document) Error!void {
         if (collections > 1) return error.MultipleCollectionDeclarations;
         if ((has_iterable or has_async_iterable) and (has_maplike or has_setlike)) return error.ConflictingCollectionDeclarations;
         if (has_maplike and has_setlike) return error.ConflictingCollectionDeclarations;
+        if (stringifierCount(doc, iface.name) > 1) return error.InvalidStringifier;
         if (iface.inheritance) |parent| {
             const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
+            if (stringifierCount(doc, iface.name) != 0 and try inheritedStringifier(doc, parent_index, 0)) return error.InvalidStringifier;
             if (try hasAncestor(doc, parent_index, iface.name, 0)) return error.InheritanceCycle;
         }
     }
@@ -526,4 +561,18 @@ test "validate async iterable, namespace and collection restrictions" {
     try std.testing.expectError(error.InvalidNamespaceMember, analyze(namespace_invalid));
     const collections_invalid = try parser.parseDocument(arena.allocator(), "interface X { iterable<long>; setlike<long>; }; ");
     try std.testing.expectError(error.MultipleCollectionDeclarations, analyze(collections_invalid));
+}
+
+test "validate stringifier rules across mixins and inheritance" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const valid = try parser.parseDocument(arena.allocator(), "interface mixin Printable { stringifier DOMString toString(); }; interface X {}; X includes Printable;");
+    try analyze(valid);
+    const invalid_type = try parser.parseDocument(arena.allocator(), "interface X { stringifier attribute long value; }; ");
+    try std.testing.expectError(error.InvalidStringifier, analyze(invalid_type));
+    const invalid_duplicate = try parser.parseDocument(arena.allocator(), "interface X { stringifier; }; partial interface X { stringifier attribute DOMString value; }; ");
+    try std.testing.expectError(error.InvalidStringifier, analyze(invalid_duplicate));
+    const invalid_inherited = try parser.parseDocument(arena.allocator(), "interface Parent { stringifier; }; interface Child : Parent { stringifier; }; ");
+    try std.testing.expectError(error.InvalidStringifier, analyze(invalid_inherited));
 }

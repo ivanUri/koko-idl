@@ -3,9 +3,7 @@ interface ParentObject {};
 
 interface PlatformObject : ParentObject {
     [SameObject] readonly attribute DOMString id;
-    stringifier;
     stringifier attribute DOMString label;
-    stringifier DOMString toString();
     constructor(optional DOMString name = "default");
     readonly maplike<DOMString, Promise<PlatformObject>>;
 };

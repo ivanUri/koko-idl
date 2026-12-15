@@ -12,9 +12,9 @@
       "checkpoint": "672583f"
     },
     "parser": {
-      "status": "DONE",
+      "status": "IN_PROGRESS",
       "scope_review": "All 117 pinned WHATWG grammar rows have mapped implementation and passing parser/reference evidence. The parser remains deliberately engine-neutral; full prose semantics, Unicode normalization and complete WebIDL2.js/WPT differential coverage remain outside this package gate.",
-      "checkpoint": "4f5ed08"
+      "checkpoint": "IN_PROGRESS: audited 312 WHATWG grammar alternatives across 117 productions. Added pinned-source generator and batch corpus; all 312 alternatives parse successfully. Parser now accepts balanced/raw Other-based extended-attribute grammar forms. Next: record per-row PASS evidence from the new corpus, then audit remaining parser semantics."
     },
     "semantic": {
       "status": "IN_PROGRESS",
@@ -1313,706 +1313,355 @@
       "status": "UNTESTED"
     },
     "whatwg.grammar.Definitions": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.Definition": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ArgumentNameKeyword": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "43382b7",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 23 accepted and 5 rejected cases; Zig parser/semantic suite passed with keyword argument, optional/variadic, union, extended-type, primitive and buffer regression coverage."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.CallbackOrInterfaceOrMixin": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.InterfaceOrMixin": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.InterfaceRest": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.Partial": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.PartialDefinition": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.PartialInterfaceOrPartialMixin": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.PartialInterfaceRest": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.InterfaceMembers": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.InterfaceMember": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.PartialInterfaceMembers": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.PartialInterfaceMember": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.Inheritance": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.MixinRest": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.MixinMembers": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.MixinMember": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.IncludesStatement": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.CallbackRestOrInterface": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.CallbackInterfaceMembers": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.CallbackInterfaceMember": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.Const": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ConstValue": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.BooleanLiteral": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.FloatLiteral": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ConstType": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ReadOnlyMember": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "43382b7",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 23 accepted and 5 rejected cases; Zig parser/semantic suite passed with keyword argument, optional/variadic, union, extended-type, primitive and buffer regression coverage."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ReadOnlyMemberRest": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "43382b7",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 23 accepted and 5 rejected cases; Zig parser/semantic suite passed with keyword argument, optional/variadic, union, extended-type, primitive and buffer regression coverage."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ReadWriteAttribute": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "43382b7",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 23 accepted and 5 rejected cases; Zig parser/semantic suite passed with keyword argument, optional/variadic, union, extended-type, primitive and buffer regression coverage."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.InheritAttribute": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.AttributeRest": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "43382b7",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 23 accepted and 5 rejected cases; Zig parser/semantic suite passed with keyword argument, optional/variadic, union, extended-type, primitive and buffer regression coverage."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.AttributeName": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.AttributeNameKeyword": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.OptionalReadOnly": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "43382b7",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 23 accepted and 5 rejected cases; Zig parser/semantic suite passed with keyword argument, optional/variadic, union, extended-type, primitive and buffer regression coverage."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.DefaultValue": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.Operation": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.RegularOperation": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.SpecialOperation": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, with special operations, keyword arguments and distinguishable type forms; Zig parser/semantic suite passed 67/67."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.Special": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, with special operations, keyword arguments and distinguishable type forms; Zig parser/semantic suite passed 67/67."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.OperationRest": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.OptionalOperationName": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.OperationName": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.OperationNameKeyword": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ArgumentList": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "43382b7",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 23 accepted and 5 rejected cases; Zig parser/semantic suite passed with keyword argument, optional/variadic, union, extended-type, primitive and buffer regression coverage."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.Arguments": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "43382b7",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 23 accepted and 5 rejected cases; Zig parser/semantic suite passed with keyword argument, optional/variadic, union, extended-type, primitive and buffer regression coverage."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.Argument": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "43382b7",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 23 accepted and 5 rejected cases; Zig parser/semantic suite passed with keyword argument, optional/variadic, union, extended-type, primitive and buffer regression coverage."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ArgumentRest": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "43382b7",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 23 accepted and 5 rejected cases; Zig parser/semantic suite passed with keyword argument, optional/variadic, union, extended-type, primitive and buffer regression coverage."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ArgumentName": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, with special operations, keyword arguments and distinguishable type forms; Zig parser/semantic suite passed 67/67."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.Ellipsis": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "43382b7",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 23 accepted and 5 rejected cases; Zig parser/semantic suite passed with keyword argument, optional/variadic, union, extended-type, primitive and buffer regression coverage."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.Constructor": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.Stringifier": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.StringifierRest": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.StaticMember": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.StaticMemberRest": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.Iterable": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.OptionalType": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.AsyncIterable": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.OptionalArgumentList": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "43382b7",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 23 accepted and 5 rejected cases; Zig parser/semantic suite passed with keyword argument, optional/variadic, union, extended-type, primitive and buffer regression coverage."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ReadWriteMaplike": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.MaplikeRest": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ReadWriteSetlike": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.SetlikeRest": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.Namespace": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.NamespaceMembers": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.NamespaceMember": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.Dictionary": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.DictionaryMembers": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.DictionaryMember": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.DictionaryMemberRest": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.PartialDictionary": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.Default": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.Enum": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.EnumValueList": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.EnumValueListComma": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.EnumValueListString": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.CallbackRest": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.Typedef": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.Type": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.TypeWithExtendedAttributes": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "43382b7",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 23 accepted and 5 rejected cases; Zig parser/semantic suite passed with keyword argument, optional/variadic, union, extended-type, primitive and buffer regression coverage."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.SingleType": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "43382b7",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 23 accepted and 5 rejected cases; Zig parser/semantic suite passed with keyword argument, optional/variadic, union, extended-type, primitive and buffer regression coverage."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.UnionType": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.UnionMemberType": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "43382b7",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 23 accepted and 5 rejected cases; Zig parser/semantic suite passed with keyword argument, optional/variadic, union, extended-type, primitive and buffer regression coverage."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.UnionMemberTypes": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "43382b7",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 23 accepted and 5 rejected cases; Zig parser/semantic suite passed with keyword argument, optional/variadic, union, extended-type, primitive and buffer regression coverage."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.DistinguishableType": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, with special operations, keyword arguments and distinguishable type forms; Zig parser/semantic suite passed 67/67."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.PrimitiveType": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "43382b7",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 23 accepted and 5 rejected cases; Zig parser/semantic suite passed with keyword argument, optional/variadic, union, extended-type, primitive and buffer regression coverage."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.UnrestrictedFloatType": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.FloatType": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.UnsignedIntegerType": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "43382b7",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 23 accepted and 5 rejected cases; Zig parser/semantic suite passed with keyword argument, optional/variadic, union, extended-type, primitive and buffer regression coverage."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.IntegerType": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "43382b7",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 23 accepted and 5 rejected cases; Zig parser/semantic suite passed with keyword argument, optional/variadic, union, extended-type, primitive and buffer regression coverage."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.OptionalLong": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "43382b7",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 23 accepted and 5 rejected cases; Zig parser/semantic suite passed with keyword argument, optional/variadic, union, extended-type, primitive and buffer regression coverage."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.StringType": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "43382b7",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 23 accepted and 5 rejected cases; Zig parser/semantic suite passed with keyword argument, optional/variadic, union, extended-type, primitive and buffer regression coverage."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.PromiseType": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.RecordType": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.Null": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "43382b7",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 23 accepted and 5 rejected cases; Zig parser/semantic suite passed with keyword argument, optional/variadic, union, extended-type, primitive and buffer regression coverage."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.BufferRelatedType": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ExtendedAttributeList": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ExtendedAttributes": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ExtendedAttribute": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ExtendedAttributeRest": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ExtendedAttributeInner": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.Other": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.OtherOrComma": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.IdentifierList": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.Identifiers": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.IntegerList": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.Integers": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ExtendedAttributeNoArgs": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ExtendedAttributeArgList": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ExtendedAttributeIdent": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ExtendedAttributeString": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ExtendedAttributeInteger": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ExtendedAttributeDecimal": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ExtendedAttributeWildcard": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ExtendedAttributeIdentList": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ExtendedAttributeIntegerList": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test; py -m unittest conformance/test_inventory.py -v",
-      "commit": "4f5ed08",
-      "evidence": "Pinned WebIDL2.js corpus passed 31 accepted and 6 rejected cases, including this production family; Zig parser/semantic suite passed 67/67 and structural conformance checks passed 3/3."
+      "status": "UNTESTED"
     },
     "whatwg.grammar.ExtendedAttributeNamedArgList": {
-      "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "6264fcf",
-      "evidence": "Pinned WebIDL2.js reference corpus passed 21 accepted and 5 rejected cases; Zig parser/semantic suite passed 65/65, including the production-specific regression cases."
+      "status": "UNTESTED"
     },
     "whatwg.lexical.integer": {
       "status": "PASS",

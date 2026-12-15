@@ -1,0 +1,2198 @@
+{
+  "reference": {
+    "repository": "https://github.com/whatwg/webidl",
+    "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+    "path": "index.bs"
+  },
+  "generator": "conformance/generate_grammar_cases.py",
+  "counts": {
+    "productions": 117,
+    "alternatives": 312
+  },
+  "cases": [
+    {
+      "id": "Definitions:0",
+      "production": "Definitions",
+      "alternative": 0,
+      "rhs": "ExtendedAttributeList Definition Definitions",
+      "source": " typedef  short  X ; "
+    },
+    {
+      "id": "Definitions:1",
+      "production": "Definitions",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": ""
+    },
+    {
+      "id": "Definition:0",
+      "production": "Definition",
+      "alternative": 0,
+      "rhs": "CallbackOrInterfaceOrMixin",
+      "source": " interface X  {  } ; "
+    },
+    {
+      "id": "Definition:1",
+      "production": "Definition",
+      "alternative": 1,
+      "rhs": "Namespace",
+      "source": " namespace X {  } ; "
+    },
+    {
+      "id": "Definition:2",
+      "production": "Definition",
+      "alternative": 2,
+      "rhs": "Partial",
+      "source": " partial interface X {  } ; "
+    },
+    {
+      "id": "Definition:3",
+      "production": "Definition",
+      "alternative": 3,
+      "rhs": "Dictionary",
+      "source": " dictionary X  {  } ; "
+    },
+    {
+      "id": "Definition:4",
+      "production": "Definition",
+      "alternative": 4,
+      "rhs": "Enum",
+      "source": " enum X { \"x\"  } ; "
+    },
+    {
+      "id": "Definition:5",
+      "production": "Definition",
+      "alternative": 5,
+      "rhs": "Typedef",
+      "source": " typedef  short  X ; "
+    },
+    {
+      "id": "Definition:6",
+      "production": "Definition",
+      "alternative": 6,
+      "rhs": "IncludesStatement",
+      "source": " X includes X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:0",
+      "production": "ArgumentNameKeyword",
+      "alternative": 0,
+      "rhs": "\"attribute\"",
+      "source": "[ attribute   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:1",
+      "production": "ArgumentNameKeyword",
+      "alternative": 1,
+      "rhs": "\"callback\"",
+      "source": "[ callback   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:2",
+      "production": "ArgumentNameKeyword",
+      "alternative": 2,
+      "rhs": "\"const\"",
+      "source": "[ const   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:3",
+      "production": "ArgumentNameKeyword",
+      "alternative": 3,
+      "rhs": "\"constructor\"",
+      "source": "[ constructor   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:4",
+      "production": "ArgumentNameKeyword",
+      "alternative": 4,
+      "rhs": "\"deleter\"",
+      "source": "[ deleter   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:5",
+      "production": "ArgumentNameKeyword",
+      "alternative": 5,
+      "rhs": "\"dictionary\"",
+      "source": "[ dictionary   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:6",
+      "production": "ArgumentNameKeyword",
+      "alternative": 6,
+      "rhs": "\"enum\"",
+      "source": "[ enum   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:7",
+      "production": "ArgumentNameKeyword",
+      "alternative": 7,
+      "rhs": "\"getter\"",
+      "source": "[ getter   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:8",
+      "production": "ArgumentNameKeyword",
+      "alternative": 8,
+      "rhs": "\"includes\"",
+      "source": "[ includes   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:9",
+      "production": "ArgumentNameKeyword",
+      "alternative": 9,
+      "rhs": "\"inherit\"",
+      "source": "[ inherit   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:10",
+      "production": "ArgumentNameKeyword",
+      "alternative": 10,
+      "rhs": "\"interface\"",
+      "source": "[ interface   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:11",
+      "production": "ArgumentNameKeyword",
+      "alternative": 11,
+      "rhs": "\"iterable\"",
+      "source": "[ iterable   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:12",
+      "production": "ArgumentNameKeyword",
+      "alternative": 12,
+      "rhs": "\"maplike\"",
+      "source": "[ maplike   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:13",
+      "production": "ArgumentNameKeyword",
+      "alternative": 13,
+      "rhs": "\"mixin\"",
+      "source": "[ mixin   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:14",
+      "production": "ArgumentNameKeyword",
+      "alternative": 14,
+      "rhs": "\"namespace\"",
+      "source": "[ namespace   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:15",
+      "production": "ArgumentNameKeyword",
+      "alternative": 15,
+      "rhs": "\"partial\"",
+      "source": "[ partial   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:16",
+      "production": "ArgumentNameKeyword",
+      "alternative": 16,
+      "rhs": "\"readonly\"",
+      "source": "[ readonly   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:17",
+      "production": "ArgumentNameKeyword",
+      "alternative": 17,
+      "rhs": "\"required\"",
+      "source": "[ required   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:18",
+      "production": "ArgumentNameKeyword",
+      "alternative": 18,
+      "rhs": "\"setlike\"",
+      "source": "[ setlike   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:19",
+      "production": "ArgumentNameKeyword",
+      "alternative": 19,
+      "rhs": "\"setter\"",
+      "source": "[ setter   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:20",
+      "production": "ArgumentNameKeyword",
+      "alternative": 20,
+      "rhs": "\"static\"",
+      "source": "[ static   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:21",
+      "production": "ArgumentNameKeyword",
+      "alternative": 21,
+      "rhs": "\"stringifier\"",
+      "source": "[ stringifier   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:22",
+      "production": "ArgumentNameKeyword",
+      "alternative": 22,
+      "rhs": "\"typedef\"",
+      "source": "[ typedef   ] typedef  short  X ; "
+    },
+    {
+      "id": "ArgumentNameKeyword:23",
+      "production": "ArgumentNameKeyword",
+      "alternative": 23,
+      "rhs": "\"unrestricted\"",
+      "source": "[ unrestricted   ] typedef  short  X ; "
+    },
+    {
+      "id": "CallbackOrInterfaceOrMixin:0",
+      "production": "CallbackOrInterfaceOrMixin",
+      "alternative": 0,
+      "rhs": "\"callback\" CallbackRestOrInterface",
+      "source": " callback interface X {  } ; "
+    },
+    {
+      "id": "CallbackOrInterfaceOrMixin:1",
+      "production": "CallbackOrInterfaceOrMixin",
+      "alternative": 1,
+      "rhs": "\"interface\" InterfaceOrMixin",
+      "source": " interface X  {  } ; "
+    },
+    {
+      "id": "InterfaceOrMixin:0",
+      "production": "InterfaceOrMixin",
+      "alternative": 0,
+      "rhs": "InterfaceRest",
+      "source": " interface X  {  } ; "
+    },
+    {
+      "id": "InterfaceOrMixin:1",
+      "production": "InterfaceOrMixin",
+      "alternative": 1,
+      "rhs": "MixinRest",
+      "source": " interface mixin X {  } ; "
+    },
+    {
+      "id": "InterfaceRest:0",
+      "production": "InterfaceRest",
+      "alternative": 0,
+      "rhs": "identifier Inheritance \"{\" InterfaceMembers \"}\" \";\"",
+      "source": " interface X  {  } ; "
+    },
+    {
+      "id": "Partial:0",
+      "production": "Partial",
+      "alternative": 0,
+      "rhs": "\"partial\" PartialDefinition",
+      "source": " partial interface X {  } ; "
+    },
+    {
+      "id": "PartialDefinition:0",
+      "production": "PartialDefinition",
+      "alternative": 0,
+      "rhs": "\"interface\" PartialInterfaceOrPartialMixin",
+      "source": " partial interface X {  } ; "
+    },
+    {
+      "id": "PartialDefinition:1",
+      "production": "PartialDefinition",
+      "alternative": 1,
+      "rhs": "PartialDictionary",
+      "source": " partial dictionary X {  } ; "
+    },
+    {
+      "id": "PartialDefinition:2",
+      "production": "PartialDefinition",
+      "alternative": 2,
+      "rhs": "Namespace",
+      "source": " partial namespace X {  } ; "
+    },
+    {
+      "id": "PartialInterfaceOrPartialMixin:0",
+      "production": "PartialInterfaceOrPartialMixin",
+      "alternative": 0,
+      "rhs": "PartialInterfaceRest",
+      "source": " partial interface X {  } ; "
+    },
+    {
+      "id": "PartialInterfaceOrPartialMixin:1",
+      "production": "PartialInterfaceOrPartialMixin",
+      "alternative": 1,
+      "rhs": "MixinRest",
+      "source": " partial interface mixin X {  } ; "
+    },
+    {
+      "id": "PartialInterfaceRest:0",
+      "production": "PartialInterfaceRest",
+      "alternative": 0,
+      "rhs": "identifier \"{\" PartialInterfaceMembers \"}\" \";\"",
+      "source": " partial interface X {  } ; "
+    },
+    {
+      "id": "InterfaceMembers:0",
+      "production": "InterfaceMembers",
+      "alternative": 0,
+      "rhs": "ExtendedAttributeList InterfaceMember InterfaceMembers",
+      "source": " interface X  {  stringifier ;  } ; "
+    },
+    {
+      "id": "InterfaceMembers:1",
+      "production": "InterfaceMembers",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": " interface X  {  } ; "
+    },
+    {
+      "id": "InterfaceMember:0",
+      "production": "InterfaceMember",
+      "alternative": 0,
+      "rhs": "PartialInterfaceMember",
+      "source": " interface X  {  stringifier ;  } ; "
+    },
+    {
+      "id": "InterfaceMember:1",
+      "production": "InterfaceMember",
+      "alternative": 1,
+      "rhs": "Constructor",
+      "source": " interface X  {  constructor (  ) ;  } ; "
+    },
+    {
+      "id": "PartialInterfaceMembers:0",
+      "production": "PartialInterfaceMembers",
+      "alternative": 0,
+      "rhs": "ExtendedAttributeList PartialInterfaceMember PartialInterfaceMembers",
+      "source": " partial interface X {  stringifier ;  } ; "
+    },
+    {
+      "id": "PartialInterfaceMembers:1",
+      "production": "PartialInterfaceMembers",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": " partial interface X {  } ; "
+    },
+    {
+      "id": "PartialInterfaceMember:0",
+      "production": "PartialInterfaceMember",
+      "alternative": 0,
+      "rhs": "Const",
+      "source": " interface X  {  const short X = true ;  } ; "
+    },
+    {
+      "id": "PartialInterfaceMember:1",
+      "production": "PartialInterfaceMember",
+      "alternative": 1,
+      "rhs": "Operation",
+      "source": " interface X  {  short   (  ) ;  } ; "
+    },
+    {
+      "id": "PartialInterfaceMember:2",
+      "production": "PartialInterfaceMember",
+      "alternative": 2,
+      "rhs": "Stringifier",
+      "source": " interface X  {  stringifier ;  } ; "
+    },
+    {
+      "id": "PartialInterfaceMember:3",
+      "production": "PartialInterfaceMember",
+      "alternative": 3,
+      "rhs": "StaticMember",
+      "source": " interface X  {  static  attribute  short  required ;  } ; "
+    },
+    {
+      "id": "PartialInterfaceMember:4",
+      "production": "PartialInterfaceMember",
+      "alternative": 4,
+      "rhs": "Iterable",
+      "source": " interface X  {  iterable <  short   > ;  } ; "
+    },
+    {
+      "id": "PartialInterfaceMember:5",
+      "production": "PartialInterfaceMember",
+      "alternative": 5,
+      "rhs": "AsyncIterable",
+      "source": " interface X  {  async_iterable <  short   >  ;  } ; "
+    },
+    {
+      "id": "PartialInterfaceMember:6",
+      "production": "PartialInterfaceMember",
+      "alternative": 6,
+      "rhs": "ReadOnlyMember",
+      "source": " interface X  {  readonly attribute  short  required ;  } ; "
+    },
+    {
+      "id": "PartialInterfaceMember:7",
+      "production": "PartialInterfaceMember",
+      "alternative": 7,
+      "rhs": "ReadWriteAttribute",
+      "source": " interface X  {  attribute  short  required ;  } ; "
+    },
+    {
+      "id": "PartialInterfaceMember:8",
+      "production": "PartialInterfaceMember",
+      "alternative": 8,
+      "rhs": "ReadWriteMaplike",
+      "source": " interface X  {  maplike <  short  ,  short  > ;  } ; "
+    },
+    {
+      "id": "PartialInterfaceMember:9",
+      "production": "PartialInterfaceMember",
+      "alternative": 9,
+      "rhs": "ReadWriteSetlike",
+      "source": " interface X  {  setlike <  short  > ;  } ; "
+    },
+    {
+      "id": "PartialInterfaceMember:10",
+      "production": "PartialInterfaceMember",
+      "alternative": 10,
+      "rhs": "InheritAttribute",
+      "source": " interface X  {  inherit attribute  short  required ;  } ; "
+    },
+    {
+      "id": "Inheritance:0",
+      "production": "Inheritance",
+      "alternative": 0,
+      "rhs": "\":\" identifier",
+      "source": " interface X : X {  } ; "
+    },
+    {
+      "id": "Inheritance:1",
+      "production": "Inheritance",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": " interface X  {  } ; "
+    },
+    {
+      "id": "MixinRest:0",
+      "production": "MixinRest",
+      "alternative": 0,
+      "rhs": "\"mixin\" identifier \"{\" MixinMembers \"}\" \";\"",
+      "source": " interface mixin X {  } ; "
+    },
+    {
+      "id": "MixinMembers:0",
+      "production": "MixinMembers",
+      "alternative": 0,
+      "rhs": "ExtendedAttributeList MixinMember MixinMembers",
+      "source": " interface mixin X {  stringifier ;  } ; "
+    },
+    {
+      "id": "MixinMembers:1",
+      "production": "MixinMembers",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": " interface mixin X {  } ; "
+    },
+    {
+      "id": "MixinMember:0",
+      "production": "MixinMember",
+      "alternative": 0,
+      "rhs": "Const",
+      "source": " interface mixin X {  const short X = true ;  } ; "
+    },
+    {
+      "id": "MixinMember:1",
+      "production": "MixinMember",
+      "alternative": 1,
+      "rhs": "RegularOperation",
+      "source": " interface mixin X {  short   (  ) ;  } ; "
+    },
+    {
+      "id": "MixinMember:2",
+      "production": "MixinMember",
+      "alternative": 2,
+      "rhs": "Stringifier",
+      "source": " interface mixin X {  stringifier ;  } ; "
+    },
+    {
+      "id": "MixinMember:3",
+      "production": "MixinMember",
+      "alternative": 3,
+      "rhs": "OptionalReadOnly AttributeRest",
+      "source": " interface mixin X {   attribute  short  required ;  } ; "
+    },
+    {
+      "id": "IncludesStatement:0",
+      "production": "IncludesStatement",
+      "alternative": 0,
+      "rhs": "identifier \"includes\" identifier \";\"",
+      "source": " X includes X ; "
+    },
+    {
+      "id": "CallbackRestOrInterface:0",
+      "production": "CallbackRestOrInterface",
+      "alternative": 0,
+      "rhs": "CallbackRest",
+      "source": " callback X = short  (  ) ; "
+    },
+    {
+      "id": "CallbackRestOrInterface:1",
+      "production": "CallbackRestOrInterface",
+      "alternative": 1,
+      "rhs": "\"interface\" identifier \"{\" CallbackInterfaceMembers \"}\" \";\"",
+      "source": " callback interface X {  } ; "
+    },
+    {
+      "id": "CallbackInterfaceMembers:0",
+      "production": "CallbackInterfaceMembers",
+      "alternative": 0,
+      "rhs": "ExtendedAttributeList CallbackInterfaceMember CallbackInterfaceMembers",
+      "source": " callback interface X {  short   (  ) ;  } ; "
+    },
+    {
+      "id": "CallbackInterfaceMembers:1",
+      "production": "CallbackInterfaceMembers",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": " callback interface X {  } ; "
+    },
+    {
+      "id": "CallbackInterfaceMember:0",
+      "production": "CallbackInterfaceMember",
+      "alternative": 0,
+      "rhs": "Const",
+      "source": " callback interface X {  const short X = true ;  } ; "
+    },
+    {
+      "id": "CallbackInterfaceMember:1",
+      "production": "CallbackInterfaceMember",
+      "alternative": 1,
+      "rhs": "RegularOperation",
+      "source": " callback interface X {  short   (  ) ;  } ; "
+    },
+    {
+      "id": "Const:0",
+      "production": "Const",
+      "alternative": 0,
+      "rhs": "\"const\" ConstType identifier \"=\" ConstValue \";\"",
+      "source": " interface X  {  const short X = true ;  } ; "
+    },
+    {
+      "id": "ConstValue:0",
+      "production": "ConstValue",
+      "alternative": 0,
+      "rhs": "BooleanLiteral",
+      "source": " interface X  {  short   (  optional  short  attribute = true  ) ;  } ; "
+    },
+    {
+      "id": "ConstValue:1",
+      "production": "ConstValue",
+      "alternative": 1,
+      "rhs": "FloatLiteral",
+      "source": " interface X  {  short   (  optional  short  attribute = 1.5  ) ;  } ; "
+    },
+    {
+      "id": "ConstValue:2",
+      "production": "ConstValue",
+      "alternative": 2,
+      "rhs": "integer",
+      "source": " interface X  {  short   (  optional  short  attribute = 1  ) ;  } ; "
+    },
+    {
+      "id": "BooleanLiteral:0",
+      "production": "BooleanLiteral",
+      "alternative": 0,
+      "rhs": "\"true\"",
+      "source": " interface X  {  short   (  optional  short  attribute = true  ) ;  } ; "
+    },
+    {
+      "id": "BooleanLiteral:1",
+      "production": "BooleanLiteral",
+      "alternative": 1,
+      "rhs": "\"false\"",
+      "source": " interface X  {  short   (  optional  short  attribute = false  ) ;  } ; "
+    },
+    {
+      "id": "FloatLiteral:0",
+      "production": "FloatLiteral",
+      "alternative": 0,
+      "rhs": "decimal",
+      "source": " interface X  {  short   (  optional  short  attribute = 1.5  ) ;  } ; "
+    },
+    {
+      "id": "FloatLiteral:1",
+      "production": "FloatLiteral",
+      "alternative": 1,
+      "rhs": "\"-Infinity\"",
+      "source": " interface X  {  short   (  optional  short  attribute = -Infinity  ) ;  } ; "
+    },
+    {
+      "id": "FloatLiteral:2",
+      "production": "FloatLiteral",
+      "alternative": 2,
+      "rhs": "\"Infinity\"",
+      "source": " interface X  {  short   (  optional  short  attribute = Infinity  ) ;  } ; "
+    },
+    {
+      "id": "FloatLiteral:3",
+      "production": "FloatLiteral",
+      "alternative": 3,
+      "rhs": "\"NaN\"",
+      "source": " interface X  {  short   (  optional  short  attribute = NaN  ) ;  } ; "
+    },
+    {
+      "id": "ConstType:0",
+      "production": "ConstType",
+      "alternative": 0,
+      "rhs": "PrimitiveType",
+      "source": " interface X  {  const short X = true ;  } ; "
+    },
+    {
+      "id": "ConstType:1",
+      "production": "ConstType",
+      "alternative": 1,
+      "rhs": "identifier",
+      "source": " interface X  {  const X X = true ;  } ; "
+    },
+    {
+      "id": "ReadOnlyMember:0",
+      "production": "ReadOnlyMember",
+      "alternative": 0,
+      "rhs": "\"readonly\" ReadOnlyMemberRest",
+      "source": " interface X  {  readonly attribute  short  required ;  } ; "
+    },
+    {
+      "id": "ReadOnlyMemberRest:0",
+      "production": "ReadOnlyMemberRest",
+      "alternative": 0,
+      "rhs": "AttributeRest",
+      "source": " interface X  {  readonly attribute  short  required ;  } ; "
+    },
+    {
+      "id": "ReadOnlyMemberRest:1",
+      "production": "ReadOnlyMemberRest",
+      "alternative": 1,
+      "rhs": "MaplikeRest",
+      "source": " interface X  {  readonly maplike <  short  ,  short  > ;  } ; "
+    },
+    {
+      "id": "ReadOnlyMemberRest:2",
+      "production": "ReadOnlyMemberRest",
+      "alternative": 2,
+      "rhs": "SetlikeRest",
+      "source": " interface X  {  readonly setlike <  short  > ;  } ; "
+    },
+    {
+      "id": "ReadWriteAttribute:0",
+      "production": "ReadWriteAttribute",
+      "alternative": 0,
+      "rhs": "AttributeRest",
+      "source": " interface X  {  attribute  short  required ;  } ; "
+    },
+    {
+      "id": "InheritAttribute:0",
+      "production": "InheritAttribute",
+      "alternative": 0,
+      "rhs": "\"inherit\" AttributeRest",
+      "source": " interface X  {  inherit attribute  short  required ;  } ; "
+    },
+    {
+      "id": "AttributeRest:0",
+      "production": "AttributeRest",
+      "alternative": 0,
+      "rhs": "\"attribute\" TypeWithExtendedAttributes AttributeName \";\"",
+      "source": " interface X  {  stringifier  attribute  short  required ;  } ; "
+    },
+    {
+      "id": "AttributeName:0",
+      "production": "AttributeName",
+      "alternative": 0,
+      "rhs": "AttributeNameKeyword",
+      "source": " interface X  {  stringifier  attribute  short  required ;  } ; "
+    },
+    {
+      "id": "AttributeName:1",
+      "production": "AttributeName",
+      "alternative": 1,
+      "rhs": "identifier",
+      "source": " interface X  {  stringifier  attribute  short  X ;  } ; "
+    },
+    {
+      "id": "AttributeNameKeyword:0",
+      "production": "AttributeNameKeyword",
+      "alternative": 0,
+      "rhs": "\"required\"",
+      "source": " interface X  {  stringifier  attribute  short  required ;  } ; "
+    },
+    {
+      "id": "OptionalReadOnly:0",
+      "production": "OptionalReadOnly",
+      "alternative": 0,
+      "rhs": "\"readonly\"",
+      "source": " interface X  {  stringifier readonly attribute  short  required ;  } ; "
+    },
+    {
+      "id": "OptionalReadOnly:1",
+      "production": "OptionalReadOnly",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": " interface X  {  stringifier  attribute  short  required ;  } ; "
+    },
+    {
+      "id": "DefaultValue:0",
+      "production": "DefaultValue",
+      "alternative": 0,
+      "rhs": "ConstValue",
+      "source": " interface X  {  short   (  optional  short  attribute = true  ) ;  } ; "
+    },
+    {
+      "id": "DefaultValue:1",
+      "production": "DefaultValue",
+      "alternative": 1,
+      "rhs": "string",
+      "source": " interface X  {  short   (  optional  short  attribute = \"x\"  ) ;  } ; "
+    },
+    {
+      "id": "DefaultValue:2",
+      "production": "DefaultValue",
+      "alternative": 2,
+      "rhs": "\"[\" \"]\"",
+      "source": " interface X  {  short   (  optional  short  attribute = [ ]  ) ;  } ; "
+    },
+    {
+      "id": "DefaultValue:3",
+      "production": "DefaultValue",
+      "alternative": 3,
+      "rhs": "\"{\" \"}\"",
+      "source": " interface X  {  short   (  optional  short  attribute = { }  ) ;  } ; "
+    },
+    {
+      "id": "DefaultValue:4",
+      "production": "DefaultValue",
+      "alternative": 4,
+      "rhs": "\"null\"",
+      "source": " interface X  {  short   (  optional  short  attribute = null  ) ;  } ; "
+    },
+    {
+      "id": "DefaultValue:5",
+      "production": "DefaultValue",
+      "alternative": 5,
+      "rhs": "\"undefined\"",
+      "source": " interface X  {  short   (  optional  short  attribute = undefined  ) ;  } ; "
+    },
+    {
+      "id": "Operation:0",
+      "production": "Operation",
+      "alternative": 0,
+      "rhs": "RegularOperation",
+      "source": " interface X  {  short   (  ) ;  } ; "
+    },
+    {
+      "id": "Operation:1",
+      "production": "Operation",
+      "alternative": 1,
+      "rhs": "SpecialOperation",
+      "source": " interface X  {  getter short   (  ) ;  } ; "
+    },
+    {
+      "id": "RegularOperation:0",
+      "production": "RegularOperation",
+      "alternative": 0,
+      "rhs": "Type OperationRest",
+      "source": " interface X  {  short   (  ) ;  } ; "
+    },
+    {
+      "id": "SpecialOperation:0",
+      "production": "SpecialOperation",
+      "alternative": 0,
+      "rhs": "Special RegularOperation",
+      "source": " interface X  {  getter short   (  ) ;  } ; "
+    },
+    {
+      "id": "Special:0",
+      "production": "Special",
+      "alternative": 0,
+      "rhs": "\"getter\"",
+      "source": " interface X  {  getter short   (  ) ;  } ; "
+    },
+    {
+      "id": "Special:1",
+      "production": "Special",
+      "alternative": 1,
+      "rhs": "\"setter\"",
+      "source": " interface X  {  setter short   (  ) ;  } ; "
+    },
+    {
+      "id": "Special:2",
+      "production": "Special",
+      "alternative": 2,
+      "rhs": "\"deleter\"",
+      "source": " interface X  {  deleter short   (  ) ;  } ; "
+    },
+    {
+      "id": "OperationRest:0",
+      "production": "OperationRest",
+      "alternative": 0,
+      "rhs": "OptionalOperationName \"(\" ArgumentList \")\" \";\"",
+      "source": " interface X  {  short   (  ) ;  } ; "
+    },
+    {
+      "id": "OptionalOperationName:0",
+      "production": "OptionalOperationName",
+      "alternative": 0,
+      "rhs": "OperationName",
+      "source": " interface X  {  short  includes (  ) ;  } ; "
+    },
+    {
+      "id": "OptionalOperationName:1",
+      "production": "OptionalOperationName",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": " interface X  {  short   (  ) ;  } ; "
+    },
+    {
+      "id": "OperationName:0",
+      "production": "OperationName",
+      "alternative": 0,
+      "rhs": "OperationNameKeyword",
+      "source": " interface X  {  short  includes (  ) ;  } ; "
+    },
+    {
+      "id": "OperationName:1",
+      "production": "OperationName",
+      "alternative": 1,
+      "rhs": "identifier",
+      "source": " interface X  {  short  X (  ) ;  } ; "
+    },
+    {
+      "id": "OperationNameKeyword:0",
+      "production": "OperationNameKeyword",
+      "alternative": 0,
+      "rhs": "\"includes\"",
+      "source": " interface X  {  short  includes (  ) ;  } ; "
+    },
+    {
+      "id": "ArgumentList:0",
+      "production": "ArgumentList",
+      "alternative": 0,
+      "rhs": "Argument Arguments",
+      "source": " interface X  {  short   (  short   attribute  ) ;  } ; "
+    },
+    {
+      "id": "ArgumentList:1",
+      "production": "ArgumentList",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": " interface X  {  short   (  ) ;  } ; "
+    },
+    {
+      "id": "Arguments:0",
+      "production": "Arguments",
+      "alternative": 0,
+      "rhs": "\",\" Argument Arguments",
+      "source": " interface X  {  short   (  short   attribute ,  short   attribute  ) ;  } ; "
+    },
+    {
+      "id": "Arguments:1",
+      "production": "Arguments",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": " interface X  {  short   (  short   attribute  ) ;  } ; "
+    },
+    {
+      "id": "Argument:0",
+      "production": "Argument",
+      "alternative": 0,
+      "rhs": "ExtendedAttributeList ArgumentRest",
+      "source": " interface X  {  short   (  short   attribute  ) ;  } ; "
+    },
+    {
+      "id": "ArgumentRest:0",
+      "production": "ArgumentRest",
+      "alternative": 0,
+      "rhs": "\"optional\" TypeWithExtendedAttributes ArgumentName Default",
+      "source": " interface X  {  short   (  optional  short  attribute   ) ;  } ; "
+    },
+    {
+      "id": "ArgumentRest:1",
+      "production": "ArgumentRest",
+      "alternative": 1,
+      "rhs": "Type Ellipsis ArgumentName",
+      "source": " interface X  {  short   (  short   attribute  ) ;  } ; "
+    },
+    {
+      "id": "ArgumentName:0",
+      "production": "ArgumentName",
+      "alternative": 0,
+      "rhs": "ArgumentNameKeyword",
+      "source": " interface X  {  short   (  short   attribute  ) ;  } ; "
+    },
+    {
+      "id": "ArgumentName:1",
+      "production": "ArgumentName",
+      "alternative": 1,
+      "rhs": "identifier",
+      "source": " interface X  {  short   (  short   X  ) ;  } ; "
+    },
+    {
+      "id": "Ellipsis:0",
+      "production": "Ellipsis",
+      "alternative": 0,
+      "rhs": "\"...\"",
+      "source": " interface X  {  short   (  short  ... attribute  ) ;  } ; "
+    },
+    {
+      "id": "Ellipsis:1",
+      "production": "Ellipsis",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": " interface X  {  short   (  short   attribute  ) ;  } ; "
+    },
+    {
+      "id": "Constructor:0",
+      "production": "Constructor",
+      "alternative": 0,
+      "rhs": "\"constructor\" \"(\" ArgumentList \")\" \";\"",
+      "source": " interface X  {  constructor (  ) ;  } ; "
+    },
+    {
+      "id": "Stringifier:0",
+      "production": "Stringifier",
+      "alternative": 0,
+      "rhs": "\"stringifier\" StringifierRest",
+      "source": " interface X  {  stringifier ;  } ; "
+    },
+    {
+      "id": "StringifierRest:0",
+      "production": "StringifierRest",
+      "alternative": 0,
+      "rhs": "OptionalReadOnly AttributeRest",
+      "source": " interface X  {  stringifier  attribute  short  required ;  } ; "
+    },
+    {
+      "id": "StringifierRest:1",
+      "production": "StringifierRest",
+      "alternative": 1,
+      "rhs": "\";\"",
+      "source": " interface X  {  stringifier ;  } ; "
+    },
+    {
+      "id": "StaticMember:0",
+      "production": "StaticMember",
+      "alternative": 0,
+      "rhs": "\"static\" StaticMemberRest",
+      "source": " interface X  {  static  attribute  short  required ;  } ; "
+    },
+    {
+      "id": "StaticMemberRest:0",
+      "production": "StaticMemberRest",
+      "alternative": 0,
+      "rhs": "OptionalReadOnly AttributeRest",
+      "source": " interface X  {  static  attribute  short  required ;  } ; "
+    },
+    {
+      "id": "StaticMemberRest:1",
+      "production": "StaticMemberRest",
+      "alternative": 1,
+      "rhs": "RegularOperation",
+      "source": " interface X  {  static short   (  ) ;  } ; "
+    },
+    {
+      "id": "Iterable:0",
+      "production": "Iterable",
+      "alternative": 0,
+      "rhs": "\"iterable\" \"&lt;\" TypeWithExtendedAttributes OptionalType \"&gt;\" \";\"",
+      "source": " interface X  {  iterable <  short   > ;  } ; "
+    },
+    {
+      "id": "OptionalType:0",
+      "production": "OptionalType",
+      "alternative": 0,
+      "rhs": "\",\" TypeWithExtendedAttributes",
+      "source": " interface X  {  iterable <  short  ,  short  > ;  } ; "
+    },
+    {
+      "id": "OptionalType:1",
+      "production": "OptionalType",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": " interface X  {  iterable <  short   > ;  } ; "
+    },
+    {
+      "id": "AsyncIterable:0",
+      "production": "AsyncIterable",
+      "alternative": 0,
+      "rhs": "\"async_iterable\" \"&lt;\" TypeWithExtendedAttributes OptionalType \"&gt;\" OptionalArgumentList \";\"",
+      "source": " interface X  {  async_iterable <  short   >  ;  } ; "
+    },
+    {
+      "id": "OptionalArgumentList:0",
+      "production": "OptionalArgumentList",
+      "alternative": 0,
+      "rhs": "\"(\" ArgumentList \")\"",
+      "source": " interface X  {  async_iterable <  short   > (  ) ;  } ; "
+    },
+    {
+      "id": "OptionalArgumentList:1",
+      "production": "OptionalArgumentList",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": " interface X  {  async_iterable <  short   >  ;  } ; "
+    },
+    {
+      "id": "ReadWriteMaplike:0",
+      "production": "ReadWriteMaplike",
+      "alternative": 0,
+      "rhs": "MaplikeRest",
+      "source": " interface X  {  maplike <  short  ,  short  > ;  } ; "
+    },
+    {
+      "id": "MaplikeRest:0",
+      "production": "MaplikeRest",
+      "alternative": 0,
+      "rhs": "\"maplike\" \"&lt;\" TypeWithExtendedAttributes \",\" TypeWithExtendedAttributes \"&gt;\" \";\"",
+      "source": " interface X  {  readonly maplike <  short  ,  short  > ;  } ; "
+    },
+    {
+      "id": "ReadWriteSetlike:0",
+      "production": "ReadWriteSetlike",
+      "alternative": 0,
+      "rhs": "SetlikeRest",
+      "source": " interface X  {  setlike <  short  > ;  } ; "
+    },
+    {
+      "id": "SetlikeRest:0",
+      "production": "SetlikeRest",
+      "alternative": 0,
+      "rhs": "\"setlike\" \"&lt;\" TypeWithExtendedAttributes \"&gt;\" \";\"",
+      "source": " interface X  {  readonly setlike <  short  > ;  } ; "
+    },
+    {
+      "id": "Namespace:0",
+      "production": "Namespace",
+      "alternative": 0,
+      "rhs": "\"namespace\" identifier \"{\" NamespaceMembers \"}\" \";\"",
+      "source": " namespace X {  } ; "
+    },
+    {
+      "id": "NamespaceMembers:0",
+      "production": "NamespaceMembers",
+      "alternative": 0,
+      "rhs": "ExtendedAttributeList NamespaceMember NamespaceMembers",
+      "source": " namespace X {  short   (  ) ;  } ; "
+    },
+    {
+      "id": "NamespaceMembers:1",
+      "production": "NamespaceMembers",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": " namespace X {  } ; "
+    },
+    {
+      "id": "NamespaceMember:0",
+      "production": "NamespaceMember",
+      "alternative": 0,
+      "rhs": "RegularOperation",
+      "source": " namespace X {  short   (  ) ;  } ; "
+    },
+    {
+      "id": "NamespaceMember:1",
+      "production": "NamespaceMember",
+      "alternative": 1,
+      "rhs": "\"readonly\" AttributeRest",
+      "source": " namespace X {  readonly attribute  short  required ;  } ; "
+    },
+    {
+      "id": "NamespaceMember:2",
+      "production": "NamespaceMember",
+      "alternative": 2,
+      "rhs": "Const",
+      "source": " namespace X {  const short X = true ;  } ; "
+    },
+    {
+      "id": "Dictionary:0",
+      "production": "Dictionary",
+      "alternative": 0,
+      "rhs": "\"dictionary\" identifier Inheritance \"{\" DictionaryMembers \"}\" \";\"",
+      "source": " dictionary X  {  } ; "
+    },
+    {
+      "id": "DictionaryMembers:0",
+      "production": "DictionaryMembers",
+      "alternative": 0,
+      "rhs": "DictionaryMember DictionaryMembers",
+      "source": " dictionary X  {  short  X  ;  } ; "
+    },
+    {
+      "id": "DictionaryMembers:1",
+      "production": "DictionaryMembers",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": " dictionary X  {  } ; "
+    },
+    {
+      "id": "DictionaryMember:0",
+      "production": "DictionaryMember",
+      "alternative": 0,
+      "rhs": "ExtendedAttributeList DictionaryMemberRest",
+      "source": " dictionary X  {  short  X  ;  } ; "
+    },
+    {
+      "id": "DictionaryMemberRest:0",
+      "production": "DictionaryMemberRest",
+      "alternative": 0,
+      "rhs": "\"required\" TypeWithExtendedAttributes identifier \";\"",
+      "source": " dictionary X  {  required  short  X ;  } ; "
+    },
+    {
+      "id": "DictionaryMemberRest:1",
+      "production": "DictionaryMemberRest",
+      "alternative": 1,
+      "rhs": "Type identifier Default \";\"",
+      "source": " dictionary X  {  short  X  ;  } ; "
+    },
+    {
+      "id": "PartialDictionary:0",
+      "production": "PartialDictionary",
+      "alternative": 0,
+      "rhs": "\"dictionary\" identifier \"{\" DictionaryMembers \"}\" \";\"",
+      "source": " partial dictionary X {  } ; "
+    },
+    {
+      "id": "Default:0",
+      "production": "Default",
+      "alternative": 0,
+      "rhs": "\"=\" DefaultValue",
+      "source": " interface X  {  short   (  optional  short  attribute = true  ) ;  } ; "
+    },
+    {
+      "id": "Default:1",
+      "production": "Default",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": " interface X  {  short   (  optional  short  attribute   ) ;  } ; "
+    },
+    {
+      "id": "Enum:0",
+      "production": "Enum",
+      "alternative": 0,
+      "rhs": "\"enum\" identifier \"{\" EnumValueList \"}\" \";\"",
+      "source": " enum X { \"x\"  } ; "
+    },
+    {
+      "id": "EnumValueList:0",
+      "production": "EnumValueList",
+      "alternative": 0,
+      "rhs": "string EnumValueListComma",
+      "source": " enum X { \"x\"  } ; "
+    },
+    {
+      "id": "EnumValueListComma:0",
+      "production": "EnumValueListComma",
+      "alternative": 0,
+      "rhs": "\",\" EnumValueListString",
+      "source": " enum X { \"x\" ,  } ; "
+    },
+    {
+      "id": "EnumValueListComma:1",
+      "production": "EnumValueListComma",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": " enum X { \"x\"  } ; "
+    },
+    {
+      "id": "EnumValueListString:0",
+      "production": "EnumValueListString",
+      "alternative": 0,
+      "rhs": "string EnumValueListComma",
+      "source": " enum X { \"x\" , \"x\"  } ; "
+    },
+    {
+      "id": "EnumValueListString:1",
+      "production": "EnumValueListString",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": " enum X { \"x\" ,  } ; "
+    },
+    {
+      "id": "CallbackRest:0",
+      "production": "CallbackRest",
+      "alternative": 0,
+      "rhs": "identifier \"=\" Type \"(\" ArgumentList \")\" \";\"",
+      "source": " callback X = short  (  ) ; "
+    },
+    {
+      "id": "Typedef:0",
+      "production": "Typedef",
+      "alternative": 0,
+      "rhs": "\"typedef\" TypeWithExtendedAttributes identifier \";\"",
+      "source": " typedef  short  X ; "
+    },
+    {
+      "id": "Type:0",
+      "production": "Type",
+      "alternative": 0,
+      "rhs": "SingleType",
+      "source": " typedef  short  X ; "
+    },
+    {
+      "id": "Type:1",
+      "production": "Type",
+      "alternative": 1,
+      "rhs": "UnionType Null",
+      "source": " typedef  (  short  or  short   )  X ; "
+    },
+    {
+      "id": "TypeWithExtendedAttributes:0",
+      "production": "TypeWithExtendedAttributes",
+      "alternative": 0,
+      "rhs": "ExtendedAttributeList Type",
+      "source": " typedef  short  X ; "
+    },
+    {
+      "id": "SingleType:0",
+      "production": "SingleType",
+      "alternative": 0,
+      "rhs": "DistinguishableType",
+      "source": " typedef  short  X ; "
+    },
+    {
+      "id": "SingleType:1",
+      "production": "SingleType",
+      "alternative": 1,
+      "rhs": "\"any\"",
+      "source": " typedef  any X ; "
+    },
+    {
+      "id": "SingleType:2",
+      "production": "SingleType",
+      "alternative": 2,
+      "rhs": "PromiseType",
+      "source": " typedef  Promise < (  short  or  short   )  > X ; "
+    },
+    {
+      "id": "UnionType:0",
+      "production": "UnionType",
+      "alternative": 0,
+      "rhs": "\"(\" UnionMemberType \"or\" UnionMemberType UnionMemberTypes \")\"",
+      "source": " typedef  record < ByteString ,  (  short  or  short   )  >  X ; "
+    },
+    {
+      "id": "UnionMemberType:0",
+      "production": "UnionMemberType",
+      "alternative": 0,
+      "rhs": "ExtendedAttributeList DistinguishableType",
+      "source": " typedef  record < ByteString ,  (  short  or  short   )  >  X ; "
+    },
+    {
+      "id": "UnionMemberType:1",
+      "production": "UnionMemberType",
+      "alternative": 1,
+      "rhs": "UnionType Null",
+      "source": " typedef  record < ByteString ,  ( (  short  or  short   )  or  short   )  >  X ; "
+    },
+    {
+      "id": "UnionMemberTypes:0",
+      "production": "UnionMemberTypes",
+      "alternative": 0,
+      "rhs": "\"or\" UnionMemberType UnionMemberTypes",
+      "source": " typedef  record < ByteString ,  (  short  or  short  or  short   )  >  X ; "
+    },
+    {
+      "id": "UnionMemberTypes:1",
+      "production": "UnionMemberTypes",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": " typedef  record < ByteString ,  (  short  or  short   )  >  X ; "
+    },
+    {
+      "id": "DistinguishableType:0",
+      "production": "DistinguishableType",
+      "alternative": 0,
+      "rhs": "PrimitiveType Null",
+      "source": " typedef  short  X ; "
+    },
+    {
+      "id": "DistinguishableType:1",
+      "production": "DistinguishableType",
+      "alternative": 1,
+      "rhs": "StringType Null",
+      "source": " typedef  ByteString  X ; "
+    },
+    {
+      "id": "DistinguishableType:2",
+      "production": "DistinguishableType",
+      "alternative": 2,
+      "rhs": "identifier Null",
+      "source": " typedef  X  X ; "
+    },
+    {
+      "id": "DistinguishableType:3",
+      "production": "DistinguishableType",
+      "alternative": 3,
+      "rhs": "\"sequence\" \"&lt;\" TypeWithExtendedAttributes \"&gt;\" Null",
+      "source": " typedef  sequence <  (  short  or  short   )  >  X ; "
+    },
+    {
+      "id": "DistinguishableType:4",
+      "production": "DistinguishableType",
+      "alternative": 4,
+      "rhs": "\"async_sequence\" \"&lt;\" TypeWithExtendedAttributes \"&gt;\" Null",
+      "source": " typedef  async_sequence <  (  short  or  short   )  >  X ; "
+    },
+    {
+      "id": "DistinguishableType:5",
+      "production": "DistinguishableType",
+      "alternative": 5,
+      "rhs": "\"object\" Null",
+      "source": " typedef  object  X ; "
+    },
+    {
+      "id": "DistinguishableType:6",
+      "production": "DistinguishableType",
+      "alternative": 6,
+      "rhs": "\"symbol\" Null",
+      "source": " typedef  symbol  X ; "
+    },
+    {
+      "id": "DistinguishableType:7",
+      "production": "DistinguishableType",
+      "alternative": 7,
+      "rhs": "BufferRelatedType Null",
+      "source": " typedef  ArrayBuffer  X ; "
+    },
+    {
+      "id": "DistinguishableType:8",
+      "production": "DistinguishableType",
+      "alternative": 8,
+      "rhs": "\"FrozenArray\" \"&lt;\" TypeWithExtendedAttributes \"&gt;\" Null",
+      "source": " typedef  FrozenArray <  (  short  or  short   )  >  X ; "
+    },
+    {
+      "id": "DistinguishableType:9",
+      "production": "DistinguishableType",
+      "alternative": 9,
+      "rhs": "\"ObservableArray\" \"&lt;\" TypeWithExtendedAttributes \"&gt;\" Null",
+      "source": " typedef  ObservableArray <  (  short  or  short   )  >  X ; "
+    },
+    {
+      "id": "DistinguishableType:10",
+      "production": "DistinguishableType",
+      "alternative": 10,
+      "rhs": "RecordType Null",
+      "source": " typedef  record < ByteString ,  (  short  or  short   )  >  X ; "
+    },
+    {
+      "id": "DistinguishableType:11",
+      "production": "DistinguishableType",
+      "alternative": 11,
+      "rhs": "\"undefined\" Null",
+      "source": " typedef  undefined  X ; "
+    },
+    {
+      "id": "PrimitiveType:0",
+      "production": "PrimitiveType",
+      "alternative": 0,
+      "rhs": "UnsignedIntegerType",
+      "source": " typedef  short  X ; "
+    },
+    {
+      "id": "PrimitiveType:1",
+      "production": "PrimitiveType",
+      "alternative": 1,
+      "rhs": "UnrestrictedFloatType",
+      "source": " typedef  float  X ; "
+    },
+    {
+      "id": "PrimitiveType:2",
+      "production": "PrimitiveType",
+      "alternative": 2,
+      "rhs": "\"boolean\"",
+      "source": " typedef  boolean  X ; "
+    },
+    {
+      "id": "PrimitiveType:3",
+      "production": "PrimitiveType",
+      "alternative": 3,
+      "rhs": "\"byte\"",
+      "source": " typedef  byte  X ; "
+    },
+    {
+      "id": "PrimitiveType:4",
+      "production": "PrimitiveType",
+      "alternative": 4,
+      "rhs": "\"octet\"",
+      "source": " typedef  octet  X ; "
+    },
+    {
+      "id": "PrimitiveType:5",
+      "production": "PrimitiveType",
+      "alternative": 5,
+      "rhs": "\"bigint\"",
+      "source": " typedef  bigint  X ; "
+    },
+    {
+      "id": "UnrestrictedFloatType:0",
+      "production": "UnrestrictedFloatType",
+      "alternative": 0,
+      "rhs": "\"unrestricted\" FloatType",
+      "source": " typedef  unrestricted float  X ; "
+    },
+    {
+      "id": "UnrestrictedFloatType:1",
+      "production": "UnrestrictedFloatType",
+      "alternative": 1,
+      "rhs": "FloatType",
+      "source": " typedef  float  X ; "
+    },
+    {
+      "id": "FloatType:0",
+      "production": "FloatType",
+      "alternative": 0,
+      "rhs": "\"float\"",
+      "source": " typedef  float  X ; "
+    },
+    {
+      "id": "FloatType:1",
+      "production": "FloatType",
+      "alternative": 1,
+      "rhs": "\"double\"",
+      "source": " typedef  double  X ; "
+    },
+    {
+      "id": "UnsignedIntegerType:0",
+      "production": "UnsignedIntegerType",
+      "alternative": 0,
+      "rhs": "\"unsigned\" IntegerType",
+      "source": " typedef  unsigned short  X ; "
+    },
+    {
+      "id": "UnsignedIntegerType:1",
+      "production": "UnsignedIntegerType",
+      "alternative": 1,
+      "rhs": "IntegerType",
+      "source": " typedef  short  X ; "
+    },
+    {
+      "id": "IntegerType:0",
+      "production": "IntegerType",
+      "alternative": 0,
+      "rhs": "\"short\"",
+      "source": " typedef  short  X ; "
+    },
+    {
+      "id": "IntegerType:1",
+      "production": "IntegerType",
+      "alternative": 1,
+      "rhs": "\"long\" OptionalLong",
+      "source": " typedef  long   X ; "
+    },
+    {
+      "id": "OptionalLong:0",
+      "production": "OptionalLong",
+      "alternative": 0,
+      "rhs": "\"long\"",
+      "source": " typedef  long long  X ; "
+    },
+    {
+      "id": "OptionalLong:1",
+      "production": "OptionalLong",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": " typedef  long   X ; "
+    },
+    {
+      "id": "StringType:0",
+      "production": "StringType",
+      "alternative": 0,
+      "rhs": "\"ByteString\"",
+      "source": " typedef  ByteString  X ; "
+    },
+    {
+      "id": "StringType:1",
+      "production": "StringType",
+      "alternative": 1,
+      "rhs": "\"DOMString\"",
+      "source": " typedef  DOMString  X ; "
+    },
+    {
+      "id": "StringType:2",
+      "production": "StringType",
+      "alternative": 2,
+      "rhs": "\"USVString\"",
+      "source": " typedef  USVString  X ; "
+    },
+    {
+      "id": "PromiseType:0",
+      "production": "PromiseType",
+      "alternative": 0,
+      "rhs": "\"Promise\" \"&lt;\" Type \"&gt;\"",
+      "source": " typedef  record < ByteString ,  (  short  or  short  or  short   )  >  X ; "
+    },
+    {
+      "id": "RecordType:0",
+      "production": "RecordType",
+      "alternative": 0,
+      "rhs": "\"record\" \"&lt;\" StringType \",\" TypeWithExtendedAttributes \"&gt;\"",
+      "source": " typedef  record < ByteString ,  (  short  or  short   )  >  X ; "
+    },
+    {
+      "id": "Null:0",
+      "production": "Null",
+      "alternative": 0,
+      "rhs": "\"?\"",
+      "source": " typedef  short ? X ; "
+    },
+    {
+      "id": "Null:1",
+      "production": "Null",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": " typedef  short  X ; "
+    },
+    {
+      "id": "BufferRelatedType:0",
+      "production": "BufferRelatedType",
+      "alternative": 0,
+      "rhs": "\"ArrayBuffer\"",
+      "source": "[ ArrayBuffer   ] typedef  short  X ; "
+    },
+    {
+      "id": "BufferRelatedType:1",
+      "production": "BufferRelatedType",
+      "alternative": 1,
+      "rhs": "\"SharedArrayBuffer\"",
+      "source": "[ SharedArrayBuffer   ] typedef  short  X ; "
+    },
+    {
+      "id": "BufferRelatedType:2",
+      "production": "BufferRelatedType",
+      "alternative": 2,
+      "rhs": "\"DataView\"",
+      "source": "[ DataView   ] typedef  short  X ; "
+    },
+    {
+      "id": "BufferRelatedType:3",
+      "production": "BufferRelatedType",
+      "alternative": 3,
+      "rhs": "\"Int8Array\"",
+      "source": "[ Int8Array   ] typedef  short  X ; "
+    },
+    {
+      "id": "BufferRelatedType:4",
+      "production": "BufferRelatedType",
+      "alternative": 4,
+      "rhs": "\"Int16Array\"",
+      "source": "[ Int16Array   ] typedef  short  X ; "
+    },
+    {
+      "id": "BufferRelatedType:5",
+      "production": "BufferRelatedType",
+      "alternative": 5,
+      "rhs": "\"Int32Array\"",
+      "source": "[ Int32Array   ] typedef  short  X ; "
+    },
+    {
+      "id": "BufferRelatedType:6",
+      "production": "BufferRelatedType",
+      "alternative": 6,
+      "rhs": "\"Uint8Array\"",
+      "source": "[ Uint8Array   ] typedef  short  X ; "
+    },
+    {
+      "id": "BufferRelatedType:7",
+      "production": "BufferRelatedType",
+      "alternative": 7,
+      "rhs": "\"Uint16Array\"",
+      "source": "[ Uint16Array   ] typedef  short  X ; "
+    },
+    {
+      "id": "BufferRelatedType:8",
+      "production": "BufferRelatedType",
+      "alternative": 8,
+      "rhs": "\"Uint32Array\"",
+      "source": "[ Uint32Array   ] typedef  short  X ; "
+    },
+    {
+      "id": "BufferRelatedType:9",
+      "production": "BufferRelatedType",
+      "alternative": 9,
+      "rhs": "\"Uint8ClampedArray\"",
+      "source": "[ Uint8ClampedArray   ] typedef  short  X ; "
+    },
+    {
+      "id": "BufferRelatedType:10",
+      "production": "BufferRelatedType",
+      "alternative": 10,
+      "rhs": "\"BigInt64Array\"",
+      "source": "[ BigInt64Array   ] typedef  short  X ; "
+    },
+    {
+      "id": "BufferRelatedType:11",
+      "production": "BufferRelatedType",
+      "alternative": 11,
+      "rhs": "\"BigUint64Array\"",
+      "source": "[ BigUint64Array   ] typedef  short  X ; "
+    },
+    {
+      "id": "BufferRelatedType:12",
+      "production": "BufferRelatedType",
+      "alternative": 12,
+      "rhs": "\"Float16Array\"",
+      "source": "[ Float16Array   ] typedef  short  X ; "
+    },
+    {
+      "id": "BufferRelatedType:13",
+      "production": "BufferRelatedType",
+      "alternative": 13,
+      "rhs": "\"Float32Array\"",
+      "source": "[ Float32Array   ] typedef  short  X ; "
+    },
+    {
+      "id": "BufferRelatedType:14",
+      "production": "BufferRelatedType",
+      "alternative": 14,
+      "rhs": "\"Float64Array\"",
+      "source": "[ Float64Array   ] typedef  short  X ; "
+    },
+    {
+      "id": "ExtendedAttributeList:0",
+      "production": "ExtendedAttributeList",
+      "alternative": 0,
+      "rhs": "\"[\" ExtendedAttribute ExtendedAttributes \"]\"",
+      "source": "[ 1   ] typedef  short  X ; "
+    },
+    {
+      "id": "ExtendedAttributeList:1",
+      "production": "ExtendedAttributeList",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": " typedef  short  X ; "
+    },
+    {
+      "id": "ExtendedAttributes:0",
+      "production": "ExtendedAttributes",
+      "alternative": 0,
+      "rhs": "\",\" ExtendedAttribute ExtendedAttributes",
+      "source": "[ 1  , 1   ] typedef  short  X ; "
+    },
+    {
+      "id": "ExtendedAttributes:1",
+      "production": "ExtendedAttributes",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": "[ 1   ] typedef  short  X ; "
+    },
+    {
+      "id": "ExtendedAttribute:0",
+      "production": "ExtendedAttribute",
+      "alternative": 0,
+      "rhs": "\"(\" ExtendedAttributeInner \")\" ExtendedAttributeRest",
+      "source": "[ (  )   ] typedef  short  X ; "
+    },
+    {
+      "id": "ExtendedAttribute:1",
+      "production": "ExtendedAttribute",
+      "alternative": 1,
+      "rhs": "\"[\" ExtendedAttributeInner \"]\" ExtendedAttributeRest",
+      "source": "[ [  ]   ] typedef  short  X ; "
+    },
+    {
+      "id": "ExtendedAttribute:2",
+      "production": "ExtendedAttribute",
+      "alternative": 2,
+      "rhs": "\"{\" ExtendedAttributeInner \"}\" ExtendedAttributeRest",
+      "source": "[ {  }   ] typedef  short  X ; "
+    },
+    {
+      "id": "ExtendedAttribute:3",
+      "production": "ExtendedAttribute",
+      "alternative": 3,
+      "rhs": "Other ExtendedAttributeRest",
+      "source": "[ 1   ] typedef  short  X ; "
+    },
+    {
+      "id": "ExtendedAttributeRest:0",
+      "production": "ExtendedAttributeRest",
+      "alternative": 0,
+      "rhs": "ExtendedAttribute",
+      "source": "[ 1 1   ] typedef  short  X ; "
+    },
+    {
+      "id": "ExtendedAttributeRest:1",
+      "production": "ExtendedAttributeRest",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": "[ 1   ] typedef  short  X ; "
+    },
+    {
+      "id": "ExtendedAttributeInner:0",
+      "production": "ExtendedAttributeInner",
+      "alternative": 0,
+      "rhs": "\"(\" ExtendedAttributeInner \")\" ExtendedAttributeInner",
+      "source": "[ 1  , 1   ] typedef [ 1  , 1   ] record < ByteString , [ 1  , 1   ] ( [ 1  , 1   ] short  or [ 1  , 1   ] short  or [ 1  , 1   ] short   )  >  X ; "
+    },
+    {
+      "id": "ExtendedAttributeInner:1",
+      "production": "ExtendedAttributeInner",
+      "alternative": 1,
+      "rhs": "\"[\" ExtendedAttributeInner \"]\" ExtendedAttributeInner",
+      "source": "[ 1  , 1   ] typedef [ 1  , 1   ] record < ByteString , [ 1  , 1   ] ( [ 1  , 1   ] short  or [ 1  , 1   ] short  or [ 1  , 1   ] short   )  >  X ; "
+    },
+    {
+      "id": "ExtendedAttributeInner:2",
+      "production": "ExtendedAttributeInner",
+      "alternative": 2,
+      "rhs": "\"{\" ExtendedAttributeInner \"}\" ExtendedAttributeInner",
+      "source": "[ 1  , 1   ] typedef [ 1  , 1   ] record < ByteString , [ 1  , 1   ] ( [ 1  , 1   ] short  or [ 1  , 1   ] short  or [ 1  , 1   ] short   )  >  X ; "
+    },
+    {
+      "id": "ExtendedAttributeInner:3",
+      "production": "ExtendedAttributeInner",
+      "alternative": 3,
+      "rhs": "OtherOrComma ExtendedAttributeInner",
+      "source": "[ 1  , 1   ] typedef [ 1  , 1   ] record < ByteString , [ 1  , 1   ] ( [ 1  , 1   ] short  or [ 1  , 1   ] short  or [ 1  , 1   ] short   )  >  X ; "
+    },
+    {
+      "id": "ExtendedAttributeInner:4",
+      "production": "ExtendedAttributeInner",
+      "alternative": 4,
+      "rhs": "\u03b5",
+      "source": "[ 1  , 1   ] typedef [ 1  , 1   ] record < ByteString , [ 1  , 1   ] ( [ 1  , 1   ] short  or [ 1  , 1   ] short  or [ 1  , 1   ] short   )  >  X ; "
+    },
+    {
+      "id": "Other:0",
+      "production": "Other",
+      "alternative": 0,
+      "rhs": "integer",
+      "source": "[ 1   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:1",
+      "production": "Other",
+      "alternative": 1,
+      "rhs": "decimal",
+      "source": "[ 1.5   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:2",
+      "production": "Other",
+      "alternative": 2,
+      "rhs": "identifier",
+      "source": "[ X   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:3",
+      "production": "Other",
+      "alternative": 3,
+      "rhs": "string",
+      "source": "[ \"x\"   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:4",
+      "production": "Other",
+      "alternative": 4,
+      "rhs": "other",
+      "source": "[ /   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:5",
+      "production": "Other",
+      "alternative": 5,
+      "rhs": "\"-\"",
+      "source": "[ -   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:6",
+      "production": "Other",
+      "alternative": 6,
+      "rhs": "\"-Infinity\"",
+      "source": "[ -Infinity   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:7",
+      "production": "Other",
+      "alternative": 7,
+      "rhs": "\".\"",
+      "source": "[ .   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:8",
+      "production": "Other",
+      "alternative": 8,
+      "rhs": "\"...\"",
+      "source": "[ ...   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:9",
+      "production": "Other",
+      "alternative": 9,
+      "rhs": "\":\"",
+      "source": "[ :   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:10",
+      "production": "Other",
+      "alternative": 10,
+      "rhs": "\";\"",
+      "source": "[ ;   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:11",
+      "production": "Other",
+      "alternative": 11,
+      "rhs": "\"&lt;\"",
+      "source": "[ <   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:12",
+      "production": "Other",
+      "alternative": 12,
+      "rhs": "\"=\"",
+      "source": "[ =   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:13",
+      "production": "Other",
+      "alternative": 13,
+      "rhs": "\"&gt;\"",
+      "source": "[ >   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:14",
+      "production": "Other",
+      "alternative": 14,
+      "rhs": "\"?\"",
+      "source": "[ ?   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:15",
+      "production": "Other",
+      "alternative": 15,
+      "rhs": "\"*\"",
+      "source": "[ *   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:16",
+      "production": "Other",
+      "alternative": 16,
+      "rhs": "\"ByteString\"",
+      "source": "[ ByteString   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:17",
+      "production": "Other",
+      "alternative": 17,
+      "rhs": "\"DOMString\"",
+      "source": "[ DOMString   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:18",
+      "production": "Other",
+      "alternative": 18,
+      "rhs": "\"FrozenArray\"",
+      "source": "[ FrozenArray   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:19",
+      "production": "Other",
+      "alternative": 19,
+      "rhs": "\"Infinity\"",
+      "source": "[ Infinity   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:20",
+      "production": "Other",
+      "alternative": 20,
+      "rhs": "\"NaN\"",
+      "source": "[ NaN   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:21",
+      "production": "Other",
+      "alternative": 21,
+      "rhs": "\"ObservableArray\"",
+      "source": "[ ObservableArray   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:22",
+      "production": "Other",
+      "alternative": 22,
+      "rhs": "\"Promise\"",
+      "source": "[ Promise   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:23",
+      "production": "Other",
+      "alternative": 23,
+      "rhs": "\"USVString\"",
+      "source": "[ USVString   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:24",
+      "production": "Other",
+      "alternative": 24,
+      "rhs": "\"any\"",
+      "source": "[ any   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:25",
+      "production": "Other",
+      "alternative": 25,
+      "rhs": "\"bigint\"",
+      "source": "[ bigint   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:26",
+      "production": "Other",
+      "alternative": 26,
+      "rhs": "\"boolean\"",
+      "source": "[ boolean   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:27",
+      "production": "Other",
+      "alternative": 27,
+      "rhs": "\"byte\"",
+      "source": "[ byte   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:28",
+      "production": "Other",
+      "alternative": 28,
+      "rhs": "\"double\"",
+      "source": "[ double   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:29",
+      "production": "Other",
+      "alternative": 29,
+      "rhs": "\"false\"",
+      "source": "[ false   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:30",
+      "production": "Other",
+      "alternative": 30,
+      "rhs": "\"float\"",
+      "source": "[ float   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:31",
+      "production": "Other",
+      "alternative": 31,
+      "rhs": "\"long\"",
+      "source": "[ long   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:32",
+      "production": "Other",
+      "alternative": 32,
+      "rhs": "\"null\"",
+      "source": "[ null   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:33",
+      "production": "Other",
+      "alternative": 33,
+      "rhs": "\"object\"",
+      "source": "[ object   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:34",
+      "production": "Other",
+      "alternative": 34,
+      "rhs": "\"octet\"",
+      "source": "[ octet   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:35",
+      "production": "Other",
+      "alternative": 35,
+      "rhs": "\"or\"",
+      "source": "[ or   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:36",
+      "production": "Other",
+      "alternative": 36,
+      "rhs": "\"optional\"",
+      "source": "[ optional   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:37",
+      "production": "Other",
+      "alternative": 37,
+      "rhs": "\"record\"",
+      "source": "[ record   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:38",
+      "production": "Other",
+      "alternative": 38,
+      "rhs": "\"sequence\"",
+      "source": "[ sequence   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:39",
+      "production": "Other",
+      "alternative": 39,
+      "rhs": "\"short\"",
+      "source": "[ short   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:40",
+      "production": "Other",
+      "alternative": 40,
+      "rhs": "\"symbol\"",
+      "source": "[ symbol   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:41",
+      "production": "Other",
+      "alternative": 41,
+      "rhs": "\"true\"",
+      "source": "[ true   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:42",
+      "production": "Other",
+      "alternative": 42,
+      "rhs": "\"unsigned\"",
+      "source": "[ unsigned   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:43",
+      "production": "Other",
+      "alternative": 43,
+      "rhs": "\"undefined\"",
+      "source": "[ undefined   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:44",
+      "production": "Other",
+      "alternative": 44,
+      "rhs": "ArgumentNameKeyword",
+      "source": "[ attribute   ] typedef  short  X ; "
+    },
+    {
+      "id": "Other:45",
+      "production": "Other",
+      "alternative": 45,
+      "rhs": "BufferRelatedType",
+      "source": "[ ArrayBuffer   ] typedef  short  X ; "
+    },
+    {
+      "id": "OtherOrComma:0",
+      "production": "OtherOrComma",
+      "alternative": 0,
+      "rhs": "Other",
+      "source": "[ 1  , 1   ] typedef [ 1  , 1   ] record < ByteString , [ 1  , 1   ] ( [ 1  , 1   ] short  or [ 1  , 1   ] short  or [ 1  , 1   ] short   )  >  X ; "
+    },
+    {
+      "id": "OtherOrComma:1",
+      "production": "OtherOrComma",
+      "alternative": 1,
+      "rhs": "\",\"",
+      "source": "[ 1  , 1   ] typedef [ 1  , 1   ] record < ByteString , [ 1  , 1   ] ( [ 1  , 1   ] short  or [ 1  , 1   ] short  or [ 1  , 1   ] short   )  >  X ; "
+    },
+    {
+      "id": "IdentifierList:0",
+      "production": "IdentifierList",
+      "alternative": 0,
+      "rhs": "identifier Identifiers",
+      "source": ""
+    },
+    {
+      "id": "Identifiers:0",
+      "production": "Identifiers",
+      "alternative": 0,
+      "rhs": "\",\" identifier Identifiers",
+      "source": ""
+    },
+    {
+      "id": "Identifiers:1",
+      "production": "Identifiers",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": ""
+    },
+    {
+      "id": "IntegerList:0",
+      "production": "IntegerList",
+      "alternative": 0,
+      "rhs": "integer Integers",
+      "source": ""
+    },
+    {
+      "id": "Integers:0",
+      "production": "Integers",
+      "alternative": 0,
+      "rhs": "\",\" integer Integers",
+      "source": ""
+    },
+    {
+      "id": "Integers:1",
+      "production": "Integers",
+      "alternative": 1,
+      "rhs": "\u03b5",
+      "source": ""
+    },
+    {
+      "id": "ExtendedAttributeNoArgs:0",
+      "production": "ExtendedAttributeNoArgs",
+      "alternative": 0,
+      "rhs": "identifier",
+      "source": ""
+    },
+    {
+      "id": "ExtendedAttributeArgList:0",
+      "production": "ExtendedAttributeArgList",
+      "alternative": 0,
+      "rhs": "identifier \"(\" ArgumentList \")\"",
+      "source": ""
+    },
+    {
+      "id": "ExtendedAttributeIdent:0",
+      "production": "ExtendedAttributeIdent",
+      "alternative": 0,
+      "rhs": "identifier \"=\" identifier",
+      "source": ""
+    },
+    {
+      "id": "ExtendedAttributeString:0",
+      "production": "ExtendedAttributeString",
+      "alternative": 0,
+      "rhs": "identifier \"=\" string",
+      "source": ""
+    },
+    {
+      "id": "ExtendedAttributeInteger:0",
+      "production": "ExtendedAttributeInteger",
+      "alternative": 0,
+      "rhs": "identifier \"=\" integer",
+      "source": ""
+    },
+    {
+      "id": "ExtendedAttributeDecimal:0",
+      "production": "ExtendedAttributeDecimal",
+      "alternative": 0,
+      "rhs": "identifier \"=\" decimal",
+      "source": ""
+    },
+    {
+      "id": "ExtendedAttributeWildcard:0",
+      "production": "ExtendedAttributeWildcard",
+      "alternative": 0,
+      "rhs": "identifier \"=\" \"*\"",
+      "source": ""
+    },
+    {
+      "id": "ExtendedAttributeIdentList:0",
+      "production": "ExtendedAttributeIdentList",
+      "alternative": 0,
+      "rhs": "identifier \"=\" \"(\" IdentifierList \")\"",
+      "source": ""
+    },
+    {
+      "id": "ExtendedAttributeIntegerList:0",
+      "production": "ExtendedAttributeIntegerList",
+      "alternative": 0,
+      "rhs": "identifier \"=\" \"(\" IntegerList \")\"",
+      "source": ""
+    },
+    {
+      "id": "ExtendedAttributeNamedArgList:0",
+      "production": "ExtendedAttributeNamedArgList",
+      "alternative": 0,
+      "rhs": "identifier \"=\" identifier \"(\" ArgumentList \")\"",
+      "source": ""
+    }
+  ]
+}

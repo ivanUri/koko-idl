@@ -53,6 +53,7 @@ class InventoryTests(unittest.TestCase):
                 self.assertTrue(progress.get("evidence"))
             if key.startswith("whatwg.grammar."):
                 self.assertTrue(any("test_parser_reference.py" in test for test in row["tests"]))
+                self.assertTrue(any("test_grammar_alternatives.py" in test for test in row["tests"]))
 
 
 if __name__ == "__main__":

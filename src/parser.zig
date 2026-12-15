@@ -114,6 +114,38 @@ const Parser = struct {
         return args.toOwnedSlice(self.allocator);
     }
 
+    fn parseRawExtendedAttribute(self: *Parser) Error![]const u8 {
+        const start = self.current.offset;
+        var parentheses: usize = 0;
+        var brackets: usize = 0;
+        var braces: usize = 0;
+        while (true) {
+            if (self.current.kind == .eof) return error.UnexpectedToken;
+            if (parentheses == 0 and brackets == 0 and braces == 0 and (self.matches(",") or self.matches("]"))) break;
+            if (self.matches("(")) parentheses += 1;
+            if (self.matches(")")) {
+                if (parentheses == 0) return error.UnexpectedToken;
+                parentheses -= 1;
+            }
+            if (self.matches("[")) brackets += 1;
+            if (self.matches("]")) {
+                if (brackets == 0) {
+                    if (parentheses != 0 or braces != 0) return error.UnexpectedToken;
+                    break;
+                }
+                brackets -= 1;
+            }
+            if (self.matches("{")) braces += 1;
+            if (self.matches("}")) {
+                if (braces == 0) return error.UnexpectedToken;
+                braces -= 1;
+            }
+            try self.take();
+        }
+        if (parentheses != 0 or brackets != 0 or braces != 0) return error.UnexpectedToken;
+        return self.scanner.source[start..self.current.offset];
+    }
+
     fn defaultValue(self: *Parser) Error![]const u8 {
         // DefaultValue also admits the two empty aggregate literals. They are
         // represented by stable literals because they have no source payload
@@ -138,9 +170,16 @@ const Parser = struct {
         while (!self.matches("]")) {
             if (self.current.kind == .eof) return error.UnexpectedToken;
             const start = self.current.offset;
-            const name = try self.identifier();
+            const raw = self.current.kind != .identifier;
+            const name = if (!raw)
+                try self.identifier()
+            else
+                try self.parseRawExtendedAttribute();
             var attr = ast.ExtendedAttribute{ .name = name, .span = .{ .start = start } };
-            if (self.matches("=")) {
+            if (raw) {
+                attr.span.end = self.current.offset;
+                try result.append(self.allocator, attr);
+            } else if (self.matches("=")) {
                 try self.take();
                 if (self.matches("(")) {
                     var probe = self.*;

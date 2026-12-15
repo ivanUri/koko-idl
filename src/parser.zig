@@ -39,7 +39,7 @@ const Parser = struct {
 
     fn identifier(self: *Parser) Error![]const u8 {
         if (self.current.kind != .identifier) return error.UnexpectedToken;
-        const result = self.current.lexeme;
+        const result = if (self.current.lexeme.len > 1 and self.current.lexeme[0] == '_') self.current.lexeme[1..] else self.current.lexeme;
         try self.take();
         return result;
     }
@@ -688,6 +688,14 @@ test "parse inherited attributes" {
     defer arena.deinit();
     const doc = try parseDocument(arena.allocator(), "interface Legacy { inherit attribute DOMString value; }; ");
     try std.testing.expect(doc.interfaces[0].members[0].attribute.inherit);
+    try std.testing.expectEqualStrings("value", doc.interfaces[0].members[0].attribute.name);
+}
+
+test "unescape leading underscore in identifiers" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const doc = try parseDocument(arena.allocator(), "interface _interface { attribute DOMString _value; }; ");
+    try std.testing.expectEqualStrings("interface", doc.interfaces[0].name);
     try std.testing.expectEqualStrings("value", doc.interfaces[0].members[0].attribute.name);
 }
 

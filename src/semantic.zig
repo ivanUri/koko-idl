@@ -35,10 +35,16 @@ pub const Error = error{
     InvalidCallbackInterface,
     InvalidStringifier,
     InvalidInheritedAttribute,
+    InvalidIdentifier,
 };
 
 fn equal(a: []const u8, b: []const u8) bool {
     return std.mem.eql(u8, a, b);
+}
+
+fn validateIdentifier(name: []const u8, allow_empty: bool) Error!void {
+    if (allow_empty and name.len == 0) return;
+    if (name.len == 0 or name[0] == '_' or equal(name, "constructor") or equal(name, "toString")) return error.InvalidIdentifier;
 }
 
 fn builtin(name: []const u8) bool {
@@ -144,17 +150,20 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member) Error!void {
     for (members, 0..) |member, i| {
         switch (member) {
             .attribute => |attr| {
+                try validateIdentifier(attr.name, false);
                 try validateType(doc, attr.ty);
-                if (attr.inherit and (!attr.readonly or attr.static)) return error.InvalidInheritedAttribute;
+                if (attr.inherit and (attr.readonly or attr.static)) return error.InvalidInheritedAttribute;
                 if (attr.stringifier and !equal(attr.ty.name, "DOMString") and !equal(attr.ty.name, "USVString")) return error.InvalidStringifier;
             },
             .operation => |op| {
+                try validateIdentifier(op.name, true);
                 try validateType(doc, op.result);
                 try validateArguments(doc, op.arguments);
                 if (op.special) |special| if (equal(special, "stringifier") and
                     (op.static or op.arguments.len != 0 or (!equal(op.result.name, "DOMString") and !equal(op.result.name, "USVString")))) return error.InvalidStringifier;
             },
             .constant => |constant| {
+                try validateIdentifier(constant.name, false);
                 try validateType(doc, constant.ty);
                 if (!defaultMatchesType(doc, constant.ty, constant.value, 0)) return error.InvalidConstantValue;
             },
@@ -187,15 +196,20 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member) Error!void {
 fn validateNamespaceMembers(doc: ast.Document, members: []const ast.Member) Error!void {
     for (members) |member| switch (member) {
         .attribute => |item| {
+            try validateIdentifier(item.name, false);
             if (!item.readonly or item.static) return error.InvalidNamespaceMember;
             try validateType(doc, item.ty);
         },
         .operation => |item| {
+            try validateIdentifier(item.name, true);
             if (item.static or item.special != null) return error.InvalidNamespaceMember;
             try validateType(doc, item.result);
             try validateArguments(doc, item.arguments);
         },
-        .constant => |item| try validateType(doc, item.ty),
+        .constant => |item| {
+            try validateIdentifier(item.name, false);
+            try validateType(doc, item.ty);
+        },
         else => return error.InvalidNamespaceMember,
     };
 }
@@ -391,6 +405,7 @@ pub fn analyze(doc: ast.Document) Error!void {
     try validatePartialGroups(doc);
     for (doc.typedefs) |item| if (try typedefReaches(doc, item.ty, item.name, 0)) return error.TypedefCycle;
     for (doc.interfaces, 0..) |iface, i| {
+        try validateIdentifier(iface.name, false);
         for (doc.interfaces[0..i]) |previous| {
             if (equal(iface.name, previous.name) and !iface.partial and !previous.partial) return error.DuplicateInterface;
         }
@@ -436,23 +451,33 @@ pub fn analyze(doc: ast.Document) Error!void {
         }
     }
     for (doc.dictionaries, 0..) |dictionary, i| {
+        try validateIdentifier(dictionary.name, false);
         for (doc.dictionaries[0..i]) |previous| if (equal(dictionary.name, previous.name) and !dictionary.partial and !previous.partial) return error.DuplicateDefinition;
         if (dictionary.inheritance) |parent| {
             const parent_index = dictionaryIndex(doc, parent) orelse return error.UnknownInheritance;
             if (try hasDictionaryAncestor(doc, parent_index, dictionary.name, 0)) return error.InvalidDictionaryInheritanceCycle;
         }
         for (dictionary.members, 0..) |member, j| {
+            try validateIdentifier(member.name, false);
             try validateType(doc, member.ty);
             try validateDictionaryDefault(doc, member);
             for (dictionary.members[0..j]) |previous| if (equal(member.name, previous.name)) return error.DuplicateDictionaryMember;
         }
     }
-    for (doc.typedefs) |item| try validateType(doc, item.ty);
+    for (doc.typedefs) |item| {
+        try validateIdentifier(item.name, false);
+        try validateType(doc, item.ty);
+    }
     for (doc.callbacks) |item| {
+        try validateIdentifier(item.name, false);
         try validateType(doc, item.result);
         try validateArguments(doc, item.arguments);
     }
-    for (doc.namespaces) |item| try validateNamespaceMembers(doc, item.members);
+    for (doc.enumerations) |item| try validateIdentifier(item.name, false);
+    for (doc.namespaces) |item| {
+        try validateIdentifier(item.name, false);
+        try validateNamespaceMembers(doc, item.members);
+    }
     for (doc.includes) |item| {
         if (interfaceIndex(doc, item.target) == null) return error.UnknownMixin;
         var found = false;
@@ -569,7 +594,7 @@ test "validate stringifier rules across mixins and inheritance" {
     const parser = @import("parser.zig");
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
-    const valid = try parser.parseDocument(arena.allocator(), "interface mixin Printable { stringifier DOMString toString(); }; interface X {}; X includes Printable;");
+    const valid = try parser.parseDocument(arena.allocator(), "interface mixin Printable { stringifier DOMString to_text(); }; interface X {}; X includes Printable;");
     try analyze(valid);
     const invalid_type = try parser.parseDocument(arena.allocator(), "interface X { stringifier attribute long value; }; ");
     try std.testing.expectError(error.InvalidStringifier, analyze(invalid_type));
@@ -583,8 +608,18 @@ test "validate inherited attribute restrictions" {
     const parser = @import("parser.zig");
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
-    const valid = try parser.parseDocument(arena.allocator(), "interface Legacy { inherit readonly attribute DOMString value; }; ");
+    const valid = try parser.parseDocument(arena.allocator(), "interface Legacy { inherit attribute DOMString value; }; ");
     try analyze(valid);
-    const invalid = try parser.parseDocument(arena.allocator(), "interface Legacy { inherit attribute DOMString value; }; ");
+    const invalid = try parser.parseDocument(arena.allocator(), "interface Legacy { inherit readonly attribute DOMString value; }; ");
     try std.testing.expectError(error.InvalidInheritedAttribute, analyze(invalid));
+}
+
+test "reject reserved definition and member identifiers" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const reserved_definition = try parser.parseDocument(arena.allocator(), "interface constructor {}; ");
+    try std.testing.expectError(error.InvalidIdentifier, analyze(reserved_definition));
+    const reserved_operation = try parser.parseDocument(arena.allocator(), "interface X { stringifier DOMString toString(); }; ");
+    try std.testing.expectError(error.InvalidIdentifier, analyze(reserved_operation));
 }

@@ -18,7 +18,7 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "57cecb8: annotated integer type qualifiers committed. Workflow passes Zig tests, parser corpus 31 accepted/6 rejected and semantic corpus 11 accepted/22 rejected. Direct evidence covers Clamp/EnforceRange type applicability, mutual exclusion and readonly restrictions. Next: audit remaining extended-attribute applicability and exposure policies."
+      "checkpoint": "IN_PROGRESS: exposure attribute cluster implemented. Semantic corpus passes 12 accepted/25 rejected; validates Exposed identifier/list/wildcard forms, duplicate exposure values, Global identifier/list forms, Global wildcard rejection, member exposure and invalid definition targets. Next: audit remaining extended-attribute applicability and conversion package."
     }
   },
   "requirements": {

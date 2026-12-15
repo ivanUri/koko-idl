@@ -46,6 +46,8 @@ pub const Error = error{
     DuplicateSpecialOperation,
     MissingSpecialGetter,
     InvalidTypeExtendedAttribute,
+    InvalidExposedAttribute,
+    InvalidGlobalAttribute,
 };
 
 const CollectionKind = enum { none, iterable, async_iterable, maplike, setlike };
@@ -225,6 +227,40 @@ fn validateTypeExtendedAttributes(ty: ast.Type) Error!void {
     try validateTypeExtendedAttributesWithExtra(ty, &.{});
 }
 
+fn extendedAttribute(attrs: []const ast.ExtendedAttribute, name: []const u8) ?ast.ExtendedAttribute {
+    for (attrs) |attribute| if (equal(attribute.name, name)) return attribute;
+    return null;
+}
+
+fn validateExposureValue(attribute: ast.ExtendedAttribute, allow_wildcard: bool) Error!void {
+    const invalid: Error = if (allow_wildcard) error.InvalidExposedAttribute else error.InvalidGlobalAttribute;
+    if (attribute.value) |value| {
+        if (equal(value, "*")) {
+            if (!allow_wildcard or attribute.arguments.len != 0) return invalid;
+        } else {
+            try validateIdentifier(value, false);
+            if (attribute.arguments.len != 0) return invalid;
+        }
+        return;
+    }
+    if (attribute.arguments.len == 0) return invalid;
+    for (attribute.arguments, 0..) |argument, i| {
+        try validateIdentifier(argument, false);
+        for (attribute.arguments[0..i]) |previous| if (equal(previous, argument)) return invalid;
+    }
+}
+
+fn validateExposureAttributes(attrs: []const ast.ExtendedAttribute, allow_exposed: bool, allow_global: bool) Error!void {
+    if (extendedAttribute(attrs, "Exposed")) |attribute| {
+        if (!allow_exposed) return error.InvalidExposedAttribute;
+        try validateExposureValue(attribute, true);
+    }
+    if (extendedAttribute(attrs, "Global")) |attribute| {
+        if (!allow_global) return error.InvalidGlobalAttribute;
+        try validateExposureValue(attribute, false);
+    }
+}
+
 fn baseTypesDistinguishable(doc: ast.Document, left: ast.Type, right: ast.Type) bool {
     const a = distinguishCategory(doc, left);
     const b = distinguishCategory(doc, right);
@@ -323,6 +359,16 @@ fn validateArguments(doc: ast.Document, args: []const ast.Argument) Error!void {
 
 fn validateMembers(doc: ast.Document, members: []const ast.Member) Error!void {
     for (members, 0..) |member, i| {
+        const attributes = switch (member) {
+            .attribute => |item| item.extended_attributes,
+            .operation => |item| item.extended_attributes,
+            .constant => |item| item.extended_attributes,
+            .constructor => |item| item.extended_attributes,
+            .iterable => |item| item.extended_attributes,
+            .maplike => |item| item.extended_attributes,
+            .setlike => |item| item.extended_attributes,
+        };
+        try validateExposureAttributes(attributes, true, false);
         switch (member) {
             .attribute => |attr| {
                 try validateIdentifier(attr.name, false);
@@ -428,24 +474,36 @@ fn validateSpecialOperationSet(members: []const ast.Member) Error!void {
 }
 
 fn validateNamespaceMembers(doc: ast.Document, members: []const ast.Member) Error!void {
-    for (members) |member| switch (member) {
-        .attribute => |item| {
-            try validateIdentifier(item.name, false);
-            if (!item.readonly or item.static) return error.InvalidNamespaceMember;
-            try validateType(doc, item.ty);
-        },
-        .operation => |item| {
-            try validateIdentifier(item.name, true);
-            if (item.static or item.special != null) return error.InvalidNamespaceMember;
-            try validateType(doc, item.result);
-            try validateArguments(doc, item.arguments);
-        },
-        .constant => |item| {
-            try validateIdentifier(item.name, false);
-            try validateType(doc, item.ty);
-        },
-        else => return error.InvalidNamespaceMember,
-    };
+    for (members) |member| {
+        const attributes = switch (member) {
+            .attribute => |item| item.extended_attributes,
+            .operation => |item| item.extended_attributes,
+            .constant => |item| item.extended_attributes,
+            .constructor => |item| item.extended_attributes,
+            .iterable => |item| item.extended_attributes,
+            .maplike => |item| item.extended_attributes,
+            .setlike => |item| item.extended_attributes,
+        };
+        try validateExposureAttributes(attributes, true, false);
+        switch (member) {
+            .attribute => |item| {
+                try validateIdentifier(item.name, false);
+                if (!item.readonly or item.static) return error.InvalidNamespaceMember;
+                try validateType(doc, item.ty);
+            },
+            .operation => |item| {
+                try validateIdentifier(item.name, true);
+                if (item.static or item.special != null) return error.InvalidNamespaceMember;
+                try validateType(doc, item.result);
+                try validateArguments(doc, item.arguments);
+            },
+            .constant => |item| {
+                try validateIdentifier(item.name, false);
+                try validateType(doc, item.ty);
+            },
+            else => return error.InvalidNamespaceMember,
+        }
+    }
 }
 
 fn enumContains(doc: ast.Document, name: []const u8, value: []const u8) bool {
@@ -712,6 +770,7 @@ pub fn analyze(doc: ast.Document) Error!void {
     try validatePartialGroups(doc);
     for (doc.typedefs) |item| if (try typedefReaches(doc, item.ty, item.name, 0)) return error.TypedefCycle;
     for (doc.interfaces, 0..) |iface, i| {
+        try validateExposureAttributes(iface.extended_attributes, true, !iface.mixin);
         try validateIdentifier(iface.name, false);
         for (doc.interfaces[0..i]) |previous| {
             if (equal(iface.name, previous.name) and !iface.partial and !previous.partial) return error.DuplicateInterface;
@@ -763,6 +822,7 @@ pub fn analyze(doc: ast.Document) Error!void {
         }
     }
     for (doc.dictionaries, 0..) |dictionary, i| {
+        try validateExposureAttributes(dictionary.extended_attributes, false, false);
         try validateIdentifier(dictionary.name, false);
         for (doc.dictionaries[0..i]) |previous| if (equal(dictionary.name, previous.name) and !dictionary.partial and !previous.partial) return error.DuplicateDefinition;
         if (dictionary.inheritance) |parent| {
@@ -781,18 +841,24 @@ pub fn analyze(doc: ast.Document) Error!void {
             for (dictionary.members[0..j]) |previous| if (equal(member.name, previous.name)) return error.DuplicateDictionaryMember;
         }
     }
-    for (doc.enumerations) |enumeration| for (enumeration.values, 0..) |value, i| for (enumeration.values[0..i]) |previous| if (equal(value, previous)) return error.DuplicateEnumValue;
+    for (doc.enumerations) |enumeration| {
+        try validateExposureAttributes(enumeration.extended_attributes, false, false);
+        for (enumeration.values, 0..) |value, i| for (enumeration.values[0..i]) |previous| if (equal(value, previous)) return error.DuplicateEnumValue;
+    }
     for (doc.typedefs) |item| {
+        try validateExposureAttributes(item.extended_attributes, false, false);
         try validateIdentifier(item.name, false);
         try validateType(doc, item.ty);
     }
     for (doc.callbacks) |item| {
+        try validateExposureAttributes(item.extended_attributes, false, false);
         try validateIdentifier(item.name, false);
         try validateType(doc, item.result);
         try validateArguments(doc, item.arguments);
     }
     for (doc.enumerations) |item| try validateIdentifier(item.name, false);
     for (doc.namespaces) |item| {
+        try validateExposureAttributes(item.extended_attributes, true, false);
         try validateIdentifier(item.name, false);
         try validateNamespaceMembers(doc, item.members);
     }
@@ -1019,6 +1085,23 @@ test "validate numeric annotated type attributes" {
     try std.testing.expectError(error.InvalidTypeExtendedAttribute, analyze(conflicting));
     const readonly = try parser.parseDocument(arena.allocator(), "interface X { readonly attribute [Clamp] long value; }; ");
     try std.testing.expectError(error.InvalidTypeExtendedAttribute, analyze(readonly));
+}
+
+test "validate exposure attribute forms" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const valid = try parser.parseDocument(
+        arena.allocator(),
+        "[Exposed=Window] interface X {}; [Exposed=(Window,Worker)] interface Y {}; [Exposed=*] interface Z {}; [Exposed=Window, Global=(Window,Worker)] interface GlobalInterface {}; [Exposed=Window] interface mixin M { [Exposed=Worker] undefined f(); }; ",
+    );
+    try analyze(valid);
+    const duplicate = try parser.parseDocument(arena.allocator(), "[Exposed=(Window,Window)] interface X {}; ");
+    try std.testing.expectError(error.InvalidExposedAttribute, analyze(duplicate));
+    const invalid_wildcard = try parser.parseDocument(arena.allocator(), "[Global=*] interface X {}; ");
+    try std.testing.expectError(error.InvalidGlobalAttribute, analyze(invalid_wildcard));
+    const invalid_target = try parser.parseDocument(arena.allocator(), "[Exposed=Window] dictionary Options {}; ");
+    try std.testing.expectError(error.InvalidExposedAttribute, analyze(invalid_target));
 }
 
 test "validate stringifier rules across mixins and inheritance" {

@@ -600,7 +600,8 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:validateExposureAttributes"
       ],
       "tests": [
         "src/semantic.zig#tests",
@@ -664,7 +665,8 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:validateExposureAttributes"
       ],
       "tests": [
         "src/semantic.zig#tests",
@@ -6335,6 +6337,7 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
+        "src/semantic.zig:validateExposureAttributes",
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
@@ -6352,6 +6355,7 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
+        "src/semantic.zig:validateExposureAttributes",
         "src/semantic.zig:validateMembers"
       ],
       "tests": [

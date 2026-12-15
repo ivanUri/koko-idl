@@ -14,7 +14,8 @@
     "interface Types { attribute (long or DOMString)? value; attribute record<DOMString, long> entries; };",
     "interface Indexed { attribute unsigned long length; getter DOMString (unsigned long index); setter undefined (unsigned long index, DOMString value); };",
     "interface Named { getter DOMString (DOMString name); setter undefined (DOMString name, DOMString value); };",
-    "interface Annotated { undefined f([Clamp] long value, [EnforceRange] octet other); };"
+    "interface Annotated { undefined f([Clamp] long value, [EnforceRange] octet other); };",
+    "[Exposed=Window] interface ExposedSingle {}; [Exposed=(Window,Worker)] interface ExposedList {}; [Exposed=*] interface ExposedWildcard {}; [Exposed=Window, Global=(Window,Worker)] interface GlobalInterface {}; [Exposed=Window] interface mixin ExposedMixin { [Exposed=Worker] undefined f(); };"
   ],
   "rejected": [
     "enum Color { \"red\", \"red\" };",
@@ -38,6 +39,9 @@
     "interface InvalidClampType { undefined f([Clamp] DOMString value); };",
     "interface InvalidConflictingAnnotations { undefined f([Clamp, EnforceRange] long value); };",
     "interface InvalidReadonlyAnnotation { readonly attribute [Clamp] long value; };",
-    "interface InvalidAnnotatedArguments { undefined f([Clamp=foo] long value); };"
+    "interface InvalidAnnotatedArguments { undefined f([Clamp=foo] long value); };",
+    "[Exposed=(Window,Window)] interface DuplicateExposure {};",
+    "[Global=*] interface InvalidGlobalWildcard {};",
+    "[Exposed=Window] dictionary InvalidExposureTarget {};"
   ]
 }

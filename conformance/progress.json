@@ -18,7 +18,7 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "7a32fc0: operation and attribute extended-attribute applicability committed. Semantic corpus passes 13 accepted/29 rejected; coverage includes NewObject, Default, PutForwards and no-argument SecureContext/CrossOriginIsolated rules. Next: audit remaining extended-attribute applicability and conversion package."
+      "checkpoint": "IN_PROGRESS: SameObject/Replaceable attribute applicability implemented; tests pass locally with semantic corpus 14 accepted/32 rejected. Next: record evidence after stable commit and continue remaining extended attributes."
     }
   },
   "requirements": {

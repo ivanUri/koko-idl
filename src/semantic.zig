@@ -278,6 +278,21 @@ fn declaredInterface(doc: ast.Document, name: []const u8) bool {
     return false;
 }
 
+fn validateAttributeExtendedAttributes(doc: ast.Document, attribute: ast.Attribute, namespace: bool) Error!void {
+    if (extendedAttribute(attribute.extended_attributes, "PutForwards")) |put_forwards| {
+        if (!attribute.readonly or attribute.static or namespace or put_forwards.value == null or put_forwards.arguments.len != 0 or
+            !declaredInterface(doc, attribute.ty.name)) return error.InvalidExtendedAttribute;
+    }
+    if (extendedAttribute(attribute.extended_attributes, "Replaceable")) |replaceable| {
+        if (!attribute.readonly or attribute.static or namespace or replaceable.value != null or replaceable.arguments.len != 0 or
+            extendedAttribute(attribute.extended_attributes, "PutForwards") != null) return error.InvalidExtendedAttribute;
+    }
+    if (extendedAttribute(attribute.extended_attributes, "SameObject")) |same_object| {
+        if (!attribute.readonly or same_object.value != null or same_object.arguments.len != 0 or
+            (!declaredInterface(doc, attribute.ty.name) and !equal(attribute.ty.name, "object"))) return error.InvalidExtendedAttribute;
+    }
+}
+
 fn baseTypesDistinguishable(doc: ast.Document, left: ast.Type, right: ast.Type) bool {
     const a = distinguishCategory(doc, left);
     const b = distinguishCategory(doc, right);
@@ -391,10 +406,7 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member) Error!void {
                 try validateIdentifier(attr.name, false);
                 try validateType(doc, attr.ty);
                 if (attr.readonly and (hasTypeExtendedAttribute(attr.ty, "Clamp") or hasTypeExtendedAttribute(attr.ty, "EnforceRange"))) return error.InvalidTypeExtendedAttribute;
-                if (extendedAttribute(attr.extended_attributes, "PutForwards")) |put_forwards| {
-                    if (!attr.readonly or put_forwards.value == null or put_forwards.arguments.len != 0 or
-                        !declaredInterface(doc, attr.ty.name)) return error.InvalidExtendedAttribute;
-                }
+                try validateAttributeExtendedAttributes(doc, attr, false);
                 if (attr.inherit and (attr.readonly or attr.static)) return error.InvalidInheritedAttribute;
                 if (attr.stringifier and !equal(attr.ty.name, "DOMString") and !equal(attr.ty.name, "USVString")) return error.InvalidStringifier;
             },
@@ -518,6 +530,7 @@ fn validateNamespaceMembers(doc: ast.Document, members: []const ast.Member) Erro
                 try validateIdentifier(item.name, false);
                 if (!item.readonly or item.static) return error.InvalidNamespaceMember;
                 try validateType(doc, item.ty);
+                try validateAttributeExtendedAttributes(doc, item, true);
             },
             .operation => |item| {
                 try validateIdentifier(item.name, true);
@@ -1149,6 +1162,23 @@ test "validate operation and attribute extended attribute applicability" {
     try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_default));
     const invalid_secure_context = try parser.parseDocument(arena.allocator(), "[SecureContext=Window] interface X {}; ");
     try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_secure_context));
+}
+
+test "validate SameObject and Replaceable attribute applicability" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const valid = try parser.parseDocument(
+        arena.allocator(),
+        "interface Target {}; interface X { [SameObject] readonly attribute Target target; [SameObject] readonly attribute object objectValue; [Replaceable] readonly attribute DOMString value; }; ",
+    );
+    try analyze(valid);
+    const invalid_same_object = try parser.parseDocument(arena.allocator(), "interface X { [SameObject] readonly attribute DOMString value; }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_same_object));
+    const invalid_replaceable = try parser.parseDocument(arena.allocator(), "interface X { [Replaceable] attribute DOMString value; }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_replaceable));
+    const invalid_combination = try parser.parseDocument(arena.allocator(), "interface Target {}; interface X { [PutForwards=value, Replaceable] readonly attribute Target target; }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_combination));
 }
 
 test "validate stringifier rules across mixins and inheritance" {

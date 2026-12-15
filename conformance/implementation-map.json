@@ -1052,7 +1052,8 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:validateAttributeExtendedAttributes"
       ],
       "tests": [
         "src/semantic.zig#tests",
@@ -6414,7 +6415,8 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:validateAttributeExtendedAttributes"
       ],
       "tests": [
         "src/semantic.zig#tests",
@@ -6431,7 +6433,8 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:validateAttributeExtendedAttributes"
       ],
       "tests": [
         "src/semantic.zig#tests",

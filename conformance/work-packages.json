@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "packages": [
+    {
+      "id": "inventory",
+      "depends_on": [],
+      "discovery_groups": [
+        "sections",
+        "algorithm_blocks"
+      ],
+      "paths": [
+        "conformance/"
+      ],
+      "goal": "Classify normative requirements, expand assertions and freeze scope",
+      "acceptance": "Reviewed requirement mapping, independent tests, actual passing evidence, no unresolved failures"
+    },
+    {
+      "id": "lexer",
+      "depends_on": [
+        "inventory"
+      ],
+      "discovery_groups": [
+        "lexical"
+      ],
+      "paths": [
+        "src/lexer.zig"
+      ],
+      "goal": "Tokenization and lexical rules",
+      "acceptance": "Reviewed requirement mapping, independent tests, actual passing evidence, no unresolved failures"
+    },
+    {
+      "id": "parser",
+      "depends_on": [
+        "lexer"
+      ],
+      "discovery_groups": [
+        "grammar"
+      ],
+      "paths": [
+        "src/parser.zig",
+        "src/ast.zig"
+      ],
+      "goal": "Grammar and AST",
+      "acceptance": "Reviewed requirement mapping, independent tests, actual passing evidence, no unresolved failures"
+    },
+    {
+      "id": "semantic",
+      "depends_on": [
+        "parser"
+      ],
+      "discovery_groups": [
+        "types",
+        "extended_attributes"
+      ],
+      "paths": [
+        "src/semantic.zig",
+        "src/compiler.zig"
+      ],
+      "goal": "Semantic constraints and type resolution",
+      "acceptance": "Reviewed requirement mapping, independent tests, actual passing evidence, no unresolved failures"
+    },
+    {
+      "id": "conversion",
+      "depends_on": [
+        "inventory"
+      ],
+      "discovery_groups": [
+        "js_type_mapping_sections"
+      ],
+      "paths": [
+        "src/conversion.zig",
+        "src/strings.zig",
+        "src/composite.zig",
+        "src/runtime.zig"
+      ],
+      "goal": "Conversion algorithms and runtime contracts",
+      "acceptance": "Reviewed requirement mapping, independent tests, actual passing evidence, no unresolved failures"
+    },
+    {
+      "id": "ir",
+      "depends_on": [
+        "semantic"
+      ],
+      "discovery_groups": [],
+      "paths": [
+        "src/ir.zig"
+      ],
+      "goal": "Resolved binding IR",
+      "acceptance": "Reviewed requirement mapping, independent tests, actual passing evidence, no unresolved failures"
+    },
+    {
+      "id": "codegen",
+      "depends_on": [
+        "ir",
+        "conversion"
+      ],
+      "discovery_groups": [],
+      "paths": [
+        "src/codegen.zig"
+      ],
+      "goal": "Generated bindings",
+      "acceptance": "Reviewed requirement mapping, independent tests, actual passing evidence, no unresolved failures"
+    },
+    {
+      "id": "runtime",
+      "depends_on": [
+        "codegen"
+      ],
+      "discovery_groups": [],
+      "paths": [
+        "src/runtime.zig"
+      ],
+      "goal": "Real JS runtime conformance",
+      "acceptance": "Reviewed requirement mapping, independent tests, actual passing evidence, no unresolved failures"
+    },
+    {
+      "id": "stability",
+      "depends_on": [
+        "runtime"
+      ],
+      "discovery_groups": [],
+      "paths": [
+        "src/fuzz.zig",
+        "tools/benchmark.zig"
+      ],
+      "goal": "Regression, fuzz and benchmark",
+      "acceptance": "Reviewed requirement mapping, independent tests, actual passing evidence, no unresolved failures"
+    }
+  ]
+}

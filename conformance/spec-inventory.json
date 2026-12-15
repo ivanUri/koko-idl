@@ -1,0 +1,4243 @@
+{
+  "source": {
+    "repository": "https://github.com/whatwg/webidl",
+    "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+    "path": "index.bs"
+  },
+  "scope": "Structural extraction; algorithm blocks include examples; prose constraints and individual steps require review. No aggregate completion percentage.",
+  "counts": {
+    "sections": 133,
+    "types": 36,
+    "js_type_mapping_sections": 42,
+    "extended_attributes": 25,
+    "grammar": 117,
+    "lexical": 7,
+    "algorithm_blocks": 201
+  },
+  "groups": {
+    "sections": [
+      {
+        "id": "introduction",
+        "name": "Introduction",
+        "line": 230,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl",
+        "name": "Interface definition language",
+        "line": 249,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-names",
+        "name": "Names",
+        "line": 371,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-interfaces",
+        "name": "Interfaces",
+        "line": 607,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-interface-mixins",
+        "name": "Interface mixins",
+        "line": 978,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "using-mixins-and-partials",
+        "name": "Using mixins and partials",
+        "line": 1153,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-callback-interfaces",
+        "name": "Callback interfaces",
+        "line": 1204,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-members",
+        "name": "Members",
+        "line": 1273,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-constants",
+        "name": "Constants",
+        "line": 1402,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-attributes",
+        "name": "Attributes",
+        "line": 1626,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-operations",
+        "name": "Operations",
+        "line": 1844,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-tojson-operation",
+        "name": "toJSON",
+        "line": 2319,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-constructors",
+        "name": "Constructor operations",
+        "line": 2422,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-stringifiers",
+        "name": "Stringifiers",
+        "line": 2509,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-special-operations",
+        "name": "Special operations",
+        "line": 2625,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-indexed-properties",
+        "name": "Indexed properties",
+        "line": 2758,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-named-properties",
+        "name": "Named properties",
+        "line": 2931,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-static-attributes-and-operations",
+        "name": "Static attributes and operations",
+        "line": 3000,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-overloading",
+        "name": "Overloading",
+        "line": 3070,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-overloading-vs-union",
+        "name": "Overloading vs. union types",
+        "line": 3693,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-iterable",
+        "name": "Iterable declarations",
+        "line": 3930,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-async-iterable-declaration",
+        "name": "Asynchronously iterable declarations",
+        "line": 4121,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-maplike",
+        "name": "Maplike declarations",
+        "line": 4316,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-setlike",
+        "name": "Setlike declarations",
+        "line": 4407,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-namespaces",
+        "name": "Namespaces",
+        "line": 4496,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-dictionaries",
+        "name": "Dictionaries",
+        "line": 4592,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-exceptions",
+        "name": "Exceptions",
+        "line": 4979,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-DOMException-error-names",
+        "name": "Base {{DOMException}} error names",
+        "line": 5074,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-DOMException-derived-interfaces",
+        "name": "{{DOMException}} derived interfaces",
+        "line": 5281,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-DOMException-derived-predefineds",
+        "name": "Predefined {{DOMException}} derived interfaces",
+        "line": 5317,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-enums",
+        "name": "Enumerations",
+        "line": 5418,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-callback-functions",
+        "name": "Callback functions",
+        "line": 5522,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-typedefs",
+        "name": "Typedefs",
+        "line": 5586,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-objects",
+        "name": "Objects implementing interfaces",
+        "line": 5638,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-types",
+        "name": "Types",
+        "line": 5675,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-extended-attributes",
+        "name": "Extended attributes",
+        "line": 6853,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "javascript-binding",
+        "name": "JavaScript binding",
+        "line": 7169,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-environment",
+        "name": "JavaScript environment",
+        "line": 7250,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-type-mapping",
+        "name": "JavaScript type mapping",
+        "line": 7318,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-extended-attributes",
+        "name": "Extended attributes",
+        "line": 9581,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-legacy-extended-attributes",
+        "name": "Legacy extended attributes",
+        "line": 10805,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-security",
+        "name": "Security",
+        "line": 11527,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-overloads",
+        "name": "Overload resolution algorithm",
+        "line": 11548,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-interfaces",
+        "name": "Interfaces",
+        "line": 11881,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "interface-object",
+        "name": "Interface object",
+        "line": 11928,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "legacy-factory-functions",
+        "name": "Legacy factory functions",
+        "line": 12024,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "interface-prototype-object",
+        "name": "Interface prototype object",
+        "line": 12068,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "named-properties-object",
+        "name": "Named properties object",
+        "line": 12174,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "named-properties-object-getownproperty",
+        "name": "\\[[GetOwnProperty]]",
+        "line": 12210,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "named-properties-object-defineownproperty",
+        "name": "\\[[DefineOwnProperty]]",
+        "line": 12245,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "named-properties-object-delete",
+        "name": "\\[[Delete]]",
+        "line": 12255,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "named-properties-object-setprototypeof",
+        "name": "\\[[SetPrototypeOf]]",
+        "line": 12266,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "named-properties-object-preventextensions",
+        "name": "\\[[PreventExtensions]]",
+        "line": 12280,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-constants",
+        "name": "Constants",
+        "line": 12294,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-attributes",
+        "name": "Attributes",
+        "line": 12318,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-operations",
+        "name": "Operations",
+        "line": 12514,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-default-operations",
+        "name": "Default operations",
+        "line": 12621,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-default-tojson",
+        "name": "Default toJSON operation",
+        "line": 12646,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-stringifier",
+        "name": "Stringifiers",
+        "line": 12778,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-iterable",
+        "name": "Iterable declarations",
+        "line": 12822,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-default-iterator-object",
+        "name": "Default iterator objects",
+        "line": 12906,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-iterator-prototype-object",
+        "name": "Iterator prototype object",
+        "line": 12935,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-asynchronous-iterable",
+        "name": "Asynchronous iterable declarations",
+        "line": 13007,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-default-asynchronous-iterator-object",
+        "name": "Default asynchronous iterator objects",
+        "line": 13115,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-asynchronous-iterator-prototype-object",
+        "name": "Asynchronous iterator prototype object",
+        "line": 13136,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-maplike",
+        "name": "Maplike declarations",
+        "line": 13313,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-map-size",
+        "name": "size",
+        "line": 13321,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-map-iterator",
+        "name": "%Symbol.iterator%",
+        "line": 13343,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-map-entries",
+        "name": "entries",
+        "line": 13373,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-map-keys",
+        "name": "keys",
+        "line": 13391,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-map-values",
+        "name": "values",
+        "line": 13410,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-map-forEach",
+        "name": "forEach",
+        "line": 13429,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-map-get",
+        "name": "get",
+        "line": 13452,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-map-has",
+        "name": "has",
+        "line": 13475,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-map-set",
+        "name": "set",
+        "line": 13498,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-map-delete",
+        "name": "delete",
+        "line": 13528,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-map-clear",
+        "name": "clear",
+        "line": 13559,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-setlike",
+        "name": "Setlike declarations",
+        "line": 13588,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-set-size",
+        "name": "size",
+        "line": 13594,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-set-iterator",
+        "name": "%Symbol.iterator%",
+        "line": 13615,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-set-entries",
+        "name": "entries",
+        "line": 13644,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-set-keys",
+        "name": "keys",
+        "line": 13663,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-set-values",
+        "name": "values",
+        "line": 13672,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-set-forEach",
+        "name": "forEach",
+        "line": 13691,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-set-has",
+        "name": "has",
+        "line": 13714,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-set-add",
+        "name": "add",
+        "line": 13737,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-set-delete",
+        "name": "delete",
+        "line": 13766,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-set-clear",
+        "name": "clear",
+        "line": 13795,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-platform-objects",
+        "name": "Platform objects implementing interfaces",
+        "line": 13824,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "platform-object-setprototypeof",
+        "name": "\\[[SetPrototypeOf]]",
+        "line": 13994,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-legacy-platform-objects",
+        "name": "Legacy platform objects",
+        "line": 14013,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "legacy-platform-object-getownproperty",
+        "name": "\\[[GetOwnProperty]]",
+        "line": 14052,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "legacy-platform-object-set",
+        "name": "\\[[Set]]",
+        "line": 14063,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "legacy-platform-object-defineownproperty",
+        "name": "\\[[DefineOwnProperty]]",
+        "line": 14085,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "legacy-platform-object-delete",
+        "name": "\\[[Delete]]",
+        "line": 14124,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "legacy-platform-object-preventextensions",
+        "name": "\\[[PreventExtensions]]",
+        "line": 14160,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "legacy-platform-object-ownpropertykeys",
+        "name": "\\[[OwnPropertyKeys]]",
+        "line": 14174,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "legacy-platform-object-abstract-ops",
+        "name": "Abstract operations",
+        "line": 14203,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-observable-arrays",
+        "name": "Observable array exotic objects",
+        "line": 14363,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-observable-array-defineProperty",
+        "name": "defineProperty",
+        "line": 14414,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-observable-array-deleteProperty",
+        "name": "deleteProperty",
+        "line": 14451,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-observable-array-get",
+        "name": "get",
+        "line": 14471,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-observable-array-getOwnPropertyDescriptor",
+        "name": "getOwnPropertyDescriptor",
+        "line": 14490,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-observable-array-has",
+        "name": "has",
+        "line": 14514,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-observable-array-ownKeys",
+        "name": "ownKeys",
+        "line": 14530,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-observable-array-preventExtensions",
+        "name": "preventExtensions",
+        "line": 14547,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-observable-array-set",
+        "name": "set",
+        "line": 14556,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-observable-array-abstract-operations",
+        "name": "Abstract operations",
+        "line": 14570,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-user-objects",
+        "name": "Callback interfaces",
+        "line": 14609,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "legacy-callback-interface-object",
+        "name": "Legacy callback interface object",
+        "line": 14705,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-invoking-callback-functions",
+        "name": "Invoking callback functions",
+        "line": 14738,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-namespaces",
+        "name": "Namespaces",
+        "line": 14845,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "namespace-object",
+        "name": "Namespace object",
+        "line": 14855,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-exceptions",
+        "name": "Exceptions",
+        "line": 14878,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-DOMException-specialness",
+        "name": "{{DOMException}} custom bindings",
+        "line": 14880,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-exception-objects",
+        "name": "Exception objects",
+        "line": 14891,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-creating-throwing-exceptions",
+        "name": "Creating and throwing exceptions",
+        "line": 14900,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-handling-exceptions",
+        "name": "Handling exceptions",
+        "line": 15008,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "common",
+        "name": "Common definitions",
+        "line": 15082,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ArrayBufferView",
+        "name": "ArrayBufferView",
+        "line": 15089,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "BufferSource",
+        "name": "BufferSource",
+        "line": 15103,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "AllowSharedBufferSource",
+        "name": "AllowSharedBufferSource",
+        "line": 15115,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-DOMException",
+        "name": "DOMException",
+        "line": 15124,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Function",
+        "name": "Function",
+        "line": 15212,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "VoidFunction",
+        "name": "VoidFunction",
+        "line": 15221,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "extensibility",
+        "name": "Extensibility",
+        "line": 15230,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "legacy-constructs",
+        "name": "Legacy constructs",
+        "line": 15250,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "referencing",
+        "name": "Referencing this specification",
+        "line": 15273,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "priv-sec",
+        "name": "Privacy and Security Considerations",
+        "line": 15307,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "acknowledgements",
+        "name": "Acknowledgments",
+        "line": 15321,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-grammar",
+        "name": "IDL grammar",
+        "line": 15424,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "conventions",
+        "name": "Document conventions",
+        "line": 15529,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "conformance",
+        "name": "Conformance",
+        "line": 15600,
+        "status": "UNAUDITED"
+      }
+    ],
+    "types": [
+      {
+        "id": "idl-any",
+        "name": "any",
+        "line": 5862,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-undefined",
+        "name": "undefined",
+        "line": 5881,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-boolean",
+        "name": "boolean",
+        "line": 5898,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-byte",
+        "name": "byte",
+        "line": 5906,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-octet",
+        "name": "octet",
+        "line": 5914,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-short",
+        "name": "short",
+        "line": 5922,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-unsigned-short",
+        "name": "unsigned short",
+        "line": 5930,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-long",
+        "name": "long",
+        "line": 5938,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-unsigned-long",
+        "name": "unsigned long",
+        "line": 5946,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-long-long",
+        "name": "long long",
+        "line": 5954,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-unsigned-long-long",
+        "name": "unsigned long long",
+        "line": 5962,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-float",
+        "name": "float",
+        "line": 5970,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-unrestricted-float",
+        "name": "unrestricted float",
+        "line": 5988,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-double",
+        "name": "double",
+        "line": 5998,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-unrestricted-double",
+        "name": "unrestricted double",
+        "line": 6008,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-bigint",
+        "name": "bigint",
+        "line": 6018,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-DOMString",
+        "name": "DOMString",
+        "line": 6025,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-ByteString",
+        "name": "ByteString",
+        "line": 6042,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-USVString",
+        "name": "USVString",
+        "line": 6066,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-object",
+        "name": "object",
+        "line": 6091,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-symbol",
+        "name": "symbol",
+        "line": 6103,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-interface",
+        "name": "Interface types",
+        "line": 6110,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-callback-interface",
+        "name": "Callback interface types",
+        "line": 6127,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-dictionary",
+        "name": "Dictionary types",
+        "line": 6148,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-enumeration",
+        "name": "Enumeration types",
+        "line": 6160,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-callback-function",
+        "name": "Callback function types",
+        "line": 6175,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-nullable-type",
+        "name": "Nullable types — |T|?",
+        "line": 6195,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-sequence",
+        "name": "Sequence types — sequence<|T|>",
+        "line": 6252,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-async-iterable-type",
+        "name": "Async sequence types — async_sequence<|T|>",
+        "line": 6285,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-record",
+        "name": "Record types — record<|K|, |V|>",
+        "line": 6312,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-promise",
+        "name": "Promise types — Promise<|T|>",
+        "line": 6337,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-union",
+        "name": "Union types",
+        "line": 6350,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-annotated-types",
+        "name": "Annotated types",
+        "line": 6482,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-buffer-source-types",
+        "name": "Buffer source types",
+        "line": 6601,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-frozen-array",
+        "name": "Frozen array types — FrozenArray<|T|>",
+        "line": 6678,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "idl-observable-array",
+        "name": "Observable array types — ObservableArray<|T|>",
+        "line": 6728,
+        "status": "UNAUDITED"
+      }
+    ],
+    "js_type_mapping_sections": [
+      {
+        "id": "js-any",
+        "name": "any",
+        "line": 7333,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-undefined",
+        "name": "undefined",
+        "line": 7376,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-boolean",
+        "name": "boolean",
+        "line": 7391,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-integer-types",
+        "name": "Integer types",
+        "line": 7414,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-byte",
+        "name": "byte",
+        "line": 7425,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-octet",
+        "name": "octet",
+        "line": 7447,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-short",
+        "name": "short",
+        "line": 7470,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-unsigned-short",
+        "name": "unsigned short",
+        "line": 7494,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-long",
+        "name": "long",
+        "line": 7517,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-unsigned-long",
+        "name": "unsigned long",
+        "line": 7540,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-long-long",
+        "name": "long long",
+        "line": 7563,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-unsigned-long-long",
+        "name": "unsigned long long",
+        "line": 7590,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-integer-types-abstract-ops",
+        "name": "Abstract operations",
+        "line": 7616,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-float",
+        "name": "float",
+        "line": 7674,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-unrestricted-float",
+        "name": "unrestricted float",
+        "line": 7707,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-double",
+        "name": "double",
+        "line": 7751,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-unrestricted-double",
+        "name": "unrestricted double",
+        "line": 7775,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-bigint",
+        "name": "bigint",
+        "line": 7810,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-DOMString",
+        "name": "DOMString",
+        "line": 7846,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-ByteString",
+        "name": "ByteString",
+        "line": 7871,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-USVString",
+        "name": "USVString",
+        "line": 7898,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-object",
+        "name": "object",
+        "line": 7921,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-symbol",
+        "name": "symbol",
+        "line": 7945,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-interface",
+        "name": "Interface types",
+        "line": 7966,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-callback-interface",
+        "name": "Callback interface types",
+        "line": 7991,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-dictionary",
+        "name": "Dictionary types",
+        "line": 8017,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-enumeration",
+        "name": "Enumeration types",
+        "line": 8080,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-callback-function",
+        "name": "Callback function types",
+        "line": 8108,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-nullable-type",
+        "name": "Nullable types — |T|?",
+        "line": 8141,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-sequence",
+        "name": "Sequences — sequence<|T|>",
+        "line": 8189,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "create-sequence-from-iterable",
+        "name": "Creating a sequence from an iterable",
+        "line": 8232,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-async-iterable",
+        "name": "Async sequences — async_sequence<|T|>",
+        "line": 8333,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-async-sequence-iteration",
+        "name": "Iterating async sequences",
+        "line": 8368,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-record",
+        "name": "Records — record<|K|, |V|>",
+        "line": 8489,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-promise",
+        "name": "Promise types — Promise<|T|>",
+        "line": 8586,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-promise-manipulation",
+        "name": "Creating and manipulating Promises",
+        "line": 8628,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-promise-examples",
+        "name": "Examples",
+        "line": 8815,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-union",
+        "name": "Union types",
+        "line": 9010,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-buffer-source-types",
+        "name": "Buffer source types",
+        "line": 9148,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-frozen-array",
+        "name": "Frozen arrays — FrozenArray<|T|>",
+        "line": 9509,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "create-frozen-array-from-iterable",
+        "name": "Creating a frozen array from an iterable",
+        "line": 9546,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-observable-array",
+        "name": "Observable arrays — ObservableArray<|T|>",
+        "line": 9558,
+        "status": "UNAUDITED"
+      }
+    ],
+    "extended_attributes": [
+      {
+        "id": "AllowResizable",
+        "name": "[AllowResizable]",
+        "line": 9588,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "AllowShared",
+        "name": "[AllowShared]",
+        "line": 9617,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Clamp",
+        "name": "[Clamp]",
+        "line": 9671,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "CrossOriginIsolated",
+        "name": "[CrossOriginIsolated]",
+        "line": 9728,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Default",
+        "name": "[Default]",
+        "line": 9813,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "EnforceRange",
+        "name": "[EnforceRange]",
+        "line": 9884,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Exposed",
+        "name": "[Exposed]",
+        "line": 9948,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Global",
+        "name": "[Global]",
+        "line": 10217,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "NewObject",
+        "name": "[NewObject]",
+        "line": 10389,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "PutForwards",
+        "name": "[PutForwards]",
+        "line": 10430,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Replaceable",
+        "name": "[Replaceable]",
+        "line": 10534,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "SameObject",
+        "name": "[SameObject]",
+        "line": 10619,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "SecureContext",
+        "name": "[SecureContext]",
+        "line": 10657,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Unscopable",
+        "name": "[Unscopable]",
+        "line": 10749,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "LegacyFactoryFunction",
+        "name": "[LegacyFactoryFunction]",
+        "line": 10818,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "LegacyLenientSetter",
+        "name": "[LegacyLenientSetter]",
+        "line": 10890,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "LegacyLenientThis",
+        "name": "[LegacyLenientThis]",
+        "line": 10953,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "LegacyNamespace",
+        "name": "[LegacyNamespace]",
+        "line": 11014,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "LegacyNoInterfaceObject",
+        "name": "[LegacyNoInterfaceObject]",
+        "line": 11055,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "LegacyNullToEmptyString",
+        "name": "[LegacyNullToEmptyString]",
+        "line": 11115,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "LegacyOverrideBuiltIns",
+        "name": "[LegacyOverrideBuiltIns]",
+        "line": 11167,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "LegacyTreatNonObjectAsNull",
+        "name": "[LegacyTreatNonObjectAsNull]",
+        "line": 11263,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "LegacyUnenumerableNamedProperties",
+        "name": "[LegacyUnenumerableNamedProperties]",
+        "line": 11328,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "LegacyUnforgeable",
+        "name": "[LegacyUnforgeable]",
+        "line": 11352,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "LegacyWindowAlias",
+        "name": "[LegacyWindowAlias]",
+        "line": 11459,
+        "status": "UNAUDITED"
+      }
+    ],
+    "grammar": [
+      {
+        "id": "Definitions",
+        "name": "Definitions",
+        "line": 295,
+        "anchor": "prod-Definitions",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Definition",
+        "name": "Definition",
+        "line": 301,
+        "anchor": "prod-Definition",
+        "alternative_count": 7,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ArgumentNameKeyword",
+        "name": "ArgumentNameKeyword",
+        "line": 468,
+        "anchor": "prod-ArgumentNameKeyword",
+        "alternative_count": 24,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "CallbackOrInterfaceOrMixin",
+        "name": "CallbackOrInterfaceOrMixin",
+        "line": 816,
+        "anchor": "prod-CallbackOrInterfaceOrMixin",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "InterfaceOrMixin",
+        "name": "InterfaceOrMixin",
+        "line": 822,
+        "anchor": "prod-InterfaceOrMixin",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "InterfaceRest",
+        "name": "InterfaceRest",
+        "line": 828,
+        "anchor": "prod-InterfaceRest",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Partial",
+        "name": "Partial",
+        "line": 833,
+        "anchor": "prod-Partial",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "PartialDefinition",
+        "name": "PartialDefinition",
+        "line": 838,
+        "anchor": "prod-PartialDefinition",
+        "alternative_count": 3,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "PartialInterfaceOrPartialMixin",
+        "name": "PartialInterfaceOrPartialMixin",
+        "line": 845,
+        "anchor": "prod-PartialInterfaceOrPartialMixin",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "PartialInterfaceRest",
+        "name": "PartialInterfaceRest",
+        "line": 851,
+        "anchor": "prod-PartialInterfaceRest",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "InterfaceMembers",
+        "name": "InterfaceMembers",
+        "line": 856,
+        "anchor": "prod-InterfaceMembers",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "InterfaceMember",
+        "name": "InterfaceMember",
+        "line": 862,
+        "anchor": "prod-InterfaceMember",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "PartialInterfaceMembers",
+        "name": "PartialInterfaceMembers",
+        "line": 868,
+        "anchor": "prod-PartialInterfaceMembers",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "PartialInterfaceMember",
+        "name": "PartialInterfaceMember",
+        "line": 874,
+        "anchor": "prod-PartialInterfaceMember",
+        "alternative_count": 11,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Inheritance",
+        "name": "Inheritance",
+        "line": 889,
+        "anchor": "prod-Inheritance",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "MixinRest",
+        "name": "MixinRest",
+        "line": 1129,
+        "anchor": "prod-MixinRest",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "MixinMembers",
+        "name": "MixinMembers",
+        "line": 1134,
+        "anchor": "prod-MixinMembers",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "MixinMember",
+        "name": "MixinMember",
+        "line": 1140,
+        "anchor": "prod-MixinMember",
+        "alternative_count": 4,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "IncludesStatement",
+        "name": "IncludesStatement",
+        "line": 1148,
+        "anchor": "prod-IncludesStatement",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "CallbackRestOrInterface",
+        "name": "CallbackRestOrInterface",
+        "line": 1254,
+        "anchor": "prod-CallbackRestOrInterface",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "CallbackInterfaceMembers",
+        "name": "CallbackInterfaceMembers",
+        "line": 1260,
+        "anchor": "prod-CallbackInterfaceMembers",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "CallbackInterfaceMember",
+        "name": "CallbackInterfaceMember",
+        "line": 1266,
+        "anchor": "prod-CallbackInterfaceMember",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Const",
+        "name": "Const",
+        "line": 1576,
+        "anchor": "prod-Const",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ConstValue",
+        "name": "ConstValue",
+        "line": 1581,
+        "anchor": "prod-ConstValue",
+        "alternative_count": 3,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "BooleanLiteral",
+        "name": "BooleanLiteral",
+        "line": 1588,
+        "anchor": "prod-BooleanLiteral",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "FloatLiteral",
+        "name": "FloatLiteral",
+        "line": 1594,
+        "anchor": "prod-FloatLiteral",
+        "alternative_count": 4,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ConstType",
+        "name": "ConstType",
+        "line": 1602,
+        "anchor": "prod-ConstType",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ReadOnlyMember",
+        "name": "ReadOnlyMember",
+        "line": 1772,
+        "anchor": "prod-ReadOnlyMember",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ReadOnlyMemberRest",
+        "name": "ReadOnlyMemberRest",
+        "line": 1777,
+        "anchor": "prod-ReadOnlyMemberRest",
+        "alternative_count": 3,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ReadWriteAttribute",
+        "name": "ReadWriteAttribute",
+        "line": 1784,
+        "anchor": "prod-ReadWriteAttribute",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "InheritAttribute",
+        "name": "InheritAttribute",
+        "line": 1789,
+        "anchor": "prod-InheritAttribute",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "AttributeRest",
+        "name": "AttributeRest",
+        "line": 1794,
+        "anchor": "prod-AttributeRest",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "AttributeName",
+        "name": "AttributeName",
+        "line": 1799,
+        "anchor": "prod-AttributeName",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "AttributeNameKeyword",
+        "name": "AttributeNameKeyword",
+        "line": 1805,
+        "anchor": "prod-AttributeNameKeyword",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "OptionalReadOnly",
+        "name": "OptionalReadOnly",
+        "line": 1810,
+        "anchor": "prod-OptionalReadOnly",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "DefaultValue",
+        "name": "DefaultValue",
+        "line": 2227,
+        "anchor": "prod-DefaultValue",
+        "alternative_count": 6,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Operation",
+        "name": "Operation",
+        "line": 2237,
+        "anchor": "prod-Operation",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "RegularOperation",
+        "name": "RegularOperation",
+        "line": 2243,
+        "anchor": "prod-RegularOperation",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "SpecialOperation",
+        "name": "SpecialOperation",
+        "line": 2248,
+        "anchor": "prod-SpecialOperation",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Special",
+        "name": "Special",
+        "line": 2253,
+        "anchor": "prod-Special",
+        "alternative_count": 3,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "OperationRest",
+        "name": "OperationRest",
+        "line": 2260,
+        "anchor": "prod-OperationRest",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "OptionalOperationName",
+        "name": "OptionalOperationName",
+        "line": 2265,
+        "anchor": "prod-OptionalOperationName",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "OperationName",
+        "name": "OperationName",
+        "line": 2271,
+        "anchor": "prod-OperationName",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "OperationNameKeyword",
+        "name": "OperationNameKeyword",
+        "line": 2277,
+        "anchor": "prod-OperationNameKeyword",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ArgumentList",
+        "name": "ArgumentList",
+        "line": 2282,
+        "anchor": "prod-ArgumentList",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Arguments",
+        "name": "Arguments",
+        "line": 2288,
+        "anchor": "prod-Arguments",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Argument",
+        "name": "Argument",
+        "line": 2294,
+        "anchor": "prod-Argument",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ArgumentRest",
+        "name": "ArgumentRest",
+        "line": 2299,
+        "anchor": "prod-ArgumentRest",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ArgumentName",
+        "name": "ArgumentName",
+        "line": 2305,
+        "anchor": "prod-ArgumentName",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Ellipsis",
+        "name": "Ellipsis",
+        "line": 2311,
+        "anchor": "prod-Ellipsis",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Constructor",
+        "name": "Constructor",
+        "line": 2495,
+        "anchor": "prod-Constructor",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Stringifier",
+        "name": "Stringifier",
+        "line": 2543,
+        "anchor": "prod-Stringifier",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "StringifierRest",
+        "name": "StringifierRest",
+        "line": 2548,
+        "anchor": "prod-StringifierRest",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "StaticMember",
+        "name": "StaticMember",
+        "line": 3014,
+        "anchor": "prod-StaticMember",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "StaticMemberRest",
+        "name": "StaticMemberRest",
+        "line": 3019,
+        "anchor": "prod-StaticMemberRest",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Iterable",
+        "name": "Iterable",
+        "line": 4109,
+        "anchor": "prod-Iterable",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "OptionalType",
+        "name": "OptionalType",
+        "line": 4114,
+        "anchor": "prod-OptionalType",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "AsyncIterable",
+        "name": "AsyncIterable",
+        "line": 4304,
+        "anchor": "prod-AsyncIterable",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "OptionalArgumentList",
+        "name": "OptionalArgumentList",
+        "line": 4309,
+        "anchor": "prod-OptionalArgumentList",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ReadWriteMaplike",
+        "name": "ReadWriteMaplike",
+        "line": 4391,
+        "anchor": "prod-ReadWriteMaplike",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "MaplikeRest",
+        "name": "MaplikeRest",
+        "line": 4396,
+        "anchor": "prod-MaplikeRest",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ReadWriteSetlike",
+        "name": "ReadWriteSetlike",
+        "line": 4480,
+        "anchor": "prod-ReadWriteSetlike",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "SetlikeRest",
+        "name": "SetlikeRest",
+        "line": 4485,
+        "anchor": "prod-SetlikeRest",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Namespace",
+        "name": "Namespace",
+        "line": 4547,
+        "anchor": "prod-Namespace",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "NamespaceMembers",
+        "name": "NamespaceMembers",
+        "line": 4552,
+        "anchor": "prod-NamespaceMembers",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "NamespaceMember",
+        "name": "NamespaceMember",
+        "line": 4558,
+        "anchor": "prod-NamespaceMember",
+        "alternative_count": 3,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Dictionary",
+        "name": "Dictionary",
+        "line": 4892,
+        "anchor": "prod-Dictionary",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "DictionaryMembers",
+        "name": "DictionaryMembers",
+        "line": 4897,
+        "anchor": "prod-DictionaryMembers",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "DictionaryMember",
+        "name": "DictionaryMember",
+        "line": 4903,
+        "anchor": "prod-DictionaryMember",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "DictionaryMemberRest",
+        "name": "DictionaryMemberRest",
+        "line": 4908,
+        "anchor": "prod-DictionaryMemberRest",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "PartialDictionary",
+        "name": "PartialDictionary",
+        "line": 4914,
+        "anchor": "prod-PartialDictionary",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Default",
+        "name": "Default",
+        "line": 4919,
+        "anchor": "prod-Default",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Enum",
+        "name": "Enum",
+        "line": 5460,
+        "anchor": "prod-Enum",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "EnumValueList",
+        "name": "EnumValueList",
+        "line": 5465,
+        "anchor": "prod-EnumValueList",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "EnumValueListComma",
+        "name": "EnumValueListComma",
+        "line": 5470,
+        "anchor": "prod-EnumValueListComma",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "EnumValueListString",
+        "name": "EnumValueListString",
+        "line": 5476,
+        "anchor": "prod-EnumValueListString",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "CallbackRest",
+        "name": "CallbackRest",
+        "line": 5553,
+        "anchor": "prod-CallbackRest",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Typedef",
+        "name": "Typedef",
+        "line": 5607,
+        "anchor": "prod-Typedef",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Type",
+        "name": "Type",
+        "line": 5746,
+        "anchor": "prod-Type",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "TypeWithExtendedAttributes",
+        "name": "TypeWithExtendedAttributes",
+        "line": 5752,
+        "anchor": "prod-TypeWithExtendedAttributes",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "SingleType",
+        "name": "SingleType",
+        "line": 5757,
+        "anchor": "prod-SingleType",
+        "alternative_count": 3,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "UnionType",
+        "name": "UnionType",
+        "line": 5764,
+        "anchor": "prod-UnionType",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "UnionMemberType",
+        "name": "UnionMemberType",
+        "line": 5769,
+        "anchor": "prod-UnionMemberType",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "UnionMemberTypes",
+        "name": "UnionMemberTypes",
+        "line": 5775,
+        "anchor": "prod-UnionMemberTypes",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "DistinguishableType",
+        "name": "DistinguishableType",
+        "line": 5781,
+        "anchor": "prod-DistinguishableType",
+        "alternative_count": 12,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "PrimitiveType",
+        "name": "PrimitiveType",
+        "line": 5799,
+        "anchor": "prod-PrimitiveType",
+        "alternative_count": 6,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "UnrestrictedFloatType",
+        "name": "UnrestrictedFloatType",
+        "line": 5809,
+        "anchor": "prod-UnrestrictedFloatType",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "FloatType",
+        "name": "FloatType",
+        "line": 5815,
+        "anchor": "prod-FloatType",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "UnsignedIntegerType",
+        "name": "UnsignedIntegerType",
+        "line": 5821,
+        "anchor": "prod-UnsignedIntegerType",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "IntegerType",
+        "name": "IntegerType",
+        "line": 5827,
+        "anchor": "prod-IntegerType",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "OptionalLong",
+        "name": "OptionalLong",
+        "line": 5833,
+        "anchor": "prod-OptionalLong",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "StringType",
+        "name": "StringType",
+        "line": 5839,
+        "anchor": "prod-StringType",
+        "alternative_count": 3,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "PromiseType",
+        "name": "PromiseType",
+        "line": 5846,
+        "anchor": "prod-PromiseType",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "RecordType",
+        "name": "RecordType",
+        "line": 5851,
+        "anchor": "prod-RecordType",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Null",
+        "name": "Null",
+        "line": 5856,
+        "anchor": "prod-Null",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "BufferRelatedType",
+        "name": "BufferRelatedType",
+        "line": 6658,
+        "anchor": "prod-BufferRelatedType",
+        "alternative_count": 15,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ExtendedAttributeList",
+        "name": "ExtendedAttributeList",
+        "line": 7005,
+        "anchor": "prod-ExtendedAttributeList",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ExtendedAttributes",
+        "name": "ExtendedAttributes",
+        "line": 7011,
+        "anchor": "prod-ExtendedAttributes",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ExtendedAttribute",
+        "name": "ExtendedAttribute",
+        "line": 7017,
+        "anchor": "prod-ExtendedAttribute",
+        "alternative_count": 4,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ExtendedAttributeRest",
+        "name": "ExtendedAttributeRest",
+        "line": 7025,
+        "anchor": "prod-ExtendedAttributeRest",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ExtendedAttributeInner",
+        "name": "ExtendedAttributeInner",
+        "line": 7031,
+        "anchor": "prod-ExtendedAttributeInner",
+        "alternative_count": 5,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Other",
+        "name": "Other",
+        "line": 7040,
+        "anchor": "prod-Other",
+        "alternative_count": 46,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "OtherOrComma",
+        "name": "OtherOrComma",
+        "line": 7090,
+        "anchor": "prod-OtherOrComma",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "IdentifierList",
+        "name": "IdentifierList",
+        "line": 7096,
+        "anchor": "prod-IdentifierList",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Identifiers",
+        "name": "Identifiers",
+        "line": 7101,
+        "anchor": "prod-Identifiers",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "IntegerList",
+        "name": "IntegerList",
+        "line": 7107,
+        "anchor": "prod-IntegerList",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "Integers",
+        "name": "Integers",
+        "line": 7112,
+        "anchor": "prod-Integers",
+        "alternative_count": 2,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ExtendedAttributeNoArgs",
+        "name": "ExtendedAttributeNoArgs",
+        "line": 7118,
+        "anchor": "prod-ExtendedAttributeNoArgs",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ExtendedAttributeArgList",
+        "name": "ExtendedAttributeArgList",
+        "line": 7123,
+        "anchor": "prod-ExtendedAttributeArgList",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ExtendedAttributeIdent",
+        "name": "ExtendedAttributeIdent",
+        "line": 7128,
+        "anchor": "prod-ExtendedAttributeIdent",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ExtendedAttributeString",
+        "name": "ExtendedAttributeString",
+        "line": 7133,
+        "anchor": "prod-ExtendedAttributeString",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ExtendedAttributeInteger",
+        "name": "ExtendedAttributeInteger",
+        "line": 7138,
+        "anchor": "prod-ExtendedAttributeInteger",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ExtendedAttributeDecimal",
+        "name": "ExtendedAttributeDecimal",
+        "line": 7143,
+        "anchor": "prod-ExtendedAttributeDecimal",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ExtendedAttributeWildcard",
+        "name": "ExtendedAttributeWildcard",
+        "line": 7148,
+        "anchor": "prod-ExtendedAttributeWildcard",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ExtendedAttributeIdentList",
+        "name": "ExtendedAttributeIdentList",
+        "line": 7153,
+        "anchor": "prod-ExtendedAttributeIdentList",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ExtendedAttributeIntegerList",
+        "name": "ExtendedAttributeIntegerList",
+        "line": 7158,
+        "anchor": "prod-ExtendedAttributeIntegerList",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "ExtendedAttributeNamedArgList",
+        "name": "ExtendedAttributeNamedArgList",
+        "line": 7163,
+        "anchor": "prod-ExtendedAttributeNamedArgList",
+        "alternative_count": 1,
+        "status": "UNAUDITED"
+      }
+    ],
+    "lexical": [
+      {
+        "id": "integer",
+        "name": "integer",
+        "line": 15440,
+        "anchor": "prod-integer",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "decimal",
+        "name": "decimal",
+        "line": 15445,
+        "anchor": "prod-decimal",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "identifier",
+        "name": "identifier",
+        "line": 15450,
+        "anchor": "prod-identifier",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "string",
+        "name": "string",
+        "line": 15455,
+        "anchor": "prod-string",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "whitespace",
+        "name": "whitespace",
+        "line": 15460,
+        "anchor": "prod-whitespace",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "comment",
+        "name": "comment",
+        "line": 15465,
+        "anchor": "prod-comment",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "other",
+        "name": "other",
+        "line": 15470,
+        "anchor": "prod-other",
+        "status": "UNAUDITED"
+      }
+    ],
+    "algorithm_blocks": [
+      {
+        "id": "algorithm-line-707",
+        "name": "(unnamed algorithm block)",
+        "line": 707,
+        "section": "idl-interfaces",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-802",
+        "name": "(unnamed algorithm block)",
+        "line": 802,
+        "section": "idl-interfaces",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-1457",
+        "name": "value of integer tokens",
+        "line": 1457,
+        "section": "idl-constants",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "decimal-token-value",
+        "name": "value of decimal tokens",
+        "line": 1485,
+        "section": "idl-constants",
+        "anchor": "decimal-token-value",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "string-literal",
+        "name": "value of string literal tokens",
+        "line": 2118,
+        "section": "idl-operations",
+        "anchor": "string-literal",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-2388",
+        "name": "example tojson",
+        "line": 2388,
+        "section": "idl-tojson-operation",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-3180",
+        "name": "compute the effective overload set",
+        "line": 3180,
+        "section": "idl-overloading",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-3825",
+        "name": "execute supports() with overloads",
+        "line": 3825,
+        "section": "idl-overloading-vs-union",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-3843",
+        "name": "execute supports() with optional argument",
+        "line": 3843,
+        "section": "idl-overloading-vs-union",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-5348",
+        "name": "(unnamed algorithm block)",
+        "line": 5348,
+        "section": "idl-DOMException-derived-predefineds",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-5391",
+        "name": "QuotaExceededError serialization steps",
+        "line": 5391,
+        "section": "idl-DOMException-derived-predefineds",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-5401",
+        "name": "QuotaExceededError deserialization steps",
+        "line": 5401,
+        "section": "idl-DOMException-derived-predefineds",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-6382",
+        "name": "(unnamed algorithm block)",
+        "line": 6382,
+        "section": "idl-union",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-6411",
+        "name": "(unnamed algorithm block)",
+        "line": 6411,
+        "section": "idl-union",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-6501",
+        "name": "(unnamed algorithm block)",
+        "line": 6501,
+        "section": "idl-annotated-types",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-7232",
+        "name": "(unnamed algorithm block)",
+        "line": 7232,
+        "section": "javascript-binding",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-any",
+        "name": "convert a JavaScript value to any",
+        "line": 7339,
+        "section": "js-any",
+        "anchor": "js-to-any",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-boolean",
+        "name": "convert a JavaScript value to boolean",
+        "line": 7393,
+        "section": "js-boolean",
+        "anchor": "js-to-boolean",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-byte",
+        "name": "convert a JavaScript value to byte",
+        "line": 7427,
+        "section": "js-byte",
+        "anchor": "js-to-byte",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-octet",
+        "name": "convert a JavaScript value to octet",
+        "line": 7449,
+        "section": "js-octet",
+        "anchor": "js-to-octet",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-short",
+        "name": "convert a JavaScript value to short",
+        "line": 7472,
+        "section": "js-short",
+        "anchor": "js-to-short",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-unsigned-short",
+        "name": "convert a JavaScript value to unsigned short",
+        "line": 7496,
+        "section": "js-unsigned-short",
+        "anchor": "js-to-unsigned-short",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-long",
+        "name": "convert a JavaScript value to long",
+        "line": 7519,
+        "section": "js-long",
+        "anchor": "js-to-long",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-unsigned-long",
+        "name": "convert a JavaScript value to unsigned long",
+        "line": 7542,
+        "section": "js-unsigned-long",
+        "anchor": "js-to-unsigned-long",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-long-long",
+        "name": "convert a JavaScript value to long long",
+        "line": 7565,
+        "section": "js-long-long",
+        "anchor": "js-to-long-long",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-unsigned-long-long",
+        "name": "convert a JavaScript value to unsigned long long",
+        "line": 7592,
+        "section": "js-unsigned-long-long",
+        "anchor": "js-to-unsigned-long-long",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-7618",
+        "name": "(unnamed algorithm block)",
+        "line": 7618,
+        "section": "js-integer-types-abstract-ops",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-7627",
+        "name": "(unnamed algorithm block)",
+        "line": 7627,
+        "section": "js-integer-types-abstract-ops",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-float",
+        "name": "convert a JavaScript value to float",
+        "line": 7676,
+        "section": "js-float",
+        "anchor": "js-to-float",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-unrestricted-float",
+        "name": "convert a JavaScript value to unrestricted float",
+        "line": 7709,
+        "section": "js-unrestricted-float",
+        "anchor": "js-to-unrestricted-float",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "unrestricted-float-to-js",
+        "name": "convert an unrestricted float to a JavaScript value",
+        "line": 7736,
+        "section": "js-unrestricted-float",
+        "anchor": "unrestricted-float-to-js",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-double",
+        "name": "convert a JavaScript value to double",
+        "line": 7753,
+        "section": "js-double",
+        "anchor": "js-to-double",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-unrestricted-double",
+        "name": "convert a JavaScript value to unrestricted double",
+        "line": 7777,
+        "section": "js-unrestricted-double",
+        "anchor": "js-to-unrestricted-double",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "unrestricted-double-to-js",
+        "name": "convert an unrestricted double to a JavaScript value",
+        "line": 7796,
+        "section": "js-unrestricted-double",
+        "anchor": "unrestricted-double-to-js",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-bigint",
+        "name": "convert a JavaScript value to a bigint",
+        "line": 7812,
+        "section": "js-bigint",
+        "anchor": "js-to-bigint",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "bigint-to-js",
+        "name": "convert a bigint to a JavaScript value",
+        "line": 7822,
+        "section": "js-bigint",
+        "anchor": "bigint-to-js",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-bigint-or-numeric",
+        "name": "convert a JavaScript value to a numeric type or a bigint",
+        "line": 7832,
+        "section": "js-bigint",
+        "anchor": "js-to-bigint-or-numeric",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-DOMString",
+        "name": "convert a JavaScript value to DOMString",
+        "line": 7848,
+        "section": "js-DOMString",
+        "anchor": "js-to-DOMString",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-ByteString",
+        "name": "convert a JavaScript value to ByteString",
+        "line": 7873,
+        "section": "js-ByteString",
+        "anchor": "js-to-ByteString",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-USVString",
+        "name": "convert a JavaScript value to USVString",
+        "line": 7900,
+        "section": "js-USVString",
+        "anchor": "js-to-USVString",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "USVString-to-js",
+        "name": "convert an USVString to a JavaScript value",
+        "line": 7912,
+        "section": "js-USVString",
+        "anchor": "USVString-to-js",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-object",
+        "name": "convert a JavaScript value to object",
+        "line": 7926,
+        "section": "js-object",
+        "anchor": "js-to-object",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-symbol",
+        "name": "convert a JavaScript value to a symbol",
+        "line": 7949,
+        "section": "js-symbol",
+        "anchor": "js-to-symbol",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-interface",
+        "name": "convert a JavaScript value to interface",
+        "line": 7971,
+        "section": "js-interface",
+        "anchor": "js-to-interface",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-callback-interface",
+        "name": "convert a JavaScript value to callback interface",
+        "line": 7996,
+        "section": "js-callback-interface",
+        "anchor": "js-to-callback-interface",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-dictionary",
+        "name": "convert a JavaScript value to dictionary",
+        "line": 8023,
+        "section": "js-dictionary",
+        "anchor": "js-to-dictionary",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "dictionary-to-js",
+        "name": "convert a dictionary to a JavaScript value",
+        "line": 8056,
+        "section": "js-dictionary",
+        "anchor": "dictionary-to-js",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-enumeration",
+        "name": "convert a JavaScript value to enumeration",
+        "line": 8085,
+        "section": "js-enumeration",
+        "anchor": "js-to-enumeration",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-callback-function",
+        "name": "convert a JavaScript value to callback function",
+        "line": 8113,
+        "section": "js-callback-function",
+        "anchor": "js-to-callback-function",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-nullable",
+        "name": "convert a JavaScript value to nullable",
+        "line": 8147,
+        "section": "js-nullable-type",
+        "anchor": "js-to-nullable",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "nullable-to-js",
+        "name": "convert a nullable to a JavaScript value",
+        "line": 8174,
+        "section": "js-nullable-type",
+        "anchor": "nullable-to-js",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-sequence",
+        "name": "convert a JavaScript value to sequence",
+        "line": 8194,
+        "section": "js-sequence",
+        "anchor": "js-to-sequence",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "sequence-to-js",
+        "name": "convert a sequence to a JavaScript value",
+        "line": 8209,
+        "section": "js-sequence",
+        "anchor": "sequence-to-js",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8234",
+        "name": "create sequence from iterable",
+        "line": 8234,
+        "section": "create-sequence-from-iterable",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-async-iterable",
+        "name": "convert a JavaScript value to async sequence",
+        "line": 8343,
+        "section": "js-async-iterable",
+        "anchor": "js-to-async-iterable",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "async-sequence-to-js",
+        "name": "convert an async sequence to a JavaScript value",
+        "line": 8361,
+        "section": "js-async-iterable",
+        "anchor": "async-sequence-to-js",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8377",
+        "name": "(unnamed algorithm block)",
+        "line": 8377,
+        "section": "js-async-sequence-iteration",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8393",
+        "name": "(unnamed algorithm block)",
+        "line": 8393,
+        "section": "js-async-sequence-iteration",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8418",
+        "name": "(unnamed algorithm block)",
+        "line": 8418,
+        "section": "js-async-sequence-iteration",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8456",
+        "name": "concatN",
+        "line": 8456,
+        "section": "js-async-sequence-iteration",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-record",
+        "name": "convert a JavaScript value to record",
+        "line": 8494,
+        "section": "js-record",
+        "anchor": "js-to-record",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "record-to-js",
+        "name": "convert a record to a JavaScript value",
+        "line": 8518,
+        "section": "js-record",
+        "anchor": "record-to-js",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-promise",
+        "name": "convert a JavaScript value to promise",
+        "line": 8590,
+        "section": "js-promise",
+        "anchor": "js-to-promise",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8630",
+        "name": "(unnamed algorithm block)",
+        "line": 8630,
+        "section": "js-promise-manipulation",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8640",
+        "name": "(unnamed algorithm block)",
+        "line": 8640,
+        "section": "js-promise-manipulation",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8655",
+        "name": "(unnamed algorithm block)",
+        "line": 8655,
+        "section": "js-promise-manipulation",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8668",
+        "name": "(unnamed algorithm block)",
+        "line": 8668,
+        "section": "js-promise-manipulation",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8680",
+        "name": "(unnamed algorithm block)",
+        "line": 8680,
+        "section": "js-promise-manipulation",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8688",
+        "name": "(unnamed algorithm block)",
+        "line": 8688,
+        "section": "js-promise-manipulation",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8727",
+        "name": "(unnamed algorithm block)",
+        "line": 8727,
+        "section": "js-promise-manipulation",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8738",
+        "name": "(unnamed algorithm block)",
+        "line": 8738,
+        "section": "js-promise-manipulation",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8749",
+        "name": "(unnamed algorithm block)",
+        "line": 8749,
+        "section": "js-promise-manipulation",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8780",
+        "name": "(unnamed algorithm block)",
+        "line": 8780,
+        "section": "js-promise-manipulation",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8803",
+        "name": "(unnamed algorithm block)",
+        "line": 8803,
+        "section": "js-promise-manipulation",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8829",
+        "name": "delay",
+        "line": 8829,
+        "section": "js-promise-examples",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8857",
+        "name": "validatedDelay",
+        "line": 8857,
+        "section": "js-promise-examples",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8884",
+        "name": "addDelay",
+        "line": 8884,
+        "section": "js-promise-examples",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8920",
+        "name": "Environment-ready",
+        "line": 8920,
+        "section": "js-promise-examples",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8927",
+        "name": "Environment-create",
+        "line": 8927,
+        "section": "js-promise-examples",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8960",
+        "name": "addBookmark",
+        "line": 8960,
+        "section": "js-promise-examples",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-8996",
+        "name": "batchRequest",
+        "line": 8996,
+        "section": "js-promise-examples",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-union",
+        "name": "convert a JavaScript value to union",
+        "line": 9015,
+        "section": "js-union",
+        "anchor": "js-to-union",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "js-to-buffer-source",
+        "name": "convert a JavaScript value to IDL ArrayBuffer",
+        "line": 9192,
+        "section": "js-buffer-source-types",
+        "anchor": "js-to-buffer-source",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-9211",
+        "name": "convert a JavaScript value to IDL SharedArrayBuffer",
+        "line": 9211,
+        "section": "js-buffer-source-types",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-9229",
+        "name": "convert a JavaScript value to IDL DataView",
+        "line": 9229,
+        "section": "js-buffer-source-types",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-9249",
+        "name": "convert a JavaScript value to IDL typed array",
+        "line": 9249,
+        "section": "js-buffer-source-types",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "buffer-source-to-js",
+        "name": "convert a buffer source type to an ECMAScript value",
+        "line": 9283,
+        "section": "js-buffer-source-types",
+        "anchor": "buffer-source-to-js",
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-9293",
+        "name": "(unnamed algorithm block)",
+        "line": 9293,
+        "section": "js-buffer-source-types",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-9306",
+        "name": "(unnamed algorithm block)",
+        "line": 9306,
+        "section": "js-buffer-source-types",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-9319",
+        "name": "(unnamed algorithm block)",
+        "line": 9319,
+        "section": "js-buffer-source-types",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-9335",
+        "name": "(unnamed algorithm block)",
+        "line": 9335,
+        "section": "js-buffer-source-types",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-9361",
+        "name": "(unnamed algorithm block)",
+        "line": 9361,
+        "section": "js-buffer-source-types",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-9373",
+        "name": "(unnamed algorithm block)",
+        "line": 9373,
+        "section": "js-buffer-source-types",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-9387",
+        "name": "ArrayBuffer/write",
+        "line": 9387,
+        "section": "js-buffer-source-types",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-9403",
+        "name": "ArrayBufferView/write",
+        "line": 9403,
+        "section": "js-buffer-source-types",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-9434",
+        "name": "(unnamed algorithm block)",
+        "line": 9434,
+        "section": "js-buffer-source-types",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-9449",
+        "name": "(unnamed algorithm block)",
+        "line": 9449,
+        "section": "js-buffer-source-types",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-9460",
+        "name": "(unnamed algorithm block)",
+        "line": 9460,
+        "section": "js-buffer-source-types",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-9475",
+        "name": "(unnamed algorithm block)",
+        "line": 9475,
+        "section": "js-buffer-source-types",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-9514",
+        "name": "convert a JavaScript value to frozen array",
+        "line": 9514,
+        "section": "js-frozen-array",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-9528",
+        "name": "(unnamed algorithm block)",
+        "line": 9528,
+        "section": "js-frozen-array",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-9548",
+        "name": "create frozen array from iterable",
+        "line": 9548,
+        "section": "create-frozen-array-from-iterable",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-9570",
+        "name": "observable array backing list",
+        "line": 9570,
+        "section": "js-observable-array",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-9989",
+        "name": "(unnamed algorithm block)",
+        "line": 9989,
+        "section": "Exposed",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-10006",
+        "name": "(unnamed algorithm block)",
+        "line": 10006,
+        "section": "Exposed",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-10079",
+        "name": "(unnamed algorithm block)",
+        "line": 10079,
+        "section": "Exposed",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-10094",
+        "name": "(unnamed algorithm block)",
+        "line": 10094,
+        "section": "Exposed",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-11550",
+        "name": "(unnamed algorithm block)",
+        "line": 11550,
+        "section": "js-overloads",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-11904",
+        "name": "(unnamed algorithm block)",
+        "line": 11904,
+        "section": "js-interfaces",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-11964",
+        "name": "(unnamed algorithm block)",
+        "line": 11964,
+        "section": "interface-object",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12033",
+        "name": "(unnamed algorithm block)",
+        "line": 12033,
+        "section": "legacy-factory-functions",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12075",
+        "name": "(unnamed algorithm block)",
+        "line": 12075,
+        "section": "interface-prototype-object",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12181",
+        "name": "(unnamed algorithm block)",
+        "line": 12181,
+        "section": "named-properties-object",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12212",
+        "name": "to invoke the internal [[GetOwnProperty]] method of named properties object",
+        "line": 12212,
+        "section": "named-properties-object-getownproperty",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12247",
+        "name": "to invoke the [[DefineOwnProperty]] internal method of named properties object",
+        "line": 12247,
+        "section": "named-properties-object-defineownproperty",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12257",
+        "name": "to invoke the [[Delete]] internal method of named properties object",
+        "line": 12257,
+        "section": "named-properties-object-delete",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12268",
+        "name": "to invoke the [[SetPrototypeOf]] internal method of a named properties object",
+        "line": 12268,
+        "section": "named-properties-object-setprototypeof",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12282",
+        "name": "to invoke the [[PreventExtensions]] internal method of named properties object",
+        "line": 12282,
+        "section": "named-properties-object-preventextensions",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12302",
+        "name": "(unnamed algorithm block)",
+        "line": 12302,
+        "section": "js-constants",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12326",
+        "name": "(unnamed algorithm block)",
+        "line": 12326,
+        "section": "js-attributes",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12335",
+        "name": "(unnamed algorithm block)",
+        "line": 12335,
+        "section": "js-attributes",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12343",
+        "name": "(unnamed algorithm block)",
+        "line": 12343,
+        "section": "js-attributes",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12351",
+        "name": "(unnamed algorithm block)",
+        "line": 12351,
+        "section": "js-attributes",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12377",
+        "name": "(unnamed algorithm block)",
+        "line": 12377,
+        "section": "js-attributes",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12419",
+        "name": "(unnamed algorithm block)",
+        "line": 12419,
+        "section": "js-attributes",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12524",
+        "name": "(unnamed algorithm block)",
+        "line": 12524,
+        "section": "js-operations",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12533",
+        "name": "(unnamed algorithm block)",
+        "line": 12533,
+        "section": "js-operations",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12541",
+        "name": "(unnamed algorithm block)",
+        "line": 12541,
+        "section": "js-operations",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12549",
+        "name": "(unnamed algorithm block)",
+        "line": 12549,
+        "section": "js-operations",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12566",
+        "name": "(unnamed algorithm block)",
+        "line": 12566,
+        "section": "js-operations",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12648",
+        "name": "(unnamed algorithm block)",
+        "line": 12648,
+        "section": "js-default-tojson",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12665",
+        "name": "(unnamed algorithm block)",
+        "line": 12665,
+        "section": "js-default-tojson",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12676",
+        "name": "(unnamed algorithm block)",
+        "line": 12676,
+        "section": "js-default-tojson",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12692",
+        "name": "(unnamed algorithm block)",
+        "line": 12692,
+        "section": "js-default-tojson",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12792",
+        "name": "to invoke the toString method of interfaces",
+        "line": 12792,
+        "section": "js-stringifier",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12824",
+        "name": "(unnamed algorithm block)",
+        "line": 12824,
+        "section": "js-iterable",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12947",
+        "name": "(unnamed algorithm block)",
+        "line": 12947,
+        "section": "js-iterator-prototype-object",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-12974",
+        "name": "to invoke the next property of iterators",
+        "line": 12974,
+        "section": "js-iterator-prototype-object",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13009",
+        "name": "(unnamed algorithm block)",
+        "line": 13009,
+        "section": "js-asynchronous-iterable",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13087",
+        "name": "(unnamed algorithm block)",
+        "line": 13087,
+        "section": "js-asynchronous-iterable",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13147",
+        "name": "to invoke the next property of asynchronous iterators",
+        "line": 13147,
+        "section": "js-asynchronous-iterator-prototype-object",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13236",
+        "name": "to invoke the return property of asynchronous iterators",
+        "line": 13236,
+        "section": "js-asynchronous-iterator-prototype-object",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13331",
+        "name": "to invoke the size method of Maps",
+        "line": 13331,
+        "section": "js-map-size",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13351",
+        "name": "(unnamed algorithm block)",
+        "line": 13351,
+        "section": "js-map-iterator",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13380",
+        "name": "to invoke the entries method of Maps",
+        "line": 13380,
+        "section": "js-map-entries",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13398",
+        "name": "to invoke the keys method of Maps",
+        "line": 13398,
+        "section": "js-map-keys",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13417",
+        "name": "to invoke the values method of Maps",
+        "line": 13417,
+        "section": "js-map-values",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13436",
+        "name": "to invoke the forEach method of Maps",
+        "line": 13436,
+        "section": "js-map-forEach",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13459",
+        "name": "to invoke the get method of Maps",
+        "line": 13459,
+        "section": "js-map-get",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13482",
+        "name": "to invoke the has method of Maps",
+        "line": 13482,
+        "section": "js-map-has",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13507",
+        "name": "to invoke the set method of Maps",
+        "line": 13507,
+        "section": "js-map-set",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13537",
+        "name": "to invoke the delete method of Maps",
+        "line": 13537,
+        "section": "js-map-delete",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13568",
+        "name": "to invoke the clear method of Maps",
+        "line": 13568,
+        "section": "js-map-clear",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13603",
+        "name": "to invoke the size method of Sets",
+        "line": 13603,
+        "section": "js-set-size",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13623",
+        "name": "(unnamed algorithm block)",
+        "line": 13623,
+        "section": "js-set-iterator",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13651",
+        "name": "to invoke the entries method of Sets",
+        "line": 13651,
+        "section": "js-set-entries",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13679",
+        "name": "to invoke the values method of Sets",
+        "line": 13679,
+        "section": "js-set-values",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13698",
+        "name": "to invoke the forEach method of Sets",
+        "line": 13698,
+        "section": "js-set-forEach",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13721",
+        "name": "to invoke the has method of Sets",
+        "line": 13721,
+        "section": "js-set-has",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13746",
+        "name": "to invoke the add method of Sets",
+        "line": 13746,
+        "section": "js-set-add",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13775",
+        "name": "to invoke the delete method of Sets",
+        "line": 13775,
+        "section": "js-set-delete",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13804",
+        "name": "to invoke the clear method of Sets",
+        "line": 13804,
+        "section": "js-set-clear",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13826",
+        "name": "(unnamed algorithm block)",
+        "line": 13826,
+        "section": "js-platform-objects",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13831",
+        "name": "(unnamed algorithm block)",
+        "line": 13831,
+        "section": "js-platform-objects",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13849",
+        "name": "(unnamed algorithm block)",
+        "line": 13849,
+        "section": "js-platform-objects",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13858",
+        "name": "(unnamed algorithm block)",
+        "line": 13858,
+        "section": "js-platform-objects",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13912",
+        "name": "(unnamed algorithm block)",
+        "line": 13912,
+        "section": "js-platform-objects",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13970",
+        "name": "(unnamed algorithm block)",
+        "line": 13970,
+        "section": "js-platform-objects",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-13996",
+        "name": "to invoke the internal [[SetPrototypeOf]] method of a platform object that implements an interface with [Global] extended attribute",
+        "line": 13996,
+        "section": "platform-object-setprototypeof",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14054",
+        "name": "to invoke the [[GetOwnProperty]] internal method of legacy platform objects",
+        "line": 14054,
+        "section": "legacy-platform-object-getownproperty",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14065",
+        "name": "to invoke the [[Set]] internal method of legacy platform objects",
+        "line": 14065,
+        "section": "legacy-platform-object-set",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14087",
+        "name": "to invoke the [[DefineOwnProperty]] internal method of legacy platform objects",
+        "line": 14087,
+        "section": "legacy-platform-object-defineownproperty",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14126",
+        "name": "to invoke the [[Delete]] internal method of legacy platform objects",
+        "line": 14126,
+        "section": "legacy-platform-object-delete",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14162",
+        "name": "to invoke the internal [[PreventExtensions]] method of legacy platform objects",
+        "line": 14162,
+        "section": "legacy-platform-object-preventextensions",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14182",
+        "name": "to invoke the internal [[OwnPropertyKeys]] method of legacy platform objects",
+        "line": 14182,
+        "section": "legacy-platform-object-ownpropertykeys",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14205",
+        "name": "to determine if a property name is an array index",
+        "line": 14205,
+        "section": "legacy-platform-object-abstract-ops",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14225",
+        "name": "(unnamed algorithm block)",
+        "line": 14225,
+        "section": "legacy-platform-object-abstract-ops",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14264",
+        "name": "(unnamed algorithm block)",
+        "line": 14264,
+        "section": "legacy-platform-object-abstract-ops",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14286",
+        "name": "(unnamed algorithm block)",
+        "line": 14286,
+        "section": "legacy-platform-object-abstract-ops",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14306",
+        "name": "(unnamed algorithm block)",
+        "line": 14306,
+        "section": "legacy-platform-object-abstract-ops",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14385",
+        "name": "(unnamed algorithm block)",
+        "line": 14385,
+        "section": "js-observable-arrays",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14416",
+        "name": "observable array exotic object defineProperty trap",
+        "line": 14416,
+        "section": "js-observable-array-defineProperty",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14453",
+        "name": "observable array exotic object deleteProperty trap",
+        "line": 14453,
+        "section": "js-observable-array-deleteProperty",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14473",
+        "name": "observable array exotic object get trap",
+        "line": 14473,
+        "section": "js-observable-array-get",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14492",
+        "name": "observable array exotic object getOwnPropertyDescriptor trap",
+        "line": 14492,
+        "section": "js-observable-array-getOwnPropertyDescriptor",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14516",
+        "name": "observable array exotic object has trap",
+        "line": 14516,
+        "section": "js-observable-array-has",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14532",
+        "name": "observable array exotic object ownKeys trap",
+        "line": 14532,
+        "section": "js-observable-array-ownKeys",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14549",
+        "name": "observable array exotic object preventExtensions trap",
+        "line": 14549,
+        "section": "js-observable-array-preventExtensions",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14558",
+        "name": "observable array exotic object set trap",
+        "line": 14558,
+        "section": "js-observable-array-set",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14572",
+        "name": "(unnamed algorithm block)",
+        "line": 14572,
+        "section": "js-observable-array-abstract-operations",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14590",
+        "name": "(unnamed algorithm block)",
+        "line": 14590,
+        "section": "js-observable-array-abstract-operations",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14632",
+        "name": "(unnamed algorithm block)",
+        "line": 14632,
+        "section": "js-user-objects",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14653",
+        "name": "to call a user object's operation",
+        "line": 14653,
+        "section": "js-user-objects",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14724",
+        "name": "(unnamed algorithm block)",
+        "line": 14724,
+        "section": "legacy-callback-interface-object",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14746",
+        "name": "(unnamed algorithm block)",
+        "line": 14746,
+        "section": "js-invoking-callback-functions",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14809",
+        "name": "(unnamed algorithm block)",
+        "line": 14809,
+        "section": "js-invoking-callback-functions",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14857",
+        "name": "(unnamed algorithm block)",
+        "line": 14857,
+        "section": "namespace-object",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14903",
+        "name": "to create a simple exception",
+        "line": 14903,
+        "section": "js-creating-throwing-exceptions",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14921",
+        "name": "to create a DOMException",
+        "line": 14921,
+        "section": "js-creating-throwing-exceptions",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14941",
+        "name": "to create a DOMException derived interface",
+        "line": 14941,
+        "section": "js-creating-throwing-exceptions",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      },
+      {
+        "id": "algorithm-line-14963",
+        "name": "throw an exception",
+        "line": 14963,
+        "section": "js-creating-throwing-exceptions",
+        "anchor": null,
+        "classification": "REVIEW_NORMATIVITY",
+        "status": "UNAUDITED"
+      }
+    ]
+  }
+}

@@ -18,7 +18,7 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "IN_PROGRESS: annotated integer type qualifiers implemented. Workflow test passes Zig suite plus parser corpus 31 accepted/6 rejected and semantic corpus 11 accepted/22 rejected. Next: audit remaining extended-attribute applicability and exposure policies."
+      "checkpoint": "57cecb8: annotated integer type qualifiers committed. Workflow passes Zig tests, parser corpus 31 accepted/6 rejected and semantic corpus 11 accepted/22 rejected. Direct evidence covers Clamp/EnforceRange type applicability, mutual exclusion and readonly restrictions. Next: audit remaining extended-attribute applicability and exposure policies."
     }
   },
   "requirements": {
@@ -80,7 +80,10 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_attributes_on_types.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "57cecb8",
+      "evidence": "Semantic corpus passed 11 accepted and 22 rejected cases, including non-integer annotated types, conflicting Clamp/EnforceRange, and readonly annotated attributes."
     },
     "gecko.parser.test_builtin_filename.py": {
       "status": "UNTESTED"
@@ -137,7 +140,10 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_duplicate_qualifiers.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "57cecb8",
+      "evidence": "Semantic corpus passed 11 accepted and 22 rejected cases, including conflicting [Clamp, EnforceRange] qualifiers and invalid qualifier arguments."
     },
     "gecko.parser.test_empty_enum.py": {
       "status": "UNTESTED"
@@ -1082,7 +1088,10 @@
       "evidence": "Pinned semantic corpus passed 8 accepted and 10 rejected cases; Zig semantic suite passed 72/72, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "whatwg.types.idl-annotated-types": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "57cecb8",
+      "evidence": "Semantic corpus passed 11 accepted and 22 rejected cases; [Clamp] and [EnforceRange] are accepted on integer arguments and rejected for non-integer, conflicting, readonly, or argument-valued forms."
     },
     "whatwg.types.idl-buffer-source-types": {
       "status": "PASS",
@@ -1229,7 +1238,10 @@
       "status": "UNTESTED"
     },
     "whatwg.extended_attributes.Clamp": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "57cecb8",
+      "evidence": "Semantic corpus passed 11 accepted and 22 rejected cases with integer-only [Clamp], no arguments/values, conflict rejection, and readonly-attribute rejection."
     },
     "whatwg.extended_attributes.CrossOriginIsolated": {
       "status": "UNTESTED"
@@ -1238,7 +1250,10 @@
       "status": "UNTESTED"
     },
     "whatwg.extended_attributes.EnforceRange": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "57cecb8",
+      "evidence": "Semantic corpus passed 11 accepted and 22 rejected cases with integer-only [EnforceRange], no arguments/values, conflict rejection, and readonly-attribute rejection."
     },
     "whatwg.extended_attributes.Exposed": {
       "status": "UNTESTED"

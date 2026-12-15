@@ -1,5 +1,2183 @@
 {
-  "version": 1,
-  "packages": {},
-  "requirements": {}
+  "version": 2,
+  "packages": {
+    "inventory": {
+      "status": "IN_PROGRESS",
+      "checkpoint": "Expanded 561 pinned WHATWG structural entries, preserved 158 Gecko/bootstrap entries, mapped all 719 entries to dependency-aware packages, and passed independent inventory checks plus Zig 0.17.1 fmt/build/test. Next: mark inventory scope evidence after checkpoint commit, then begin lexer cluster."
+    }
+  },
+  "requirements": {
+    "inventory.whatwg_source_pin": {
+      "status": "UNTESTED"
+    },
+    "inventory.gecko_source_pin": {
+      "status": "UNTESTED"
+    },
+    "inventory.structural_classification": {
+      "status": "UNTESTED"
+    },
+    "inventory.package_assignment": {
+      "status": "UNTESTED"
+    },
+    "inventory.independent_checks": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_any_null.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_argument_identifier_conflicts.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_argument_keywords.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_argument_novoid.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_arraybuffer.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_attr.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_attr_sequence_type.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_attributes_on_types.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_builtin_filename.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_builtins.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_bytestring.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_callback.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_callback_constructor.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_callback_interface.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_cereactions.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_conditional_dictionary_member.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_const.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_constructor.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_constructor_global.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_constructor_no_interface_object.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_deduplicate.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_dictionary.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_distinguishability.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_double_null.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_duplicate_qualifiers.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_empty_enum.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_empty_sequence_default_value.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_enum.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_enum_duplicate_values.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_error_colno.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_error_lineno.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_exposed_extended_attribute.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_extended_attributes.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_float_types.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_forward_decl.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_global_extended_attr.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_identifier_conflict.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_incomplete_parent.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_incomplete_types.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_interface.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_interface_const_identifier_conflicts.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_interface_identifier_conflicts_across_members.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_interface_maplikesetlikeiterable.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_interfacemixin.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_legacyTreatNonObjectAsNull.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_lenientSetter.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_method.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_namespace.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_newobject.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_nullable_equivalency.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_nullable_void.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_observableArray.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_optional_constraints.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_overload.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_promise.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_prototype_ident.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_putForwards.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_record.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_reflected_attribute.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_replaceable.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_sanity.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_securecontext_extended_attribute.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_special_method_signature_mismatch.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_special_methods.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_special_methods_uniqueness.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_stringifier.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_toJSON.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_treatNonCallableAsNull.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_typedef.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_typedef_identifier_conflict.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_undefined.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_unenumerable_own_properties.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_unforgeable.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_union.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_union_any.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_union_as_length_attr.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_union_callback_dict.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_union_nullable.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_usvstring.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_variadic_callback.py": {
+      "status": "UNTESTED"
+    },
+    "gecko.parser.test_variadic_constraints.py": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.byte.modulo": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.byte.clamp": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.byte.enforce_range": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.octet.modulo": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.octet.clamp": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.octet.enforce_range": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.short.modulo": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.short.clamp": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.short.enforce_range": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.unsigned_short.modulo": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.unsigned_short.clamp": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.unsigned_short.enforce_range": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.long.modulo": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.long.clamp": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.long.enforce_range": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.unsigned_long.modulo": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.unsigned_long.clamp": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.unsigned_long.enforce_range": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.long_long.modulo": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.long_long.clamp": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.long_long.enforce_range": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.unsigned_long_long.modulo": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.unsigned_long_long.clamp": {
+      "status": "UNTESTED"
+    },
+    "conversion.integer.unsigned_long_long.enforce_range": {
+      "status": "UNTESTED"
+    },
+    "conversion.float.float": {
+      "status": "UNTESTED"
+    },
+    "conversion.float.unrestricted_float": {
+      "status": "UNTESTED"
+    },
+    "conversion.float.double": {
+      "status": "UNTESTED"
+    },
+    "conversion.float.unrestricted_double": {
+      "status": "UNTESTED"
+    },
+    "conversion.string.DOMString": {
+      "status": "UNTESTED"
+    },
+    "conversion.string.USVString": {
+      "status": "UNTESTED"
+    },
+    "conversion.string.ByteString": {
+      "status": "UNTESTED"
+    },
+    "attribute.AllowResizable": {
+      "status": "UNTESTED"
+    },
+    "attribute.AllowShared": {
+      "status": "UNTESTED"
+    },
+    "attribute.Clamp": {
+      "status": "UNTESTED"
+    },
+    "attribute.CrossOriginIsolated": {
+      "status": "UNTESTED"
+    },
+    "attribute.Default": {
+      "status": "UNTESTED"
+    },
+    "attribute.EnforceRange": {
+      "status": "UNTESTED"
+    },
+    "attribute.Exposed": {
+      "status": "UNTESTED"
+    },
+    "attribute.Global": {
+      "status": "UNTESTED"
+    },
+    "attribute.NewObject": {
+      "status": "UNTESTED"
+    },
+    "attribute.PutForwards": {
+      "status": "UNTESTED"
+    },
+    "attribute.Replaceable": {
+      "status": "UNTESTED"
+    },
+    "attribute.SameObject": {
+      "status": "UNTESTED"
+    },
+    "attribute.SecureContext": {
+      "status": "UNTESTED"
+    },
+    "attribute.Unscopable": {
+      "status": "UNTESTED"
+    },
+    "attribute.LegacyFactoryFunction": {
+      "status": "UNTESTED"
+    },
+    "attribute.LegacyLenientSetter": {
+      "status": "UNTESTED"
+    },
+    "attribute.LegacyLenientThis": {
+      "status": "UNTESTED"
+    },
+    "attribute.LegacyNamespace": {
+      "status": "UNTESTED"
+    },
+    "attribute.LegacyNoInterfaceObject": {
+      "status": "UNTESTED"
+    },
+    "attribute.LegacyNullToEmptyString": {
+      "status": "UNTESTED"
+    },
+    "attribute.LegacyOverrideBuiltIns": {
+      "status": "UNTESTED"
+    },
+    "attribute.LegacyTreatNonObjectAsNull": {
+      "status": "UNTESTED"
+    },
+    "attribute.LegacyUnenumerableNamedProperties": {
+      "status": "UNTESTED"
+    },
+    "attribute.LegacyUnforgeable": {
+      "status": "UNTESTED"
+    },
+    "attribute.LegacyWindowAlias": {
+      "status": "UNTESTED"
+    },
+    "binding.maplike.size": {
+      "status": "UNTESTED"
+    },
+    "binding.maplike.iterator": {
+      "status": "UNTESTED"
+    },
+    "binding.maplike.entries": {
+      "status": "UNTESTED"
+    },
+    "binding.maplike.keys": {
+      "status": "UNTESTED"
+    },
+    "binding.maplike.values": {
+      "status": "UNTESTED"
+    },
+    "binding.maplike.forEach": {
+      "status": "UNTESTED"
+    },
+    "binding.maplike.get": {
+      "status": "UNTESTED"
+    },
+    "binding.maplike.has": {
+      "status": "UNTESTED"
+    },
+    "binding.maplike.set": {
+      "status": "UNTESTED"
+    },
+    "binding.maplike.delete": {
+      "status": "UNTESTED"
+    },
+    "binding.maplike.clear": {
+      "status": "UNTESTED"
+    },
+    "binding.setlike.size": {
+      "status": "UNTESTED"
+    },
+    "binding.setlike.iterator": {
+      "status": "UNTESTED"
+    },
+    "binding.setlike.entries": {
+      "status": "UNTESTED"
+    },
+    "binding.setlike.keys": {
+      "status": "UNTESTED"
+    },
+    "binding.setlike.values": {
+      "status": "UNTESTED"
+    },
+    "binding.setlike.forEach": {
+      "status": "UNTESTED"
+    },
+    "binding.setlike.has": {
+      "status": "UNTESTED"
+    },
+    "binding.setlike.add": {
+      "status": "UNTESTED"
+    },
+    "binding.setlike.delete": {
+      "status": "UNTESTED"
+    },
+    "binding.setlike.clear": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.introduction": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-names": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-interfaces": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-interface-mixins": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.using-mixins-and-partials": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-callback-interfaces": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-members": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-constants": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-attributes": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-operations": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-tojson-operation": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-constructors": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-stringifiers": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-special-operations": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-indexed-properties": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-named-properties": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-static-attributes-and-operations": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-overloading": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-overloading-vs-union": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-iterable": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-async-iterable-declaration": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-maplike": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-setlike": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-namespaces": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-dictionaries": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-exceptions": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-DOMException-error-names": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-DOMException-derived-interfaces": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-DOMException-derived-predefineds": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-enums": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-callback-functions": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-typedefs": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-objects": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-types": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-extended-attributes": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.javascript-binding": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-environment": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-type-mapping": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-extended-attributes": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-legacy-extended-attributes": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-security": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-overloads": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-interfaces": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.interface-object": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.legacy-factory-functions": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.interface-prototype-object": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.named-properties-object": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.named-properties-object-getownproperty": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.named-properties-object-defineownproperty": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.named-properties-object-delete": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.named-properties-object-setprototypeof": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.named-properties-object-preventextensions": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-constants": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-attributes": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-operations": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-default-operations": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-default-tojson": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-stringifier": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-iterable": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-default-iterator-object": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-iterator-prototype-object": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-asynchronous-iterable": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-default-asynchronous-iterator-object": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-asynchronous-iterator-prototype-object": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-maplike": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-map-size": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-map-iterator": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-map-entries": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-map-keys": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-map-values": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-map-forEach": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-map-get": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-map-has": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-map-set": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-map-delete": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-map-clear": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-setlike": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-set-size": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-set-iterator": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-set-entries": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-set-keys": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-set-values": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-set-forEach": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-set-has": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-set-add": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-set-delete": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-set-clear": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-platform-objects": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.platform-object-setprototypeof": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-legacy-platform-objects": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.legacy-platform-object-getownproperty": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.legacy-platform-object-set": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.legacy-platform-object-defineownproperty": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.legacy-platform-object-delete": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.legacy-platform-object-preventextensions": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.legacy-platform-object-ownpropertykeys": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.legacy-platform-object-abstract-ops": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-observable-arrays": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-observable-array-defineProperty": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-observable-array-deleteProperty": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-observable-array-get": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-observable-array-getOwnPropertyDescriptor": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-observable-array-has": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-observable-array-ownKeys": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-observable-array-preventExtensions": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-observable-array-set": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-observable-array-abstract-operations": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-user-objects": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.legacy-callback-interface-object": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-invoking-callback-functions": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-namespaces": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.namespace-object": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-exceptions": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-DOMException-specialness": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-exception-objects": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-creating-throwing-exceptions": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.js-handling-exceptions": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.common": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.ArrayBufferView": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.BufferSource": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.AllowSharedBufferSource": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-DOMException": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.Function": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.VoidFunction": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.extensibility": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.legacy-constructs": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.referencing": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.priv-sec": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.acknowledgements": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.idl-grammar": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.conventions": {
+      "status": "UNTESTED"
+    },
+    "whatwg.sections.conformance": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-any": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-undefined": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-boolean": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-byte": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-octet": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-short": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-unsigned-short": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-long": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-unsigned-long": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-long-long": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-unsigned-long-long": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-float": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-unrestricted-float": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-double": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-unrestricted-double": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-bigint": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-DOMString": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-ByteString": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-USVString": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-object": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-symbol": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-interface": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-callback-interface": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-dictionary": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-enumeration": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-callback-function": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-nullable-type": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-sequence": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-async-iterable-type": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-record": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-promise": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-union": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-annotated-types": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-buffer-source-types": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-frozen-array": {
+      "status": "UNTESTED"
+    },
+    "whatwg.types.idl-observable-array": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-any": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-undefined": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-boolean": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-integer-types": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-byte": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-octet": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-short": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-unsigned-short": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-long": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-unsigned-long": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-long-long": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-unsigned-long-long": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-integer-types-abstract-ops": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-float": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-unrestricted-float": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-double": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-unrestricted-double": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-bigint": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-DOMString": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-ByteString": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-USVString": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-object": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-symbol": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-interface": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-callback-interface": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-dictionary": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-enumeration": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-callback-function": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-nullable-type": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-sequence": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.create-sequence-from-iterable": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-async-iterable": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-async-sequence-iteration": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-record": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-promise": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-promise-manipulation": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-promise-examples": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-union": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-buffer-source-types": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-frozen-array": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.create-frozen-array-from-iterable": {
+      "status": "UNTESTED"
+    },
+    "whatwg.js_type_mapping_sections.js-observable-array": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.AllowResizable": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.AllowShared": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.Clamp": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.CrossOriginIsolated": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.Default": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.EnforceRange": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.Exposed": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.Global": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.NewObject": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.PutForwards": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.Replaceable": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.SameObject": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.SecureContext": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.Unscopable": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.LegacyFactoryFunction": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.LegacyLenientSetter": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.LegacyLenientThis": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.LegacyNamespace": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.LegacyNoInterfaceObject": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.LegacyNullToEmptyString": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.LegacyOverrideBuiltIns": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.LegacyTreatNonObjectAsNull": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.LegacyUnenumerableNamedProperties": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.LegacyUnforgeable": {
+      "status": "UNTESTED"
+    },
+    "whatwg.extended_attributes.LegacyWindowAlias": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Definitions": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Definition": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ArgumentNameKeyword": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.CallbackOrInterfaceOrMixin": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.InterfaceOrMixin": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.InterfaceRest": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Partial": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.PartialDefinition": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.PartialInterfaceOrPartialMixin": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.PartialInterfaceRest": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.InterfaceMembers": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.InterfaceMember": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.PartialInterfaceMembers": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.PartialInterfaceMember": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Inheritance": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.MixinRest": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.MixinMembers": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.MixinMember": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.IncludesStatement": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.CallbackRestOrInterface": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.CallbackInterfaceMembers": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.CallbackInterfaceMember": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Const": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ConstValue": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.BooleanLiteral": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.FloatLiteral": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ConstType": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ReadOnlyMember": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ReadOnlyMemberRest": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ReadWriteAttribute": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.InheritAttribute": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.AttributeRest": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.AttributeName": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.AttributeNameKeyword": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.OptionalReadOnly": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.DefaultValue": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Operation": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.RegularOperation": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.SpecialOperation": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Special": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.OperationRest": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.OptionalOperationName": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.OperationName": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.OperationNameKeyword": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ArgumentList": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Arguments": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Argument": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ArgumentRest": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ArgumentName": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Ellipsis": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Constructor": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Stringifier": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.StringifierRest": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.StaticMember": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.StaticMemberRest": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Iterable": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.OptionalType": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.AsyncIterable": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.OptionalArgumentList": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ReadWriteMaplike": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.MaplikeRest": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ReadWriteSetlike": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.SetlikeRest": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Namespace": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.NamespaceMembers": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.NamespaceMember": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Dictionary": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.DictionaryMembers": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.DictionaryMember": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.DictionaryMemberRest": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.PartialDictionary": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Default": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Enum": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.EnumValueList": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.EnumValueListComma": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.EnumValueListString": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.CallbackRest": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Typedef": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Type": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.TypeWithExtendedAttributes": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.SingleType": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.UnionType": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.UnionMemberType": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.UnionMemberTypes": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.DistinguishableType": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.PrimitiveType": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.UnrestrictedFloatType": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.FloatType": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.UnsignedIntegerType": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.IntegerType": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.OptionalLong": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.StringType": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.PromiseType": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.RecordType": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Null": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.BufferRelatedType": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ExtendedAttributeList": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ExtendedAttributes": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ExtendedAttribute": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ExtendedAttributeRest": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ExtendedAttributeInner": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Other": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.OtherOrComma": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.IdentifierList": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Identifiers": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.IntegerList": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.Integers": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ExtendedAttributeNoArgs": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ExtendedAttributeArgList": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ExtendedAttributeIdent": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ExtendedAttributeString": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ExtendedAttributeInteger": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ExtendedAttributeDecimal": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ExtendedAttributeWildcard": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ExtendedAttributeIdentList": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ExtendedAttributeIntegerList": {
+      "status": "UNTESTED"
+    },
+    "whatwg.grammar.ExtendedAttributeNamedArgList": {
+      "status": "UNTESTED"
+    },
+    "whatwg.lexical.integer": {
+      "status": "UNTESTED"
+    },
+    "whatwg.lexical.decimal": {
+      "status": "UNTESTED"
+    },
+    "whatwg.lexical.identifier": {
+      "status": "UNTESTED"
+    },
+    "whatwg.lexical.string": {
+      "status": "UNTESTED"
+    },
+    "whatwg.lexical.whitespace": {
+      "status": "UNTESTED"
+    },
+    "whatwg.lexical.comment": {
+      "status": "UNTESTED"
+    },
+    "whatwg.lexical.other": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-707": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-802": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-1457": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.decimal-token-value": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.string-literal": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-2388": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-3180": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-3825": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-3843": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-5348": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-5391": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-5401": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-6382": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-6411": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-6501": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-7232": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-any": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-boolean": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-byte": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-octet": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-short": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-unsigned-short": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-long": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-unsigned-long": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-long-long": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-unsigned-long-long": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-7618": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-7627": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-float": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-unrestricted-float": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.unrestricted-float-to-js": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-double": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-unrestricted-double": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.unrestricted-double-to-js": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-bigint": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.bigint-to-js": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-bigint-or-numeric": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-DOMString": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-ByteString": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-USVString": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.USVString-to-js": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-object": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-symbol": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-interface": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-callback-interface": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-dictionary": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.dictionary-to-js": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-enumeration": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-callback-function": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-nullable": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.nullable-to-js": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-sequence": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.sequence-to-js": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8234": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-async-iterable": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.async-sequence-to-js": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8377": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8393": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8418": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8456": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-record": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.record-to-js": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-promise": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8630": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8640": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8655": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8668": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8680": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8688": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8727": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8738": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8749": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8780": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8803": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8829": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8857": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8884": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8920": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8927": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8960": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-8996": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-union": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.js-to-buffer-source": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-9211": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-9229": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-9249": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.buffer-source-to-js": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-9293": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-9306": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-9319": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-9335": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-9361": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-9373": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-9387": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-9403": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-9434": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-9449": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-9460": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-9475": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-9514": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-9528": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-9548": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-9570": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-9989": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-10006": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-10079": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-10094": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-11550": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-11904": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-11964": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12033": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12075": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12181": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12212": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12247": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12257": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12268": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12282": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12302": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12326": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12335": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12343": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12351": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12377": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12419": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12524": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12533": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12541": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12549": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12566": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12648": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12665": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12676": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12692": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12792": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12824": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12947": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-12974": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13009": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13087": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13147": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13236": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13331": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13351": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13380": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13398": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13417": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13436": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13459": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13482": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13507": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13537": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13568": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13603": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13623": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13651": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13679": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13698": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13721": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13746": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13775": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13804": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13826": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13831": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13849": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13858": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13912": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13970": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-13996": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14054": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14065": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14087": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14126": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14162": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14182": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14205": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14225": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14264": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14286": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14306": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14385": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14416": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14453": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14473": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14492": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14516": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14532": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14549": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14558": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14572": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14590": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14632": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14653": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14724": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14746": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14809": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14857": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14903": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14921": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14941": {
+      "status": "UNTESTED"
+    },
+    "whatwg.algorithm_blocks.algorithm-line-14963": {
+      "status": "UNTESTED"
+    }
+  }
 }

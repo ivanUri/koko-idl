@@ -1,4 +1,7 @@
 zig-out/
 .zig-cache/
+__pycache__/
+*.py[cod]
+.zig-cache/
 zig-cache/
 .DS_Store

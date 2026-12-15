@@ -18,7 +18,7 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "IN_PROGRESS: semantic nullability cluster committed next: WHATWG rejects nullable any/promise/observable-array and nullable unions containing dictionaries; undefined is rejected for arguments/dictionary members while undefined? remains an invalid type. Workflow passes 73/73 Zig tests, semantic corpus 8 accepted/15 rejected, parser corpus 31 accepted/6 rejected. Remaining semantic rows stay UNTESTED unless directly covered."
+      "checkpoint": "IN_PROGRESS: nullable/undefined semantic cluster committed in 21684a5. Workflow passes 73/73 Zig tests, semantic corpus 8 accepted/15 rejected and parser corpus 31 accepted/6 rejected. Direct evidence now includes invalid nullable any/promise/observable-array, nullable dictionary unions, undefined arguments/members and nullable-void guards. Remaining semantic rows stay UNTESTED unless directly covered."
     }
   },
   "requirements": {
@@ -53,7 +53,10 @@
       "evidence": "3 independent inventory tests passed; Zig 0.17.1 fmt, build and unit tests passed; 719 entries mapped and no behavior requirement marked PASS."
     },
     "gecko.parser.test_any_null.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "21684a5",
+      "evidence": "Semantic reference corpus passed 8 accepted and 15 rejected cases; Zig suite passed 73/73, including nullable any/promise/observable-array, nullable union/dictionary and undefined argument/member restrictions."
     },
     "gecko.parser.test_argument_identifier_conflicts.py": {
       "status": "UNTESTED"
@@ -62,7 +65,10 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_argument_novoid.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "21684a5",
+      "evidence": "Semantic reference corpus passed 8 accepted and 15 rejected cases; Zig suite passed 73/73, including nullable any/promise/observable-array, nullable union/dictionary and undefined argument/member restrictions."
     },
     "gecko.parser.test_arraybuffer.py": {
       "status": "UNTESTED"
@@ -218,7 +224,10 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_nullable_void.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "21684a5",
+      "evidence": "Semantic reference corpus passed 8 accepted and 15 rejected cases; Zig suite passed 73/73, including nullable any/promise/observable-array, nullable union/dictionary and undefined argument/member restrictions."
     },
     "gecko.parser.test_observableArray.py": {
       "status": "UNTESTED"
@@ -302,7 +311,10 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_union_nullable.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "21684a5",
+      "evidence": "Semantic reference corpus passed 8 accepted and 15 rejected cases; Zig suite passed 73/73, including nullable any/promise/observable-array, nullable union/dictionary and undefined argument/member restrictions."
     },
     "gecko.parser.test_usvstring.py": {
       "status": "UNTESTED"
@@ -1033,8 +1045,8 @@
     "whatwg.types.idl-nullable-type": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "830f9bc",
-      "evidence": "Pinned semantic corpus passed 8 accepted and 10 rejected cases; Zig semantic suite passed 72/72, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
+      "commit": "21684a5",
+      "evidence": "Semantic reference corpus passed 8 accepted and 15 rejected cases; Zig suite passed 73/73, including nullable any/promise/observable-array, nullable union/dictionary and undefined argument/member restrictions."
     },
     "whatwg.types.idl-sequence": {
       "status": "PASS",

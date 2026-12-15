@@ -1,0 +1,14 @@
+name: Conformance inventory
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 conformance/workflow.py validate
+      - run: python3 conformance/workflow.py status
+      - run: python3 conformance/workflow.py next

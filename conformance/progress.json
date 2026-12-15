@@ -15,6 +15,10 @@
       "status": "DONE",
       "scope_review": "All 117 pinned WHATWG grammar rows have mapped implementation and passing parser/reference evidence. The parser remains deliberately engine-neutral; full prose semantics, Unicode normalization and complete WebIDL2.js/WPT differential coverage remain outside this package gate.",
       "checkpoint": "4f5ed08"
+    },
+    "semantic": {
+      "status": "IN_PROGRESS",
+      "checkpoint": "IN_PROGRESS: shared semantic cluster committed in a312671. Independent corpus passes 8 accepted and 8 rejected; added collection inheritance conflicts, cross-kind definition collisions, duplicate enum values, inherited dictionary member collisions, dictionary member cycles, argument default/record-key validation. Next: complete distinguishability and remaining Gecko/WHATWG semantic rules."
     }
   },
   "requirements": {
@@ -112,7 +116,10 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_dictionary.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "a312671",
+      "evidence": "Pinned semantic reference corpus passed 8 accepted and 8 rejected cases; Zig semantic tests and the full workflow passed, including this shared rule family."
     },
     "gecko.parser.test_distinguishability.py": {
       "status": "UNTESTED"
@@ -133,7 +140,10 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_enum_duplicate_values.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "a312671",
+      "evidence": "Pinned semantic reference corpus passed 8 accepted and 8 rejected cases; Zig semantic tests and the full workflow passed, including this shared rule family."
     },
     "gecko.parser.test_error_colno.py": {
       "status": "UNTESTED"
@@ -157,7 +167,10 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_identifier_conflict.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "a312671",
+      "evidence": "Pinned semantic reference corpus passed 8 accepted and 8 rejected cases; Zig semantic tests and the full workflow passed, including this shared rule family."
     },
     "gecko.parser.test_incomplete_parent.py": {
       "status": "UNTESTED"
@@ -175,7 +188,10 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_interface_maplikesetlikeiterable.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "a312671",
+      "evidence": "Pinned semantic reference corpus passed 8 accepted and 8 rejected cases; Zig semantic tests and the full workflow passed, including this shared rule family."
     },
     "gecko.parser.test_interfacemixin.py": {
       "status": "UNTESTED"
@@ -220,7 +236,10 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_record.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "a312671",
+      "evidence": "Pinned semantic reference corpus passed 8 accepted and 8 rejected cases; Zig semantic tests and the full workflow passed, including this shared rule family."
     },
     "gecko.parser.test_reflected_attribute.py": {
       "status": "UNTESTED"
@@ -991,31 +1010,49 @@
       "status": "UNTESTED"
     },
     "whatwg.types.idl-dictionary": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "a312671",
+      "evidence": "Pinned semantic reference corpus passed 8 accepted and 8 rejected cases; Zig semantic tests and the full workflow passed, including this shared rule family."
     },
     "whatwg.types.idl-enumeration": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "a312671",
+      "evidence": "Pinned semantic reference corpus passed 8 accepted and 8 rejected cases; Zig semantic tests and the full workflow passed, including this shared rule family."
     },
     "whatwg.types.idl-callback-function": {
       "status": "UNTESTED"
     },
     "whatwg.types.idl-nullable-type": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "a312671",
+      "evidence": "Pinned semantic reference corpus passed 8 accepted and 8 rejected cases; Zig semantic tests and the full workflow passed, including this shared rule family."
     },
     "whatwg.types.idl-sequence": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "a312671",
+      "evidence": "Pinned semantic reference corpus passed 8 accepted and 8 rejected cases; Zig semantic tests and the full workflow passed, including this shared rule family."
     },
     "whatwg.types.idl-async-iterable-type": {
       "status": "UNTESTED"
     },
     "whatwg.types.idl-record": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "a312671",
+      "evidence": "Pinned semantic reference corpus passed 8 accepted and 8 rejected cases; Zig semantic tests and the full workflow passed, including this shared rule family."
     },
     "whatwg.types.idl-promise": {
       "status": "UNTESTED"
     },
     "whatwg.types.idl-union": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "a312671",
+      "evidence": "Pinned semantic reference corpus passed 8 accepted and 8 rejected cases; Zig semantic tests and the full workflow passed, including this shared rule family."
     },
     "whatwg.types.idl-annotated-types": {
       "status": "UNTESTED"

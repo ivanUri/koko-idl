@@ -52,6 +52,7 @@ pub const Error = error{
     InvalidExtendedAttribute,
     InvalidObservableArrayType,
     InvalidObservableArrayUse,
+    InvalidEnumeration,
 };
 
 const CollectionKind = enum { none, iterable, async_iterable, maplike, setlike };
@@ -101,8 +102,36 @@ fn typeEquivalent(a: ast.Type, b: ast.Type) bool {
     return true;
 }
 
-fn validateType(doc: ast.Document, ty: ast.Type) Error!void {
-    try validateTypeExtendedAttributes(ty);
+fn resolvedType(doc: ast.Document, ty: ast.Type, depth: usize) ast.Type {
+    if (depth > doc.typedefs.len + 1 or ty.union_types.len != 0 or ty.generic_args.len != 0) return ty;
+    if (typedefIndex(doc, ty.name)) |index| {
+        var result = resolvedType(doc, doc.typedefs[index].ty, depth + 1);
+        result.nullable = result.nullable or ty.nullable;
+        return result;
+    }
+    return ty;
+}
+
+fn typeEquivalentResolved(doc: ast.Document, left: ast.Type, right: ast.Type, depth: usize) bool {
+    if (depth > doc.typedefs.len + 1) return false;
+    const a = resolvedType(doc, left, depth);
+    const b = resolvedType(doc, right, depth);
+    if (!equal(a.name, b.name) or a.nullable != b.nullable or a.generic_args.len != b.generic_args.len or
+        a.union_types.len != b.union_types.len) return false;
+    for (a.generic_args, b.generic_args) |left_arg, right_arg| if (!typeEquivalentResolved(doc, left_arg, right_arg, depth + 1)) return false;
+    for (a.union_types, b.union_types) |left_member, right_member| if (!typeEquivalentResolved(doc, left_member, right_member, depth + 1)) return false;
+    return true;
+}
+
+fn validateTypeImpl(doc: ast.Document, ty: ast.Type, depth: usize) Error!void {
+    if (depth > doc.typedefs.len + 1) return error.TypedefCycle;
+    if (ty.union_types.len == 0 and ty.generic_args.len == 0) {
+        if (typedefIndex(doc, ty.name)) |index| {
+            var resolved = doc.typedefs[index].ty;
+            resolved.nullable = resolved.nullable or ty.nullable;
+            return validateTypeImpl(doc, resolved, depth + 1);
+        }
+    }
     if (ty.nullable and equal(ty.name, "undefined")) return error.InvalidNullableVoid;
     if (ty.nullable and (equal(ty.name, "any") or equal(ty.name, "Promise") or equal(ty.name, "ObservableArray"))) return error.InvalidNullableType;
     if (ty.union_types.len != 0) {
@@ -112,7 +141,7 @@ fn validateType(doc: ast.Document, ty: ast.Type) Error!void {
             if (item.nullable) return error.InvalidUnion;
             try validateType(doc, item);
             for (ty.union_types[0..i]) |previous| {
-                if (typeEquivalent(previous, item) or !typesDistinguishable(doc, previous, item)) return error.InvalidUnion;
+                if (typeEquivalentResolved(doc, previous, item, 0) or !typesDistinguishable(doc, previous, item)) return error.InvalidUnion;
             }
         }
         if (ty.nullable) for (ty.union_types) |item| if (includesDictionaryType(doc, item)) return error.InvalidNullableType;
@@ -129,6 +158,15 @@ fn validateType(doc: ast.Document, ty: ast.Type) Error!void {
         if (ty.generic_args[0].nullable or ty.generic_args[0].union_types.len != 0 or
             (!equal(ty.generic_args[0].name, "DOMString") and !equal(ty.generic_args[0].name, "USVString") and !equal(ty.generic_args[0].name, "ByteString"))) return error.InvalidRecordKey;
     } else if (ty.generic_args.len != 0) return error.InvalidGenericArity;
+}
+
+fn validateType(doc: ast.Document, ty: ast.Type) Error!void {
+    try validateTypeExtendedAttributes(ty);
+    const resolved = resolvedType(doc, ty, 0);
+    if (resolved.nullable and equal(resolved.name, "undefined")) return error.InvalidNullableVoid;
+    if (resolved.nullable and (equal(resolved.name, "any") or equal(resolved.name, "Promise") or
+        equal(resolved.name, "ObservableArray"))) return error.InvalidNullableType;
+    try validateTypeImpl(doc, ty, 0);
 }
 
 const DistinguishCategory = enum {
@@ -148,6 +186,10 @@ const DistinguishCategory = enum {
 };
 
 fn distinguishCategory(doc: ast.Document, ty: ast.Type) DistinguishCategory {
+    const resolved = resolvedType(doc, ty, 0);
+    if (resolved.name.ptr != ty.name.ptr or resolved.nullable != ty.nullable or
+        resolved.generic_args.len != ty.generic_args.len or resolved.union_types.len != ty.union_types.len)
+        return distinguishCategory(doc, resolved);
     if (equal(ty.name, "undefined")) return .undefined;
     if (equal(ty.name, "boolean")) return .boolean;
     if (equal(ty.name, "byte") or equal(ty.name, "octet") or equal(ty.name, "short") or
@@ -191,6 +233,15 @@ fn typeContainsUndefined(ty: ast.Type) bool {
     if (equal(ty.name, "undefined")) return true;
     for (ty.union_types) |member| if (typeContainsUndefined(member)) return true;
     for (ty.generic_args) |member| if (typeContainsUndefined(member)) return true;
+    return false;
+}
+
+fn typeContainsUndefinedResolved(doc: ast.Document, ty: ast.Type, depth: usize) bool {
+    if (depth > doc.typedefs.len + 1) return true;
+    if (typedefIndex(doc, ty.name)) |index| return typeContainsUndefinedResolved(doc, doc.typedefs[index].ty, depth + 1);
+    if (equal(ty.name, "undefined")) return true;
+    for (ty.union_types) |member| if (typeContainsUndefinedResolved(doc, member, depth + 1)) return true;
+    for (ty.generic_args) |member| if (typeContainsUndefinedResolved(doc, member, depth + 1)) return true;
     return false;
 }
 
@@ -440,6 +491,20 @@ fn rejectNonTypeLegacyExtendedAttributes(attrs: []const ast.ExtendedAttribute) E
     }
 }
 
+fn rejectNonArgumentExtendedAttributes(attrs: []const ast.ExtendedAttribute) Error!void {
+    for (attrs) |attribute| {
+        if (equal(attribute.name, "Exposed") or equal(attribute.name, "Global") or
+            equal(attribute.name, "SecureContext") or equal(attribute.name, "CrossOriginIsolated") or
+            equal(attribute.name, "NewObject") or equal(attribute.name, "Default") or
+            equal(attribute.name, "PutForwards") or equal(attribute.name, "Replaceable") or
+            equal(attribute.name, "SameObject") or equal(attribute.name, "LegacyLenientSetter") or
+            equal(attribute.name, "LegacyLenientThis") or equal(attribute.name, "Unscopable") or
+            equal(attribute.name, "LegacyUnforgeable") or equal(attribute.name, "LegacyTreatNonObjectAsNull") or
+            equal(attribute.name, "LegacyOverrideBuiltIns") or equal(attribute.name, "LegacyUnenumerableNamedProperties"))
+            return error.InvalidExtendedAttribute;
+    }
+}
+
 fn rejectNonInterfaceLegacyExtendedAttributes(attrs: []const ast.ExtendedAttribute) Error!void {
     for (attrs) |attribute| {
         if (equal(attribute.name, "LegacyNullToEmptyString") or
@@ -619,14 +684,59 @@ fn validateLegacyInterfaceIdentifierCollisions(doc: ast.Document) Error!void {
 }
 
 fn declaredInterface(doc: ast.Document, name: []const u8) bool {
-    for (doc.interfaces) |item| if (equal(item.name, name) and !item.mixin) return true;
+    for (doc.interfaces) |item| if (equal(item.name, name) and !item.mixin and !item.callback) return true;
     return false;
+}
+
+fn interfaceHasWritableAttribute(doc: ast.Document, name: []const u8, member_name: []const u8, depth: usize) Error!bool {
+    if (depth > doc.interfaces.len) return error.InheritanceCycle;
+    const index = interfaceIndex(doc, name) orelse return error.UnknownType;
+    for (doc.interfaces[index].members) |member| switch (member) {
+        .attribute => |attribute| if (equal(attribute.name, member_name) and !attribute.readonly) return true,
+        else => {},
+    };
+    for (doc.includes) |include| {
+        if (!equal(include.target, name)) continue;
+        for (doc.interfaces) |mixin| if (mixin.mixin and equal(mixin.name, include.mixin)) {
+            for (mixin.members) |member| switch (member) {
+                .attribute => |attribute| if (equal(attribute.name, member_name) and !attribute.readonly) return true,
+                else => {},
+            };
+        };
+    }
+    if (doc.interfaces[index].inheritance) |parent| return interfaceHasWritableAttribute(doc, parent, member_name, depth + 1);
+    return false;
+}
+
+fn isInterfaceObjectType(doc: ast.Document, ty: ast.Type) bool {
+    const resolved = resolvedType(doc, ty, 0);
+    return resolved.union_types.len == 0 and resolved.generic_args.len == 0 and
+        !resolved.nullable and declaredInterface(doc, resolved.name);
+}
+
+fn validateOperationExtendedAttributes(doc: ast.Document, operation: ast.Operation) Error!void {
+    if (extendedAttribute(operation.extended_attributes, "NewObject")) |new_object| {
+        if (new_object.value != null or new_object.arguments.len != 0 or operation.static or operation.special != null) return error.InvalidExtendedAttribute;
+        const resolved = resolvedType(doc, operation.result, 0);
+        const promise_interface = equal(resolved.name, "Promise") and resolved.generic_args.len == 1 and
+            isInterfaceObjectType(doc, resolved.generic_args[0]);
+        if (!isInterfaceObjectType(doc, operation.result) and !promise_interface) return error.InvalidExtendedAttribute;
+    }
+    if (extendedAttribute(operation.extended_attributes, "Default")) |default_attribute| {
+        if (default_attribute.value != null or default_attribute.arguments.len != 0 or operation.static or
+            operation.special != null or !equal(operation.name, "toJSON") or operation.arguments.len != 0 or
+            !equal(resolvedType(doc, operation.result, 0).name, "object")) return error.InvalidExtendedAttribute;
+    }
+    if (extendedAttribute(operation.extended_attributes, "LegacyUnforgeable")) |unforgeable| {
+        if (operation.static or unforgeable.value != null or unforgeable.arguments.len != 0) return error.InvalidExtendedAttribute;
+    }
 }
 
 fn validateAttributeExtendedAttributes(doc: ast.Document, attribute: ast.Attribute, namespace: bool) Error!void {
     if (extendedAttribute(attribute.extended_attributes, "PutForwards")) |put_forwards| {
         if (!attribute.readonly or attribute.static or namespace or put_forwards.value == null or put_forwards.arguments.len != 0 or
-            !declaredInterface(doc, attribute.ty.name)) return error.InvalidExtendedAttribute;
+            !isInterfaceObjectType(doc, attribute.ty) or
+            !(try interfaceHasWritableAttribute(doc, resolvedType(doc, attribute.ty, 0).name, put_forwards.value.?, 0))) return error.InvalidExtendedAttribute;
     }
     if (extendedAttribute(attribute.extended_attributes, "Replaceable")) |replaceable| {
         if (!attribute.readonly or attribute.static or namespace or replaceable.value != null or replaceable.arguments.len != 0 or
@@ -678,23 +788,31 @@ fn baseTypesDistinguishable(doc: ast.Document, left: ast.Type, right: ast.Type) 
 }
 
 fn typesDistinguishable(doc: ast.Document, left: ast.Type, right: ast.Type) bool {
-    const left_nullable = includesNullable(left);
-    const right_nullable = includesNullable(right);
-    if (left_nullable and (right_nullable or includesDictionaryType(doc, right))) return false;
-    if (right_nullable and includesDictionaryType(doc, left)) return false;
-    if (left.union_types.len != 0 and right.union_types.len != 0) {
-        for (left.union_types) |a| for (right.union_types) |b| if (!typesDistinguishable(doc, a, b)) return false;
+    const resolved_left = resolvedType(doc, left, 0);
+    const resolved_right = resolvedType(doc, right, 0);
+    if (resolved_left.name.ptr != left.name.ptr or resolved_left.nullable != left.nullable or
+        resolved_left.generic_args.len != left.generic_args.len or resolved_left.union_types.len != left.union_types.len or
+        resolved_right.name.ptr != right.name.ptr or resolved_right.nullable != right.nullable or
+        resolved_right.generic_args.len != right.generic_args.len or resolved_right.union_types.len != right.union_types.len)
+        return typesDistinguishable(doc, resolved_left, resolved_right);
+
+    const left_nullable = includesNullable(resolved_left);
+    const right_nullable = includesNullable(resolved_right);
+    if (left_nullable and (right_nullable or includesDictionaryType(doc, resolved_right))) return false;
+    if (right_nullable and includesDictionaryType(doc, resolved_left)) return false;
+    if (resolved_left.union_types.len != 0 and resolved_right.union_types.len != 0) {
+        for (resolved_left.union_types) |a| for (resolved_right.union_types) |b| if (!typesDistinguishable(doc, a, b)) return false;
         return true;
     }
-    if (left.union_types.len != 0) {
-        for (left.union_types) |member| if (!typesDistinguishable(doc, member, right)) return false;
+    if (resolved_left.union_types.len != 0) {
+        for (resolved_left.union_types) |member| if (!typesDistinguishable(doc, member, resolved_right)) return false;
         return true;
     }
-    if (right.union_types.len != 0) {
-        for (right.union_types) |member| if (!typesDistinguishable(doc, left, member)) return false;
+    if (resolved_right.union_types.len != 0) {
+        for (resolved_right.union_types) |member| if (!typesDistinguishable(doc, resolved_left, member)) return false;
         return true;
     }
-    return baseTypesDistinguishable(doc, left, right);
+    return baseTypesDistinguishable(doc, resolved_left, resolved_right);
 }
 
 fn minimumArguments(args: []const ast.Argument) usize {
@@ -738,12 +856,14 @@ fn validateArguments(doc: ast.Document, args: []const ast.Argument) Error!void {
     for (args, 0..) |arg, i| {
         try validateType(doc, arg.ty);
         try validateTypeExtendedAttributesWithExtra(arg.ty, arg.extended_attributes);
+        try rejectNonArgumentExtendedAttributes(arg.extended_attributes);
         try validateObservableArrayUse(doc, arg.ty, false);
-        if (typeContainsUndefined(arg.ty)) return error.InvalidUndefinedArgument;
+        if (typeContainsUndefinedResolved(doc, arg.ty, 0)) return error.InvalidUndefinedArgument;
         if (typeContainsNullableDictionary(doc, arg.ty)) return error.InvalidNullableDictionary;
         if (arg.variadic and i + 1 != args.len) return error.InvalidArgumentOrder;
         if (arg.variadic and arg.optional) return error.InvalidArgumentOrder;
         if (arg.default_value != null and (!arg.optional or arg.variadic)) return error.InvalidArgumentDefault;
+        if (arg.default_value) |default_value| if (!defaultMatchesType(doc, arg.ty, default_value, 0)) return error.InvalidArgumentDefault;
         if (try includesDefaultableDictionary(doc, arg.ty, 0)) {
             var followed_only_by_optional = true;
             for (args[i + 1 ..]) |following| if (!following.optional and !following.variadic) {
@@ -785,16 +905,7 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member, allow_observa
                 try validateObservableArrayUse(doc, op.result, false);
                 try validateArguments(doc, op.arguments);
                 try validateSpecialOperation(op);
-                if (extendedAttribute(op.extended_attributes, "NewObject")) |new_object| {
-                    if (new_object.value != null or new_object.arguments.len != 0 or
-                        !(declaredInterface(doc, op.result.name) or equal(op.result.name, "Promise"))) return error.InvalidExtendedAttribute;
-                }
-                if (extendedAttribute(op.extended_attributes, "Default")) |default_attribute| {
-                    if (default_attribute.value != null or default_attribute.arguments.len != 0 or op.special != null) return error.InvalidExtendedAttribute;
-                }
-                if (extendedAttribute(op.extended_attributes, "LegacyUnforgeable")) |unforgeable| {
-                    if (op.static or unforgeable.value != null or unforgeable.arguments.len != 0) return error.InvalidExtendedAttribute;
-                }
+                try validateOperationExtendedAttributes(doc, op);
                 if (op.special) |special| if (equal(special, "stringifier") and
                     (op.static or op.arguments.len != 0 or (!equal(op.result.name, "DOMString") and !equal(op.result.name, "USVString")))) return error.InvalidStringifier;
             },
@@ -924,6 +1035,7 @@ fn validateNamespaceMembers(doc: ast.Document, members: []const ast.Member) Erro
                 try validateType(doc, item.result);
                 try validateObservableArrayUse(doc, item.result, false);
                 try validateArguments(doc, item.arguments);
+                try validateOperationExtendedAttributes(doc, item);
             },
             .constant => |item| {
                 try validateIdentifier(item.name, false);
@@ -1065,7 +1177,7 @@ fn validateDictionaryDefault(doc: ast.Document, member: ast.DictionaryMember) Er
     // is intentionally checked before conversion so an invalid declaration
     // cannot be silently treated as a required member at runtime.
     if (member.required) return error.InvalidDictionaryDefault;
-    if (typeContainsUndefined(member.ty)) return error.InvalidUndefinedArgument;
+    if (typeContainsUndefinedResolved(doc, member.ty, 0)) return error.InvalidUndefinedArgument;
     if (typeContainsNullableDictionary(doc, member.ty)) return error.InvalidNullableDictionary;
 
     // Enumeration defaults are the one named-type default whose value can be
@@ -1215,6 +1327,7 @@ fn hasAncestor(doc: ast.Document, start: usize, target: []const u8, depth: usize
 fn validateGlobalInterface(doc: ast.Document, index: usize, iface: ast.Interface) Error!void {
     const global = extendedAttribute(iface.extended_attributes, "Global") orelse return;
     if (iface.mixin or iface.callback or global.value == null and global.arguments.len == 0 or
+        iface.partial or iface.inheritance != null or extendedAttribute(iface.extended_attributes, "Exposed") == null or
         extendedAttribute(iface.extended_attributes, "LegacyFactoryFunction") != null or
         extendedAttribute(iface.extended_attributes, "LegacyOverrideBuiltIns") != null)
         return error.InvalidGlobalAttribute;
@@ -1505,7 +1618,7 @@ pub fn analyze(doc: ast.Document) Error!void {
             try validateType(doc, member.ty);
             try validateTypeExtendedAttributesWithExtra(member.ty, member.extended_attributes);
             try validateObservableArrayUse(doc, member.ty, false);
-            if (typeContainsUndefined(member.ty)) return error.InvalidUndefinedArgument;
+            if (typeContainsUndefinedResolved(doc, member.ty, 0)) return error.InvalidUndefinedArgument;
             if (typeContainsNullableDictionary(doc, member.ty)) return error.InvalidNullableDictionary;
             if (try typeIncludesDictionary(doc, member.ty, dictionary.name, 0)) return error.InvalidDictionaryMemberCycle;
             try validateDictionaryDefault(doc, member);
@@ -1517,6 +1630,7 @@ pub fn analyze(doc: ast.Document) Error!void {
         try validateExposureAttributes(enumeration.extended_attributes, false, false);
         try validateConditionalAttributeTarget(enumeration.extended_attributes, false);
         if (extendedAttribute(enumeration.extended_attributes, "LegacyTreatNonObjectAsNull") != null) return error.InvalidExtendedAttribute;
+        if (enumeration.values.len == 0) return error.InvalidEnumeration;
         for (enumeration.values, 0..) |value, i| for (enumeration.values[0..i]) |previous| if (equal(value, previous)) return error.DuplicateEnumValue;
     }
     for (doc.typedefs) |item| {
@@ -1536,6 +1650,7 @@ pub fn analyze(doc: ast.Document) Error!void {
         try validateIdentifier(item.name, false);
         try validateType(doc, item.result);
         try validateObservableArrayUse(doc, item.result, false);
+        if (item.constructor and !isInterfaceObjectType(doc, item.result)) return error.InvalidExtendedAttribute;
         try validateArguments(doc, item.arguments);
     }
     for (doc.enumerations) |item| try validateIdentifier(item.name, false);
@@ -1764,6 +1879,10 @@ test "validate global interface structural restrictions" {
     try std.testing.expectError(error.InvalidGlobalAttribute, analyze(constructor));
     const descendant = try parser.parseDocument(arena.allocator(), "[Global=Window, Exposed=Window] interface Window {}; interface Child : Window {}; ");
     try std.testing.expectError(error.InvalidGlobalAttribute, analyze(descendant));
+    const missing_exposure = try parser.parseDocument(arena.allocator(), "[Global=Window] interface Window { getter any(DOMString name); }; ");
+    try std.testing.expectError(error.InvalidGlobalAttribute, analyze(missing_exposure));
+    const inherited_global = try parser.parseDocument(arena.allocator(), "interface Parent {}; [Global=Window, Exposed=Window] interface Window : Parent { getter any(DOMString name); }; ");
+    try std.testing.expectError(error.InvalidGlobalAttribute, analyze(inherited_global));
     const inherited_override = try parser.parseDocument(arena.allocator(), "[LegacyOverrideBuiltIns, Exposed=Window] interface Parent { getter any(DOMString name); }; [Global=Window, Exposed=Window] interface Window : Parent {}; ");
     try std.testing.expectError(error.InvalidGlobalAttribute, analyze(inherited_override));
     const partial_without_getter = try parser.parseDocument(arena.allocator(), "interface Window {}; [Global=Window, Exposed=Window] partial interface Window { undefined f(); }; ");
@@ -2210,4 +2329,61 @@ test "validate residual callback and legacy interface attribute matrices" {
     try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_cross_inheritance));
     const invalid_namespace_no_object = try parser.parseDocument(arena.allocator(), "namespace LegacyAPI {}; [LegacyNamespace=LegacyAPI, LegacyNoInterfaceObject] interface X {}; ");
     try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_namespace_no_object));
+}
+
+test "resolve typedefs for overload distinguishability and nullable restrictions" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const distinct = try parser.parseDocument(arena.allocator(), "typedef long Count; typedef DOMString Name; interface X { undefined f(Count value); undefined f(Name value); }; ");
+    try analyze(distinct);
+
+    const duplicate = try parser.parseDocument(arena.allocator(), "typedef long Count; interface X { undefined f(Count value); undefined f(long value); }; ");
+    try std.testing.expectError(error.InvalidOverload, analyze(duplicate));
+
+    const nullable_promise = try parser.parseDocument(arena.allocator(), "typedef Promise<long> Pending; interface X { attribute Pending? value; }; ");
+    try std.testing.expectError(error.InvalidNullableType, analyze(nullable_promise));
+
+    const undefined_alias = try parser.parseDocument(arena.allocator(), "typedef undefined MaybeNothing; interface X { undefined f(MaybeNothing value); }; ");
+    try std.testing.expectError(error.InvalidUndefinedArgument, analyze(undefined_alias));
+
+    const duplicate_union = try parser.parseDocument(arena.allocator(), "typedef long Count; interface X { attribute (Count or long) value; }; ");
+    try std.testing.expectError(error.InvalidUnion, analyze(duplicate_union));
+}
+
+test "validate operation defaults and PutForwards target surfaces" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const valid = try parser.parseDocument(arena.allocator(), "interface Target { attribute DOMString value; }; interface X { [PutForwards=value] readonly attribute Target target; [Default] object toJSON(); [NewObject] Promise<Target> make(); }; ");
+    try analyze(valid);
+
+    const missing_target = try parser.parseDocument(arena.allocator(), "interface Target { attribute DOMString value; }; interface X { [PutForwards=missing] readonly attribute Target target; }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(missing_target));
+
+    const readonly_target = try parser.parseDocument(arena.allocator(), "interface Target { readonly attribute DOMString value; }; interface X { [PutForwards=value] readonly attribute Target target; }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(readonly_target));
+
+    const invalid_default_name = try parser.parseDocument(arena.allocator(), "interface X { [Default] object other(); }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_default_name));
+
+    const invalid_promise = try parser.parseDocument(arena.allocator(), "interface X { [NewObject] Promise<DOMString> make(); }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_promise));
+
+    const invalid_argument_default = try parser.parseDocument(arena.allocator(), "interface X { undefined f(optional long value = \"wrong\"); }; ");
+    try std.testing.expectError(error.InvalidArgumentDefault, analyze(invalid_argument_default));
+}
+
+test "validate enum and callback constructor semantic shapes" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const empty_enum = try parser.parseDocument(arena.allocator(), "enum Empty {}; ");
+    try std.testing.expectError(error.InvalidEnumeration, analyze(empty_enum));
+
+    const invalid_constructor = try parser.parseDocument(arena.allocator(), "callback constructor Factory = DOMString (); ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_constructor));
 }

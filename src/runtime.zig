@@ -63,6 +63,13 @@ pub const AttributeDescriptor = struct {
     /// Optional IDL identifier used for the host security check. Keeping this
     /// separate from `key` avoids coercing an opaque Symbol into an identifier.
     security_identifier: ?PropertyKey = null,
+    /// A readonly attribute carrying [LegacyLenientSetter] has a generated
+    /// no-op setter instead of throwing in strict mode.
+    legacy_lenient_setter: bool = false,
+    /// [LegacyLenientThis] ignores access when the receiver does not implement
+    /// the declaring interface. The host supplies that interface identity.
+    legacy_lenient_this: bool = false,
+    interface_identifier: ?PropertyKey = null,
 };
 
 /// A runtime-neutral own-property descriptor. Optional fields distinguish an
@@ -846,6 +853,26 @@ pub fn getAttribute(adapter: *const Adapter, object: Value, attribute: Attribute
     return getProperty(adapter, object, attribute.key);
 }
 
+fn attributeReceiverMatches(adapter: *const Adapter, object: Value, attribute: AttributeDescriptor) Error!bool {
+    if (!attribute.legacy_lenient_this) return true;
+    if (!(try isObject(adapter, object))) return false;
+    const identifier = attribute.interface_identifier orelse return error.TypeError;
+    const implements = adapter.implementsInterface orelse return error.Unsupported;
+    return implements(adapter.userdata, object, identifier);
+}
+
+/// Read a `[LegacyLenientThis]` attribute without manufacturing an undefined
+/// host value. `null` means the receiver was intentionally ignored; a present
+/// result follows the same ownership and security rules as `getAttribute`.
+pub fn getAttributeIfApplicable(
+    adapter: *const Adapter,
+    object: Value,
+    attribute: AttributeDescriptor,
+) Error!?PropertyResult {
+    if (!(try attributeReceiverMatches(adapter, object, attribute))) return null;
+    return try getAttribute(adapter, object, attribute);
+}
+
 /// Perform an own-property lookup without consulting the prototype chain. A
 /// missing capability is explicit Unsupported instead of being approximated
 /// with ordinary [[Get]].
@@ -958,6 +985,8 @@ pub fn deleteProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKe
 /// host's actual [[Set]] capability (including PutForwards/Replaceable and
 /// proxy behavior).
 pub fn setAttribute(adapter: *const Adapter, object: Value, attribute: AttributeDescriptor, value: Value) Error!void {
+    if (!(try attributeReceiverMatches(adapter, object, attribute))) return;
+    if (attribute.readonly and attribute.legacy_lenient_setter) return;
     if (attribute.readonly) return error.TypeError;
     if (attribute.security_identifier) |identifier| try performSecurityCheck(adapter, object, identifier, .setter);
     return setProperty(adapter, object, attribute.key, value);
@@ -2765,6 +2794,89 @@ test "member dispatch overloads attributes constants and legacy platform hooks" 
     try std.testing.expectError(error.Unsupported, setAttribute(&unsupported, object, writable, value));
     try std.testing.expectError(error.Unsupported, deleteProperty(&unsupported, object, writable.key));
     try std.testing.expectError(error.Unsupported, legacyNamedGet(&unsupported, object, "legacyName"));
+}
+
+test "runtime WHATWG #L9989 #L10006 lenient attribute policies preserve no-op setters and receiver checks" {
+    const State = struct {
+        set_calls: usize = 0,
+        interface_calls: usize = 0,
+        implements: bool = false,
+        property: Value,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn property(userdata: *anyopaque, _: Value, _: OwnPropertyKey) Error!PropertyResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{ .value = state.property };
+        }
+        fn set(userdata: *anyopaque, _: Value, _: OwnPropertyKey, _: Value) Error!void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).set_calls += 1;
+        }
+        fn implements(userdata: *anyopaque, _: Value, _: PropertyKey) Error!bool {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.interface_calls += 1;
+            return state.implements;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var property_marker: u8 = 1;
+    var value_marker: u8 = 2;
+    var state = State{ .property = .{ .handle = @ptrCast(&property_marker) } };
+    const object = Value{ .handle = @ptrCast(&object_marker) };
+    const value = Value{ .handle = @ptrCast(&value_marker) };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .getProperty = Mock.property,
+        .setProperty = Mock.set,
+        .implementsInterface = Mock.implements,
+        .call = Mock.call,
+    };
+    const lenient = AttributeDescriptor{
+        .key = .{ .string = "x" },
+        .legacy_lenient_this = true,
+        .interface_identifier = "Example",
+    };
+
+    try std.testing.expect((try getAttributeIfApplicable(&adapter, object, lenient)) == null);
+    try setAttribute(&adapter, object, lenient, value);
+    try std.testing.expectEqual(@as(usize, 2), state.interface_calls);
+    try std.testing.expectEqual(@as(usize, 0), state.set_calls);
+
+    state.implements = true;
+    var result = (try getAttributeIfApplicable(&adapter, object, lenient)).?;
+    try std.testing.expect(sameValue(result.value, state.property));
+    releasePropertyResult(&adapter, &result);
+    try setAttribute(&adapter, object, lenient, value);
+    try std.testing.expectEqual(@as(usize, 1), state.set_calls);
+
+    const lenient_setter = AttributeDescriptor{
+        .key = .{ .string = "readonly" },
+        .readonly = true,
+        .legacy_lenient_setter = true,
+    };
+    try setAttribute(&adapter, object, lenient_setter, value);
+    try std.testing.expectEqual(@as(usize, 1), state.set_calls);
+    const strict_readonly = AttributeDescriptor{ .key = .{ .string = "readonly" }, .readonly = true };
+    try std.testing.expectError(error.TypeError, setAttribute(&adapter, object, strict_readonly, value));
 }
 
 test "own property keys preserve ordered strings and opaque symbols" {

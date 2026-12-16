@@ -14,9 +14,9 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - A pinned WebIDL2.js parser smoke corpus is verified (31 accepted, 6 rejected);
   full WebIDL2.js/WPT differential coverage and V8 execution are not yet claimed.
   The pinned Linux parser fuzz smoke passed in GitHub Actions run 44.
-- The pinned conformance workflow passes grammar 312/312, semantic 70/70,
-  conversion 31/31, strings 28/28, runtime 19/19, composite 44/44,
-  IR 85/85 and codegen 100/100 at checkpoint `5d6bd47`.
+- The pinned conformance workflow passes grammar 312/312, semantic 72/72,
+  conversion 37/37, strings 33/33, runtime 22/22, composite 47/47,
+  IR 86/86 and codegen 104/104 at checkpoint `245ebdd`.
 
 ## Feature matrix
 
@@ -29,7 +29,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 | Canonical IR | PARTIALLY_VERIFIED | parsed definition/member metadata including dictionary defaults, callback/namespace declarations, typedef/reference resolution, stable IDs, inheritance/includes and deterministic JSON inspection; engine type interning remains |
 | Zig contract generator | PARTIALLY_VERIFIED | deterministic declarations compile for calculator and web-platform corpus, including typedef/reference resolution, callbacks/namespaces, stable overload names and typed collection contracts; executable runtime wrappers are not generated yet |
 | Code generation CLI | VERIFIED | check/validate/parse/inspect/dump-ir/generate/version/help |
-| Numeric conversions | PARTIALLY_VERIFIED | all integer/float widths, 64-bit boundary handling, adapter-backed ToNumber matrix, negative-zero/NaN/error preservation; BigInt and JS-engine differential vectors remain |
+| Numeric conversions | PARTIALLY_VERIFIED | all integer/float widths, 64-bit boundary handling, adapter-backed ToNumber and exact ToNumeric/ToBigInt limb storage, negative-zero/NaN/error preservation; JS-engine differential vectors remain |
 | String conversions | PARTIALLY_VERIFIED | distinct DOMString/USVString/ByteString UTF-16 matrix, ownership and failure cleanup; UTF-8 transcoding adapter is pending |
 | Runtime adapter | PARTIALLY_VERIFIED | engine-neutral own-property/prototype/extensibility, member/legacy dispatch, Symbol-aware property/has/call/construct, overload selection, coercion, lifetime, iterator, Promise and collection contracts; no V8 implementation |
 | Diagnostics | PARTIALLY_VERIFIED | source-token locations, machine-readable JSON, and conservative top-level multi-error recovery; member-level recovery and source maps pending |

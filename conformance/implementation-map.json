@@ -283,7 +283,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate callback functions constructors and grouped callback overloads"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -316,7 +317,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#enforce callback interface operation and exposure rules"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -380,7 +382,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#run pinned overload and target applicability matrix"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -965,7 +968,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#run pinned overload and target applicability matrix"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -1290,7 +1294,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#run pinned overload and target applicability matrix"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -1338,7 +1343,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#apply callback and dictionary distinguishability categories"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2007,7 +2013,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate numeric annotated type attributes"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2039,7 +2046,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate operation defaults and PutForwards target surfaces"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2054,7 +2062,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate numeric annotated type attributes"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2070,7 +2079,8 @@
       ],
       "tests": [
         "src/semantic.zig#validate exposure subsets and overload attribute consistency",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate exposure attribute forms"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2101,7 +2111,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate operation defaults and PutForwards target surfaces"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2116,7 +2127,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate operation defaults and PutForwards target surfaces"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2131,7 +2143,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate SameObject and Replaceable attribute applicability"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2146,7 +2159,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate SameObject and Replaceable attribute applicability"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -9863,7 +9877,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#ToNumeric preserves arbitrary precision BigInt and releases the host view"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -9903,7 +9918,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#ToNumeric preserves arbitrary precision BigInt and releases the host view"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

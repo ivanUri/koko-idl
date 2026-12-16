@@ -576,6 +576,10 @@ pub const Adapter = struct {
     asyncIteratorNext: ?*const fn (userdata: *anyopaque, iterator: Value) Error!PromiseResolution = null,
     asyncIteratorClose: ?*const fn (userdata: *anyopaque, iterator: Value, completion: IteratorCompletion) Error!AsyncIteratorCloseResult = null,
     exceptionValue: ?*const fn (userdata: *anyopaque) ?Value = null,
+    /// Raise a host-created exception object without replacing it with a
+    /// runtime-neutral error sentinel. The host preserves the object's realm,
+    /// identity, and engine-specific throw state.
+    throwException: ?*const fn (userdata: *anyopaque, exception: Value) Error!void = null,
     /// The callback must preserve the host's [[OwnPropertyKeys]] order and
     /// return both String and Symbol keys without deduplicating or reordering
     /// them in this layer. Missing host capability is explicit Unsupported.
@@ -2472,6 +2476,16 @@ pub fn exceptionObject(adapter: *const Adapter, code: Error) Error!Value {
     const value = observed.value orelse return code;
     if (!(try isObject(adapter, value))) return error.TypeError;
     return value;
+}
+
+/// Throw an exception object through the host boundary. The object check keeps
+/// a malformed primitive from being reported as a Web IDL exception, while
+/// the host hook performs the actual engine-specific throw/abrupt-completion
+/// operation and preserves exception identity.
+pub fn throwException(adapter: *const Adapter, exception: Value) Error!void {
+    if (!(try isObject(adapter, exception))) return error.TypeError;
+    const raise = adapter.throwException orelse return error.Unsupported;
+    return raise(adapter.userdata, exception);
 }
 
 /// Create a simple Web IDL exception through the current realm's constructor.
@@ -7206,11 +7220,13 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14903-L14963 real
         message: Value,
         exception: Value,
         calls: usize = 0,
+        throws: usize = 0,
         last_kind: ExceptionKind = .simple,
         last_realm: ?Value = null,
         last_type: PropertyKey = "",
         last_message: ?Value = null,
         last_name: ?PropertyKey = null,
+        last_thrown: ?Value = null,
     };
     const Host = struct {
         fn state(userdata: *anyopaque) *State {
@@ -7243,6 +7259,12 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14903-L14963 real
             value_state.last_name = creation.name;
             return value_state.exception;
         }
+        fn raise(userdata: *anyopaque, exception: Value) Error!void {
+            const value_state = state(userdata);
+            value_state.throws += 1;
+            value_state.last_thrown = exception;
+            return error.Exception;
+        }
     };
 
     var markers: [4]u8 = .{ 0, 1, 2, 3 };
@@ -7259,6 +7281,7 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14903-L14963 real
         .get = Host.get,
         .call = Host.call,
         .createExceptionObject = Host.create,
+        .throwException = Host.raise,
     };
 
     try std.testing.expect(sameValue(state.exception, try createExceptionInRealm(&adapter, .dom_exception, state.realm, "DOMException", state.message, "NotFoundError")));
@@ -7271,6 +7294,9 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14903-L14963 real
     try std.testing.expect(sameValue(state.exception, try createExceptionInRealm(&adapter, .dom_exception, state.realm, "NotFoundError", state.message, "NotFoundError")));
     try std.testing.expectEqual(@as(usize, 2), state.calls);
     try std.testing.expectEqualStrings("NotFoundError", state.last_type);
+    try std.testing.expectError(error.Exception, throwException(&adapter, state.exception));
+    try std.testing.expectEqual(@as(usize, 1), state.throws);
+    try std.testing.expect(sameValue(state.exception, state.last_thrown.?));
     const primitive_realm = Value{ .handle = @ptrCast(&markers[3]) };
     try std.testing.expectError(error.TypeError, createExceptionInRealm(&adapter, .simple, primitive_realm, "Error", state.message, null));
     try std.testing.expectError(error.TypeError, createExceptionInRealm(&adapter, .dom_exception, state.realm, "DOMException", state.message, null));

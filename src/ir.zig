@@ -110,6 +110,10 @@ pub const Dictionary = struct {
     inheritance: ?[]const u8 = null,
     partial: bool = false,
     extended_attributes: []const ast.ExtendedAttribute = &.{},
+    /// Populated by `lower` for the primary declaration. It contains inherited
+    /// members followed by all local partial declarations in source order.
+    effective_members: []const DictionaryMember = &.{},
+    materialized: bool = false,
 };
 
 pub const Enumeration = struct {
@@ -173,6 +177,11 @@ pub const Interface = struct {
     extended_attributes: []const ast.ExtendedAttribute = &.{},
     id: u64 = 0,
     span: ast.Span = .{},
+    /// Populated by `lower` for the primary declaration. It contains inherited
+    /// members, local partial members, and included mixin members in stable
+    /// source order.
+    effective_members: []const Member = &.{},
+    materialized: bool = false,
 };
 
 /// A top-level declaration in its source order. The kind-specific Module
@@ -370,6 +379,120 @@ fn lowerMember(allocator: std.mem.Allocator, member: ast.Member) Error!Member {
     };
 }
 
+fn interfaceIndex(interfaces: []const Interface, name: []const u8) ?usize {
+    for (interfaces, 0..) |item, index| if (std.mem.eql(u8, item.name, name)) return index;
+    return null;
+}
+
+fn primaryInterfaceIndex(interfaces: []const Interface, name: []const u8) ?usize {
+    for (interfaces, 0..) |item, index| {
+        if (std.mem.eql(u8, item.name, name) and !item.partial) return index;
+    }
+    return interfaceIndex(interfaces, name);
+}
+
+fn primaryDictionaryIndex(dictionaries: []const Dictionary, name: []const u8) ?usize {
+    for (dictionaries, 0..) |item, index| {
+        if (std.mem.eql(u8, item.name, name) and !item.partial) return index;
+    }
+    for (dictionaries, 0..) |item, index| {
+        if (std.mem.eql(u8, item.name, name)) return index;
+    }
+    return null;
+}
+
+fn appendInterfaceMembers(
+    allocator: std.mem.Allocator,
+    out: *std.ArrayList(Member),
+    interfaces: []Interface,
+    includes: []const Include,
+    index: usize,
+    states: []u8,
+) Error!void {
+    if (states[index] == 1) return error.InheritanceCycle;
+    if (states[index] == 2) {
+        try out.appendSlice(allocator, interfaces[index].effective_members);
+        return;
+    }
+    states[index] = 1;
+    const name = interfaces[index].name;
+    const primary = primaryInterfaceIndex(interfaces, name) orelse return error.UnknownInheritance;
+
+    if (interfaces[primary].inheritance) |parent_name| {
+        const parent = interfaceIndex(interfaces, parent_name) orelse return error.UnknownInheritance;
+        const parent_primary = primaryInterfaceIndex(interfaces, interfaces[parent].name) orelse return error.UnknownInheritance;
+        try appendInterfaceMembers(allocator, out, interfaces, includes, parent_primary, states);
+    }
+
+    for (interfaces) |part| {
+        if (std.mem.eql(u8, part.name, name)) try out.appendSlice(allocator, part.members);
+    }
+    if (!interfaces[primary].mixin) {
+        for (includes) |include| {
+            if (!std.mem.eql(u8, include.target, name)) continue;
+            const mixin = primaryInterfaceIndex(interfaces, include.mixin) orelse return error.UnknownMixin;
+            if (!interfaces[mixin].mixin) return error.InvalidIncludesTarget;
+            for (interfaces) |part| {
+                if (std.mem.eql(u8, part.name, include.mixin)) try out.appendSlice(allocator, part.members);
+            }
+        }
+    }
+
+    interfaces[primary].effective_members = try out.toOwnedSlice(allocator);
+    interfaces[primary].materialized = true;
+    states[primary] = 2;
+}
+
+fn materializeInterfaces(allocator: std.mem.Allocator, interfaces: []Interface, includes: []const Include) Error!void {
+    const states = try allocator.alloc(u8, interfaces.len);
+    @memset(states, 0);
+    defer allocator.free(states);
+
+    for (interfaces, 0..) |item, index| {
+        if (item.partial) continue;
+        var members: std.ArrayList(Member) = .empty;
+        try appendInterfaceMembers(allocator, &members, interfaces, includes, index, states);
+    }
+}
+
+fn appendDictionaryMembers(
+    allocator: std.mem.Allocator,
+    out: *std.ArrayList(DictionaryMember),
+    dictionaries: []Dictionary,
+    index: usize,
+    states: []u8,
+) Error!void {
+    if (states[index] == 1) return error.InvalidDictionaryInheritanceCycle;
+    if (states[index] == 2) {
+        try out.appendSlice(allocator, dictionaries[index].effective_members);
+        return;
+    }
+    states[index] = 1;
+    const name = dictionaries[index].name;
+    const primary = primaryDictionaryIndex(dictionaries, name) orelse return error.UnknownInheritance;
+    if (dictionaries[primary].inheritance) |parent_name| {
+        const parent = primaryDictionaryIndex(dictionaries, parent_name) orelse return error.UnknownInheritance;
+        try appendDictionaryMembers(allocator, out, dictionaries, parent, states);
+    }
+    for (dictionaries) |part| {
+        if (std.mem.eql(u8, part.name, name)) try out.appendSlice(allocator, part.members);
+    }
+    dictionaries[primary].effective_members = try out.toOwnedSlice(allocator);
+    dictionaries[primary].materialized = true;
+    states[primary] = 2;
+}
+
+fn materializeDictionaries(allocator: std.mem.Allocator, dictionaries: []Dictionary) Error!void {
+    const states = try allocator.alloc(u8, dictionaries.len);
+    @memset(states, 0);
+    defer allocator.free(states);
+    for (dictionaries, 0..) |item, index| {
+        if (item.partial) continue;
+        var members: std.ArrayList(DictionaryMember) = .empty;
+        try appendDictionaryMembers(allocator, &members, dictionaries, index, states);
+    }
+}
+
 /// Use an arena allocator and retain source bytes while this IR is live.
 /// The semantic analyzer runs before lowering; unsupported types are rejected.
 pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
@@ -409,6 +532,9 @@ pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
     }
     const includes = try allocator.alloc(Include, doc.includes.len);
     for (doc.includes, 0..) |item, i| includes[i] = .{ .target = item.target, .mixin = item.mixin };
+
+    try materializeInterfaces(allocator, interfaces, includes);
+    try materializeDictionaries(allocator, dictionaries);
 
     const definition_count = if (doc.definitions.len != 0)
         doc.definitions.len
@@ -574,6 +700,32 @@ test "lower preserves mixed declaration order, inheritance, and includes" {
     const repeated = try toJson(std.testing.allocator, module);
     defer std.testing.allocator.free(repeated);
     try std.testing.expectEqualStrings(json, repeated);
+}
+
+test "materialize inheritance includes and dictionary members without losing source metadata" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const source =
+        "interface Parent { long parent(); }; " ++
+        "interface mixin Extra { attribute DOMString label; }; " ++
+        "interface Child : Parent { long child(); }; Child includes Extra; " ++
+        "dictionary Base { long base; }; dictionary Options : Base { DOMString name; };";
+    const module = try lower(arena.allocator(), try parser.parseDocument(arena.allocator(), source));
+
+    const child = module.interfaces[2];
+    try std.testing.expect(child.materialized);
+    try std.testing.expectEqual(@as(usize, 3), child.effective_members.len);
+    try std.testing.expectEqualStrings("parent", child.effective_members[0].operation.name);
+    try std.testing.expectEqualStrings("child", child.effective_members[1].operation.name);
+    try std.testing.expectEqualStrings("label", child.effective_members[2].attribute.name);
+    try std.testing.expect(child.effective_members[0].operation.result.span.start < child.effective_members[1].operation.result.span.start);
+
+    const options = module.dictionaries[1];
+    try std.testing.expect(options.materialized);
+    try std.testing.expectEqual(@as(usize, 2), options.effective_members.len);
+    try std.testing.expectEqualStrings("base", options.effective_members[0].name);
+    try std.testing.expectEqualStrings("name", options.effective_members[1].name);
 }
 
 test "lower propagates colliding declaration names" {

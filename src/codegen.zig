@@ -195,6 +195,153 @@ fn emitParameter(out: *std.ArrayList(u8), allocator: std.mem.Allocator, paramete
     try emitParameterType(out, allocator, parameter);
 }
 
+fn emitParameters(out: *std.ArrayList(u8), allocator: std.mem.Allocator, parameters: []const ir.Parameter) Error!void {
+    for (parameters, 0..) |parameter, i| {
+        if (i != 0) try emit(out, allocator, ", ");
+        try emitParameter(out, allocator, parameter);
+    }
+}
+
+fn emitCollectionMember(out: *std.ArrayList(u8), allocator: std.mem.Allocator, prefix: []const u8, collection_index: usize, name: []const u8) Error!void {
+    try emit(out, allocator, "    pub const ");
+    try emit(out, allocator, prefix);
+    if (prefix.len != 0) {
+        var suffix: [32]u8 = undefined;
+        const suffix_text = std.fmt.bufPrint(&suffix, "_{d}_", .{collection_index}) catch return error.OutOfMemory;
+        try emit(out, allocator, suffix_text);
+    }
+    try emit(out, allocator, name);
+    try emit(out, allocator, " = ");
+}
+
+fn emitIterable(out: *std.ArrayList(u8), allocator: std.mem.Allocator, item: ir.Iterable, prefix: []const u8, collection_index: usize) Error!void {
+    try emitCollectionMember(out, allocator, prefix, collection_index, "value_type");
+    try emitType(out, allocator, item.value);
+    try emit(out, allocator, ";\n");
+    if (item.key) |key| {
+        try emitCollectionMember(out, allocator, prefix, collection_index, "key_type");
+        try emitType(out, allocator, key);
+        try emit(out, allocator, ";\n");
+        try emitCollectionMember(out, allocator, prefix, collection_index, "entry_type");
+        try emit(out, allocator, "struct { key: ");
+        try emitType(out, allocator, key);
+        try emit(out, allocator, ", value: ");
+        try emitType(out, allocator, item.value);
+        try emit(out, allocator, " };\n");
+    }
+    try emitCollectionMember(out, allocator, prefix, collection_index, "iterator");
+    try emit(out, allocator, "*const fn (");
+    try emitParameters(out, allocator, item.parameters);
+    try emit(out, allocator, ") *anyopaque;\n");
+    if (item.async) {
+        try emitCollectionMember(out, allocator, prefix, collection_index, "async_iterator");
+        try emit(out, allocator, "*const fn (");
+        try emitParameters(out, allocator, item.parameters);
+        try emit(out, allocator, ") *anyopaque;\n");
+    }
+}
+
+fn emitMaplike(out: *std.ArrayList(u8), allocator: std.mem.Allocator, item: ir.Maplike, prefix: []const u8, collection_index: usize) Error!void {
+    try emitCollectionMember(out, allocator, prefix, collection_index, "key_type");
+    try emitType(out, allocator, item.key);
+    try emit(out, allocator, ";\n");
+    try emitCollectionMember(out, allocator, prefix, collection_index, "value_type");
+    try emitType(out, allocator, item.value);
+    try emit(out, allocator, ";\n");
+    try emitCollectionMember(out, allocator, prefix, collection_index, "size");
+    try emit(out, allocator, "*const fn () usize;\n");
+    try emitCollectionMember(out, allocator, prefix, collection_index, "get");
+    try emit(out, allocator, "*const fn (key: ");
+    try emitType(out, allocator, item.key);
+    try emit(out, allocator, ") ?");
+    try emitType(out, allocator, item.value);
+    try emit(out, allocator, ";\n");
+    try emitCollectionMember(out, allocator, prefix, collection_index, "has");
+    try emit(out, allocator, "*const fn (key: ");
+    try emitType(out, allocator, item.key);
+    try emit(out, allocator, ") bool;\n");
+    try emitCollectionMember(out, allocator, prefix, collection_index, "keys");
+    try emit(out, allocator, "*const fn () *anyopaque;\n");
+    try emitCollectionMember(out, allocator, prefix, collection_index, "values");
+    try emit(out, allocator, "*const fn () *anyopaque;\n");
+    try emitCollectionMember(out, allocator, prefix, collection_index, "entries");
+    try emit(out, allocator, "*const fn () *anyopaque;\n");
+    try emitCollectionMember(out, allocator, prefix, collection_index, "iterator");
+    try emit(out, allocator, "*const fn () *anyopaque;\n");
+    if (!item.readonly) {
+        try emitCollectionMember(out, allocator, prefix, collection_index, "set");
+        try emit(out, allocator, "*const fn (key: ");
+        try emitType(out, allocator, item.key);
+        try emit(out, allocator, ", value: ");
+        try emitType(out, allocator, item.value);
+        try emit(out, allocator, ") void;\n");
+        try emitCollectionMember(out, allocator, prefix, collection_index, "delete");
+        try emit(out, allocator, "*const fn (key: ");
+        try emitType(out, allocator, item.key);
+        try emit(out, allocator, ") bool;\n");
+        try emitCollectionMember(out, allocator, prefix, collection_index, "clear");
+        try emit(out, allocator, "*const fn () void;\n");
+    }
+}
+
+fn emitSetlike(out: *std.ArrayList(u8), allocator: std.mem.Allocator, item: ir.Setlike, prefix: []const u8, collection_index: usize) Error!void {
+    try emitCollectionMember(out, allocator, prefix, collection_index, "value_type");
+    try emitType(out, allocator, item.value);
+    try emit(out, allocator, ";\n");
+    try emitCollectionMember(out, allocator, prefix, collection_index, "size");
+    try emit(out, allocator, "*const fn () usize;\n");
+    try emitCollectionMember(out, allocator, prefix, collection_index, "has");
+    try emit(out, allocator, "*const fn (value: ");
+    try emitType(out, allocator, item.value);
+    try emit(out, allocator, ") bool;\n");
+    try emitCollectionMember(out, allocator, prefix, collection_index, "keys");
+    try emit(out, allocator, "*const fn () *anyopaque;\n");
+    try emitCollectionMember(out, allocator, prefix, collection_index, "values");
+    try emit(out, allocator, "*const fn () *anyopaque;\n");
+    try emitCollectionMember(out, allocator, prefix, collection_index, "entries");
+    try emit(out, allocator, "*const fn () *anyopaque;\n");
+    try emitCollectionMember(out, allocator, prefix, collection_index, "iterator");
+    try emit(out, allocator, "*const fn () *anyopaque;\n");
+    if (!item.readonly) {
+        try emitCollectionMember(out, allocator, prefix, collection_index, "add");
+        try emit(out, allocator, "*const fn (value: ");
+        try emitType(out, allocator, item.value);
+        try emit(out, allocator, ") void;\n");
+        try emitCollectionMember(out, allocator, prefix, collection_index, "delete");
+        try emit(out, allocator, "*const fn (value: ");
+        try emitType(out, allocator, item.value);
+        try emit(out, allocator, ") bool;\n");
+        try emitCollectionMember(out, allocator, prefix, collection_index, "clear");
+        try emit(out, allocator, "*const fn () void;\n");
+    }
+}
+
+fn constructorOrdinal(members: []const ir.Member, index: usize) usize {
+    var ordinal: usize = 0;
+    for (members[0..index]) |member| switch (member) {
+        .constructor => ordinal += 1,
+        else => {},
+    };
+    return ordinal;
+}
+
+fn emitConstructor(out: *std.ArrayList(u8), allocator: std.mem.Allocator, constructor: ir.Constructor, ordinal: usize) Error!void {
+    try emit(out, allocator, "    pub const ");
+    try emitOperationIdentifier(out, allocator, "init", ordinal);
+    try emit(out, allocator, " = *const fn (");
+    try emitParameters(out, allocator, constructor.parameters);
+    try emit(out, allocator, ") void;\n");
+}
+
+fn collectionCount(members: []const ir.Member) usize {
+    var count: usize = 0;
+    for (members) |member| switch (member) {
+        .iterable, .maplike, .setlike => count += 1,
+        else => {},
+    };
+    return count;
+}
+
 fn emitNamespace(out: *std.ArrayList(u8), allocator: std.mem.Allocator, namespace: ir.Namespace) Error!void {
     try emit(out, allocator, "pub const ");
     try emitIdentifier(out, allocator, namespace.name);
@@ -237,8 +384,7 @@ fn emitNamespace(out: *std.ArrayList(u8), allocator: std.mem.Allocator, namespac
         },
         .constructor => return error.UnsupportedType,
         .iterable => |item| {
-            try emit(out, allocator, "    pub const iterator = *const fn () *anyopaque;\n");
-            if (item.async) try emit(out, allocator, "    pub const async_iterator = *const fn () *anyopaque;\n");
+            try emitIterable(out, allocator, item, "", 0);
         },
         .maplike => try emit(out, allocator, "    pub const maplike = *const fn () *anyopaque;\n"),
         .setlike => try emit(out, allocator, "    pub const setlike = *const fn () *anyopaque;\n"),
@@ -271,27 +417,43 @@ pub fn generateIR(allocator: std.mem.Allocator, doc: ir.Module) Error![]u8 {
         if (!first) continue;
         var merged_members: std.ArrayList(ir.DictionaryMember) = .empty;
         defer merged_members.deinit(allocator);
-        for (doc.dictionaries) |part| if (std.mem.eql(u8, part.name, dictionary.name)) try merged_members.appendSlice(allocator, part.members);
+        const dictionary_members = if (dictionary.materialized)
+            dictionary.effective_members
+        else blk: {
+            for (doc.dictionaries) |part| if (std.mem.eql(u8, part.name, dictionary.name)) try merged_members.appendSlice(allocator, part.members);
+            break :blk merged_members.items;
+        };
         var merged_dictionary = dictionary;
-        merged_dictionary.members = merged_members.items;
+        merged_dictionary.members = dictionary_members;
         try emitDictionary(&out, allocator, merged_dictionary);
     }
     for (doc.interfaces, 0..) |iface, interface_index| {
         var first = true;
-        for (doc.interfaces[0..interface_index]) |previous| {
-            if (std.mem.eql(u8, previous.name, iface.name)) {
+        if (iface.partial) {
+            for (doc.interfaces) |other| if (std.mem.eql(u8, other.name, iface.name) and !other.partial) {
                 first = false;
                 break;
-            }
+            };
+        } else {
+            for (doc.interfaces[0..interface_index]) |previous| if (std.mem.eql(u8, previous.name, iface.name)) {
+                first = false;
+                break;
+            };
         }
         if (!first) continue;
         var merged_members: std.ArrayList(ir.Member) = .empty;
         defer merged_members.deinit(allocator);
-        for (doc.interfaces) |part| if (std.mem.eql(u8, part.name, iface.name)) try merged_members.appendSlice(allocator, part.members);
+        const interface_members = if (iface.materialized)
+            iface.effective_members
+        else blk: {
+            for (doc.interfaces) |part| if (std.mem.eql(u8, part.name, iface.name)) try merged_members.appendSlice(allocator, part.members);
+            break :blk merged_members.items;
+        };
+        const qualify_collections = collectionCount(interface_members) > 1;
         try emit(&out, allocator, "pub const ");
         try emitIdentifier(&out, allocator, iface.name);
         try emit(&out, allocator, " = struct {\n");
-        for (merged_members.items, 0..) |member, member_index| {
+        for (interface_members, 0..) |member, member_index| {
             switch (member) {
                 .attribute => |attr| {
                     try emit(&out, allocator, "    pub const ");
@@ -309,7 +471,7 @@ pub fn generateIR(allocator: std.mem.Allocator, doc: ir.Module) Error![]u8 {
                 },
                 .operation => |op| {
                     try emit(&out, allocator, "    pub const ");
-                    try emitOperationIdentifier(&out, allocator, op.name, operationOrdinal(merged_members.items, member_index, op.name));
+                    try emitOperationIdentifier(&out, allocator, op.name, operationOrdinal(interface_members, member_index, op.name));
                     try emit(&out, allocator, " = *const fn (");
                     for (op.parameters, 0..) |arg, i| {
                         if (i != 0) try emit(&out, allocator, ", ");
@@ -330,23 +492,13 @@ pub fn generateIR(allocator: std.mem.Allocator, doc: ir.Module) Error![]u8 {
                     try emit(&out, allocator, ";\n");
                 },
                 .constructor => |constructor| {
-                    try emit(&out, allocator, "    pub const init = *const fn (");
-                    for (constructor.parameters, 0..) |parameter, i| {
-                        if (i != 0) try emit(&out, allocator, ", ");
-                        try emitParameter(&out, allocator, parameter);
-                    }
-                    try emit(&out, allocator, ") void;\n");
+                    try emitConstructor(&out, allocator, constructor, constructorOrdinal(interface_members, member_index));
                 },
                 .iterable => |iterable| {
-                    try emit(&out, allocator, "    pub const iterator = *const fn () *anyopaque;\n");
-                    if (iterable.async) try emit(&out, allocator, "    pub const async_iterator = *const fn () *anyopaque;\n");
+                    try emitIterable(&out, allocator, iterable, if (qualify_collections) "iterable" else "", member_index);
                 },
-                .maplike => {
-                    try emit(&out, allocator, "    pub const maplike = *const fn () *anyopaque;\n");
-                },
-                .setlike => {
-                    try emit(&out, allocator, "    pub const setlike = *const fn () *anyopaque;\n");
-                },
+                .maplike => |maplike| try emitMaplike(&out, allocator, maplike, if (qualify_collections) "maplike" else "", member_index),
+                .setlike => |setlike| try emitSetlike(&out, allocator, setlike, if (qualify_collections) "setlike" else "", member_index),
             }
         }
         try emit(&out, allocator, "};\n");
@@ -457,6 +609,27 @@ test "merge partial declarations into one native contract" {
     try std.testing.expect(std.mem.indexOf(u8, generated, "pub const pong = *const fn") != null);
 }
 
+test "generate resolved inheritance includes collection contracts and constructor overloads" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const doc = try parser.parseDocument(
+        arena.allocator(),
+        "interface Parent { long parent(); }; " ++
+            "interface mixin Extra { attribute DOMString label; }; " ++
+            "interface Child : Parent { constructor(long value); maplike<DOMString, long>; }; " ++
+            "Child includes Extra;",
+    );
+    const generated = try generate(std.testing.allocator, doc);
+    defer std.testing.allocator.free(generated);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "pub const parent = *const fn () i32;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "pub const init = *const fn (value: i32) void;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "pub const get_label = *const fn () []const u8;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "pub const get = *const fn (key: []const u8) ?i32;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "pub const set = *const fn (key: []const u8, value: i32) void;") != null);
+    try expectGeneratedZigCompiles(generated);
+}
+
 test "emit bounded opaque Promise BufferSource and union contracts" {
     const parser = @import("parser.zig");
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
@@ -562,6 +735,7 @@ test "generateIR fixture is deterministic and compiles as standalone Zig" {
             .parameters = &[_]ir.Parameter{.{ .name = "key", .ty = string_type }},
         } },
         .{ .constructor = .{ .parameters = &[_]ir.Parameter{.{ .name = "options", .ty = options_type, .optional = true }} } },
+        .{ .constructor = .{ .parameters = &[_]ir.Parameter{.{ .name = "count", .ty = long_type }} } },
         .{ .iterable = .{ .value = string_type, .async = true } },
         .{ .maplike = .{ .key = string_type, .value = long_type } },
         .{ .setlike = .{ .value = string_type } },
@@ -591,6 +765,7 @@ test "generateIR fixture is deterministic and compiles as standalone Zig" {
     try std.testing.expect(std.mem.indexOf(u8, first, "seed: ?i32") != null);
     try std.testing.expect(std.mem.indexOf(u8, first, "parts: []const []const u8") != null);
     try std.testing.expect(std.mem.indexOf(u8, first, "lookup_overload_1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, first, "init_overload_1") != null);
     try std.testing.expect(std.mem.indexOf(u8, first, "@\"fn\": i32") != null);
     try expectGeneratedZigCompiles(first);
 }

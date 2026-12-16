@@ -149,7 +149,13 @@ pub const Enum = struct {
 };
 
 pub const Typedef = struct { name: []const u8, ty: Type, extended_attributes: []const ExtendedAttribute = &.{} };
-pub const Callback = struct { name: []const u8, result: Type, arguments: []const Argument, extended_attributes: []const ExtendedAttribute = &.{} };
+pub const Callback = struct {
+    name: []const u8,
+    result: Type,
+    arguments: []const Argument,
+    constructor: bool = false,
+    extended_attributes: []const ExtendedAttribute = &.{},
+};
 pub const Namespace = struct {
     name: []const u8,
     members: []const Member,

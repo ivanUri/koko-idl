@@ -512,7 +512,13 @@ const Parser = struct {
         }
         if (self.matches("callback")) {
             try self.take();
+            var constructor = false;
+            if (self.matches("constructor")) {
+                constructor = true;
+                try self.take();
+            }
             if (self.matches("interface")) {
+                if (constructor) return error.UnsupportedSyntax;
                 var callback_interface = try self.parseInterface(false, attrs);
                 callback_interface.callback = true;
                 return .{ .interface = callback_interface };
@@ -522,7 +528,7 @@ const Parser = struct {
             const result = try self.parseType();
             const arguments = try self.parseArguments();
             try self.expect(";");
-            return .{ .callback = .{ .name = name, .result = result, .arguments = arguments, .extended_attributes = attrs } };
+            return .{ .callback = .{ .name = name, .result = result, .arguments = arguments, .constructor = constructor, .extended_attributes = attrs } };
         }
         const target = try self.identifier();
         if (!self.matches("includes")) return error.UnsupportedSyntax;

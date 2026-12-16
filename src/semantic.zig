@@ -256,7 +256,9 @@ fn validateTypeExtendedAttributesWithExtra(ty: ast.Type, extra: []const ast.Exte
         equal(ty.name, "Float16Array") or equal(ty.name, "Float32Array") or equal(ty.name, "Float64Array");
     const is_buffer_source = is_buffer_view or equal(ty.name, "ArrayBuffer") or equal(ty.name, "SharedArrayBuffer");
     for (ty.extended_attributes) |attribute| {
-        if (equal(attribute.name, "LegacyNullToEmptyString") or
+        if (equal(attribute.name, "CrossOriginIsolated") or equal(attribute.name, "SecureContext")) {
+            return error.InvalidTypeExtendedAttribute;
+        } else if (equal(attribute.name, "LegacyNullToEmptyString") or
             equal(attribute.name, "LegacyTreatNonObjectAsNull") or
             equal(attribute.name, "LegacyOverrideBuiltIns") or
             equal(attribute.name, "LegacyUnenumerableNamedProperties"))
@@ -275,7 +277,9 @@ fn validateTypeExtendedAttributesWithExtra(ty: ast.Type, extra: []const ast.Exte
         }
     }
     for (extra) |attribute| {
-        if (equal(attribute.name, "LegacyNullToEmptyString") or
+        if (equal(attribute.name, "CrossOriginIsolated") or equal(attribute.name, "SecureContext")) {
+            return error.InvalidTypeExtendedAttribute;
+        } else if (equal(attribute.name, "LegacyNullToEmptyString") or
             equal(attribute.name, "LegacyTreatNonObjectAsNull") or
             equal(attribute.name, "LegacyOverrideBuiltIns") or
             equal(attribute.name, "LegacyUnenumerableNamedProperties"))
@@ -335,6 +339,30 @@ fn validateExposureAttributes(attrs: []const ast.ExtendedAttribute, allow_expose
         try validateExposureValue(attribute, false);
     }
     try validateNoArgumentExtendedAttributes(attrs);
+}
+
+fn validateConditionalAttributeTarget(attrs: []const ast.ExtendedAttribute, allowed: bool) Error!void {
+    if (allowed) return;
+    if (extendedAttribute(attrs, "CrossOriginIsolated") != null or
+        extendedAttribute(attrs, "SecureContext") != null) return error.InvalidExtendedAttribute;
+}
+
+fn validateConditionalMemberConflicts(owner: []const ast.ExtendedAttribute, members: []const ast.Member) Error!void {
+    const owner_cross = extendedAttribute(owner, "CrossOriginIsolated") != null;
+    const owner_secure = extendedAttribute(owner, "SecureContext") != null;
+    for (members) |member| {
+        const attrs = switch (member) {
+            .attribute => |item| item.extended_attributes,
+            .operation => |item| item.extended_attributes,
+            .constant => |item| item.extended_attributes,
+            .constructor => |item| item.extended_attributes,
+            .iterable => |item| item.extended_attributes,
+            .maplike => |item| item.extended_attributes,
+            .setlike => |item| item.extended_attributes,
+        };
+        if ((owner_cross and extendedAttribute(attrs, "CrossOriginIsolated") != null) or
+            (owner_secure and extendedAttribute(attrs, "SecureContext") != null)) return error.InvalidExtendedAttribute;
+    }
 }
 
 fn extendedAttributeSame(left: ?ast.ExtendedAttribute, right: ?ast.ExtendedAttribute) bool {
@@ -470,6 +498,123 @@ fn validateInterfaceLegacyExtendedAttributes(doc: ast.Document, iface: ast.Inter
         const interface_index = interfaceIndex(doc, iface.name) orelse return error.UnknownInheritance;
         if (try hasInterfaceAncestorExtendedAttribute(doc, interface_index, "LegacyUnenumerableNamedProperties", 0))
             return error.InvalidExtendedAttribute;
+    }
+}
+
+fn namespaceDeclared(doc: ast.Document, name: []const u8) bool {
+    for (doc.namespaces) |item| if (equal(item.name, name)) return true;
+    return false;
+}
+
+fn legacyAliasCount(attribute: ast.ExtendedAttribute) usize {
+    return if (attribute.value != null) 1 else attribute.arguments.len;
+}
+
+fn legacyAliasAt(attribute: ast.ExtendedAttribute, index: usize) []const u8 {
+    return if (attribute.value) |value| value else attribute.arguments[index];
+}
+
+fn validateLegacyInterfaceAttributes(doc: ast.Document, iface: ast.Interface) Error!void {
+    const legacy_namespace = extendedAttribute(iface.extended_attributes, "LegacyNamespace");
+    const no_interface_object = extendedAttribute(iface.extended_attributes, "LegacyNoInterfaceObject");
+    var namespace_count: usize = 0;
+    var no_interface_object_count: usize = 0;
+
+    for (iface.extended_attributes) |attribute| {
+        if (equal(attribute.name, "LegacyFactoryFunction")) {
+            if (iface.mixin or iface.callback or attribute.value == null or attribute.arguments.len == 0)
+                return error.InvalidExtendedAttribute;
+            try validateIdentifier(attribute.value.?, false);
+            if (extendedAttribute(iface.extended_attributes, "Global") != null)
+                return error.InvalidExtendedAttribute;
+        }
+        if (equal(attribute.name, "LegacyNamespace")) namespace_count += 1;
+        if (equal(attribute.name, "LegacyNoInterfaceObject")) no_interface_object_count += 1;
+    }
+    if (namespace_count > 1 or no_interface_object_count > 1) return error.InvalidExtendedAttribute;
+
+    if (legacy_namespace != null) {
+        const attribute = legacy_namespace.?;
+        if (iface.partial or iface.mixin or iface.callback or attribute.value == null or attribute.arguments.len != 0 or
+            !namespaceDeclared(doc, attribute.value.?)) return error.InvalidExtendedAttribute;
+        try validateIdentifier(attribute.value.?, false);
+        if (no_interface_object != null) return error.InvalidExtendedAttribute;
+    }
+
+    if (no_interface_object != null) {
+        const attribute = no_interface_object.?;
+        if (iface.partial or iface.mixin or iface.callback or attribute.value != null or attribute.arguments.len != 0)
+            return error.InvalidExtendedAttribute;
+        for (iface.members) |member| switch (member) {
+            .constructor => return error.InvalidExtendedAttribute,
+            .operation => |operation| if (operation.static) return error.InvalidExtendedAttribute,
+            else => {},
+        };
+    }
+
+    var window_alias_count: usize = 0;
+    for (iface.extended_attributes) |attribute| if (equal(attribute.name, "LegacyWindowAlias")) {
+        window_alias_count += 1;
+        if (iface.partial or iface.mixin or iface.callback or
+            (attribute.value == null and attribute.arguments.len == 0) or
+            (attribute.value != null and attribute.arguments.len != 0) or
+            extendedAttribute(iface.extended_attributes, "LegacyNoInterfaceObject") != null or
+            extendedAttribute(iface.extended_attributes, "LegacyNamespace") != null)
+            return error.InvalidExtendedAttribute;
+        const exposure = extendedAttribute(iface.extended_attributes, "Exposed") orelse return error.InvalidExtendedAttribute;
+        if (!exposureContains(exposure, "Window")) return error.InvalidExtendedAttribute;
+        for (0..legacyAliasCount(attribute)) |i| {
+            const identifier = legacyAliasAt(attribute, i);
+            try validateIdentifier(identifier, false);
+            for (0..i) |j| if (equal(identifier, legacyAliasAt(attribute, j))) return error.InvalidExtendedAttribute;
+        }
+    };
+    if (window_alias_count > 1) return error.InvalidExtendedAttribute;
+}
+
+fn interfaceNameHasInterfaceObject(doc: ast.Document, name: []const u8) bool {
+    var found = false;
+    for (doc.interfaces) |iface| {
+        if (!equal(iface.name, name) or iface.callback or iface.mixin) continue;
+        found = true;
+        if (extendedAttribute(iface.extended_attributes, "LegacyNoInterfaceObject") != null) return false;
+    }
+    return found;
+}
+
+fn validateLegacyInterfaceIdentifierCollisions(doc: ast.Document) Error!void {
+    for (doc.interfaces, 0..) |iface, i| {
+        const alias = extendedAttribute(iface.extended_attributes, "LegacyWindowAlias");
+        for (iface.extended_attributes) |factory_attribute| if (equal(factory_attribute.name, "LegacyFactoryFunction")) {
+            const identifier = factory_attribute.value.?;
+            for (doc.interfaces) |other| {
+                if (interfaceNameHasInterfaceObject(doc, identifier)) return error.InvalidExtendedAttribute;
+                if (extendedAttribute(other.extended_attributes, "LegacyWindowAlias")) |other_alias| {
+                    for (0..legacyAliasCount(other_alias)) |j| if (equal(identifier, legacyAliasAt(other_alias, j))) return error.InvalidExtendedAttribute;
+                }
+            }
+            for (doc.interfaces[0..i]) |previous| for (previous.extended_attributes) |previous_factory| {
+                if (equal(previous_factory.name, "LegacyFactoryFunction") and equal(identifier, previous_factory.value.?))
+                    return error.InvalidExtendedAttribute;
+            };
+        };
+        if (alias) |alias_attribute| {
+            for (0..legacyAliasCount(alias_attribute)) |j| {
+                const identifier = legacyAliasAt(alias_attribute, j);
+                for (doc.interfaces) |other| {
+                    if (interfaceNameHasInterfaceObject(doc, identifier)) return error.InvalidExtendedAttribute;
+                    if (extendedAttribute(other.extended_attributes, "LegacyFactoryFunction")) |other_factory| {
+                        if (equal(identifier, other_factory.value.?)) return error.InvalidExtendedAttribute;
+                    }
+                    if (extendedAttribute(other.extended_attributes, "LegacyWindowAlias")) |other_alias| {
+                        for (0..legacyAliasCount(other_alias)) |k| {
+                            if (other.name.ptr == iface.name.ptr and j == k) continue;
+                            if (equal(identifier, legacyAliasAt(other_alias, k))) return error.InvalidExtendedAttribute;
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -801,6 +946,28 @@ fn validateNamespaceMembers(doc: ast.Document, members: []const ast.Member) Erro
             }
         }
     }
+}
+
+fn callbackOperationGroupCount(members: []const ast.Member) usize {
+    var count: usize = 0;
+    for (members, 0..) |member, i| {
+        const operation = switch (member) {
+            .operation => |item| item,
+            else => continue,
+        };
+        if (operation.static or operation.special != null) continue;
+        var previous = false;
+        for (members[0..i]) |old_member| {
+            switch (old_member) {
+                .operation => |old| {
+                    if (!old.static and old.special == null and equal(old.name, operation.name)) previous = true;
+                },
+                else => {},
+            }
+        }
+        if (!previous) count += 1;
+    }
+    return count;
 }
 
 fn enumContains(doc: ast.Document, name: []const u8, value: []const u8) bool {
@@ -1248,13 +1415,16 @@ pub fn analyze(doc: ast.Document) Error!void {
     for (doc.typedefs) |item| if (try typedefReaches(doc, item.ty, item.name, 0)) return error.TypedefCycle;
     for (doc.interfaces, 0..) |iface, i| {
         try validateInterfaceLegacyExtendedAttributes(doc, iface);
+        try validateLegacyInterfaceAttributes(doc, iface);
         try validateExposureAttributes(iface.extended_attributes, true, !iface.mixin);
+        try validateConditionalAttributeTarget(iface.extended_attributes, true);
         if (extendedAttribute(iface.extended_attributes, "LegacyTreatNonObjectAsNull") != null) return error.InvalidExtendedAttribute;
         try validateIdentifier(iface.name, false);
         for (doc.interfaces[0..i]) |previous| {
             if (equal(iface.name, previous.name) and !iface.partial and !previous.partial) return error.DuplicateInterface;
         }
         try validateMembers(doc, iface.members, !iface.mixin);
+        try validateConditionalMemberConflicts(iface.extended_attributes, iface.members);
         try validateMemberExposureSubset(iface.extended_attributes, iface.members, iface.mixin);
         try validateGlobalInterface(doc, i, iface);
         try validateSpecialOperationSet(iface.members);
@@ -1284,12 +1454,11 @@ pub fn analyze(doc: ast.Document) Error!void {
             else => {},
         };
         if (iface.callback) {
-            var regular_operations: usize = 0;
+            const regular_operations = callbackOperationGroupCount(iface.members);
             var constants: usize = 0;
             for (iface.members) |member| switch (member) {
                 .operation => |item| {
                     if (item.static or item.special != null) return error.InvalidCallbackInterface;
-                    regular_operations += 1;
                 },
                 .constant => constants += 1,
                 else => return error.InvalidCallbackInterface,
@@ -1309,13 +1478,19 @@ pub fn analyze(doc: ast.Document) Error!void {
         if (iface.inheritance) |parent| {
             const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
             if (iface.callback or doc.interfaces[parent_index].callback) return error.InvalidCallbackInterface;
+            if (extendedAttribute(iface.extended_attributes, "LegacyNoInterfaceObject") == null and
+                try hasInterfaceAncestorExtendedAttribute(doc, i, "LegacyNoInterfaceObject", 0)) return error.InvalidExtendedAttribute;
+            if (extendedAttribute(iface.extended_attributes, "CrossOriginIsolated") == null and
+                try hasInterfaceAncestorExtendedAttribute(doc, i, "CrossOriginIsolated", 0)) return error.InvalidExtendedAttribute;
             if (stringifierCount(doc, iface.name) != 0 and try inheritedStringifier(doc, parent_index, 0)) return error.InvalidStringifier;
             if (try hasAncestor(doc, parent_index, iface.name, 0)) return error.InheritanceCycle;
         }
     }
+    try validateLegacyInterfaceIdentifierCollisions(doc);
     for (doc.dictionaries, 0..) |dictionary, i| {
         try rejectNonInterfaceLegacyExtendedAttributes(dictionary.extended_attributes);
         try validateExposureAttributes(dictionary.extended_attributes, false, false);
+        try validateConditionalAttributeTarget(dictionary.extended_attributes, false);
         if (extendedAttribute(dictionary.extended_attributes, "LegacyTreatNonObjectAsNull") != null) return error.InvalidExtendedAttribute;
         try validateIdentifier(dictionary.name, false);
         for (doc.dictionaries[0..i]) |previous| if (equal(dictionary.name, previous.name) and !dictionary.partial and !previous.partial) return error.DuplicateDefinition;
@@ -1325,6 +1500,7 @@ pub fn analyze(doc: ast.Document) Error!void {
             for (dictionary.members) |member| if (try inheritedDictionaryHasMember(doc, parent_index, member.name, 0)) return error.DuplicateDictionaryMember;
         }
         for (dictionary.members, 0..) |member, j| {
+            try validateConditionalAttributeTarget(member.extended_attributes, false);
             try validateIdentifier(member.name, false);
             try validateType(doc, member.ty);
             try validateTypeExtendedAttributesWithExtra(member.ty, member.extended_attributes);
@@ -1339,12 +1515,14 @@ pub fn analyze(doc: ast.Document) Error!void {
     for (doc.enumerations) |enumeration| {
         try rejectNonInterfaceLegacyExtendedAttributes(enumeration.extended_attributes);
         try validateExposureAttributes(enumeration.extended_attributes, false, false);
+        try validateConditionalAttributeTarget(enumeration.extended_attributes, false);
         if (extendedAttribute(enumeration.extended_attributes, "LegacyTreatNonObjectAsNull") != null) return error.InvalidExtendedAttribute;
         for (enumeration.values, 0..) |value, i| for (enumeration.values[0..i]) |previous| if (equal(value, previous)) return error.DuplicateEnumValue;
     }
     for (doc.typedefs) |item| {
         try rejectNonInterfaceLegacyExtendedAttributes(item.extended_attributes);
         try validateExposureAttributes(item.extended_attributes, false, false);
+        try validateConditionalAttributeTarget(item.extended_attributes, false);
         if (extendedAttribute(item.extended_attributes, "LegacyTreatNonObjectAsNull") != null) return error.InvalidExtendedAttribute;
         try validateIdentifier(item.name, false);
         try validateType(doc, item.ty);
@@ -1352,6 +1530,9 @@ pub fn analyze(doc: ast.Document) Error!void {
     for (doc.callbacks) |item| {
         try rejectNonInterfaceLegacyExtendedAttributes(item.extended_attributes);
         try validateExposureAttributes(item.extended_attributes, false, false);
+        try validateConditionalAttributeTarget(item.extended_attributes, false);
+        if (item.constructor and extendedAttribute(item.extended_attributes, "LegacyTreatNonObjectAsNull") != null)
+            return error.InvalidExtendedAttribute;
         try validateIdentifier(item.name, false);
         try validateType(doc, item.result);
         try validateObservableArrayUse(doc, item.result, false);
@@ -1361,9 +1542,11 @@ pub fn analyze(doc: ast.Document) Error!void {
     for (doc.namespaces) |item| {
         try rejectNonInterfaceLegacyExtendedAttributes(item.extended_attributes);
         try validateExposureAttributes(item.extended_attributes, true, false);
+        try validateConditionalAttributeTarget(item.extended_attributes, true);
         if (extendedAttribute(item.extended_attributes, "LegacyTreatNonObjectAsNull") != null) return error.InvalidExtendedAttribute;
         try validateIdentifier(item.name, false);
         try validateNamespaceMembers(doc, item.members);
+        try validateConditionalMemberConflicts(item.extended_attributes, item.members);
         try validateMemberExposureSubset(item.extended_attributes, item.members, false);
     }
     for (doc.includes) |item| {
@@ -1962,4 +2145,69 @@ test "reject reserved definition and member identifiers" {
     try std.testing.expectError(error.InvalidIdentifier, analyze(reserved_definition));
     const reserved_operation = try parser.parseDocument(arena.allocator(), "interface X { stringifier DOMString toString(); }; ");
     try std.testing.expectError(error.InvalidIdentifier, analyze(reserved_operation));
+}
+
+test "validate callback functions constructors and grouped callback overloads" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const accepted = try parser.parseDocument(arena.allocator(), "interface Target {}; callback constructor MakeTarget = Target (unsigned long value); callback Handler = undefined(); [Exposed=Window] callback interface Listener { undefined handle(DOMString value); undefined handle(Listener value); const long kind = 1; }; interface Uses { attribute MakeTarget? factory; undefined call(Handler handler); }; ");
+    try std.testing.expect(accepted.callbacks[0].constructor);
+    try std.testing.expect(!accepted.callbacks[1].constructor);
+    try analyze(accepted);
+
+    const constructor_legacy = try parser.parseDocument(arena.allocator(), "[LegacyTreatNonObjectAsNull] callback constructor MakeTarget = object (); ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(constructor_legacy));
+    const distinct_operations = try parser.parseDocument(arena.allocator(), "callback interface Listener { undefined first(); undefined second(); }; ");
+    try std.testing.expectError(error.InvalidCallbackInterface, analyze(distinct_operations));
+    const callback_attribute = try parser.parseDocument(arena.allocator(), "callback interface Listener { attribute boolean enabled; }; ");
+    try std.testing.expectError(error.InvalidCallbackInterface, analyze(callback_attribute));
+}
+
+test "apply callback and dictionary distinguishability categories" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const accepted = try parser.parseDocument(arena.allocator(), "dictionary Options { required long value; }; callback Handler = undefined(); interface X { undefined use(Handler value); undefined use(Options value); }; ");
+    try analyze(accepted);
+
+    const treated_as_null = try parser.parseDocument(arena.allocator(), "dictionary Options { required long value; }; [LegacyTreatNonObjectAsNull] callback Handler = undefined(); interface X { undefined use(Handler value); undefined use(Options value); }; ");
+    try std.testing.expectError(error.InvalidOverload, analyze(treated_as_null));
+    const callback_interface_dictionary = try parser.parseDocument(arena.allocator(), "dictionary Options { required long value; }; callback interface Listener { undefined handle(); }; typedef (Listener or Options) InvalidUnion; ");
+    try std.testing.expectError(error.InvalidUnion, analyze(callback_interface_dictionary));
+}
+
+test "validate residual callback and legacy interface attribute matrices" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const accepted = try parser.parseDocument(arena.allocator(), "namespace LegacyAPI {}; [Exposed=Window, LegacyFactoryFunction=MakeTarget(unsigned long value)] interface FactoryTarget {}; [LegacyNamespace=LegacyAPI] interface Namespaced {}; [Exposed=Window, LegacyWindowAlias=(AliasOne,AliasTwo)] interface Aliased {}; [Exposed=Window, LegacyNoInterfaceObject] interface Hidden {}; [Exposed=Window] interface Conditional { [CrossOriginIsolated] undefined secret(); }; [Exposed=Window, CrossOriginIsolated] callback interface IsolatedListener { undefined handle(); }; ");
+    try analyze(accepted);
+
+    const invalid_factory_shape = try parser.parseDocument(arena.allocator(), "[LegacyFactoryFunction=MakeTarget] interface X {}; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_factory_shape));
+    const invalid_factory_global = try parser.parseDocument(arena.allocator(), "[Global=Window, LegacyFactoryFunction=MakeTarget(unsigned long value)] interface X { getter any(DOMString name); }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_factory_global));
+    const invalid_namespace = try parser.parseDocument(arena.allocator(), "[LegacyNamespace=Missing] interface X {}; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_namespace));
+    const invalid_no_object_constructor = try parser.parseDocument(arena.allocator(), "[Exposed=Window, LegacyNoInterfaceObject] interface X { constructor(); }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_no_object_constructor));
+    const invalid_no_object_static = try parser.parseDocument(arena.allocator(), "[Exposed=Window, LegacyNoInterfaceObject] interface X { static undefined make(); }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_no_object_static));
+    const invalid_no_object_inheritance = try parser.parseDocument(arena.allocator(), "[Exposed=Window, LegacyNoInterfaceObject] interface Parent {}; interface Child : Parent {}; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_no_object_inheritance));
+    const invalid_alias_exposure = try parser.parseDocument(arena.allocator(), "[Exposed=Worker, LegacyWindowAlias=Alias] interface X {}; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_alias_exposure));
+    const invalid_alias_count = try parser.parseDocument(arena.allocator(), "[Exposed=Window, LegacyWindowAlias=A, LegacyWindowAlias=B] interface X {}; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_alias_count));
+    const invalid_alias_conflict = try parser.parseDocument(arena.allocator(), "[Exposed=Window, LegacyWindowAlias=A, LegacyNoInterfaceObject] interface X {}; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_alias_conflict));
+    const invalid_cross_target = try parser.parseDocument(arena.allocator(), "[CrossOriginIsolated] dictionary Options {}; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_cross_target));
+    const invalid_cross_overlap = try parser.parseDocument(arena.allocator(), "[Exposed=Window, CrossOriginIsolated] interface X { [CrossOriginIsolated] undefined f(); }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_cross_overlap));
+    const invalid_cross_inheritance = try parser.parseDocument(arena.allocator(), "[Exposed=Window, CrossOriginIsolated] interface Parent {}; [Exposed=Window] interface Child : Parent {}; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_cross_inheritance));
+    const invalid_namespace_no_object = try parser.parseDocument(arena.allocator(), "namespace LegacyAPI {}; [LegacyNamespace=LegacyAPI, LegacyNoInterfaceObject] interface X {}; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_namespace_no_object));
 }

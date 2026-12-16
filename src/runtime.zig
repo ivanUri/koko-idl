@@ -43,6 +43,36 @@ pub const OwnPropertyKeys = struct {
     release: ?*const fn (userdata: *anyopaque, keys: []const OwnPropertyKey) void = null,
 };
 
+/// The two keyed collection declarations defined by Web IDL. The host owns
+/// the actual map/set and therefore remains responsible for Web IDL key/value
+/// conversion and ECMAScript equality semantics.
+pub const KeyedCollectionKind = enum { maplike, setlike };
+pub const KeyedCollectionIteration = enum { keys, values, entries };
+
+/// A host-owned lookup result. `found` is separate from `value` so a map entry
+/// whose value is the host's `undefined` value is not confused with a missing
+/// key. The optional cleanup hook keeps host handles or temporary conversions
+/// alive until the caller releases the result.
+pub const KeyedCollectionLookup = struct {
+    found: bool = false,
+    value: ?Value = null,
+    lifetime: Lifetime = .borrowed,
+    release: ?*const fn (userdata: *anyopaque, lookup: *const KeyedCollectionLookup) void = null,
+};
+
+/// An ordered map/set iterator result. The host supplies the order and keeps
+/// it valid for the declared lifetime; this layer never builds a JavaScript
+/// iterator or copies entries. For setlike collections, `key` and `value` are
+/// the same collection value for `entries` results, as required by Web IDL.
+pub const KeyedCollectionEntry = struct { key: Value, value: Value };
+pub const KeyedCollectionItems = struct {
+    kind: KeyedCollectionKind,
+    iteration: KeyedCollectionIteration,
+    entries: []const KeyedCollectionEntry,
+    lifetime: Lifetime = .borrowed,
+    release: ?*const fn (userdata: *anyopaque, entries: []const KeyedCollectionEntry) void = null,
+};
+
 pub const IteratorStep = struct { value: Value, done: bool };
 pub const IteratorCloseResult = enum { closed, no_return };
 pub const IteratorCompletion = enum { normal, abrupt };
@@ -130,6 +160,18 @@ pub const Adapter = struct {
     /// return both String and Symbol keys without deduplicating or reordering
     /// them in this layer. Missing host capability is explicit Unsupported.
     ownPropertyKeys: ?*const fn (userdata: *anyopaque, object: Value) Error!OwnPropertyKeys = null,
+    /// Keyed collection operations implement the host's Web IDL maplike or
+    /// setlike backing store. Ordered iteration is returned as host-owned
+    /// entries; this layer does not emulate Map/Set or create microtasks.
+    /// Missing operations are explicit Unsupported.
+    keyedCollectionSize: ?*const fn (userdata: *anyopaque, kind: KeyedCollectionKind, object: Value) Error!usize = null,
+    keyedCollectionGet: ?*const fn (userdata: *anyopaque, object: Value, key: Value) Error!KeyedCollectionLookup = null,
+    keyedCollectionHas: ?*const fn (userdata: *anyopaque, kind: KeyedCollectionKind, object: Value, key: Value) Error!bool = null,
+    keyedCollectionSet: ?*const fn (userdata: *anyopaque, object: Value, key: Value, value: Value) Error!void = null,
+    keyedCollectionAdd: ?*const fn (userdata: *anyopaque, object: Value, value: Value) Error!void = null,
+    keyedCollectionDelete: ?*const fn (userdata: *anyopaque, kind: KeyedCollectionKind, object: Value, key: Value) Error!bool = null,
+    keyedCollectionClear: ?*const fn (userdata: *anyopaque, kind: KeyedCollectionKind, object: Value) Error!void = null,
+    keyedCollectionItems: ?*const fn (userdata: *anyopaque, kind: KeyedCollectionKind, object: Value, iteration: KeyedCollectionIteration) Error!KeyedCollectionItems = null,
     /// Return a byte range for an ArrayBuffer or ArrayBufferView. The callback
     /// must preserve detached/shared state and the lifetime needed to keep the
     /// range valid. Missing host capability is explicit Unsupported.
@@ -188,6 +230,96 @@ pub fn ownPropertyKeys(adapter: *const Adapter, object: Value) Error!OwnProperty
 pub fn releaseOwnPropertyKeys(adapter: *const Adapter, keys: *OwnPropertyKeys) void {
     if (keys.release) |release| release(adapter.userdata, keys.keys);
     keys.* = .{ .keys = &.{} };
+}
+
+/// Release a host-owned maplike lookup result at most once. The value remains
+/// opaque and is cleared after the host has observed the original descriptor.
+pub fn releaseKeyedCollectionLookup(adapter: *const Adapter, lookup: *KeyedCollectionLookup) void {
+    const release = lookup.release;
+    lookup.release = null;
+    if (release) |cleanup| cleanup(adapter.userdata, lookup);
+    lookup.* = .{};
+}
+
+/// Release an ordered map/set result at most once. The host's order and entry
+/// representation are otherwise passed through unchanged.
+pub fn releaseKeyedCollectionItems(adapter: *const Adapter, items: *KeyedCollectionItems) void {
+    const release = items.release;
+    items.release = null;
+    if (release) |cleanup| cleanup(adapter.userdata, items.entries);
+    items.* = .{
+        .kind = .maplike,
+        .iteration = .keys,
+        .entries = &.{},
+        .lifetime = .borrowed,
+        .release = null,
+    };
+}
+
+/// Forward the maplike/setlike size getter. The host supplies the backing
+/// store's current size, matching the Web IDL `size` algorithm at the instant
+/// of the call.
+pub fn keyedCollectionSize(adapter: *const Adapter, kind: KeyedCollectionKind, object: Value) Error!usize {
+    const size = adapter.keyedCollectionSize orelse return error.Unsupported;
+    return size(adapter.userdata, kind, object);
+}
+
+/// Forward a maplike `get` operation. A setlike lookup is not a map lookup and
+/// is therefore explicitly Unsupported rather than silently returning a key.
+pub fn keyedCollectionGet(adapter: *const Adapter, kind: KeyedCollectionKind, object: Value, key: Value) Error!KeyedCollectionLookup {
+    if (kind != .maplike) return error.Unsupported;
+    const get = adapter.keyedCollectionGet orelse return error.Unsupported;
+    var result = try get(adapter.userdata, object, key);
+    errdefer releaseKeyedCollectionLookup(adapter, &result);
+    if (result.found != (result.value != null)) return error.TypeError;
+    return result;
+}
+
+/// Forward maplike/setlike membership without applying host equality rules in
+/// this layer.
+pub fn keyedCollectionHas(adapter: *const Adapter, kind: KeyedCollectionKind, object: Value, key: Value) Error!bool {
+    const has = adapter.keyedCollectionHas orelse return error.Unsupported;
+    return has(adapter.userdata, kind, object, key);
+}
+
+/// Apply the Web IDL maplike `set` operation and return the original opaque
+/// receiver, as the generated binding contract requires. Conversion and map
+/// insertion semantics remain host responsibilities.
+pub fn keyedCollectionSet(adapter: *const Adapter, kind: KeyedCollectionKind, object: Value, key: Value, value: Value) Error!Value {
+    if (kind != .maplike) return error.Unsupported;
+    const set = adapter.keyedCollectionSet orelse return error.Unsupported;
+    try set(adapter.userdata, object, key, value);
+    return object;
+}
+
+/// Apply the Web IDL setlike `add` operation and return the original opaque
+/// receiver. A maplike collection has no implicit `add` operation.
+pub fn keyedCollectionAdd(adapter: *const Adapter, kind: KeyedCollectionKind, object: Value, value: Value) Error!Value {
+    if (kind != .setlike) return error.Unsupported;
+    const add = adapter.keyedCollectionAdd orelse return error.Unsupported;
+    try add(adapter.userdata, object, value);
+    return object;
+}
+
+pub fn keyedCollectionDelete(adapter: *const Adapter, kind: KeyedCollectionKind, object: Value, key: Value) Error!bool {
+    const delete = adapter.keyedCollectionDelete orelse return error.Unsupported;
+    return delete(adapter.userdata, kind, object, key);
+}
+
+pub fn keyedCollectionClear(adapter: *const Adapter, kind: KeyedCollectionKind, object: Value) Error!void {
+    const clear = adapter.keyedCollectionClear orelse return error.Unsupported;
+    return clear(adapter.userdata, kind, object);
+}
+
+/// Return host-owned entries in the requested Web IDL iteration kind. The
+/// host must preserve insertion order and the requested key/value shape; a
+/// malformed descriptor is cleaned up before TypeError is reported.
+pub fn keyedCollectionItems(adapter: *const Adapter, kind: KeyedCollectionKind, object: Value, iteration: KeyedCollectionIteration) Error!KeyedCollectionItems {
+    const items = adapter.keyedCollectionItems orelse return error.Unsupported;
+    var result = try items(adapter.userdata, kind, object, iteration);
+    errdefer releaseKeyedCollectionItems(adapter, &result);
+    if (result.kind != kind or result.iteration != iteration) return error.TypeError;
+    return result;
 }
 
 /// Check the bounded invariants of a host-provided byte range. Detached
@@ -1082,4 +1214,212 @@ test "promise observation preserves rejection identity and is one-shot" {
     try std.testing.expectEqual(@as(usize, 1), state.registration_releases);
     try std.testing.expectError(error.TypeError, observer.deliver(.{ .state = .fulfilled, .value = state.token, .release = Mock.releaseSettlement }));
     try std.testing.expectEqual(@as(usize, 3), state.settlement_releases);
+}
+
+test "keyed collection contract preserves order, lifetime, identity, and Unsupported" {
+    const State = struct {
+        size_calls: usize = 0,
+        get_calls: usize = 0,
+        has_calls: usize = 0,
+        set_calls: usize = 0,
+        add_calls: usize = 0,
+        delete_calls: usize = 0,
+        clear_calls: usize = 0,
+        items_calls: usize = 0,
+        lookup_releases: usize = 0,
+        items_releases: usize = 0,
+        released_items_len: usize = 0,
+        exception_calls: usize = 0,
+        target: Value,
+        value: Value,
+        entries: []const KeyedCollectionEntry,
+        exception: Value,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn size(userdata: *anyopaque, kind: KeyedCollectionKind, _: Value) Error!usize {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.size_calls += 1;
+            return if (kind == .maplike) 2 else 3;
+        }
+        fn collectionGet(userdata: *anyopaque, _: Value, _: Value) Error!KeyedCollectionLookup {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.get_calls += 1;
+            return .{ .found = true, .value = state.value, .lifetime = .owned, .release = releaseLookup };
+        }
+        fn has(userdata: *anyopaque, _: KeyedCollectionKind, _: Value, _: Value) Error!bool {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.has_calls += 1;
+            return true;
+        }
+        fn set(userdata: *anyopaque, _: Value, _: Value, _: Value) Error!void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.set_calls += 1;
+        }
+        fn add(userdata: *anyopaque, _: Value, _: Value) Error!void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.add_calls += 1;
+        }
+        fn delete(userdata: *anyopaque, _: KeyedCollectionKind, _: Value, _: Value) Error!bool {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.delete_calls += 1;
+            return true;
+        }
+        fn clear(userdata: *anyopaque, _: KeyedCollectionKind, _: Value) Error!void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.clear_calls += 1;
+        }
+        fn collectionItems(userdata: *anyopaque, kind: KeyedCollectionKind, _: Value, iteration: KeyedCollectionIteration) Error!KeyedCollectionItems {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.items_calls += 1;
+            return .{
+                .kind = kind,
+                .iteration = iteration,
+                .entries = state.entries,
+                .lifetime = .shared,
+                .release = releaseItems,
+            };
+        }
+        fn wrongItems(userdata: *anyopaque, _: KeyedCollectionKind, _: Value, iteration: KeyedCollectionIteration) Error!KeyedCollectionItems {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{
+                .kind = .setlike,
+                .iteration = iteration,
+                .entries = state.entries,
+                .release = releaseItems,
+            };
+        }
+        fn failingItems(_: *anyopaque, _: KeyedCollectionKind, _: Value, _: KeyedCollectionIteration) Error!KeyedCollectionItems {
+            return error.Exception;
+        }
+        fn releaseLookup(userdata: *anyopaque, _: *const KeyedCollectionLookup) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.lookup_releases += 1;
+        }
+        fn releaseItems(userdata: *anyopaque, entries: []const KeyedCollectionEntry) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.items_releases += 1;
+            state.released_items_len = entries.len;
+        }
+        fn exception(userdata: *anyopaque) ?Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.exception_calls += 1;
+            return state.exception;
+        }
+    };
+
+    var target_marker: u8 = 0;
+    var key_marker: u8 = 0;
+    var value_marker: u8 = 0;
+    var second_key_marker: u8 = 0;
+    var second_value_marker: u8 = 0;
+    var exception_marker: u8 = 0;
+    const target = Value{ .handle = @ptrCast(&target_marker) };
+    const key = Value{ .handle = @ptrCast(&key_marker) };
+    const value = Value{ .handle = @ptrCast(&value_marker) };
+    const entries = [_]KeyedCollectionEntry{
+        .{ .key = key, .value = value },
+        .{ .key = .{ .handle = @ptrCast(&second_key_marker) }, .value = .{ .handle = @ptrCast(&second_value_marker) } },
+    };
+    var state = State{
+        .target = target,
+        .value = value,
+        .entries = &entries,
+        .exception = .{ .handle = @ptrCast(&exception_marker) },
+    };
+    const base = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    try std.testing.expectError(error.Unsupported, keyedCollectionSize(&base, .maplike, target));
+    try std.testing.expectError(error.Unsupported, keyedCollectionGet(&base, .setlike, target, key));
+    try std.testing.expectError(error.Unsupported, keyedCollectionSet(&base, .setlike, target, key, value));
+    try std.testing.expectError(error.Unsupported, keyedCollectionItems(&base, .maplike, target, .entries));
+
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .keyedCollectionSize = Mock.size,
+        .keyedCollectionGet = Mock.collectionGet,
+        .keyedCollectionHas = Mock.has,
+        .keyedCollectionSet = Mock.set,
+        .keyedCollectionAdd = Mock.add,
+        .keyedCollectionDelete = Mock.delete,
+        .keyedCollectionClear = Mock.clear,
+        .keyedCollectionItems = Mock.collectionItems,
+    };
+    try std.testing.expectEqual(@as(usize, 2), try keyedCollectionSize(&adapter, .maplike, target));
+    try std.testing.expectEqual(@as(usize, 3), try keyedCollectionSize(&adapter, .setlike, target));
+    var lookup = try keyedCollectionGet(&adapter, .maplike, target, key);
+    try std.testing.expect(lookup.found);
+    try std.testing.expectEqual(@intFromPtr(value.handle), @intFromPtr(lookup.value.?.handle));
+    try std.testing.expectEqual(Lifetime.owned, lookup.lifetime);
+    releaseKeyedCollectionLookup(&adapter, &lookup);
+    releaseKeyedCollectionLookup(&adapter, &lookup);
+    try std.testing.expectEqual(@as(usize, 1), state.lookup_releases);
+    try std.testing.expect(try keyedCollectionHas(&adapter, .setlike, target, key));
+    try std.testing.expectEqual(@intFromPtr(target.handle), @intFromPtr((try keyedCollectionSet(&adapter, .maplike, target, key, value)).handle));
+    try std.testing.expectEqual(@intFromPtr(target.handle), @intFromPtr((try keyedCollectionAdd(&adapter, .setlike, target, value)).handle));
+    try std.testing.expect(try keyedCollectionDelete(&adapter, .maplike, target, key));
+    try keyedCollectionClear(&adapter, .setlike, target);
+
+    var items = try keyedCollectionItems(&adapter, .maplike, target, .entries);
+    try std.testing.expectEqual(KeyedCollectionKind.maplike, items.kind);
+    try std.testing.expectEqual(KeyedCollectionIteration.entries, items.iteration);
+    try std.testing.expectEqual(@as(usize, 2), items.entries.len);
+    try std.testing.expectEqual(@intFromPtr(key.handle), @intFromPtr(items.entries[0].key.handle));
+    try std.testing.expectEqual(@intFromPtr(value.handle), @intFromPtr(items.entries[0].value.handle));
+    releaseKeyedCollectionItems(&adapter, &items);
+    releaseKeyedCollectionItems(&adapter, &items);
+    try std.testing.expectEqual(@as(usize, 1), state.items_releases);
+    try std.testing.expectEqual(@as(usize, 2), state.released_items_len);
+
+    const malformed = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .keyedCollectionItems = Mock.wrongItems,
+    };
+    try std.testing.expectError(error.TypeError, keyedCollectionItems(&malformed, .maplike, target, .keys));
+    try std.testing.expectEqual(@as(usize, 2), state.items_releases);
+
+    const failing = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .keyedCollectionItems = Mock.failingItems,
+        .exceptionValue = Mock.exception,
+    };
+    try std.testing.expectError(error.Exception, keyedCollectionItems(&failing, .maplike, target, .values));
+    const observation = observeException(&failing, error.Exception);
+    try std.testing.expectEqual(@intFromPtr(state.exception.handle), @intFromPtr(observation.value.?.handle));
+    try std.testing.expectEqual(@as(usize, 1), state.exception_calls);
 }

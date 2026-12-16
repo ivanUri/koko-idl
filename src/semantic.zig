@@ -878,11 +878,20 @@ pub fn analyze(doc: ast.Document) Error!void {
             .operation => |item| if (iface.mixin and (item.static or (item.special != null and !equal(item.special.?, "stringifier")))) return error.InvalidMixinMember,
             else => {},
         };
-        if (iface.callback) for (iface.members) |member| switch (member) {
-            .operation => |item| if (item.static or item.special != null) return error.InvalidCallbackInterface,
-            .constant => {},
-            else => return error.InvalidCallbackInterface,
-        };
+        if (iface.callback) {
+            var regular_operations: usize = 0;
+            var constants: usize = 0;
+            for (iface.members) |member| switch (member) {
+                .operation => |item| {
+                    if (item.static or item.special != null) return error.InvalidCallbackInterface;
+                    regular_operations += 1;
+                },
+                .constant => constants += 1,
+                else => return error.InvalidCallbackInterface,
+            };
+            if (regular_operations != 1) return error.InvalidCallbackInterface;
+            if (constants != 0 and extendedAttribute(iface.extended_attributes, "Exposed") == null) return error.InvalidExposedAttribute;
+        }
         if (collections > 1) return error.MultipleCollectionDeclarations;
         if ((has_iterable or has_async_iterable) and (has_maplike or has_setlike)) return error.ConflictingCollectionDeclarations;
         if (has_maplike and has_setlike) return error.ConflictingCollectionDeclarations;
@@ -893,6 +902,7 @@ pub fn analyze(doc: ast.Document) Error!void {
         if (stringifierCount(doc, iface.name) > 1) return error.InvalidStringifier;
         if (iface.inheritance) |parent| {
             const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
+            if (iface.callback or doc.interfaces[parent_index].callback) return error.InvalidCallbackInterface;
             if (stringifierCount(doc, iface.name) != 0 and try inheritedStringifier(doc, parent_index, 0)) return error.InvalidStringifier;
             if (try hasAncestor(doc, parent_index, iface.name, 0)) return error.InheritanceCycle;
         }
@@ -1193,6 +1203,24 @@ test "validate buffer source type qualifiers" {
     try std.testing.expectError(error.InvalidTypeExtendedAttribute, analyze(invalid_resizable));
     const invalid_shared = try parser.parseDocument(arena.allocator(), "interface Buffers { undefined bad([AllowShared] ArrayBuffer value); }; ");
     try std.testing.expectError(error.InvalidTypeExtendedAttribute, analyze(invalid_shared));
+}
+
+test "enforce callback interface operation and exposure rules" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const valid = try parser.parseDocument(arena.allocator(), "callback interface EventListener { undefined handleEvent(object event); }; [Exposed=Window] callback interface WithConstant { const long version = 1; undefined invoke(); }; ");
+    try analyze(valid);
+    const no_operation = try parser.parseDocument(arena.allocator(), "callback interface Empty {}; ");
+    try std.testing.expectError(error.InvalidCallbackInterface, analyze(no_operation));
+    const two_operations = try parser.parseDocument(arena.allocator(), "callback interface Many { undefined first(); undefined second(); }; ");
+    try std.testing.expectError(error.InvalidCallbackInterface, analyze(two_operations));
+    const hidden_constant = try parser.parseDocument(arena.allocator(), "callback interface Hidden { const long version = 1; undefined invoke(); }; ");
+    try std.testing.expectError(error.InvalidExposedAttribute, analyze(hidden_constant));
+    const callback_inheritance = try parser.parseDocument(arena.allocator(), "callback interface Parent { undefined invoke(); }; callback interface Child : Parent { undefined invoke(); }; ");
+    try std.testing.expectError(error.InvalidCallbackInterface, analyze(callback_inheritance));
+    const ordinary_inheritance = try parser.parseDocument(arena.allocator(), "callback interface Parent { undefined invoke(); }; interface Child : Parent {}; ");
+    try std.testing.expectError(error.InvalidCallbackInterface, analyze(ordinary_inheritance));
 }
 
 test "validate exposure attribute forms" {

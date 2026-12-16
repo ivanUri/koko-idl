@@ -110,9 +110,20 @@ pub const OverloadCandidate = struct {
 /// selection together without importing an engine object model. The host
 /// still owns the property value, callability rules, conversion predicates,
 /// and exception identity.
+pub const OperationKind = enum {
+    ordinary,
+    default,
+    to_json,
+    stringifier,
+};
+
 pub const OperationDescriptor = struct {
     key: OwnPropertyKey,
     candidates: []const OverloadCandidate,
+    /// Special operations have the same host call path as ordinary operations,
+    /// but generated bindings must not accidentally route an ordinary member
+    /// through a synthesized Web IDL default/stringifier contract.
+    kind: OperationKind = .ordinary,
 };
 
 /// A legacy platform object keeps indexed and named property algorithms
@@ -690,6 +701,22 @@ pub fn invokeOperation(
     arguments: []const Value,
 ) Error!Value {
     return invokePropertyOverload(adapter, object, operation.key, operation.candidates, arguments);
+}
+
+/// Invoke a Web IDL operation whose declaration carries a special generated
+/// contract, such as `[Default]`, the default `toJSON` operation, or a
+/// stringifier. These operations still use ordinary host property lookup,
+/// callability, overload selection, and exception propagation; the explicit
+/// kind gate prevents generated dispatch tables from silently treating a
+/// regular operation as a synthesized one.
+pub fn invokeSpecialOperation(
+    adapter: *const Adapter,
+    object: Value,
+    operation: OperationDescriptor,
+    arguments: []const Value,
+) Error!Value {
+    if (operation.kind == .ordinary) return error.TypeError;
+    return invokeOperation(adapter, object, operation, arguments);
 }
 
 /// Invoke a callback after an explicit host callability check. Generated
@@ -4886,4 +4913,93 @@ test "foreign promise registrations release only their token" {
     try std.testing.expect(observer.registered == false);
     try std.testing.expect(foreign.active);
     try std.testing.expectEqual(@as(usize, 1), state.registrations_released);
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12621 #L12646 #L12778 and #L14653 special operation dispatch preserves receiver and cleanup" {
+    const State = struct {
+        object: Value,
+        function: Value,
+        result: Value,
+        calls: usize = 0,
+        releases: usize = 0,
+        last_receiver: ?Value = null,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .function;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn property(userdata: *anyopaque, _: Value, _: OwnPropertyKey) Error!PropertyResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{ .value = state.function, .release = releaseProperty };
+        }
+        fn releaseProperty(userdata: *anyopaque, _: *const PropertyResult) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).releases += 1;
+        }
+        fn callable(_: *anyopaque, _: Value) Error!bool {
+            return true;
+        }
+        fn call(userdata: *anyopaque, _: Value, receiver: Value, _: []const Value) Error!Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.calls += 1;
+            state.last_receiver = receiver;
+            return state.result;
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var function_marker: u8 = 0;
+    var result_marker: u8 = 0;
+    const object = Value{ .handle = @ptrCast(&object_marker) };
+    const function = Value{ .handle = @ptrCast(&function_marker) };
+    const result = Value{ .handle = @ptrCast(&result_marker) };
+    var state = State{ .object = object, .function = function, .result = result };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .getProperty = Mock.property,
+        .call = Mock.call,
+        .isCallable = Mock.callable,
+    };
+    const no_arguments = [_]Value{};
+
+    const default_operation = OperationDescriptor{
+        .key = .{ .string = "toJSON" },
+        .candidates = &[_]OverloadCandidate{.{ .min_arguments = 0, .max_arguments = 0 }},
+        .kind = .default,
+    };
+    const to_json_operation = OperationDescriptor{
+        .key = .{ .string = "toJSON" },
+        .candidates = default_operation.candidates,
+        .kind = .to_json,
+    };
+    const stringifier_operation = OperationDescriptor{
+        .key = .{ .string = "toString" },
+        .candidates = default_operation.candidates,
+        .kind = .stringifier,
+    };
+    const ordinary_operation = OperationDescriptor{
+        .key = .{ .string = "ordinary" },
+        .candidates = default_operation.candidates,
+    };
+
+    const default_result = try invokeSpecialOperation(&adapter, object, default_operation, &no_arguments);
+    try std.testing.expectEqual(@intFromPtr(result.handle), @intFromPtr(default_result.handle));
+    _ = try invokeSpecialOperation(&adapter, object, to_json_operation, &no_arguments);
+    _ = try invokeSpecialOperation(&adapter, object, stringifier_operation, &no_arguments);
+    try std.testing.expectError(error.TypeError, invokeSpecialOperation(&adapter, object, ordinary_operation, &no_arguments));
+    try std.testing.expectEqual(@as(usize, 3), state.calls);
+    try std.testing.expectEqual(@as(usize, 3), state.releases);
+    try std.testing.expectEqual(@intFromPtr(object.handle), @intFromPtr(state.last_receiver.?.handle));
 }

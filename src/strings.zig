@@ -8,6 +8,11 @@ pub const Error = runtime.Error;
 pub const StringTarget = enum { dom_string, usv_string, byte_string };
 pub const DomStringPolicy = enum { normal, legacy_null_to_empty };
 
+/// Encoding policy for the native string boundary. UTF-8 replaces isolated
+/// UTF-16 surrogates with U+FFFD, while WTF-8 preserves those code units as
+/// surrogate code points. Valid surrogate pairs are scalarized in both modes.
+pub const Utf8Mode = enum { utf8, wtf8 };
+
 /// All scalar Web IDL string results returned by `stringValue` own their
 /// storage. UTF-16 results preserve code units; byte results are the
 /// ByteString octets. A host value is never retained after conversion.
@@ -63,6 +68,77 @@ pub fn byteStringToJs(
     defer allocator.free(widened);
     for (input, widened) |byte, *unit| unit.* = byte;
     return capabilities.createUtf16(capabilities.userdata, widened);
+}
+
+fn encodedUtf8Length(input: []const u16, mode: Utf8Mode) Error!usize {
+    var length: usize = 0;
+    var index: usize = 0;
+    while (index < input.len) {
+        const unit = input[index];
+        var code_point: u21 = unit;
+        if (unit >= 0xd800 and unit <= 0xdbff) {
+            if (index + 1 < input.len and input[index + 1] >= 0xdc00 and input[index + 1] <= 0xdfff) {
+                code_point = 0x10000 + (@as(u21, unit - 0xd800) << 10) + (input[index + 1] - 0xdc00);
+                index += 1;
+            } else if (mode == .utf8) {
+                code_point = 0xfffd;
+            }
+        } else if (unit >= 0xdc00 and unit <= 0xdfff and mode == .utf8) {
+            code_point = 0xfffd;
+        }
+        const width: usize = if (code_point <= 0x7f) 1 else if (code_point <= 0x7ff) 2 else if (code_point <= 0xffff) 3 else 4;
+        length = std.math.add(usize, length, width) catch return error.OutOfMemory;
+        index += 1;
+    }
+    return length;
+}
+
+fn writeUtf8(output: []u8, offset: *usize, code_point: u21) void {
+    if (code_point <= 0x7f) {
+        output[offset.*] = @intCast(code_point);
+        offset.* += 1;
+    } else if (code_point <= 0x7ff) {
+        output[offset.*] = @intCast(0xc0 | (code_point >> 6));
+        output[offset.* + 1] = @intCast(0x80 | (code_point & 0x3f));
+        offset.* += 2;
+    } else if (code_point <= 0xffff) {
+        output[offset.*] = @intCast(0xe0 | (code_point >> 12));
+        output[offset.* + 1] = @intCast(0x80 | ((code_point >> 6) & 0x3f));
+        output[offset.* + 2] = @intCast(0x80 | (code_point & 0x3f));
+        offset.* += 3;
+    } else {
+        output[offset.*] = @intCast(0xf0 | (code_point >> 18));
+        output[offset.* + 1] = @intCast(0x80 | ((code_point >> 12) & 0x3f));
+        output[offset.* + 2] = @intCast(0x80 | ((code_point >> 6) & 0x3f));
+        output[offset.* + 3] = @intCast(0x80 | (code_point & 0x3f));
+        offset.* += 4;
+    }
+}
+
+/// Encode UTF-16 at an explicit native boundary. This is not JavaScript
+/// ToString: callers already own IDL code units and choose whether the host
+/// boundary is strict UTF-8 or WTF-8. The result is caller-owned.
+pub fn utf16ToUtf8(allocator: std.mem.Allocator, input: []const u16, mode: Utf8Mode) Error![]u8 {
+    const output = try allocator.alloc(u8, try encodedUtf8Length(input, mode));
+    var offset: usize = 0;
+    var index: usize = 0;
+    while (index < input.len) {
+        const unit = input[index];
+        var code_point: u21 = unit;
+        if (unit >= 0xd800 and unit <= 0xdbff) {
+            if (index + 1 < input.len and input[index + 1] >= 0xdc00 and input[index + 1] <= 0xdfff) {
+                code_point = 0x10000 + (@as(u21, unit - 0xd800) << 10) + (input[index + 1] - 0xdc00);
+                index += 1;
+            } else if (mode == .utf8) {
+                code_point = 0xfffd;
+            }
+        } else if (unit >= 0xdc00 and unit <= 0xdfff and mode == .utf8) {
+            code_point = 0xfffd;
+        }
+        writeUtf8(output, &offset, code_point);
+        index += 1;
+    }
+    return output;
 }
 
 /// `Adapter.toStringUtf16` returns a buffer allocated with the allocator it is
@@ -215,6 +291,25 @@ test "whatwg.types.idl-ByteString and whatwg.algorithm_blocks.js-to-ByteString e
     defer std.testing.allocator.free(output);
     try std.testing.expectEqualSlices(u8, &.{ 0, 127, 128, 255 }, output);
     try std.testing.expectError(error.TypeError, byteString(std.testing.allocator, &.{256}));
+}
+
+test "native UTF-8 and WTF-8 boundaries distinguish isolated surrogates" {
+    const input = [_]u16{ 'A', 0xd83d, 0xde00, 0xd800, 'B', 0xdc00, 0x00e9 };
+    const utf8 = try utf16ToUtf8(std.testing.allocator, &input, .utf8);
+    defer std.testing.allocator.free(utf8);
+    try std.testing.expectEqualSlices(u8, &.{
+        'A',  0xf0, 0x9f, 0x98, 0x80,
+        0xef, 0xbf, 0xbd, 'B',  0xef,
+        0xbf, 0xbd, 0xc3, 0xa9,
+    }, utf8);
+
+    const wtf8 = try utf16ToUtf8(std.testing.allocator, &input, .wtf8);
+    defer std.testing.allocator.free(wtf8);
+    try std.testing.expectEqualSlices(u8, &.{
+        'A',  0xf0, 0x9f, 0x98, 0x80,
+        0xed, 0xa0, 0x80, 'B',  0xed,
+        0xb0, 0x80, 0xc3, 0xa9,
+    }, wtf8);
 }
 
 test "whatwg.algorithm_blocks.USVString-to-js normalizes native isolated surrogates before host creation" {

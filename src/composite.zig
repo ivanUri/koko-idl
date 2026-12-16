@@ -503,6 +503,440 @@ pub fn sequence(
     return sequenceWithDestroy(T, allocator, adapter, input, convert, max_items, null);
 }
 
+/// Host boundary for an async iterable. The host performs async iterator
+/// operations (including Promise adoption and settlement) before returning to
+/// this synchronous native boundary. Async scheduling is therefore explicit at
+/// the host edge; this module never treats a promise as an already-settled step.
+pub const AsyncIterableAdapter = struct {
+    userdata: *anyopaque,
+    getIterator: *const fn (userdata: *anyopaque, value: runtime.Value) runtime.Error!runtime.Value,
+    iteratorNext: *const fn (userdata: *anyopaque, iterator: runtime.Value) runtime.Error!runtime.IteratorStep,
+    iteratorCloseResult: *const fn (
+        userdata: *anyopaque,
+        iterator: runtime.Value,
+        completion: runtime.IteratorCompletion,
+    ) runtime.Error!runtime.IteratorCloseResult,
+};
+
+/// Convert a bounded async iterable while preserving acquisition order and the
+/// original abrupt error. The async host contract is deliberately narrower
+/// than `composite.Error`: host operations report only runtime-observable
+/// failures, while allocation, limits and element conversion remain local.
+pub fn asyncSequenceWithDestroy(
+    comptime T: type,
+    allocator: std.mem.Allocator,
+    adapter: *const runtime.Adapter,
+    async_adapter: *const AsyncIterableAdapter,
+    input: runtime.Value,
+    convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) Error!T,
+    max_items: usize,
+    destroy: ?*const fn (*const runtime.Adapter, *T, std.mem.Allocator) void,
+) Error![]T {
+    const iterator = try async_adapter.getIterator(async_adapter.userdata, input);
+    var items: std.ArrayList(T) = .empty;
+    var ownership_transferred = false;
+    var iterator_close_needed = true;
+    errdefer {
+        if (iterator_close_needed) {
+            _ = async_adapter.iteratorCloseResult(
+                async_adapter.userdata,
+                iterator,
+                .abrupt,
+            ) catch {};
+        }
+        if (!ownership_transferred) if (destroy) |drop| for (items.items) |*item| drop(adapter, item, allocator);
+        items.deinit(allocator);
+    }
+
+    while (true) {
+        const step = try async_adapter.iteratorNext(async_adapter.userdata, iterator);
+        if (step.done) {
+            iterator_close_needed = false;
+            const result = try items.toOwnedSlice(allocator);
+            ownership_transferred = true;
+            return result;
+        }
+        if (items.items.len == max_items) return error.ResourceLimit;
+        var converted = try convert(adapter, step.value, allocator);
+        items.append(allocator, converted) catch |err| {
+            if (destroy) |drop| drop(adapter, &converted, allocator);
+            return err;
+        };
+    }
+}
+
+pub fn asyncSequence(
+    comptime T: type,
+    allocator: std.mem.Allocator,
+    adapter: *const runtime.Adapter,
+    async_adapter: *const AsyncIterableAdapter,
+    input: runtime.Value,
+    convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) Error!T,
+    max_items: usize,
+) Error![]T {
+    return asyncSequenceWithDestroy(T, allocator, adapter, async_adapter, input, convert, max_items, null);
+}
+
+/// Host operation that materializes a native list as a JavaScript FrozenArray.
+/// `values` is borrowed only for the duration of `create`; the host must copy
+/// it and apply the actual freeze operation before returning its managed value.
+pub fn FrozenArrayHost(comptime T: type) type {
+    return struct {
+        userdata: *anyopaque,
+        create: *const fn (userdata: *anyopaque, values: []const T, allocator: std.mem.Allocator) runtime.Error!runtime.Value,
+    };
+}
+
+/// Host operation that materializes a native list as an ObservableArray. The
+/// host owns the exotic object, backing list and mutation hooks; this module
+/// only supplies the converted snapshot during creation.
+pub fn ObservableArrayHost(comptime T: type) type {
+    return struct {
+        userdata: *anyopaque,
+        create: *const fn (userdata: *anyopaque, values: []const T, allocator: std.mem.Allocator) runtime.Error!runtime.Value,
+    };
+}
+
+fn materializeArrayWithDestroy(
+    comptime T: type,
+    allocator: std.mem.Allocator,
+    adapter: *const runtime.Adapter,
+    input: runtime.Value,
+    convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) Error!T,
+    max_items: usize,
+    destroy: ?*const fn (*const runtime.Adapter, *T, std.mem.Allocator) void,
+    host_userdata: *anyopaque,
+    create: *const fn (*anyopaque, []const T, std.mem.Allocator) runtime.Error!runtime.Value,
+) Error!runtime.Value {
+    const values = try sequenceWithDestroy(T, allocator, adapter, input, convert, max_items, destroy);
+    defer {
+        if (destroy) |drop| for (values) |*value| drop(adapter, value, allocator);
+        allocator.free(values);
+    }
+    return create(host_userdata, values, allocator);
+}
+
+pub fn frozenArrayWithDestroy(
+    comptime T: type,
+    allocator: std.mem.Allocator,
+    adapter: *const runtime.Adapter,
+    input: runtime.Value,
+    convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) Error!T,
+    max_items: usize,
+    destroy: ?*const fn (*const runtime.Adapter, *T, std.mem.Allocator) void,
+    host: *const FrozenArrayHost(T),
+) Error!runtime.Value {
+    return materializeArrayWithDestroy(T, allocator, adapter, input, convert, max_items, destroy, host.userdata, host.create);
+}
+
+pub fn frozenArray(
+    comptime T: type,
+    allocator: std.mem.Allocator,
+    adapter: *const runtime.Adapter,
+    input: runtime.Value,
+    convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) Error!T,
+    max_items: usize,
+    host: *const FrozenArrayHost(T),
+) Error!runtime.Value {
+    return frozenArrayWithDestroy(T, allocator, adapter, input, convert, max_items, null, host);
+}
+
+pub fn observableArrayWithDestroy(
+    comptime T: type,
+    allocator: std.mem.Allocator,
+    adapter: *const runtime.Adapter,
+    input: runtime.Value,
+    convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) Error!T,
+    max_items: usize,
+    destroy: ?*const fn (*const runtime.Adapter, *T, std.mem.Allocator) void,
+    host: *const ObservableArrayHost(T),
+) Error!runtime.Value {
+    return materializeArrayWithDestroy(T, allocator, adapter, input, convert, max_items, destroy, host.userdata, host.create);
+}
+
+pub fn observableArray(
+    comptime T: type,
+    allocator: std.mem.Allocator,
+    adapter: *const runtime.Adapter,
+    input: runtime.Value,
+    convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) Error!T,
+    max_items: usize,
+    host: *const ObservableArrayHost(T),
+) Error!runtime.Value {
+    return observableArrayWithDestroy(T, allocator, adapter, input, convert, max_items, null, host);
+}
+
+test "async sequence normal completion returns ordered values without close" {
+    const State = struct { next: usize = 0, closed: usize = 0 };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn getIterator(_: *anyopaque, value: runtime.Value) runtime.Error!runtime.Value {
+            return value;
+        }
+        fn next(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.IteratorStep {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            if (state.next == 2) return .{ .value = .{ .handle = userdata }, .done = true };
+            state.next += 1;
+            return .{ .value = .{ .handle = userdata }, .done = false };
+        }
+        fn close(userdata: *anyopaque, _: runtime.Value, _: runtime.IteratorCompletion) runtime.Error!runtime.IteratorCloseResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.closed += 1;
+            return .closed;
+        }
+        fn convert(adapter: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) Error!u8 {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            return @intCast(state.next);
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    const async_adapter = AsyncIterableAdapter{
+        .userdata = @ptrCast(&state),
+        .getIterator = Mock.getIterator,
+        .iteratorNext = Mock.next,
+        .iteratorCloseResult = Mock.close,
+    };
+
+    const values = try asyncSequence(u8, std.testing.allocator, &adapter, &async_adapter, .{ .handle = @ptrCast(&state) }, Mock.convert, 4);
+    defer std.testing.allocator.free(values);
+    try std.testing.expectEqualSlices(u8, &.{ 1, 2 }, values);
+    try std.testing.expectEqual(@as(usize, 0), state.closed);
+}
+
+test "async sequence abrupt completion closes and preserves conversion error" {
+    const Owned = struct { value: u8 };
+    const State = struct { next: usize = 0, destroyed: usize = 0, closed: usize = 0, close_completion: ?runtime.IteratorCompletion = null };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn getIterator(_: *anyopaque, value: runtime.Value) runtime.Error!runtime.Value {
+            return value;
+        }
+        fn next(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.IteratorStep {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.next += 1;
+            return .{ .value = .{ .handle = userdata }, .done = false };
+        }
+        fn close(userdata: *anyopaque, _: runtime.Value, completion: runtime.IteratorCompletion) runtime.Error!runtime.IteratorCloseResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.closed += 1;
+            state.close_completion = completion;
+            return error.Unsupported;
+        }
+        fn convert(adapter: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) Error!Owned {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            if (state.next == 2) return error.Exception;
+            return .{ .value = @intCast(state.next) };
+        }
+        fn destroy(adapter: *const runtime.Adapter, item: *Owned, _: std.mem.Allocator) void {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            state.destroyed += 1;
+            item.value = 0;
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    const async_adapter = AsyncIterableAdapter{
+        .userdata = @ptrCast(&state),
+        .getIterator = Mock.getIterator,
+        .iteratorNext = Mock.next,
+        .iteratorCloseResult = Mock.close,
+    };
+
+    try std.testing.expectError(
+        error.Exception,
+        asyncSequenceWithDestroy(Owned, std.testing.allocator, &adapter, &async_adapter, .{ .handle = @ptrCast(&state) }, Mock.convert, 4, Mock.destroy),
+    );
+    try std.testing.expectEqual(@as(usize, 1), state.destroyed);
+    try std.testing.expectEqual(@as(usize, 1), state.closed);
+    try std.testing.expectEqual(@as(?runtime.IteratorCompletion, .abrupt), state.close_completion);
+}
+
+test "array materialization destroys owned values when host creation fails" {
+    const Owned = struct { bytes: []u8 };
+    const State = struct { next: usize = 0, destroyed: usize = 0, host_calls: usize = 0 };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn getIterator(_: *anyopaque, value: runtime.Value) runtime.Error!runtime.Value {
+            return value;
+        }
+        fn next(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.IteratorStep {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            if (state.next == 2) return .{ .value = .{ .handle = userdata }, .done = true };
+            state.next += 1;
+            return .{ .value = .{ .handle = userdata }, .done = false };
+        }
+        fn close(_: *anyopaque, _: runtime.Value) runtime.Error!void {
+            return error.Unsupported;
+        }
+        fn convert(adapter: *const runtime.Adapter, _: runtime.Value, allocator: std.mem.Allocator) Error!Owned {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            const bytes = try allocator.alloc(u8, 8);
+            bytes[0] = @intCast(state.next);
+            return .{ .bytes = bytes };
+        }
+        fn destroy(adapter: *const runtime.Adapter, item: *Owned, allocator: std.mem.Allocator) void {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            allocator.free(item.bytes);
+            state.destroyed += 1;
+        }
+        fn failCreate(userdata: *anyopaque, _: []const Owned, _: std.mem.Allocator) runtime.Error!runtime.Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.host_calls += 1;
+            return error.Exception;
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .getIterator = Mock.getIterator,
+        .iteratorNext = Mock.next,
+        .iteratorClose = Mock.close,
+    };
+    const host = FrozenArrayHost(Owned){ .userdata = @ptrCast(&state), .create = Mock.failCreate };
+
+    try std.testing.expectError(
+        error.Exception,
+        frozenArrayWithDestroy(Owned, std.testing.allocator, &adapter, .{ .handle = @ptrCast(&state) }, Mock.convert, 4, Mock.destroy, &host),
+    );
+    try std.testing.expectEqual(@as(usize, 1), state.host_calls);
+    try std.testing.expectEqual(@as(usize, 2), state.destroyed);
+}
+
+test "frozen and observable materializers receive an owned ordered snapshot" {
+    const State = struct { next: usize = 0, frozen_calls: usize = 0, observable_calls: usize = 0, mismatch: bool = false };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn getIterator(_: *anyopaque, value: runtime.Value) runtime.Error!runtime.Value {
+            return value;
+        }
+        fn next(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.IteratorStep {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            if (state.next == 2) return .{ .value = .{ .handle = userdata }, .done = true };
+            state.next += 1;
+            return .{ .value = .{ .handle = userdata }, .done = false };
+        }
+        fn close(_: *anyopaque, _: runtime.Value) runtime.Error!void {}
+        fn convert(adapter: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) Error!u8 {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            return @intCast(state.next);
+        }
+        fn frozen(userdata: *anyopaque, values: []const u8, _: std.mem.Allocator) runtime.Error!runtime.Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.frozen_calls += 1;
+            if (!std.mem.eql(u8, values, &.{ 1, 2 })) state.mismatch = true;
+            return .{ .handle = userdata };
+        }
+        fn observable(userdata: *anyopaque, values: []const u8, _: std.mem.Allocator) runtime.Error!runtime.Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.observable_calls += 1;
+            if (!std.mem.eql(u8, values, &.{ 1, 2 })) state.mismatch = true;
+            return .{ .handle = userdata };
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .getIterator = Mock.getIterator,
+        .iteratorNext = Mock.next,
+        .iteratorClose = Mock.close,
+    };
+    const frozen_host = FrozenArrayHost(u8){ .userdata = @ptrCast(&state), .create = Mock.frozen };
+    _ = try frozenArray(u8, std.testing.allocator, &adapter, .{ .handle = @ptrCast(&state) }, Mock.convert, 4, &frozen_host);
+
+    state.next = 0;
+    const observable_host = ObservableArrayHost(u8){ .userdata = @ptrCast(&state), .create = Mock.observable };
+    _ = try observableArray(u8, std.testing.allocator, &adapter, .{ .handle = @ptrCast(&state) }, Mock.convert, 4, &observable_host);
+
+    try std.testing.expectEqual(@as(usize, 1), state.frozen_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.observable_calls);
+    try std.testing.expect(!state.mismatch);
+}
+
 pub fn UnionBranch(comptime T: type) type {
     return struct {
         probe: *const fn (*const runtime.Adapter, runtime.Value) bool,

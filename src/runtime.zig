@@ -1464,11 +1464,14 @@ pub fn legacyIsExtensible(adapter: *const Adapter, object: Value) Error!bool {
     return check(adapter.userdata, object);
 }
 
-/// Forward a legacy platform object's [[PreventExtensions]] algorithm without
-/// approximating it with the generic ordinary-object operation.
+/// Run a legacy platform object's [[PreventExtensions]] algorithm. WHATWG
+/// requires this operation to fail unconditionally so the object stays
+/// extensible; the host hook is retained only to observe the internal-method
+/// call and its boolean result can never override that invariant.
 pub fn legacyPreventExtensions(adapter: *const Adapter, object: Value) Error!bool {
     const prevent = adapter.legacyPreventExtensions orelse return error.Unsupported;
-    return prevent(adapter.userdata, object);
+    _ = try prevent(adapter.userdata, object);
+    return false;
 }
 
 /// Forward a legacy platform object's [[OwnPropertyKeys]] algorithm. Ordering
@@ -4871,7 +4874,7 @@ test "host boundary validates descriptor prototype promise and engine-only capab
     try std.testing.expectEqual(@as(usize, 0), state.collection_get_calls);
 }
 
-test "runtime whatwg.sections.legacy-platform-object-abstract-ops preserves boundaries, descriptor cleanup, key order, and promise object checks" {
+test "runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup" {
     const State = struct {
         descriptor_releases: usize = 0,
         key_releases: usize = 0,
@@ -4981,7 +4984,7 @@ test "runtime whatwg.sections.legacy-platform-object-abstract-ops preserves boun
     try std.testing.expectEqual(@as(usize, 1), state.descriptor_releases);
 
     try std.testing.expect(try legacyDefineOwnProperty(&adapter, state.object, .{ .string = "indexed" }, .{ .value = state.object }));
-    try std.testing.expect(try legacyPreventExtensions(&adapter, state.object));
+    try std.testing.expect(!(try legacyPreventExtensions(&adapter, state.object)));
     try std.testing.expectEqual(@as(usize, 1), state.define_calls);
     try std.testing.expectEqual(@as(usize, 1), state.prevent_calls);
 
@@ -6415,7 +6418,7 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d named property int
     try std.testing.expect(deleted.boolean);
     releaseNamedPropertyResult(&adapter, &deleted);
     var prevented = try namedPropertyDispatch(&adapter, state.object, .prevent_extensions, .{ .name = "name" });
-    try std.testing.expect(prevented.boolean);
+    try std.testing.expect(!prevented.boolean);
     releaseNamedPropertyResult(&adapter, &prevented);
     try std.testing.expectError(error.TypeError, namedPropertyDispatch(&adapter, state.object, .define_own, .{ .name = "name" }));
     try std.testing.expectEqual(@as(usize, 1), state.own_calls);

@@ -704,6 +704,14 @@ pub fn isObject(adapter: *const Adapter, value: Value) Error!bool {
     };
 }
 
+/// Require an object-shaped value at an internal-method boundary. JavaScript
+/// internal methods are never invoked on primitives; keeping this check in one
+/// helper prevents individual legacy/proxy wrappers from accidentally passing
+/// malformed handles to a host callback.
+fn requireInternalObject(adapter: *const Adapter, value: Value) Error!void {
+    if (!(try isObject(adapter, value))) return error.TypeError;
+}
+
 /// The ToObject boundary used by the WHATWG implementation-check algorithm.
 /// Boxing is an adapter responsibility; this package only accepts an already
 /// object-shaped value when the capability is absent.
@@ -1243,6 +1251,7 @@ pub fn hasProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey) 
 /// keys to strings. This preserves the distinction required by legacy
 /// indexed/named property algorithms and keeps unsupported hooks explicit.
 pub fn legacyGet(adapter: *const Adapter, object: Value, key: LegacyPropertyKey) Error!PropertyResult {
+    try requireInternalObject(adapter, object);
     return switch (key) {
         .indexed => |index| legacyIndexedGet(adapter, object, index),
         .named => |name| legacyNamedGet(adapter, object, name),
@@ -1252,6 +1261,7 @@ pub fn legacyGet(adapter: *const Adapter, object: Value, key: LegacyPropertyKey)
 /// Forward legacy indexed/named presence checks without coercing an index to
 /// a string or falling back to ordinary [[HasProperty]].
 pub fn legacyHas(adapter: *const Adapter, object: Value, key: LegacyPropertyKey) Error!bool {
+    try requireInternalObject(adapter, object);
     return switch (key) {
         .indexed => |index| legacyIndexedHas(adapter, object, index),
         .named => |name| legacyNamedHas(adapter, object, name),
@@ -1259,6 +1269,7 @@ pub fn legacyHas(adapter: *const Adapter, object: Value, key: LegacyPropertyKey)
 }
 
 pub fn legacySet(adapter: *const Adapter, object: Value, key: LegacyPropertyKey, value: Value) Error!void {
+    try requireInternalObject(adapter, object);
     return switch (key) {
         .indexed => |index| legacyIndexedSet(adapter, object, index, value),
         .named => |name| legacyNamedSet(adapter, object, name, value),
@@ -1282,6 +1293,8 @@ pub fn legacySetWithReceiver(
     key: LegacyPropertyKey,
     value: Value,
 ) Error!bool {
+    try requireInternalObject(adapter, object);
+    try requireInternalObject(adapter, receiver);
     if (adapter.legacySetWithReceiver) |set| {
         return set(adapter.userdata, object, receiver, key, value);
     }
@@ -1372,6 +1385,7 @@ test "runtime WHATWG #L14065 legacy Set preserves Receiver and canonical generic
 }
 
 pub fn legacyDelete(adapter: *const Adapter, object: Value, key: LegacyPropertyKey) Error!bool {
+    try requireInternalObject(adapter, object);
     return switch (key) {
         .indexed => |index| legacyIndexedDelete(adapter, object, index),
         .named => |name| legacyNamedDelete(adapter, object, name),
@@ -1423,6 +1437,7 @@ pub fn legacyPropertyDispatch(
     operation: LegacyPropertyOperation,
     arguments: LegacyPropertyArguments,
 ) Error!LegacyPropertyResult {
+    try requireInternalObject(adapter, object);
     if (!legacyPropertyArgumentsValid(operation, arguments)) return error.TypeError;
     var result: LegacyPropertyResult = if (adapter.legacyPropertyDispatch) |dispatch| blk: {
         // Like keyed collections, a host may implement only part of the
@@ -1501,6 +1516,7 @@ pub fn legacyNamedDelete(adapter: *const Adapter, object: Value, name: PropertyK
 /// falling back to ordinary [[GetOwnProperty]]. The descriptor contract is
 /// validated and malformed host results are released before the error escapes.
 pub fn legacyGetOwnProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey) Error!PropertyDescriptorResult {
+    try requireInternalObject(adapter, object);
     var result = if (adapter.legacyGetOwnPropertyWithVisibility) |get| blk: {
         break :blk try get(adapter.userdata, object, key, false);
     } else if (adapter.legacyGetOwnProperty) |get| blk: {
@@ -1522,6 +1538,7 @@ pub fn legacyGetOwnPropertyIgnoringNamed(
     key: OwnPropertyKey,
     ignore_named_properties: bool,
 ) Error!PropertyDescriptorResult {
+    try requireInternalObject(adapter, object);
     var result = if (adapter.legacyGetOwnPropertyWithVisibility) |get| blk: {
         break :blk try get(adapter.userdata, object, key, ignore_named_properties);
     } else if (ignore_named_properties) {
@@ -1546,6 +1563,7 @@ pub fn legacyNamedPropertyVisible(
     name: PropertyKey,
     options: LegacyPlatformObjectOptions,
 ) Error!bool {
+    try requireInternalObject(adapter, object);
     if (!options.supports_named) return false;
     const visible = adapter.legacyNamedPropertyVisibility orelse return error.Unsupported;
     return visible(adapter.userdata, object, name, options);
@@ -1555,6 +1573,7 @@ pub fn legacyNamedPropertyVisible(
 /// descriptor is checked before crossing the host boundary, but the host keeps
 /// legacy indexed/named visibility and replacement rules.
 pub fn legacyDefineOwnProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey, descriptor: PropertyDescriptor) Error!bool {
+    try requireInternalObject(adapter, object);
     try validatePropertyDescriptor(adapter, descriptor);
     const define = adapter.legacyDefineOwnProperty orelse return error.Unsupported;
     return define(adapter.userdata, object, key, descriptor);
@@ -1576,6 +1595,7 @@ pub fn namedPropertyDispatch(
     operation: NamedPropertyOperation,
     arguments: NamedPropertyArguments,
 ) Error!NamedPropertyResult {
+    try requireInternalObject(adapter, object);
     if (!namedPropertyArgumentsValid(operation, arguments)) return error.TypeError;
     var result: NamedPropertyResult = switch (operation) {
         .get_own => .{ .descriptor = try legacyGetOwnProperty(adapter, object, .{ .string = arguments.name }) },
@@ -1601,6 +1621,7 @@ pub fn releaseNamedPropertyResult(adapter: *const Adapter, result: *NamedPropert
 /// result is validated with the same object/null rule as ordinary prototype
 /// access and is released on malformed host data.
 pub fn legacyGetPrototypeOf(adapter: *const Adapter, object: Value) Error!PrototypeResult {
+    try requireInternalObject(adapter, object);
     const get = adapter.legacyGetPrototypeOf orelse return error.Unsupported;
     var result = try get(adapter.userdata, object);
     errdefer releasePrototypeResult(adapter, &result);
@@ -1613,6 +1634,7 @@ pub fn legacyGetPrototypeOf(adapter: *const Adapter, object: Value) Error!Protot
 /// object prototype only; validating that shape here prevents a malformed
 /// host handle from escaping to the generated binding.
 pub fn legacySetPrototypeOf(adapter: *const Adapter, object: Value, prototype: ?Value) Error!bool {
+    try requireInternalObject(adapter, object);
     if (prototype) |candidate| if (!(try isObject(adapter, candidate))) return error.TypeError;
     const set = adapter.legacySetPrototypeOf orelse return error.Unsupported;
     return set(adapter.userdata, object, prototype);
@@ -1622,6 +1644,7 @@ pub fn legacySetPrototypeOf(adapter: *const Adapter, object: Value, prototype: ?
 /// distinct from ordinary [[IsExtensible]] because named-property objects may
 /// apply their own invariant checks.
 pub fn legacyIsExtensible(adapter: *const Adapter, object: Value) Error!bool {
+    try requireInternalObject(adapter, object);
     const check = adapter.legacyIsExtensible orelse return error.Unsupported;
     return check(adapter.userdata, object);
 }
@@ -1630,13 +1653,15 @@ pub fn legacyIsExtensible(adapter: *const Adapter, object: Value) Error!bool {
 /// requires this operation to return false without consulting host state, so
 /// legacy platform objects remain extensible and a missing or failing legacy
 /// hook cannot leak an engine-specific exception through this boundary.
-pub fn legacyPreventExtensions(_: *const Adapter, _: Value) Error!bool {
+pub fn legacyPreventExtensions(adapter: *const Adapter, object: Value) Error!bool {
+    try requireInternalObject(adapter, object);
     return false;
 }
 
 /// Forward a legacy platform object's [[OwnPropertyKeys]] algorithm. Ordering
 /// remains host-defined, while duplicate keys are rejected at this boundary.
 pub fn legacyOwnPropertyKeys(adapter: *const Adapter, object: Value) Error!OwnPropertyKeys {
+    try requireInternalObject(adapter, object);
     const enumerate = adapter.legacyOwnPropertyKeys orelse return error.Unsupported;
     var result = try enumerate(adapter.userdata, object);
     errdefer releaseOwnPropertyKeys(adapter, &result);
@@ -2247,6 +2272,7 @@ pub fn observableArrayDispatch(
     trap: ObservableArrayTrap,
     arguments: ObservableArrayTrapArguments,
 ) Error!ObservableArrayTrapResult {
+    try requireInternalObject(adapter, object);
     if (!observableArrayTrapArgumentsValid(trap, arguments)) return error.TypeError;
     const dispatch = adapter.observableArrayDispatch orelse return error.Unsupported;
     var result = try dispatch(adapter.userdata, object, trap, arguments);
@@ -6252,6 +6278,113 @@ test "legacy platform internal methods preserve prototype shape and ownership bo
     state.malformed = true;
     try std.testing.expectError(error.TypeError, legacyGetPrototypeOf(&adapter, object));
     try std.testing.expectEqual(@as(usize, 2), state.releases);
+}
+
+test "runtime WHATWG legacy and observable internal methods reject primitive targets before host dispatch" {
+    const State = struct {
+        primitive: Value,
+        calls: usize = 0,
+    };
+    const Host = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            return if (sameValue(value, state(userdata).primitive)) .number else .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn descriptor(userdata: *anyopaque, _: Value, _: OwnPropertyKey) Error!PropertyDescriptorResult {
+            state(userdata).calls += 1;
+            return .{};
+        }
+        fn define(userdata: *anyopaque, _: Value, _: OwnPropertyKey, _: PropertyDescriptor) Error!bool {
+            state(userdata).calls += 1;
+            return true;
+        }
+        fn keys(userdata: *anyopaque, _: Value) Error!OwnPropertyKeys {
+            state(userdata).calls += 1;
+            return .{ .keys = &.{} };
+        }
+        fn visible(userdata: *anyopaque, _: Value, _: PropertyKey, _: LegacyPlatformObjectOptions) Error!bool {
+            state(userdata).calls += 1;
+            return true;
+        }
+        fn prototype(userdata: *anyopaque, _: Value) Error!PrototypeResult {
+            state(userdata).calls += 1;
+            return .{};
+        }
+        fn setPrototype(userdata: *anyopaque, _: Value, _: ?Value) Error!bool {
+            state(userdata).calls += 1;
+            return true;
+        }
+        fn extensible(userdata: *anyopaque, _: Value) Error!bool {
+            state(userdata).calls += 1;
+            return true;
+        }
+        fn setWithReceiver(userdata: *anyopaque, _: Value, _: Value, _: LegacyPropertyKey, _: Value) Error!bool {
+            state(userdata).calls += 1;
+            return true;
+        }
+        fn legacyDispatch(userdata: *anyopaque, _: Value, _: LegacyPropertyKey, _: LegacyPropertyOperation, _: LegacyPropertyArguments) Error!LegacyPropertyResult {
+            state(userdata).calls += 1;
+            return .undefined;
+        }
+        fn observableDispatch(userdata: *anyopaque, _: Value, _: ObservableArrayTrap, _: ObservableArrayTrapArguments) Error!ObservableArrayTrapResult {
+            state(userdata).calls += 1;
+            return .{ .boolean = true };
+        }
+    };
+
+    var primitive_marker: u8 = 0;
+    var state = State{ .primitive = .{ .handle = @ptrCast(&primitive_marker) } };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .call = Host.call,
+        .legacyGetOwnProperty = Host.descriptor,
+        .legacyDefineOwnProperty = Host.define,
+        .legacyOwnPropertyKeys = Host.keys,
+        .legacyNamedPropertyVisibility = Host.visible,
+        .legacyGetPrototypeOf = Host.prototype,
+        .legacySetPrototypeOf = Host.setPrototype,
+        .legacyIsExtensible = Host.extensible,
+        .legacySetWithReceiver = Host.setWithReceiver,
+        .legacyPropertyDispatch = Host.legacyDispatch,
+        .observableArrayDispatch = Host.observableDispatch,
+    };
+    const primitive = state.primitive;
+    const descriptor = PropertyDescriptor{ .value = primitive };
+    const options = LegacyPlatformObjectOptions{ .supports_named = true };
+    const key = OwnPropertyKey{ .string = "name" };
+
+    try std.testing.expectError(error.TypeError, legacyGetOwnProperty(&adapter, primitive, key));
+    try std.testing.expectError(error.TypeError, legacyGetOwnPropertyIgnoringNamed(&adapter, primitive, key, false));
+    try std.testing.expectError(error.TypeError, legacyNamedPropertyVisible(&adapter, primitive, "name", options));
+    try std.testing.expectError(error.TypeError, legacyDefineOwnProperty(&adapter, primitive, key, descriptor));
+    try std.testing.expectError(error.TypeError, legacyOwnPropertyKeys(&adapter, primitive));
+    try std.testing.expectError(error.TypeError, legacyGetPrototypeOf(&adapter, primitive));
+    try std.testing.expectError(error.TypeError, legacySetPrototypeOf(&adapter, primitive, null));
+    try std.testing.expectError(error.TypeError, legacyIsExtensible(&adapter, primitive));
+    try std.testing.expectError(error.TypeError, legacyPreventExtensions(&adapter, primitive));
+    try std.testing.expectError(error.TypeError, legacySetWithReceiver(&adapter, primitive, primitive, .{ .named = "name" }, primitive));
+    try std.testing.expectError(error.TypeError, legacyPropertyDispatch(&adapter, primitive, .{ .named = "name" }, .has, .{}));
+    try std.testing.expectError(error.TypeError, namedPropertyDispatch(&adapter, primitive, .get_own, .{ .name = "name" }));
+    try std.testing.expectError(error.TypeError, observableArrayDispatch(&adapter, primitive, .has, .{ .key = key }));
+    try std.testing.expectEqual(@as(usize, 0), state.calls);
 }
 
 test "foreign promise registrations release only their token" {

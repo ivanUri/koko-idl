@@ -28,23 +28,23 @@
       "status": "IN_PROGRESS",
       "checkpoint": {
         "status": "IN_PROGRESS",
-        "scope_review": "Scalar conversion has adapter-backed numeric and string entry points; cleanup-aware dictionary/sequence, bounded record-key/value, nullable and bounded union contracts plus runtime exception/iterator contracts are covered by independent Zig runners: conversion 13/13, strings 8/8, composite 32/32. The wider conversion inventory remains UNTESTED; async iterable and full host/differential Promise evidence are not claimed.",
+        "scope_review": "Scalar conversion has adapter-backed numeric and string entry points; cleanup-aware dictionary/sequence, bounded record-key/value, nullable and bounded union contracts plus runtime exception/iterator contracts are covered by independent Zig runners: conversion 19/19, strings 16/16, composite 33/33. The wider conversion inventory remains UNTESTED; async iterable and full host/differential Promise evidence are not claimed.",
         "checkpoint": "4cecd85"
       }
     },
     "ir": {
       "status": "IN_PROGRESS",
-      "scope_review": "Stable IR identifiers include structural metadata for generic, nullable, union, extended-attribute, inheritance and interface declaration forms; lowered modules preserve mixed source declaration order, inheritance/includes and source spans. Independent IR suite: 69/69. No inventory rows are assigned to IR; conformance claims remain outside the 724-row ledger.",
+      "scope_review": "Stable IR identifiers include structural metadata for generic, nullable, union, extended-attribute, inheritance and interface declaration forms; lowered modules preserve mixed source declaration order, inheritance/includes and source spans. Independent IR suite: 70/70. No inventory rows are assigned to IR; conformance claims remain outside the 724-row ledger.",
       "checkpoint": "e359b6b"
     },
     "codegen": {
       "status": "IN_PROGRESS",
-      "scope_review": "Codegen has deterministic generateIR fixture coverage, optional/variadic parameter emission, record entry-slice emission, bounded opaque Promise/BufferSource/union contracts, malformed-shape rejection and standalone generated-Zig compilation. Independent suite: 75/75. No inventory rows are assigned to codegen; conformance claims remain outside the 724-row ledger.",
+      "scope_review": "Codegen has deterministic generateIR fixture coverage, optional/variadic parameter emission, record entry-slice emission, bounded opaque Promise/BufferSource/union contracts, malformed-shape rejection and standalone generated-Zig compilation. Independent suite: 78/78. No inventory rows are assigned to codegen; conformance claims remain outside the 724-row ledger.",
       "checkpoint": "ca360c3"
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime preserves adapter exception identity, distinguishes missing iterator return from adapter failure, applies IteratorClose abrupt/normal completion rules, exposes ordered own String/Symbol key enumeration, validates bounded BufferSource metadata/lifetime, provides one-shot Promise resolution/observation contracts, and exposes bounded maplike/setlike operations with ordered cleanup. Independent runtime suite: 12/12; composite module suite: 32/32. The 206 runtime inventory rows remain UNTESTED.",
+      "scope_review": "Runtime preserves adapter exception identity, distinguishes missing iterator return from adapter failure, applies IteratorClose abrupt/normal completion rules, exposes ordered own String/Symbol key enumeration, validates bounded BufferSource metadata/lifetime, provides one-shot Promise resolution/observation contracts, and exposes bounded maplike/setlike operations with ordered cleanup. Independent runtime suite: 12/12; composite module suite: 33/33. The 206 runtime inventory rows remain UNTESTED.",
       "checkpoint": "222a266"
     },
     "stability": {

@@ -11,9 +11,9 @@ Latest implementation checkpoint: `222a266`; checkpoint report commit: `d187222`
 - Grammar alternatives: `312/312` across `117` pinned WHATWG productions.
 - Parser reference corpus: `31 accepted / 6 rejected`.
 - Semantic reference corpus: `21 accepted / 55 rejected`; semantic suite `62/62`.
-- Conversion runners: `conversion.zig 13/13`, `strings.zig 8/8`, `composite.zig 32/32` (including nullable, union and bounded record key/value contracts).
+- Conversion runners: `conversion.zig 19/19`, `strings.zig 16/16`, `composite.zig 33/33` (including nullable, union, bounded record key/value and keyed-collection contracts).
 - Runtime runner: `runtime.zig 12/12`, including iterator-close, exception identity, own-key, BufferSource, Promise and keyed-collection contracts.
-- IR/codegen runners: `ir.zig 69/69`, `codegen.zig 75/75`, including source-span, generated-Zig and bounded opaque contract coverage.
+- IR/codegen runners: `ir.zig 70/70`, `codegen.zig 78/78`, including source-span, generated-Zig and bounded opaque contract coverage.
 - Full workflow: `validate` and `test` pass with the pinned Zig `0.17.1` toolchain.
 - `koko-core` was not built.
 
@@ -56,7 +56,7 @@ Latest implementation checkpoint: `222a266`; checkpoint report commit: `d187222`
 ## Remaining blockers / next work
 
 - Semantic: `197` rows remain UNTESTED; next high-value clusters are union/callback/dictionary matrices, legacy extended-attribute catalog and remaining Gecko parser cases.
-- Conversion: `140` rows remain UNTESTED. Numeric/string, cleanup, nullable/union and bounded BufferSource slices have focused tests; record value, async-iterable, Promise algorithms and broader host/differential evidence remain open.
+- Conversion: `140` rows remain UNTESTED. Numeric/string, cleanup, nullable/union, bounded BufferSource and record key/value slices have focused tests; async-iterable, Promise algorithms and broader host/differential evidence remain open.
 - IR/codegen: no inventory rows are currently assigned. Stable IDs, mixed declaration ordering, inheritance/includes placement and generated compilation are covered; source-span fidelity, full inheritance resolution and broader type emission remain open.
 - Runtime: `206` rows remain UNTESTED; JavaScript-engine behavior is intentionally not claimed by the runtime-neutral adapter.
 - No PASS was added for these blocked or partially covered areas.

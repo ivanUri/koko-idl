@@ -3635,8 +3635,8 @@ test "whatwg semantic token and algorithm matrix" {
     // constants so the scanner and semantic boundary are exercised together.
     const literals = try parser.parseDocument(arena.allocator(), "enum Choice { \"ok\", \"other\" }; " ++
         "interface Literals { const unsigned long decimal = 077; const unsigned long hexadecimal = 0x2a; " ++
-        "const double fraction = 1.25e+2; const double leading = .5; " ++
-        "undefined choose(optional Choice value = \"ok\"); }; ");
+        "const long negative = -128; const double fraction = 1.25e+2; const double leading = .5; " ++
+        "undefined choose(optional Choice value = \"ok\"); undefined bytes(optional ByteString value = \"caf\xC3\xA9\"); }; ");
     try analyze(literals);
     try std.testing.expect(isNumericLiteral("077"));
     try std.testing.expect(isNumericLiteral("0x2a"));
@@ -3648,6 +3648,8 @@ test "whatwg semantic token and algorithm matrix" {
     try std.testing.expect(!isStringLiteral("\"embedded\"quote\""));
     try std.testing.expect(isByteStringLiteral("\"caf\xC3\xA9\""));
     try std.testing.expect(!isByteStringLiteral("\"wide:\xC4\x80\""));
+    const float_overflow = try parser.parseDocument(arena.allocator(), "interface Literals { const float value = 3.5e38; }; ");
+    try std.testing.expectError(error.InvalidConstantValue, analyze(float_overflow));
 
     // WHATWG toJSON and effective-overload-set rules share the same semantic
     // pass.  The accepted and rejected pairs are intentionally independent of
@@ -3660,6 +3662,8 @@ test "whatwg semantic token and algorithm matrix" {
     try std.testing.expectError(error.InvalidOperation, analyze(bad_json));
     const bad_overloads = try parser.parseDocument(arena.allocator(), "interface Overloads { undefined f(optional long value); undefined f(long value); }; ");
     try std.testing.expectError(error.InvalidOverload, analyze(bad_overloads));
+    const overload_shapes = try parser.parseDocument(arena.allocator(), "interface Overloads { constructor(); constructor(long value); undefined variadic(long first, DOMString... rest); undefined separate(long first, boolean second); }; ");
+    try analyze(overload_shapes);
 
     // Union distinguishability and [Clamp]/[EnforceRange] are the semantic
     // portions of the unnamed union and annotated-type algorithm blocks.

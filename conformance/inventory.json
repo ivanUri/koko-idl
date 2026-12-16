@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "scope": "Reviewed pinned structural WHATWG inventory plus preserved Gecko/bootstrap entries; no aggregate completion claim",
-  "audited_commit": "245ebdd",
+  "audited_commit": "30ccb04",
   "sources": {
     "whatwg": {
       "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -2901,7 +2901,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -2941,7 +2941,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -2963,7 +2963,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -3003,7 +3003,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -3025,7 +3025,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -3065,7 +3065,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -3105,7 +3105,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -3127,7 +3127,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -3149,7 +3149,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -4047,7 +4047,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -4069,7 +4069,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -4091,7 +4091,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -4131,7 +4131,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -4153,7 +4153,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -4175,7 +4175,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -4197,7 +4197,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -4219,7 +4219,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -4241,7 +4241,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -4263,7 +4263,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -4285,7 +4285,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -4325,7 +4325,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -4365,7 +4365,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -4387,7 +4387,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -4481,7 +4481,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -4521,7 +4521,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -8403,12 +8403,24 @@
         "anchor": "js-to-nullable"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        },
+        {
+          "command": "src/composite.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REVIEW_REQUIRED"
@@ -8445,12 +8457,24 @@
         "anchor": "js-to-sequence"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        },
+        {
+          "command": "src/composite.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REVIEW_REQUIRED"
@@ -8626,12 +8650,24 @@
         "anchor": "js-to-record"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        },
+        {
+          "command": "src/composite.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REVIEW_REQUIRED"
@@ -9049,12 +9085,24 @@
         "anchor": "js-to-union"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        },
+        {
+          "command": "src/composite.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REVIEW_REQUIRED"
@@ -11361,7 +11409,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -11419,7 +11467,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -11495,7 +11543,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -11571,7 +11619,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -11593,7 +11641,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -11615,7 +11663,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -11691,7 +11739,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -11749,7 +11797,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -11771,7 +11819,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -11793,7 +11841,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -11833,7 +11881,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -11909,7 +11957,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -11967,7 +12015,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -11983,10 +12031,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ]
     },
     {
@@ -12043,7 +12095,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -12065,7 +12117,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -12159,7 +12211,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -12181,7 +12233,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -12239,7 +12291,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -12279,7 +12331,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -12301,7 +12353,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -12341,7 +12393,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -12381,7 +12433,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -12403,7 +12455,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -12461,7 +12513,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -12483,7 +12535,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -12523,7 +12575,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -12563,7 +12615,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -12585,7 +12637,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -12607,7 +12659,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -12629,7 +12681,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -12669,7 +12721,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -12781,7 +12833,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -12803,7 +12855,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -12861,7 +12913,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -12883,7 +12935,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -12958,17 +13010,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -12989,17 +13041,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13020,17 +13072,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13051,17 +13103,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13082,17 +13134,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13113,17 +13165,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13144,17 +13196,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13175,17 +13227,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13206,17 +13258,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13237,17 +13289,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13268,17 +13320,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13299,17 +13351,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13330,17 +13382,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13361,17 +13413,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13392,17 +13444,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13423,17 +13475,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13454,17 +13506,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13485,17 +13537,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13516,17 +13568,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13547,17 +13599,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13578,17 +13630,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13609,17 +13661,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13640,17 +13692,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13671,17 +13723,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13702,17 +13754,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13733,17 +13785,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13764,17 +13816,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13795,17 +13847,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13826,17 +13878,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13857,17 +13909,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13888,17 +13940,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ]
     },
@@ -13919,7 +13971,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -13940,7 +13992,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -13961,7 +14013,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -13999,7 +14051,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -14020,7 +14072,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -14041,7 +14093,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -14062,7 +14114,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -14083,7 +14135,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -14104,7 +14156,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -14125,7 +14177,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -14146,7 +14198,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ]
     },
@@ -14297,10 +14349,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ]
     },
     {
@@ -14314,10 +14370,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ]
     },
     {
@@ -14748,7 +14808,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -14815,7 +14875,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -14903,7 +14963,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -14991,7 +15051,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -15016,7 +15076,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -15041,7 +15101,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -15129,7 +15189,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -15196,7 +15256,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -15221,7 +15281,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -15246,7 +15306,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -15292,7 +15352,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -15380,7 +15440,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -15447,7 +15507,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -15466,10 +15526,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -15535,7 +15599,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -15560,7 +15624,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -15669,7 +15733,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -15694,7 +15758,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -15761,7 +15825,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -15807,7 +15871,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -15832,7 +15896,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -15878,7 +15942,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -15924,7 +15988,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -15949,7 +16013,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16016,7 +16080,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16041,7 +16105,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16087,7 +16151,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16133,7 +16197,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16158,7 +16222,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16183,7 +16247,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16208,7 +16272,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16254,7 +16318,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16384,7 +16448,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16409,7 +16473,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16476,7 +16540,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16501,7 +16565,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16588,17 +16652,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16622,17 +16686,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16656,17 +16720,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16690,17 +16754,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16724,17 +16788,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16758,17 +16822,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16792,17 +16856,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16826,17 +16890,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16860,17 +16924,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16894,17 +16958,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16928,17 +16992,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16962,17 +17026,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -16996,17 +17060,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17030,17 +17094,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17064,17 +17128,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17098,17 +17162,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17132,17 +17196,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17166,17 +17230,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17200,17 +17264,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17234,17 +17298,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17268,17 +17332,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17302,17 +17366,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17336,17 +17400,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17370,17 +17434,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17404,17 +17468,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17438,17 +17502,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17472,17 +17536,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17506,17 +17570,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17540,17 +17604,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17574,17 +17638,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17608,17 +17672,17 @@
         {
           "command": "src/conversion.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "src/strings.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         },
         {
           "command": "conformance/test_conversion_reference.py",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17642,7 +17706,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17666,7 +17730,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17690,7 +17754,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17734,7 +17798,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17758,7 +17822,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17782,7 +17846,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17806,7 +17870,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17830,7 +17894,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17854,7 +17918,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17878,7 +17942,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -17902,7 +17966,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -18080,10 +18144,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18100,10 +18168,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -22077,7 +22149,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -22125,7 +22197,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -22151,7 +22223,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -22199,7 +22271,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -22225,7 +22297,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -22273,7 +22345,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -22321,7 +22393,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -22347,7 +22419,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -22373,7 +22445,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -23493,7 +23565,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -23519,7 +23591,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -23545,7 +23617,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -23593,7 +23665,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -23619,7 +23691,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -23645,7 +23717,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -23671,7 +23743,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -23697,7 +23769,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -23723,7 +23795,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -23749,7 +23821,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -23775,7 +23847,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -23823,7 +23895,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -23871,7 +23943,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -23897,7 +23969,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -24011,7 +24083,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -24059,7 +24131,7 @@
         {
           "command": "src/semantic.zig#tests",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
         }
       ],
       "package": "semantic",
@@ -28775,12 +28847,24 @@
         "anchor": "js-to-nullable"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        },
+        {
+          "command": "src/composite.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -28827,12 +28911,24 @@
         "anchor": "js-to-sequence"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        },
+        {
+          "command": "src/composite.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -29050,12 +29146,24 @@
         "anchor": "js-to-record"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        },
+        {
+          "command": "src/composite.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -29578,12 +29686,24 @@
         "anchor": "js-to-union"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        },
+        {
+          "command": "src/composite.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REVIEW_REQUIRED",

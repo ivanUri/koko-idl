@@ -626,7 +626,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#run pinned legacy exposure collection and bigint matrix"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2296,7 +2297,8 @@
       ],
       "tests": [
         "src/semantic.zig#validate legacy type and named property applicability",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#run pinned legacy exposure collection and bigint matrix"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2311,7 +2313,8 @@
       ],
       "tests": [
         "src/semantic.zig#validate legacy type and named property applicability",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#run pinned legacy exposure collection and bigint matrix"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -10165,7 +10168,8 @@
       ],
       "tests": [
         "src/composite.zig#nullable conversion maps nullish values without invoking the inner converter",
-        "src/composite.zig#nullable union handles nullish input before bounded branch selection"
+        "src/composite.zig#nullable union handles nullish input before bounded branch selection",
+        "src/conversion.zig#nullable conversion short-circuits null and propagates inner exceptions"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10201,7 +10205,8 @@
       ],
       "tests": [
         "src/composite.zig#sequence conversion closes only on abrupt completion",
-        "src/composite.zig#sequence destroys converted elements on conversion failure"
+        "src/composite.zig#sequence destroys converted elements on conversion failure",
+        "src/conversion.zig#sequence conversion closes iterators and destroys partial results on error"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10371,7 +10376,8 @@
       "tests": [
         "src/composite.zig#record key contract is ordered, bounded, and explicitly released",
         "src/composite.zig#record conversion cleans owned entries and preserves abrupt errors",
-        "src/runtime.zig#own property keys preserve ordered strings and opaque symbols"
+        "src/runtime.zig#own property keys preserve ordered strings and opaque symbols",
+        "src/conversion.zig#record conversion preserves order, last-value-wins, and snapshot cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10765,7 +10771,8 @@
       ],
       "tests": [
         "src/composite.zig#bounded union conversion selects one non-observable branch and preserves errors",
-        "src/composite.zig#nullable union handles nullish input before bounded branch selection"
+        "src/composite.zig#nullable union handles nullish input before bounded branch selection",
+        "src/conversion.zig#union conversion selects one distinguishable branch without retry"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

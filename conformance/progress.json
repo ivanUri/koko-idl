@@ -18,28 +18,28 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "245ebdd",
-      "scope_review": "Semantic batch now verifies WHATWG distinguishability/overload and constructor matrices, Promise overload homogeneity, bigint/numeric restrictions, partial/interface conflicts, PutForwards chains, toJSON/prototype targets and pinned Gecko/WHATWG applicability cases. Semantic suite: 72/72; corpus: 21 accepted / 55 rejected. Remaining semantic inventory stays UNTESTED."
+      "checkpoint": "30ccb04",
+      "scope_review": "Semantic batch covers duplicate legacy/exposure attributes, bigint defaults, named-property getter type, iterable/async-iterable argument limits and pinned WHATWG/Gecko matrices. Semantic suite 73/73; corpus 21 accepted / 55 rejected. Remaining semantic inventory stays UNTESTED."
     },
     "conversion": {
       "status": "IN_PROGRESS",
-      "checkpoint": "5a6d8dc",
-      "scope_review": "Conversion now exposes capability-based ToNumeric/ToBigInt with owned limb storage, exact cleanup and LegacyNullToEmptyString policy; previous scalar matrices remain covered. Conversion 37/37, strings 33/33, composite 47/47. Unsupported host capabilities remain explicit."
+      "checkpoint": "30ccb04",
+      "scope_review": "Conversion now covers capability-based BigInt, transactional nullable/union/sequence/record mapping with rollback/commit cleanup, iterator close and exact adapter exception propagation. Conversion 43/43, strings 34/34, composite 48/48."
     },
     "ir": {
       "status": "IN_PROGRESS",
-      "scope_review": "IR validates path-aware typedef cycles, source declaration manifests, malformed identifiers/collisions and deterministic partial metadata. Full workflow IR evidence: 86/86; no inventory rows are assigned to IR.",
-      "checkpoint": "5fed58c"
+      "scope_review": "IR materializes aggregate namespace/dictionary graphs, preserves source order, validates manifests and include pairs and emits deterministic graph metadata. IR 88/88; no ledger rows assigned.",
+      "checkpoint": "cc5fdf5"
     },
     "codegen": {
       "status": "IN_PROGRESS",
-      "scope_review": "Codegen emits validated deterministic contracts and standalone generated Zig after declaration manifest and symbol collision checks. Full workflow Codegen evidence: 104/104; no inventory rows are assigned to Codegen.",
-      "checkpoint": "5fed58c"
+      "scope_review": "Codegen validates aggregate manifests, partial namespace collisions and generated contracts with standalone compilation. Codegen 108/108; no ledger rows assigned.",
+      "checkpoint": "cc5fdf5"
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime host contracts cover descriptors, own/prototype/extensibility, indexed/named legacy has, collection result-shape validation and Promise observer cancellation, with explicit Unsupported paths. Runtime 22/22 and composite 47/47; the 206 runtime inventory rows remain UNTESTED.",
-      "checkpoint": "5f86de8"
+      "scope_review": "Runtime validates descriptors, prototypes, Promise values, accessors, legacy presence, collection shapes and cleanup identity with explicit Unsupported for engine-only capabilities. Runtime 23/23 and composite 48/48; 206 inventory rows remain UNTESTED.",
+      "checkpoint": "5a830fe"
     },
     "stability": {
       "status": "WAITING",
@@ -80,8 +80,8 @@
     "gecko.parser.test_any_null.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_argument_identifier_conflicts.py": {
       "status": "UNTESTED"
@@ -92,8 +92,8 @@
     "gecko.parser.test_argument_novoid.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_arraybuffer.py": {
       "status": "UNTESTED"
@@ -107,8 +107,8 @@
     "gecko.parser.test_attributes_on_types.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_builtin_filename.py": {
       "status": "UNTESTED"
@@ -122,20 +122,20 @@
     "gecko.parser.test_callback.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_callback_constructor.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_callback_interface.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_cereactions.py": {
       "status": "UNTESTED"
@@ -149,8 +149,8 @@
     "gecko.parser.test_constructor.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_constructor_global.py": {
       "status": "UNTESTED"
@@ -161,20 +161,20 @@
     "gecko.parser.test_deduplicate.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_dictionary.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_distinguishability.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_double_null.py": {
       "status": "UNTESTED"
@@ -182,8 +182,8 @@
     "gecko.parser.test_duplicate_qualifiers.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_empty_enum.py": {
       "status": "UNTESTED"
@@ -197,8 +197,8 @@
     "gecko.parser.test_enum_duplicate_values.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_error_colno.py": {
       "status": "UNTESTED"
@@ -209,11 +209,14 @@
     "gecko.parser.test_exposed_extended_attribute.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_extended_attributes.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_float_types.py": {
       "status": "UNTESTED"
@@ -224,14 +227,14 @@
     "gecko.parser.test_global_extended_attr.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_identifier_conflict.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_incomplete_parent.py": {
       "status": "UNTESTED"
@@ -248,14 +251,14 @@
     "gecko.parser.test_interface_identifier_conflicts_across_members.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_interface_maplikesetlikeiterable.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_interfacemixin.py": {
       "status": "UNTESTED"
@@ -266,8 +269,8 @@
     "gecko.parser.test_lenientSetter.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_method.py": {
       "status": "UNTESTED"
@@ -275,14 +278,14 @@
     "gecko.parser.test_namespace.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_newobject.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_nullable_equivalency.py": {
       "status": "UNTESTED"
@@ -290,8 +293,8 @@
     "gecko.parser.test_nullable_void.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_observableArray.py": {
       "status": "UNTESTED"
@@ -299,14 +302,14 @@
     "gecko.parser.test_optional_constraints.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_overload.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_promise.py": {
       "status": "UNTESTED"
@@ -317,14 +320,14 @@
     "gecko.parser.test_putForwards.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_record.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_reflected_attribute.py": {
       "status": "UNTESTED"
@@ -332,8 +335,8 @@
     "gecko.parser.test_replaceable.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_sanity.py": {
       "status": "UNTESTED"
@@ -341,26 +344,26 @@
     "gecko.parser.test_securecontext_extended_attribute.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_special_method_signature_mismatch.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_special_methods.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_special_methods_uniqueness.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_stringifier.py": {
       "status": "UNTESTED"
@@ -368,8 +371,8 @@
     "gecko.parser.test_toJSON.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_treatNonCallableAsNull.py": {
       "status": "UNTESTED"
@@ -389,14 +392,14 @@
     "gecko.parser.test_unforgeable.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_union.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_union_any.py": {
       "status": "UNTESTED"
@@ -407,14 +410,14 @@
     "gecko.parser.test_union_callback_dict.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_union_nullable.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "gecko.parser.test_usvstring.py": {
       "status": "UNTESTED"
@@ -428,206 +431,206 @@
     "conversion.integer.byte.modulo": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.byte.clamp": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.byte.enforce_range": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.octet.modulo": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.octet.clamp": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.octet.enforce_range": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.short.modulo": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.short.clamp": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.short.enforce_range": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.unsigned_short.modulo": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.unsigned_short.clamp": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.unsigned_short.enforce_range": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.long.modulo": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.long.clamp": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.long.enforce_range": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.unsigned_long.modulo": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.unsigned_long.clamp": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.unsigned_long.enforce_range": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.long_long.modulo": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.long_long.clamp": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.long_long.enforce_range": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.unsigned_long_long.modulo": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.unsigned_long_long.clamp": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.integer.unsigned_long_long.enforce_range": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.float.float": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.float.unrestricted_float": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.float.double": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.float.unrestricted_double": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.string.DOMString": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.string.USVString": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "conversion.string.ByteString": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "attribute.AllowResizable": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "attribute.AllowShared": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "attribute.Clamp": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "attribute.CrossOriginIsolated": {
       "status": "UNTESTED"
@@ -635,50 +638,50 @@
     "attribute.Default": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "attribute.EnforceRange": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "attribute.Exposed": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "attribute.Global": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "attribute.NewObject": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "attribute.PutForwards": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "attribute.Replaceable": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "attribute.SameObject": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "attribute.SecureContext": {
       "status": "UNTESTED"
@@ -705,10 +708,16 @@
       "status": "UNTESTED"
     },
     "attribute.LegacyOverrideBuiltIns": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "attribute.LegacyTreatNonObjectAsNull": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "attribute.LegacyUnenumerableNamedProperties": {
       "status": "UNTESTED"
@@ -1247,8 +1256,8 @@
     "whatwg.types.idl-interface": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.types.idl-callback-interface": {
       "status": "UNTESTED"
@@ -1256,14 +1265,14 @@
     "whatwg.types.idl-dictionary": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.types.idl-enumeration": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.types.idl-callback-function": {
       "status": "UNTESTED"
@@ -1271,14 +1280,14 @@
     "whatwg.types.idl-nullable-type": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.types.idl-sequence": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.types.idl-async-iterable-type": {
       "status": "UNTESTED"
@@ -1286,8 +1295,8 @@
     "whatwg.types.idl-record": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.types.idl-promise": {
       "status": "UNTESTED"
@@ -1295,20 +1304,20 @@
     "whatwg.types.idl-union": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.types.idl-annotated-types": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.types.idl-buffer-source-types": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.types.idl-frozen-array": {
       "status": "UNTESTED"
@@ -1445,20 +1454,20 @@
     "whatwg.extended_attributes.AllowResizable": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.extended_attributes.AllowShared": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.extended_attributes.Clamp": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.extended_attributes.CrossOriginIsolated": {
       "status": "UNTESTED"
@@ -1466,50 +1475,50 @@
     "whatwg.extended_attributes.Default": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.extended_attributes.EnforceRange": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.extended_attributes.Exposed": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.extended_attributes.Global": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.extended_attributes.NewObject": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.extended_attributes.PutForwards": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.extended_attributes.Replaceable": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.extended_attributes.SameObject": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.extended_attributes.SecureContext": {
       "status": "UNTESTED"
@@ -1517,8 +1526,8 @@
     "whatwg.extended_attributes.Unscopable": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.extended_attributes.LegacyFactoryFunction": {
       "status": "UNTESTED"
@@ -1526,14 +1535,14 @@
     "whatwg.extended_attributes.LegacyLenientSetter": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.extended_attributes.LegacyLenientThis": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.extended_attributes.LegacyNamespace": {
       "status": "UNTESTED"
@@ -1550,8 +1559,8 @@
     "whatwg.extended_attributes.LegacyTreatNonObjectAsNull": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.extended_attributes.LegacyUnenumerableNamedProperties": {
       "status": "UNTESTED"
@@ -1559,8 +1568,8 @@
     "whatwg.extended_attributes.LegacyUnforgeable": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: semantic suite 72/72; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
     },
     "whatwg.extended_attributes.LegacyWindowAlias": {
       "status": "UNTESTED"
@@ -2463,13 +2472,19 @@
       "status": "UNTESTED"
     },
     "whatwg.algorithm_blocks.js-to-nullable": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "whatwg.algorithm_blocks.nullable-to-js": {
       "status": "UNTESTED"
     },
     "whatwg.algorithm_blocks.js-to-sequence": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "whatwg.algorithm_blocks.sequence-to-js": {
       "status": "UNTESTED"
@@ -2496,7 +2511,10 @@
       "status": "UNTESTED"
     },
     "whatwg.algorithm_blocks.js-to-record": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "whatwg.algorithm_blocks.record-to-js": {
       "status": "UNTESTED"
@@ -2559,7 +2577,10 @@
       "status": "UNTESTED"
     },
     "whatwg.algorithm_blocks.js-to-union": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "30ccb04",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
     },
     "whatwg.algorithm_blocks.js-to-buffer-source": {
       "status": "UNTESTED"

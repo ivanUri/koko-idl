@@ -18,6 +18,25 @@ pub const DefaultValueFactory = *const fn (*const runtime.Adapter, *anyopaque) E
 pub const DictionaryDestructor = *const fn (*anyopaque) void;
 pub const DictionaryInitialized = *const fn (*anyopaque) bool;
 
+/// A constant that has already passed exposure filtering.  Exposure and
+/// interface-member validation belong to semantic/code-generation layers;
+/// this materializer performs the JavaScript property definition algorithm
+/// for the entries it is given.
+pub const ConstantDefinition = struct {
+    identifier: runtime.PropertyKey,
+    value: runtime.Value,
+};
+
+/// An IDL attribute that has already passed exposure filtering.  Accessor
+/// functions are requested from the host in the supplied realm, so this
+/// module never invents callable engine values or their implementation
+/// checks.  `unforgeable` controls the descriptor's configurability.
+pub const AttributeDefinition = struct {
+    identifier: runtime.PropertyKey,
+    readonly: bool = false,
+    unforgeable: bool = false,
+};
+
 /// A runtime-owned snapshot of the own enumerable string property keys of an
 /// object. The key bytes remain valid until `release` is called. A host may
 /// return borrowed keys (with a no-op release) or allocator-backed keys, but it
@@ -221,6 +240,136 @@ pub fn recordValue(
         null,
         null,
     );
+}
+
+fn defineOrThrow(
+    adapter: *const runtime.Adapter,
+    target: runtime.Value,
+    identifier: runtime.PropertyKey,
+    descriptor: runtime.PropertyDescriptor,
+) Error!void {
+    if (!(try runtime.defineOwnProperty(adapter, target, .{ .string = identifier }, descriptor))) {
+        return error.TypeError;
+    }
+}
+
+/// Define the constants of an already selected interface, callback
+/// interface, namespace, or prototype target.  This is the engine-neutral
+/// part of WHATWG's `Define the constants`; the host still owns the target and
+/// applies its ordinary DefinePropertyOrThrow invariants.
+pub fn defineConstants(
+    adapter: *const runtime.Adapter,
+    target: runtime.Value,
+    constants: []const ConstantDefinition,
+) Error!void {
+    for (constants) |constant| {
+        try defineOrThrow(adapter, target, constant.identifier, .{
+            .value = constant.value,
+            .writable = false,
+            .enumerable = true,
+            .configurable = false,
+        });
+    }
+}
+
+fn defineAttribute(
+    adapter: *const runtime.Adapter,
+    target: runtime.Value,
+    realm: runtime.Value,
+    attribute: AttributeDefinition,
+) Error!void {
+    const getter = try runtime.initialObject(adapter, realm, .{
+        .kind = .attribute_getter,
+        .identifier = attribute.identifier,
+    });
+    const setter = if (attribute.readonly) null else try runtime.initialObject(adapter, realm, .{
+        .kind = .attribute_setter,
+        .identifier = attribute.identifier,
+    });
+    try defineOrThrow(adapter, target, attribute.identifier, .{
+        .getter = getter,
+        .setter = setter,
+        .enumerable = true,
+        .configurable = !attribute.unforgeable,
+    });
+}
+
+/// Define a supplied list of regular or static attributes.  The list is
+/// expected to have been filtered by the caller when the specification calls
+/// for regular-only or static-only members.
+pub fn defineAttributes(
+    adapter: *const runtime.Adapter,
+    target: runtime.Value,
+    realm: runtime.Value,
+    attributes: []const AttributeDefinition,
+) Error!void {
+    for (attributes) |attribute| try defineAttribute(adapter, target, realm, attribute);
+}
+
+/// WHATWG's regular-attribute helper excludes unforgeable attributes before
+/// delegating to the shared accessor-definition algorithm.
+pub fn defineRegularAttributes(
+    adapter: *const runtime.Adapter,
+    target: runtime.Value,
+    realm: runtime.Value,
+    attributes: []const AttributeDefinition,
+) Error!void {
+    for (attributes) |attribute| {
+        if (!attribute.unforgeable) try defineAttribute(adapter, target, realm, attribute);
+    }
+}
+
+/// Static attributes use the same accessor descriptor algorithm on the
+/// interface object or namespace target.  The caller supplies only the static
+/// member list, so no runtime guess about declaration kind is needed.
+pub fn defineStaticAttributes(
+    adapter: *const runtime.Adapter,
+    target: runtime.Value,
+    realm: runtime.Value,
+    attributes: []const AttributeDefinition,
+) Error!void {
+    return defineAttributes(adapter, target, realm, attributes);
+}
+
+/// Unforgeable regular attributes are defined on the implementing object and
+/// therefore retain a non-configurable accessor descriptor.
+pub fn defineUnforgeableRegularAttributes(
+    adapter: *const runtime.Adapter,
+    target: runtime.Value,
+    realm: runtime.Value,
+    attributes: []const AttributeDefinition,
+) Error!void {
+    for (attributes) |attribute| {
+        if (attribute.unforgeable) try defineAttribute(adapter, target, realm, attribute);
+    }
+}
+
+/// Create an interface prototype in a realm and materialize the members that
+/// this standalone layer can define directly.  Prototype selection, global
+/// immutable-prototype semantics, operations, iteration methods, and the
+/// constructor property remain host-owned by `initialObject` and later host
+/// definitions.
+pub fn createInterfacePrototype(
+    adapter: *const runtime.Adapter,
+    realm: runtime.Value,
+    regular_attributes: []const AttributeDefinition,
+    constants: []const ConstantDefinition,
+) Error!runtime.Value {
+    const prototype = try runtime.initialObject(adapter, realm, .{ .kind = .interface_prototype_object });
+    try defineRegularAttributes(adapter, prototype, realm, regular_attributes);
+    try defineConstants(adapter, prototype, constants);
+    return prototype;
+}
+
+/// Request a named-properties object from the host.  The internal methods in
+/// the named-properties algorithm are host exotic behavior and are exposed
+/// through `runtime.namedPropertyDispatch`; this helper only establishes the
+/// realm-local object boundary.
+pub fn createNamedPropertiesObject(
+    adapter: *const runtime.Adapter,
+    realm: runtime.Value,
+) Error!runtime.Value {
+    return runtime.initialObject(adapter, realm, .{ .kind = .named_properties_object });
 }
 
 /// Request a record key snapshot and defensively enforce the caller's bound.
@@ -2835,4 +2984,176 @@ test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8749 passes the Observabl
     _ = try observableArray(u8, std.testing.allocator, &adapter, .{ .handle = @ptrCast(&state) }, NormativeSequenceFixture.convert, 8, &host);
     try std.testing.expectEqual(@as(usize, 3), state.seen_len);
     try std.testing.expectEqualSlices(u8, &.{ 1, 2, 3 }, state.seen[0..state.seen_len]);
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12302 #L12326 #L12335 #L12343 #L12351 materializes constant and attribute descriptors" {
+    const State = struct {
+        realm: runtime.Value,
+        target: runtime.Value,
+        getter: runtime.Value,
+        setter: runtime.Value,
+        define_calls: usize = 0,
+        initial_calls: usize = 0,
+        last_descriptor: runtime.PropertyDescriptor = .{},
+        last_identifier: runtime.PropertyKey = "",
+        last_kind: runtime.InitialObjectKind = .interface_object,
+    };
+    const Host = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(userdata: *anyopaque, value: runtime.Value) runtime.Error!runtime.ValueKind {
+            const s = state(userdata);
+            if (value.handle == s.getter.handle or value.handle == s.setter.handle) return .function;
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn isCallable(userdata: *anyopaque, value: runtime.Value) runtime.Error!bool {
+            const s = state(userdata);
+            return value.handle == s.getter.handle or value.handle == s.setter.handle;
+        }
+        fn realm(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.Value {
+            return state(userdata).realm;
+        }
+        fn initial(userdata: *anyopaque, _: runtime.Value, descriptor: runtime.InitialObjectDescriptor) runtime.Error!runtime.Value {
+            const s = state(userdata);
+            s.initial_calls += 1;
+            s.last_kind = descriptor.kind;
+            s.last_identifier = descriptor.identifier;
+            return switch (descriptor.kind) {
+                .attribute_getter => s.getter,
+                .attribute_setter => s.setter,
+                .interface_prototype_object => s.target,
+                .named_properties_object => s.target,
+                else => s.target,
+            };
+        }
+        fn define(userdata: *anyopaque, _: runtime.Value, key: runtime.OwnPropertyKey, descriptor: runtime.PropertyDescriptor) runtime.Error!bool {
+            const s = state(userdata);
+            s.define_calls += 1;
+            s.last_descriptor = descriptor;
+            s.last_identifier = switch (key) {
+                .string => |name| name,
+                .symbol => return error.TypeError,
+            };
+            return true;
+        }
+    };
+
+    var markers: [4]u8 = .{ 0, 1, 2, 3 };
+    var state = State{
+        .realm = .{ .handle = @ptrCast(&markers[0]) },
+        .target = .{ .handle = @ptrCast(&markers[1]) },
+        .getter = .{ .handle = @ptrCast(&markers[2]) },
+        .setter = .{ .handle = @ptrCast(&markers[3]) },
+    };
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .call = Host.call,
+        .isCallable = Host.isCallable,
+        .getRealm = Host.realm,
+        .getInitialObject = Host.initial,
+        .defineOwnProperty = Host.define,
+    };
+
+    const constant_value = runtime.Value{ .handle = @ptrCast(&markers[0]) };
+    try defineConstants(&adapter, state.target, &.{.{ .identifier = "answer", .value = constant_value }});
+    try std.testing.expectEqual(@as(usize, 1), state.define_calls);
+    try std.testing.expectEqual(constant_value.handle, state.last_descriptor.value.?.handle);
+    try std.testing.expectEqual(false, state.last_descriptor.writable.?);
+    try std.testing.expectEqual(true, state.last_descriptor.enumerable.?);
+    try std.testing.expectEqual(false, state.last_descriptor.configurable.?);
+
+    const attributes = [_]AttributeDefinition{
+        .{ .identifier = "regular" },
+        .{ .identifier = "readonly", .readonly = true },
+        .{ .identifier = "own", .unforgeable = true },
+    };
+    try defineRegularAttributes(&adapter, state.target, state.realm, &attributes);
+    try std.testing.expectEqual(@as(usize, 3), state.define_calls);
+    try std.testing.expectEqual(@as(usize, 3), state.initial_calls);
+    try std.testing.expect(state.last_descriptor.setter == null);
+    try std.testing.expectEqual(true, state.last_descriptor.configurable.?);
+
+    try defineUnforgeableRegularAttributes(&adapter, state.target, state.realm, &attributes);
+    try std.testing.expectEqual(@as(usize, 4), state.define_calls);
+    try std.testing.expectEqual(@as(usize, 5), state.initial_calls);
+    try std.testing.expect(state.last_descriptor.setter != null);
+    try std.testing.expectEqual(false, state.last_descriptor.configurable.?);
+
+    try defineStaticAttributes(&adapter, state.target, state.realm, attributes[0..1]);
+    try std.testing.expectEqual(@as(usize, 5), state.define_calls);
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12075 #L12181 composes realm-local prototype and named-properties creation" {
+    const State = struct {
+        realm: runtime.Value,
+        prototype: runtime.Value,
+        named: runtime.Value,
+        last_kind: runtime.InitialObjectKind = .interface_object,
+    };
+    const Host = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn realm(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.Value {
+            return state(userdata).realm;
+        }
+        fn initial(userdata: *anyopaque, _: runtime.Value, descriptor: runtime.InitialObjectDescriptor) runtime.Error!runtime.Value {
+            const s = state(userdata);
+            s.last_kind = descriptor.kind;
+            return if (descriptor.kind == .interface_prototype_object) s.prototype else s.named;
+        }
+    };
+
+    var markers: [3]u8 = .{ 0, 1, 2 };
+    var state = State{
+        .realm = .{ .handle = @ptrCast(&markers[0]) },
+        .prototype = .{ .handle = @ptrCast(&markers[1]) },
+        .named = .{ .handle = @ptrCast(&markers[2]) },
+    };
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .call = Host.call,
+        .getRealm = Host.realm,
+        .getInitialObject = Host.initial,
+    };
+    try std.testing.expectEqual(state.prototype.handle, (try createInterfacePrototype(&adapter, state.realm, &.{}, &.{})).handle);
+    try std.testing.expectEqual(runtime.InitialObjectKind.interface_prototype_object, state.last_kind);
+    try std.testing.expectEqual(state.named.handle, (try createNamedPropertiesObject(&adapter, state.realm)).handle);
+    try std.testing.expectEqual(runtime.InitialObjectKind.named_properties_object, state.last_kind);
 }

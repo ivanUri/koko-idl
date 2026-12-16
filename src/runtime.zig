@@ -149,11 +149,69 @@ pub const InitialObjectKind = enum {
     attribute_setter,
     operation,
     stringifier,
+    /// The DOMException prototype has host-defined ErrorData/Stack state and
+    /// an Error.prototype parent. The adapter creates that object; this module
+    /// never manufactures JavaScript intrinsic objects.
+    dom_exception_prototype,
 };
 
 pub const InitialObjectDescriptor = struct {
     kind: InitialObjectKind,
     identifier: PropertyKey = "",
+};
+
+/// A namespace member is passed to the host's namespace-definition hook after
+/// the realm-local namespace object has been obtained. The member value is
+/// already the host-created function/accessor/constant/interface object; this
+/// layer does not synthesize JavaScript property descriptors.
+pub const NamespaceMemberKind = enum { attribute, operation, constant, legacy_interface };
+pub const NamespaceMember = struct {
+    identifier: PropertyKey,
+    kind: NamespaceMemberKind,
+    value: Value,
+};
+
+pub const NamespaceDefinition = struct {
+    identifier: PropertyKey,
+    members: []const NamespaceMember = &.{},
+};
+
+/// Exposure sets use `all` for the Web IDL wildcard and a borrowed slice for
+/// an explicit set. `intersectExposureSets` writes only explicit intersections
+/// into caller-provided storage, so no hidden allocator or string ownership is
+/// introduced into the runtime contract.
+pub const ExposureSet = union(enum) {
+    all,
+    names: []const PropertyKey,
+};
+
+/// The host owns the result of internal platform-object allocation. `realm`
+/// and `new_target` are retained in the descriptor because prototype and realm
+/// selection are observable platform-object semantics.
+pub const PlatformObjectDescriptor = struct {
+    interface_identifier: PropertyKey,
+    realm: Value,
+    new_target: ?Value = null,
+};
+
+/// The [LegacyOverrideBuiltIns] bit changes named-property visibility; indexed
+/// and named support are kept explicit so a generated binding cannot silently
+/// route one legacy exotic algorithm through the other.
+pub const LegacyPlatformObjectOptions = struct {
+    supports_indexed: bool = false,
+    supports_named: bool = false,
+    override_built_ins: bool = false,
+};
+
+/// A realm-qualified exception creation request. For DOMException and derived
+/// interfaces the host is responsible for platform-object slots, ErrorData,
+/// Stack, name/message state, and any caller-specific initialization.
+pub const ExceptionCreation = struct {
+    kind: ExceptionKind,
+    realm: Value,
+    type_identifier: PropertyKey,
+    message: Value,
+    name: ?PropertyKey = null,
 };
 
 /// The three function-object categories accepted by Web IDL's security-check
@@ -447,6 +505,10 @@ pub const Adapter = struct {
     getGlobalObject: ?*const fn (userdata: *anyopaque) Error!Value = null,
     /// Return the host realm/environment associated with an object.
     getRealm: ?*const fn (userdata: *anyopaque, value: Value) Error!Value = null,
+    /// Box a value through the host's ToObject boundary. A missing capability
+    /// is explicit Unsupported for primitive implementation-check inputs; no
+    /// synthetic object is created here.
+    toObject: ?*const fn (userdata: *anyopaque, value: Value) Error!Value = null,
     /// Return one of the realm-local initial objects defined by the JavaScript
     /// binding. The host performs the actual object construction and keeps
     /// prototypes in the requested realm.
@@ -540,6 +602,30 @@ pub const Adapter = struct {
     /// Optional unified indexed/named legacy-property table. If absent, the
     /// typed callbacks above are used by `legacyPropertyDispatch`.
     legacyPropertyDispatch: ?*const fn (userdata: *anyopaque, object: Value, key: LegacyPropertyKey, operation: LegacyPropertyOperation, arguments: LegacyPropertyArguments) Error!LegacyPropertyResult = null,
+    /// Platform-object identity and interface membership are host state. They
+    /// correspond to [[PrimaryInterface]] and the inclusive inherited
+    /// interface set, without exposing an engine object model here.
+    isPlatformObject: ?*const fn (userdata: *anyopaque, value: Value) Error!bool = null,
+    implementsInterface: ?*const fn (userdata: *anyopaque, object: Value, interface_identifier: PropertyKey) Error!bool = null,
+    /// Host implementation of internally creating a new platform object. The
+    /// host selects the interface prototype and records realm/interface slots.
+    createPlatformObject: ?*const fn (userdata: *anyopaque, descriptor: PlatformObjectDescriptor) Error!Value = null,
+    /// Define one namespace member using the host's DefineMethodProperty or
+    /// accessor/constant rules. LegacyNamespace interface aliases are explicit
+    /// member kinds rather than string-property guesses.
+    defineNamespaceMember: ?*const fn (userdata: *anyopaque, namespace_object: Value, member: NamespaceMember) Error!void = null,
+    /// Resolve an exception constructor/creation policy in a particular realm.
+    /// The host remains responsible for current-realm intrinsics and native
+    /// Error/DOMException representation.
+    createExceptionObject: ?*const fn (userdata: *anyopaque, creation: ExceptionCreation) Error!Value = null,
+    /// Legacy named-property visibility and the ignoreNamedProps branch of
+    /// LegacyPlatformObjectGetOwnProperty are distinct host algorithms.
+    legacyNamedPropertyVisibility: ?*const fn (userdata: *anyopaque, object: Value, name: PropertyKey, options: LegacyPlatformObjectOptions) Error!bool = null,
+    legacyGetOwnPropertyWithVisibility: ?*const fn (userdata: *anyopaque, object: Value, key: OwnPropertyKey, ignore_named_properties: bool) Error!PropertyDescriptorResult = null,
+    /// The Receiver argument is observable for legacy [[Set]]. Hosts that do
+    /// not implement it must not receive a fabricated receiver or a guessed
+    /// success result.
+    legacySetWithReceiver: ?*const fn (userdata: *anyopaque, object: Value, receiver: Value, key: LegacyPropertyKey, value: Value) Error!bool = null,
 };
 
 /// A borrowed value remains valid only until the adapter operation returns.
@@ -556,6 +642,126 @@ pub fn isObject(adapter: *const Adapter, value: Value) Error!bool {
     return switch (try adapter.typeOf(adapter.userdata, value)) {
         .object, .function => true,
         else => false,
+    };
+}
+
+/// The ToObject boundary used by the WHATWG implementation-check algorithm.
+/// Boxing is an adapter responsibility; this package only accepts an already
+/// object-shaped value when the capability is absent.
+pub fn toObject(adapter: *const Adapter, value: Value) Error!Value {
+    if (adapter.toObject) |box| {
+        const object = try box(adapter.userdata, value);
+        if (!(try isObject(adapter, object))) return error.TypeError;
+        return object;
+    }
+    if (!(try isObject(adapter, value))) return error.TypeError;
+    return value;
+}
+
+/// A value is a platform object only when the host can observe its platform
+/// identity. This is the direct contract for WHATWG Web IDL #js-platform-objects
+/// and does not infer platform status from ValueKind.
+pub fn isPlatformObject(adapter: *const Adapter, value: Value) Error!bool {
+    if (!(try isObject(adapter, value))) return false;
+    const check = adapter.isPlatformObject orelse return error.Unsupported;
+    return check(adapter.userdata, value);
+}
+
+/// Test inclusive interface membership through the host's primary/inherited
+/// interface table. The interface identifier is intentionally a string rather
+/// than a compiler-side AST pointer.
+pub fn implementsInterface(adapter: *const Adapter, object: Value, interface_identifier: PropertyKey) Error!bool {
+    if (!(try isPlatformObject(adapter, object))) return false;
+    const implements = adapter.implementsInterface orelse return error.Unsupported;
+    return implements(adapter.userdata, object, interface_identifier);
+}
+
+/// WHATWG Web IDL #L11904 implementation check: ToObject, security check only
+/// for platform objects, then interface membership. Exceptions are propagated
+/// as adapter errors and no duck-typing fallback is attempted.
+pub fn implementationCheck(
+    adapter: *const Adapter,
+    js_value: Value,
+    interface_identifier: PropertyKey,
+    name: PropertyKey,
+    operation: SecurityOperation,
+) Error!Value {
+    const object = try toObject(adapter, js_value);
+    if (try isPlatformObject(adapter, object)) {
+        try performSecurityCheck(adapter, object, name, operation);
+    }
+    if (!(try implementsInterface(adapter, object, interface_identifier))) return error.TypeError;
+    return object;
+}
+
+/// Allocate a platform object through the host's internal-creation boundary.
+/// The associated realm and interface membership are checked after allocation,
+/// which prevents a host from accidentally returning an object from another
+/// realm or an object implementing a different primary interface.
+pub fn internallyCreatePlatformObject(adapter: *const Adapter, descriptor: PlatformObjectDescriptor) Error!Value {
+    if (!(try isObject(adapter, descriptor.realm))) return error.TypeError;
+    if (descriptor.new_target) |new_target| if (!(try isObject(adapter, new_target))) return error.TypeError;
+    const create = adapter.createPlatformObject orelse return error.Unsupported;
+    const object = try create(adapter.userdata, descriptor);
+    if (!(try isObject(adapter, object))) return error.TypeError;
+    const associated_realm = try realmOf(adapter, object);
+    if (!sameValue(associated_realm, descriptor.realm)) return error.TypeError;
+    if (!(try implementsInterface(adapter, object, descriptor.interface_identifier))) return error.TypeError;
+    return object;
+}
+
+/// WHATWG Web IDL #L802 qualified name. The returned bytes are allocator-owned
+/// and use the namespace prefix only when LegacyNamespace is present.
+pub fn qualifiedInterfaceName(
+    allocator: std.mem.Allocator,
+    identifier: PropertyKey,
+    legacy_namespace: ?PropertyKey,
+) Error![]u8 {
+    if (identifier.len == 0) return error.TypeError;
+    if (legacy_namespace) |namespace| {
+        if (namespace.len == 0) return error.TypeError;
+        const result = try allocator.alloc(u8, namespace.len + 1 + identifier.len);
+        @memcpy(result[0..namespace.len], namespace);
+        result[namespace.len] = '.';
+        @memcpy(result[namespace.len + 1 ..], identifier);
+        return result;
+    }
+    return allocator.dupe(u8, identifier);
+}
+
+pub fn exposureSetContains(set: ExposureSet, identifier: PropertyKey) bool {
+    return switch (set) {
+        .all => true,
+        .names => |names| for (names) |name| {
+            if (std.mem.eql(u8, name, identifier)) break true;
+        } else false,
+    };
+}
+
+/// WHATWG Web IDL #L9989 exposure set intersection. Explicit intersections use
+/// caller storage; wildcard results remain borrowed views of their input set.
+pub fn intersectExposureSets(
+    construct_set: ExposureSet,
+    host: ?ExposureSet,
+    output: []PropertyKey,
+) Error!ExposureSet {
+    const other = host orelse return construct_set;
+    return switch (construct_set) {
+        .all => other,
+        .names => |left| switch (other) {
+            .all => .{ .names = left },
+            .names => |right| blk: {
+                if (left.len > output.len) return error.OutOfMemory;
+                var count: usize = 0;
+                for (left) |name| {
+                    if (exposureSetContains(.{ .names = right }, name)) {
+                        output[count] = name;
+                        count += 1;
+                    }
+                }
+                break :blk .{ .names = output[0..count] };
+            },
+        },
     };
 }
 
@@ -937,6 +1143,24 @@ pub fn legacySet(adapter: *const Adapter, object: Value, key: LegacyPropertyKey,
     };
 }
 
+/// WHATWG Web IDL #L14065 legacy [[Set]] with its observable Receiver. The
+/// typed compatibility callbacks are used only for the exact-object case;
+/// different receivers require a host implementation of the full algorithm.
+pub fn legacySetWithReceiver(
+    adapter: *const Adapter,
+    object: Value,
+    receiver: Value,
+    key: LegacyPropertyKey,
+    value: Value,
+) Error!bool {
+    if (adapter.legacySetWithReceiver) |set| {
+        return set(adapter.userdata, object, receiver, key, value);
+    }
+    if (!sameValue(object, receiver)) return error.Unsupported;
+    try legacySet(adapter, object, key, value);
+    return true;
+}
+
 pub fn legacyDelete(adapter: *const Adapter, object: Value, key: LegacyPropertyKey) Error!bool {
     return switch (key) {
         .indexed => |index| legacyIndexedDelete(adapter, object, index),
@@ -1057,6 +1281,43 @@ pub fn legacyGetOwnProperty(adapter: *const Adapter, object: Value, key: OwnProp
     if (result.found != (result.descriptor != null)) return error.TypeError;
     if (result.descriptor) |descriptor| try validatePropertyDescriptor(adapter, descriptor);
     return result;
+}
+
+/// The `ignoreNamedProps` branch of LegacyPlatformObjectGetOwnProperty
+/// (#L14306) must not be approximated by the ordinary descriptor hook.
+pub fn legacyGetOwnPropertyIgnoringNamed(
+    adapter: *const Adapter,
+    object: Value,
+    key: OwnPropertyKey,
+    ignore_named_properties: bool,
+) Error!PropertyDescriptorResult {
+    var result = if (adapter.legacyGetOwnPropertyWithVisibility) |get| blk: {
+        break :blk try get(adapter.userdata, object, key, ignore_named_properties);
+    } else if (ignore_named_properties) {
+        return error.Unsupported;
+    } else if (adapter.legacyGetOwnProperty) |get| blk: {
+        break :blk try get(adapter.userdata, object, key);
+    } else {
+        return error.Unsupported;
+    };
+    errdefer releasePropertyDescriptorResult(adapter, &result);
+    if (result.found != (result.descriptor != null)) return error.TypeError;
+    if (result.descriptor) |descriptor| try validatePropertyDescriptor(adapter, descriptor);
+    return result;
+}
+
+/// Forward the named-property visibility algorithm used by legacy platform
+/// objects (#L14225). The host observes own properties and the prototype chain;
+/// the runtime-neutral layer carries only the OverrideBuiltIns policy bit.
+pub fn legacyNamedPropertyVisible(
+    adapter: *const Adapter,
+    object: Value,
+    name: PropertyKey,
+    options: LegacyPlatformObjectOptions,
+) Error!bool {
+    if (!options.supports_named) return false;
+    const visible = adapter.legacyNamedPropertyVisibility orelse return error.Unsupported;
+    return visible(adapter.userdata, object, name, options);
 }
 
 /// Forward a legacy platform object's [[DefineOwnProperty]] algorithm. The
@@ -1254,6 +1515,33 @@ pub fn initialObject(
 /// of members, constants, and LegacyNamespace aliases remains host-owned.
 pub fn namespaceObject(adapter: *const Adapter, realm: Value, identifier: PropertyKey) Error!Value {
     return initialObject(adapter, realm, .{ .kind = .namespace_object, .identifier = identifier });
+}
+
+/// Create and populate a namespace object according to WHATWG Web IDL
+/// #js-namespaces/#namespace-object. The host performs the actual ordinary
+/// object creation and member-definition operations, including class-string,
+/// enumerability, and LegacyNamespace interface aliases.
+pub fn createNamespaceObject(
+    adapter: *const Adapter,
+    realm: Value,
+    definition: NamespaceDefinition,
+) Error!Value {
+    if (definition.identifier.len == 0) return error.TypeError;
+    const object = try namespaceObject(adapter, realm, definition.identifier);
+    if (definition.members.len == 0) return object;
+    const define = adapter.defineNamespaceMember orelse return error.Unsupported;
+    for (definition.members) |member| {
+        if (member.identifier.len == 0) return error.TypeError;
+        try define(adapter.userdata, object, member);
+    }
+    return object;
+}
+
+/// Request the host-created DOMException prototype. Its Error.prototype parent,
+/// ErrorData, and Stack slots are intentionally not represented as fake
+/// runtime state in this adapter-neutral package.
+pub fn domExceptionPrototype(adapter: *const Adapter, realm: Value) Error!Value {
+    return initialObject(adapter, realm, .{ .kind = .dom_exception_prototype, .identifier = "DOMException" });
 }
 
 /// The default iterator object is obtained through the host's @@iterator

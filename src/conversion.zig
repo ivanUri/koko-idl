@@ -966,6 +966,39 @@ pub fn mapValue(
     };
 }
 
+/// Read an IDL attribute through the host's [[Get]]/security boundary and
+/// convert its returned JavaScript value exactly once.  The property result
+/// remains alive until conversion completes, which is required for hosts that
+/// return a borrowed or temporary value handle.
+pub fn getAttributeValue(
+    comptime T: type,
+    allocator: std.mem.Allocator,
+    adapter: *const runtime.Adapter,
+    object: runtime.Value,
+    attribute: runtime.AttributeDescriptor,
+    convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) Error!T,
+) Error!T {
+    var property = try runtime.getAttribute(adapter, object, attribute);
+    defer runtime.releasePropertyResult(adapter, &property);
+    return convert(adapter, property.value, allocator);
+}
+
+/// Constants use the same result-lifetime rule as attributes, but do not
+/// perform an attribute security check.  Generated bindings can therefore
+/// share one conversion callback without copying a host value prematurely.
+pub fn getConstantValue(
+    comptime T: type,
+    allocator: std.mem.Allocator,
+    adapter: *const runtime.Adapter,
+    object: runtime.Value,
+    key: runtime.OwnPropertyKey,
+    convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) Error!T,
+) Error!T {
+    var property = try runtime.getConstant(adapter, object, key);
+    defer runtime.releasePropertyResult(adapter, &property);
+    return convert(adapter, property.value, allocator);
+}
+
 test "modulo matches integer wrapping across signed boundaries" {
     for (0..1024) |i| {
         const n: i32 = @as(i32, @intCast(i)) - 512;
@@ -1766,6 +1799,9 @@ test "whatwg.algorithm_blocks.record-to-js keeps generic property results alive 
         fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
             return error.Unsupported;
         }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
         fn getProperty(userdata: *anyopaque, _: runtime.Value, _: runtime.OwnPropertyKey) runtime.Error!runtime.PropertyResult {
             const state: *State = @ptrCast(@alignCast(userdata));
             state.live = true;
@@ -1775,9 +1811,6 @@ test "whatwg.algorithm_blocks.record-to-js keeps generic property results alive 
             const state: *State = @ptrCast(@alignCast(userdata));
             state.live = false;
             state.releases += 1;
-        }
-        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
-            return error.Unsupported;
         }
         fn enumerate(userdata: *anyopaque, _: runtime.Value, _: std.mem.Allocator, _: usize) ConversionError!RecordKeySnapshot {
             return .{ .keys = &.{"value"}, .context = userdata, .release = releaseSnapshot };
@@ -1847,9 +1880,6 @@ test "general type mappings preserve identity and require explicit host capabili
         fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
             return error.Unsupported;
         }
-        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
-            return error.Unsupported;
-        }
         fn toBoolean(userdata: *anyopaque, _: runtime.Value) runtime.Error!bool {
             return (@as(*State, @ptrCast(@alignCast(userdata)))).truthy;
         }
@@ -1858,6 +1888,9 @@ test "general type mappings preserve identity and require explicit host capabili
         }
         fn isCallable(userdata: *anyopaque, _: runtime.Value) runtime.Error!bool {
             return (@as(*State, @ptrCast(@alignCast(userdata)))).callable;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
         }
         fn toObject(userdata: *anyopaque, value: runtime.Value) runtime.Error!runtime.Value {
             const state: *State = @ptrCast(@alignCast(userdata));
@@ -2924,4 +2957,78 @@ test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9475 keeps BufferSource v
         },
         else => return error.TestUnexpectedResult,
     }
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12377 converts an attribute after security and keeps its property result alive" {
+    const State = struct {
+        object: runtime.Value,
+        raw: runtime.Value,
+        security_calls: usize = 0,
+        releases: usize = 0,
+        live: bool = false,
+        saw_live: bool = false,
+    };
+    const Host = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(userdata: *anyopaque, value: runtime.Value) runtime.Error!runtime.ValueKind {
+            const s = state(userdata);
+            return if (value.handle == s.raw.handle) .number else .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn getProperty(userdata: *anyopaque, _: runtime.Value, _: runtime.OwnPropertyKey) runtime.Error!runtime.PropertyResult {
+            const s = state(userdata);
+            s.live = true;
+            return .{ .value = s.raw, .release = releaseProperty };
+        }
+        fn releaseProperty(userdata: *anyopaque, _: *const runtime.PropertyResult) void {
+            const s = state(userdata);
+            s.live = false;
+            s.releases += 1;
+        }
+        fn security(userdata: *anyopaque, _: runtime.Value, _: runtime.PropertyKey, operation: runtime.SecurityOperation) runtime.Error!void {
+            const s = state(userdata);
+            if (operation != .getter) return error.TypeError;
+            s.security_calls += 1;
+        }
+        fn convert(adapter: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) Error!u8 {
+            const s: *State = @ptrCast(@alignCast(adapter.userdata));
+            s.saw_live = s.live;
+            return 7;
+        }
+    };
+
+    var markers: [2]u8 = .{ 0, 1 };
+    var state = State{
+        .object = .{ .handle = @ptrCast(&markers[0]) },
+        .raw = .{ .handle = @ptrCast(&markers[1]) },
+    };
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .getProperty = Host.getProperty,
+        .securityCheck = Host.security,
+        .call = Host.call,
+    };
+    const attribute = runtime.AttributeDescriptor{ .key = .{ .string = "value" }, .security_identifier = "value" };
+    try std.testing.expectEqual(@as(u8, 7), try getAttributeValue(u8, std.testing.allocator, &adapter, state.object, attribute, Host.convert));
+    try std.testing.expectEqual(@as(usize, 1), state.security_calls);
+    try std.testing.expect(state.saw_live);
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+    try std.testing.expect(!state.live);
 }

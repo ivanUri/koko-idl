@@ -196,12 +196,22 @@ fn isDirectType(doc: ast.Document, ty: ast.Type, name: []const u8) bool {
     return resolved.union_types.len == 0 and equal(resolved.name, name);
 }
 
+fn containsTopLevelTypeNameResolved(doc: ast.Document, ty: ast.Type, name: []const u8, depth: usize) bool {
+    if (depth > doc.typedefs.len + 1) return false;
+    const resolved = resolvedType(doc, ty, depth);
+    if (resolved.union_types.len != 0) {
+        for (resolved.union_types) |member| if (containsTopLevelTypeNameResolved(doc, member, name, depth + 1)) return true;
+        return false;
+    }
+    return equal(resolved.name, name);
+}
+
 /// Async-sequence values are references without an IDL literal representation
 /// and are not valid attribute values.  Sequence and record attributes remain
 /// accepted for compatibility with the project's existing IR/codegen fixtures;
 /// those fixtures intentionally exercise their canonical lowering paths.
 fn validateAttributeValueType(doc: ast.Document, ty: ast.Type) Error!void {
-    if (isDirectType(doc, ty, "async_sequence"))
+    if (containsTopLevelTypeNameResolved(doc, ty, "async_sequence", 0))
         return error.InvalidAttributeType;
 }
 

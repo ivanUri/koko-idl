@@ -430,6 +430,7 @@ pub fn getOwnPropertyDescriptor(adapter: *const Adapter, object: Value, key: Own
     var result = try get(adapter.userdata, object, key);
     errdefer releasePropertyDescriptorResult(adapter, &result);
     if (result.found != (result.descriptor != null)) return error.TypeError;
+    if (result.descriptor) |descriptor| try validatePropertyDescriptor(adapter, descriptor);
     return result;
 }
 
@@ -448,28 +449,44 @@ fn validPropertyDescriptor(descriptor: PropertyDescriptor) bool {
     return !(has_data and has_accessor);
 }
 
+/// Accessor values are part of the JavaScript property-descriptor contract,
+/// not arbitrary opaque values. The adapter is the only layer that can answer
+/// whether a value is callable, including proxies and cross-realm functions.
+/// A missing capability is therefore explicit Unsupported rather than an
+/// optimistic acceptance of a malformed engine-only descriptor.
+fn validatePropertyDescriptor(adapter: *const Adapter, descriptor: PropertyDescriptor) Error!void {
+    if (!validPropertyDescriptor(descriptor)) return error.TypeError;
+    if (descriptor.getter) |getter| if (!(try isCallable(adapter, getter))) return error.TypeError;
+    if (descriptor.setter) |setter| if (!(try isCallable(adapter, setter))) return error.TypeError;
+}
+
 /// Define an own property through the host. Descriptor shape is checked before
 /// crossing the adapter boundary; descriptor compatibility, proxy behavior,
 /// and exception identity remain host semantics.
 pub fn defineOwnProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey, descriptor: PropertyDescriptor) Error!bool {
-    if (!validPropertyDescriptor(descriptor)) return error.TypeError;
+    try validatePropertyDescriptor(adapter, descriptor);
     const define = adapter.defineOwnProperty orelse return error.Unsupported;
     return define(adapter.userdata, object, key, descriptor);
 }
 
 pub fn getPrototypeOf(adapter: *const Adapter, object: Value) Error!PrototypeResult {
     const get = adapter.getPrototypeOf orelse return error.Unsupported;
-    return get(adapter.userdata, object);
+    var result = try get(adapter.userdata, object);
+    errdefer releasePrototypeResult(adapter, &result);
+    if (result.prototype) |prototype| if (!(try isObject(adapter, prototype))) return error.TypeError;
+    return result;
 }
 
 pub fn releasePrototypeResult(adapter: *const Adapter, result: *PrototypeResult) void {
     const release = result.release;
-    result.release = null;
-    if (release) |cleanup| cleanup(adapter.userdata, result);
-    result.* = .{ .prototype = null, .lifetime = .borrowed, .release = null };
+    var snapshot = result.*;
+    snapshot.release = null;
+    result.* = .{};
+    if (release) |cleanup| cleanup(adapter.userdata, &snapshot);
 }
 
 pub fn setPrototypeOf(adapter: *const Adapter, object: Value, prototype: ?Value) Error!bool {
+    if (prototype) |candidate| if (!(try isObject(adapter, candidate))) return error.TypeError;
     const set = adapter.setPrototypeOf orelse return error.Unsupported;
     return set(adapter.userdata, object, prototype);
 }
@@ -668,8 +685,10 @@ pub fn legacyNamedDelete(adapter: *const Adapter, object: Value, name: PropertyK
 /// before invoking host cleanup makes a re-entrant or repeated defer path safe.
 pub fn releasePropertyResult(adapter: *const Adapter, result: *PropertyResult) void {
     const release = result.release;
+    var snapshot = result.*;
+    snapshot.release = null;
     result.release = null;
-    if (release) |cleanup| cleanup(adapter.userdata, result);
+    if (release) |cleanup| cleanup(adapter.userdata, &snapshot);
 }
 
 /// Ask the host whether an opaque value is callable. This is deliberately a
@@ -963,7 +982,17 @@ pub fn releasePromiseResolution(adapter: *const Adapter, resolution: *PromiseRes
 /// the host, not to this runtime-neutral layer.
 pub fn resolvePromise(adapter: *const Adapter, value: Value) Error!PromiseResolution {
     const resolve = adapter.promiseResolve orelse return error.Unsupported;
-    return resolve(adapter.userdata, value);
+    var resolution = try resolve(adapter.userdata, value);
+    errdefer releasePromiseResolution(adapter, &resolution);
+    try validatePromiseResolution(adapter, resolution);
+    return resolution;
+}
+
+/// Promise capabilities are object-valued by definition. Keeping this check
+/// at the adapter boundary prevents malformed host handles from escaping into
+/// generated code while thenable adoption and scheduling remain host-owned.
+fn validatePromiseResolution(adapter: *const Adapter, resolution: PromiseResolution) Error!void {
+    if (!(try isObject(adapter, resolution.promise))) return error.TypeError;
 }
 
 /// Release a Promise reaction registration at most once and close its observer
@@ -1071,7 +1100,10 @@ pub fn getAsyncIterator(adapter: *const Adapter, value: Value) Error!Value {
 /// is made here to turn a promise into a synchronous IteratorStep.
 pub fn asyncIteratorNext(adapter: *const Adapter, iterator: Value) Error!PromiseResolution {
     const next = adapter.asyncIteratorNext orelse return error.Unsupported;
-    return next(adapter.userdata, iterator);
+    var resolution = try next(adapter.userdata, iterator);
+    errdefer releasePromiseResolution(adapter, &resolution);
+    try validatePromiseResolution(adapter, resolution);
+    return resolution;
 }
 
 /// Request async IteratorClose with the supplied completion. A normal close
@@ -1084,6 +1116,7 @@ pub fn asyncIteratorClose(adapter: *const Adapter, iterator: Value, completion: 
     var result = try close(adapter.userdata, iterator, completion);
     errdefer releaseAsyncIteratorClose(adapter, &result);
     if (result.status == .no_return and result.resolution != null) return error.TypeError;
+    if (result.resolution) |resolution| try validatePromiseResolution(adapter, resolution);
     return result;
 }
 
@@ -3104,4 +3137,138 @@ test "own key cleanup is reentrant-safe" {
     try std.testing.expectEqual(@as(usize, 1), state.releases);
     try std.testing.expect(keys.release == null);
     try std.testing.expectEqual(@as(usize, 0), keys.keys.len);
+}
+
+test "host boundary validates descriptor prototype promise and engine-only capabilities" {
+    const State = struct {
+        callable: bool = false,
+        define_calls: usize = 0,
+        set_prototype_calls: usize = 0,
+        descriptor_releases: usize = 0,
+        prototype_releases: usize = 0,
+        promise_releases: usize = 0,
+        collection_get_calls: usize = 0,
+        object: Value,
+        primitive: Value,
+    };
+    const Mock = struct {
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return if (@intFromPtr(value.handle) == @intFromPtr(state.primitive.handle)) .number else .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn callable(userdata: *anyopaque, _: Value) Error!bool {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return state.callable;
+        }
+        fn define(userdata: *anyopaque, _: Value, _: OwnPropertyKey, _: PropertyDescriptor) Error!bool {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.define_calls += 1;
+            return true;
+        }
+        fn descriptor(userdata: *anyopaque, _: Value, _: OwnPropertyKey) Error!PropertyDescriptorResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{
+                .found = true,
+                .descriptor = .{ .getter = state.object },
+                .release = releaseDescriptor,
+            };
+        }
+        fn releaseDescriptor(userdata: *anyopaque, _: *const PropertyDescriptorResult) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.descriptor_releases += 1;
+        }
+        fn prototype(userdata: *anyopaque, _: Value) Error!PrototypeResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{ .prototype = state.primitive, .release = releasePrototype };
+        }
+        fn releasePrototype(userdata: *anyopaque, _: *const PrototypeResult) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.prototype_releases += 1;
+        }
+        fn setPrototype(userdata: *anyopaque, _: Value, _: ?Value) Error!bool {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.set_prototype_calls += 1;
+            return true;
+        }
+        fn invalidPromise(userdata: *anyopaque, _: Value) Error!PromiseResolution {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{ .promise = state.primitive, .release = releasePromise };
+        }
+        fn invalidAsyncClose(userdata: *anyopaque, _: Value, _: IteratorCompletion) Error!AsyncIteratorCloseResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{ .status = .closed, .resolution = .{ .promise = state.primitive, .release = releasePromise } };
+        }
+        fn releasePromise(userdata: *anyopaque, _: *const PromiseResolution) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.promise_releases += 1;
+        }
+        fn collectionGet(userdata: *anyopaque, _: Value, _: Value) Error!KeyedCollectionLookup {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.collection_get_calls += 1;
+            return .{};
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var primitive_marker: u8 = 0;
+    var state = State{
+        .object = .{ .handle = @ptrCast(&object_marker) },
+        .primitive = .{ .handle = @ptrCast(&primitive_marker) },
+    };
+    const object = state.object;
+    const primitive = state.primitive;
+    const base = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .defineOwnProperty = Mock.define,
+        .getOwnPropertyDescriptor = Mock.descriptor,
+        .getPrototypeOf = Mock.prototype,
+        .setPrototypeOf = Mock.setPrototype,
+        .promiseResolve = Mock.invalidPromise,
+        .asyncIteratorNext = Mock.invalidPromise,
+        .asyncIteratorClose = Mock.invalidAsyncClose,
+        .keyedCollectionGet = Mock.collectionGet,
+    };
+
+    const accessor = PropertyDescriptor{ .getter = object };
+    try std.testing.expectError(error.Unsupported, defineOwnProperty(&base, object, .{ .string = "accessor" }, accessor));
+    try std.testing.expectEqual(@as(usize, 0), state.define_calls);
+    try std.testing.expectError(error.Unsupported, getOwnPropertyDescriptor(&base, object, .{ .string = "accessor" }));
+    try std.testing.expectEqual(@as(usize, 1), state.descriptor_releases);
+
+    var non_callable = base;
+    non_callable.isCallable = Mock.callable;
+    try std.testing.expectError(error.TypeError, defineOwnProperty(&non_callable, object, .{ .string = "accessor" }, accessor));
+    state.callable = true;
+    try std.testing.expect(try defineOwnProperty(&non_callable, object, .{ .string = "accessor" }, accessor));
+    try std.testing.expectEqual(@as(usize, 1), state.define_calls);
+
+    try std.testing.expectError(error.TypeError, getPrototypeOf(&base, object));
+    try std.testing.expectEqual(@as(usize, 1), state.prototype_releases);
+    try std.testing.expectError(error.TypeError, setPrototypeOf(&base, object, primitive));
+    try std.testing.expectEqual(@as(usize, 0), state.set_prototype_calls);
+
+    try std.testing.expectError(error.TypeError, resolvePromise(&base, object));
+    try std.testing.expectError(error.TypeError, asyncIteratorNext(&base, object));
+    try std.testing.expectError(error.TypeError, asyncIteratorClose(&base, object, .normal));
+    try std.testing.expectEqual(@as(usize, 3), state.promise_releases);
+
+    try std.testing.expectError(error.Unsupported, keyedCollectionGet(&base, .setlike, object, primitive));
+    try std.testing.expectEqual(@as(usize, 0), state.collection_get_calls);
 }

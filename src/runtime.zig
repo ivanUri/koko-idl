@@ -29,6 +29,7 @@ pub const BufferSource = struct {
     lifetime: Lifetime = .borrowed,
     detached: bool = false,
     shared: bool = false,
+    resizable: bool = false,
     release: ?*const fn (userdata: *anyopaque, source: *const BufferSource) void = null,
 };
 
@@ -59,6 +60,9 @@ pub const PropertyResult = struct {
 pub const AttributeDescriptor = struct {
     key: OwnPropertyKey,
     readonly: bool = false,
+    /// Optional IDL identifier used for the host security check. Keeping this
+    /// separate from `key` avoids coercing an opaque Symbol into an identifier.
+    security_identifier: ?PropertyKey = null,
 };
 
 /// A runtime-neutral own-property descriptor. Optional fields distinguish an
@@ -124,7 +128,42 @@ pub const OperationDescriptor = struct {
     /// but generated bindings must not accidentally route an ordinary member
     /// through a synthesized Web IDL default/stringifier contract.
     kind: OperationKind = .ordinary,
+    /// When present, the host security check is performed with this IDL
+    /// identifier before the operation is looked up and invoked.
+    security_identifier: ?PropertyKey = null,
 };
+
+/// The initial objects that a JavaScript Web IDL environment creates per
+/// realm. The adapter owns their construction and identity; this enum only
+/// gives generated bindings a stable, engine-neutral request vocabulary.
+pub const InitialObjectKind = enum {
+    interface_object,
+    legacy_callback_interface_object,
+    legacy_factory_function,
+    interface_prototype_object,
+    namespace_object,
+    iterator_prototype_object,
+    default_iterator_object,
+    named_properties_object,
+    attribute_getter,
+    attribute_setter,
+    operation,
+    stringifier,
+};
+
+pub const InitialObjectDescriptor = struct {
+    kind: InitialObjectKind,
+    identifier: PropertyKey = "",
+};
+
+/// The three function-object categories accepted by Web IDL's security-check
+/// hook. The actual policy is defined by the embedding specification (for
+/// example HTML), not by this runtime-neutral package.
+pub const SecurityOperation = enum { method, getter, setter };
+
+/// A simple exception uses the host's current realm and constructor. A DOM
+/// exception additionally receives its name; both remain opaque host values.
+pub const ExceptionKind = enum { simple, dom_exception };
 
 /// A callback interface is an object whose declared operation is callable.
 /// The object itself remains the callback-interface value and is used as the
@@ -408,6 +447,14 @@ pub const Adapter = struct {
     getGlobalObject: ?*const fn (userdata: *anyopaque) Error!Value = null,
     /// Return the host realm/environment associated with an object.
     getRealm: ?*const fn (userdata: *anyopaque, value: Value) Error!Value = null,
+    /// Return one of the realm-local initial objects defined by the JavaScript
+    /// binding. The host performs the actual object construction and keeps
+    /// prototypes in the requested realm.
+    getInitialObject: ?*const fn (userdata: *anyopaque, realm: Value, descriptor: InitialObjectDescriptor) Error!Value = null,
+    /// Perform the embedding specification's security check for an IDL
+    /// operation or attribute accessor. Web IDL supplies the object,
+    /// identifier, and function-object category; the host supplies policy.
+    securityCheck: ?*const fn (userdata: *anyopaque, object: Value, identifier: PropertyKey, operation: SecurityOperation) Error!void = null,
     toBoolean: ?*const fn (userdata: *anyopaque, value: Value) Error!bool = null,
     getIterator: ?*const fn (userdata: *anyopaque, value: Value) Error!Value = null,
     iteratorNext: ?*const fn (userdata: *anyopaque, iterator: Value) Error!IteratorStep = null,
@@ -520,6 +567,19 @@ pub fn toStringUtf16(adapter: *const Adapter, value: Value, allocator: std.mem.A
     return adapter.toStringUtf16(adapter.userdata, value, allocator);
 }
 
+/// Forward the embedding specification's security check. This is intentionally
+/// an explicit capability: Web IDL defines the inputs and propagation rule,
+/// while the embedding specification defines whether access is permitted.
+pub fn performSecurityCheck(
+    adapter: *const Adapter,
+    object: Value,
+    identifier: PropertyKey,
+    operation: SecurityOperation,
+) Error!void {
+    const check = adapter.securityCheck orelse return error.Unsupported;
+    return check(adapter.userdata, object, identifier, operation);
+}
+
 /// Perform generic property access. New hosts should provide `getProperty` so
 /// Symbol keys and host-owned result lifetimes are represented exactly. The
 /// legacy string-only `get` callback is a compatibility fallback for string
@@ -536,6 +596,7 @@ pub fn getProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey) 
 /// descriptor is owned by the caller according to its lifetime and must be
 /// released with `releasePropertyResult` when it carries a cleanup hook.
 pub fn getAttribute(adapter: *const Adapter, object: Value, attribute: AttributeDescriptor) Error!PropertyResult {
+    if (attribute.security_identifier) |identifier| try performSecurityCheck(adapter, object, identifier, .getter);
     return getProperty(adapter, object, attribute.key);
 }
 
@@ -652,6 +713,7 @@ pub fn deleteProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKe
 /// proxy behavior).
 pub fn setAttribute(adapter: *const Adapter, object: Value, attribute: AttributeDescriptor, value: Value) Error!void {
     if (attribute.readonly) return error.TypeError;
+    if (attribute.security_identifier) |identifier| try performSecurityCheck(adapter, object, identifier, .setter);
     return setProperty(adapter, object, attribute.key, value);
 }
 
@@ -676,12 +738,31 @@ pub fn invokeProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKe
 /// enter the selection. Equal best candidates are ambiguous and therefore a
 /// TypeError; no candidate is treated as an implicit fallback.
 pub fn selectOverload(adapter: *const Adapter, candidates: []const OverloadCandidate, arguments: []const Value) Error!usize {
+    // Web IDL resolves against min(the longest declared list, the number of
+    // supplied arguments). Extra JavaScript arguments are ignored after the
+    // selected overload's declared list; they are not an automatic TypeError.
+    var longest_declared: usize = 0;
+    var has_bounded_candidate = false;
+    for (candidates) |candidate| {
+        if (candidate.max_arguments) |maximum| {
+            has_bounded_candidate = true;
+            longest_declared = @max(longest_declared, maximum);
+        }
+    }
+    const argument_count = if (has_bounded_candidate)
+        @min(longest_declared, arguments.len)
+    else
+        arguments.len;
+
     var selected: ?usize = null;
     var selected_specificity: u16 = 0;
     for (candidates, 0..) |candidate, index| {
         if (arguments.len < candidate.min_arguments) continue;
-        if (candidate.max_arguments) |maximum| if (arguments.len > maximum) continue;
-        if (candidate.matches) |matches| if (!(try matches(adapter.userdata, arguments))) continue;
+        const candidate_arguments = if (candidate.max_arguments) |maximum| blk: {
+            if (maximum != argument_count) continue;
+            break :blk arguments[0..argument_count];
+        } else arguments;
+        if (candidate.matches) |matches| if (!(try matches(adapter.userdata, candidate_arguments))) continue;
 
         if (selected == null or candidate.specificity > selected_specificity) {
             selected = index;
@@ -730,6 +811,7 @@ pub fn invokeOperation(
     operation: OperationDescriptor,
     arguments: []const Value,
 ) Error!Value {
+    if (operation.security_identifier) |identifier| try performSecurityCheck(adapter, object, identifier, .method);
     return invokePropertyOverload(adapter, object, operation.key, operation.candidates, arguments);
 }
 
@@ -760,6 +842,34 @@ pub fn invokeCallback(
 ) Error!Value {
     if (!(try isCallable(adapter, callback))) return error.TypeError;
     return invoke(adapter, callback, this_value, arguments);
+}
+
+/// Invoke a callback with the legacy `[LegacyTreatNonObjectAsNull]` boundary.
+/// The caller supplies the host's canonical null value; no engine-specific
+/// null singleton is invented here. A callable value follows the ordinary
+/// callback path and preserves its receiver and exception identity.
+pub fn invokeCallbackWithLegacyNull(
+    adapter: *const Adapter,
+    callback: Value,
+    this_value: Value,
+    arguments: []const Value,
+    null_value: Value,
+) Error!Value {
+    if (!(try isCallable(adapter, callback))) return null_value;
+    return invoke(adapter, callback, this_value, arguments);
+}
+
+/// Call the function object created for a legacy callback interface. Web IDL
+/// specifies that its builtin body always throws TypeError; the adapter is
+/// consulted only for the callable boundary and no host callback is invoked.
+pub fn invokeLegacyCallbackInterfaceObject(
+    adapter: *const Adapter,
+    callback_interface_object: Value,
+    _: Value,
+    _: []const Value,
+) Error!Value {
+    if (!(try isCallable(adapter, callback_interface_object))) return error.TypeError;
+    return error.TypeError;
 }
 
 /// Convert a value to a callback interface by checking the declared operation
@@ -1092,6 +1202,17 @@ pub fn constructInEnvironment(
     return result;
 }
 
+/// Construct through a `[LegacyFactoryFunction]` while retaining the factory
+/// function as NewTarget. The host remains responsible for overload selection,
+/// constructor steps, and the interface prototype in the current realm.
+pub fn constructLegacyFactory(
+    adapter: *const Adapter,
+    factory: Value,
+    arguments: []const Value,
+) Error!Value {
+    return constructInEnvironment(adapter, factory, factory, arguments);
+}
+
 /// Read the global object of the active binding environment. A primitive
 /// result is malformed host data, not an implicit boxed global.
 pub fn globalObject(adapter: *const Adapter) Error!Value {
@@ -1109,6 +1230,43 @@ pub fn realmOf(adapter: *const Adapter, value: Value) Error!Value {
     const realm = try get(adapter.userdata, value);
     if (!(try isObject(adapter, realm))) return error.TypeError;
     return realm;
+}
+
+/// Obtain a realm-local initial object without allowing the runtime-neutral
+/// layer to synthesize an engine object. Requiring the associated realm check
+/// keeps cross-realm prototypes and constructor identity from being silently
+/// mixed by a host adapter.
+pub fn initialObject(
+    adapter: *const Adapter,
+    realm: Value,
+    descriptor: InitialObjectDescriptor,
+) Error!Value {
+    if (!(try isObject(adapter, realm))) return error.TypeError;
+    const get = adapter.getInitialObject orelse return error.Unsupported;
+    const object = try get(adapter.userdata, realm, descriptor);
+    if (!(try isObject(adapter, object))) return error.TypeError;
+    const associated_realm = try realmOf(adapter, object);
+    if (!sameValue(associated_realm, realm)) return error.TypeError;
+    return object;
+}
+
+/// Request the namespace object exposed by a realm's global object. Definition
+/// of members, constants, and LegacyNamespace aliases remains host-owned.
+pub fn namespaceObject(adapter: *const Adapter, realm: Value, identifier: PropertyKey) Error!Value {
+    return initialObject(adapter, realm, .{ .kind = .namespace_object, .identifier = identifier });
+}
+
+/// The default iterator object is obtained through the host's @@iterator
+/// protocol. This helper only enforces the object boundary; it does not create
+/// an iterator or emulate JavaScript prototype methods.
+pub fn defaultIteratorObject(adapter: *const Adapter, value: Value) Error!Value {
+    return getIterator(adapter, value);
+}
+
+/// Request the shared iterator prototype object for a realm. Its `next`
+/// method and intrinsic prototype chain are created by the host.
+pub fn iteratorPrototypeObject(adapter: *const Adapter, realm: Value) Error!Value {
+    return initialObject(adapter, realm, .{ .kind = .iterator_prototype_object });
 }
 
 pub fn toBoolean(adapter: *const Adapter, value: Value) Error!bool {
@@ -1640,6 +1798,7 @@ pub fn releaseBufferSource(adapter: *const Adapter, source: *BufferSource) void 
         .lifetime = .borrowed,
         .detached = true,
         .shared = false,
+        .resizable = false,
         .release = null,
     };
 }
@@ -1871,6 +2030,33 @@ pub fn exceptionObject(adapter: *const Adapter, code: Error) Error!Value {
     const value = observed.value orelse return code;
     if (!(try isObject(adapter, value))) return error.TypeError;
     return value;
+}
+
+/// Create a simple Web IDL exception through the current realm's constructor.
+/// The constructor and message are already host values, so this helper adds no
+/// engine-specific boxing or message policy.
+pub fn createException(
+    adapter: *const Adapter,
+    kind: ExceptionKind,
+    constructor: Value,
+    message: Value,
+    name: ?Value,
+) Error!Value {
+    var arguments: [2]Value = undefined;
+    const argument_slice: []const Value = switch (kind) {
+        .simple => blk: {
+            arguments[0] = message;
+            break :blk arguments[0..1];
+        },
+        .dom_exception => blk: {
+            arguments[0] = message;
+            arguments[1] = name orelse return error.TypeError;
+            break :blk arguments[0..2];
+        },
+    };
+    const exception = try construct(adapter, constructor, argument_slice);
+    if (!(try isObject(adapter, exception))) return error.TypeError;
+    return exception;
 }
 
 test "adapter contract keeps object inspection runtime-neutral" {
@@ -5710,4 +5896,447 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d callback interface
     try std.testing.expect(sameValue(state.realm, state.last_new_target.?));
     try std.testing.expect(sameValue(state.global, try globalObject(&adapter)));
     try std.testing.expect(sameValue(state.realm, try realmOf(&adapter, state.object)));
+}
+
+test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7250-L7276 #L14845-L14872 initial objects stay realm-local and namespace objects remain opaque" {
+    const State = struct {
+        realm: Value,
+        global: Value,
+        namespace: Value,
+        iterator_prototype: Value,
+        initial_calls: usize = 0,
+        last_kind: InitialObjectKind = .interface_object,
+        last_identifier: PropertyKey = "",
+    };
+    const Host = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            const value_state = state(userdata);
+            if (sameValue(value, value_state.realm) or sameValue(value, value_state.global) or
+                sameValue(value, value_state.namespace) or sameValue(value, value_state.iterator_prototype)) return .object;
+            return .number;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn initial(userdata: *anyopaque, _: Value, descriptor: InitialObjectDescriptor) Error!Value {
+            const value_state = state(userdata);
+            value_state.initial_calls += 1;
+            value_state.last_kind = descriptor.kind;
+            value_state.last_identifier = descriptor.identifier;
+            return switch (descriptor.kind) {
+                .namespace_object => value_state.namespace,
+                .iterator_prototype_object => value_state.iterator_prototype,
+                else => value_state.namespace,
+            };
+        }
+        fn realm(userdata: *anyopaque, _: Value) Error!Value {
+            return state(userdata).realm;
+        }
+        fn global(userdata: *anyopaque) Error!Value {
+            return state(userdata).global;
+        }
+    };
+
+    var markers: [4]u8 = .{ 0, 1, 2, 3 };
+    var state = State{
+        .realm = .{ .handle = @ptrCast(&markers[0]) },
+        .global = .{ .handle = @ptrCast(&markers[1]) },
+        .namespace = .{ .handle = @ptrCast(&markers[2]) },
+        .iterator_prototype = .{ .handle = @ptrCast(&markers[3]) },
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .call = Host.call,
+        .getInitialObject = Host.initial,
+        .getRealm = Host.realm,
+        .getGlobalObject = Host.global,
+    };
+
+    try std.testing.expect(sameValue(state.global, try globalObject(&adapter)));
+    const namespace = try namespaceObject(&adapter, state.realm, "MathLike");
+    try std.testing.expect(sameValue(state.namespace, namespace));
+    try std.testing.expectEqual(InitialObjectKind.namespace_object, state.last_kind);
+    try std.testing.expect(std.mem.eql(u8, state.last_identifier, "MathLike"));
+    try std.testing.expect(sameValue(state.iterator_prototype, try iteratorPrototypeObject(&adapter, state.realm)));
+    try std.testing.expectEqual(@as(usize, 2), state.initial_calls);
+}
+
+test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11527-L11548 #L11560-L11585 #L12024-L12064 security, overload, and legacy factory contracts preserve host policy" {
+    const State = struct {
+        object: Value,
+        result: Value,
+        exception: Value,
+        security_calls: usize = 0,
+        matches_one: usize = 0,
+        matches_two: usize = 0,
+        constructions: usize = 0,
+        property_calls: usize = 0,
+        set_calls: usize = 0,
+        last_security: SecurityOperation = .method,
+        last_identifier: PropertyKey = "",
+        last_new_target: ?Value = null,
+        last_argument_count: usize = 0,
+    };
+    const Host = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            const value_state = state(userdata);
+            if (sameValue(value, value_state.object) or sameValue(value, value_state.result) or sameValue(value, value_state.exception)) return .object;
+            return .number;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn security(userdata: *anyopaque, _: Value, identifier: PropertyKey, operation: SecurityOperation) Error!void {
+            const value_state = state(userdata);
+            value_state.security_calls += 1;
+            value_state.last_identifier = identifier;
+            value_state.last_security = operation;
+        }
+        fn property(userdata: *anyopaque, _: Value, _: OwnPropertyKey) Error!PropertyResult {
+            state(userdata).property_calls += 1;
+            return .{ .value = state(userdata).result };
+        }
+        fn set(userdata: *anyopaque, _: Value, _: OwnPropertyKey, _: Value) Error!void {
+            state(userdata).set_calls += 1;
+        }
+        fn matchOne(userdata: *anyopaque, arguments: []const Value) Error!bool {
+            state(userdata).matches_one += 1;
+            return arguments.len == 1;
+        }
+        fn matchTwo(userdata: *anyopaque, arguments: []const Value) Error!bool {
+            state(userdata).matches_two += 1;
+            return arguments.len == 2;
+        }
+        fn construct(userdata: *anyopaque, _: Value, new_target: Value, arguments: []const Value) Error!Value {
+            const value_state = state(userdata);
+            value_state.constructions += 1;
+            value_state.last_new_target = new_target;
+            value_state.last_argument_count = arguments.len;
+            return value_state.result;
+        }
+    };
+
+    var markers: [3]u8 = .{ 0, 1, 2 };
+    var state = State{
+        .object = .{ .handle = @ptrCast(&markers[0]) },
+        .result = .{ .handle = @ptrCast(&markers[1]) },
+        .exception = .{ .handle = @ptrCast(&markers[2]) },
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .call = Host.call,
+        .getProperty = Host.property,
+        .setProperty = Host.set,
+        .securityCheck = Host.security,
+        .constructWithNewTarget = Host.construct,
+    };
+
+    const secured_attribute = AttributeDescriptor{ .key = .{ .string = "title" }, .security_identifier = "title" };
+    var title = try getAttribute(&adapter, state.object, secured_attribute);
+    releasePropertyResult(&adapter, &title);
+    try setAttribute(&adapter, state.object, secured_attribute, state.result);
+    try performSecurityCheck(&adapter, state.object, "run", .method);
+    try std.testing.expectEqual(@as(usize, 3), state.security_calls);
+    try std.testing.expectEqual(SecurityOperation.method, state.last_security);
+    try std.testing.expect(std.mem.eql(u8, state.last_identifier, "run"));
+    try std.testing.expectEqual(@as(usize, 1), state.property_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.set_calls);
+
+    const candidates = [_]OverloadCandidate{
+        .{ .min_arguments = 1, .max_arguments = 1, .specificity = 1, .matches = Host.matchOne },
+        .{ .min_arguments = 2, .max_arguments = 2, .specificity = 2, .matches = Host.matchTwo },
+    };
+    const arguments = [_]Value{ state.object, state.result, state.exception };
+    try std.testing.expectEqual(@as(usize, 1), try selectOverload(&adapter, &candidates, &arguments));
+    try std.testing.expectEqual(@as(usize, 0), state.matches_one);
+    try std.testing.expectEqual(@as(usize, 1), state.matches_two);
+    const zero_argument = [_]OverloadCandidate{.{ .min_arguments = 0, .max_arguments = 0 }};
+    try std.testing.expectEqual(@as(usize, 0), try selectOverload(&adapter, &zero_argument, &arguments));
+
+    const factory_result = try constructLegacyFactory(&adapter, state.object, arguments[0..1]);
+    try std.testing.expect(sameValue(state.result, factory_result));
+    try std.testing.expectEqual(@as(usize, 1), state.constructions);
+    try std.testing.expect(sameValue(state.object, state.last_new_target.?));
+}
+
+test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12906-L12974 #L14705-L14735 default iterators and legacy callback interface objects preserve boundaries" {
+    const State = struct {
+        source: Value,
+        iterator: Value,
+        callback_interface: Value,
+        operation: Value,
+        null_value: Value,
+        result: Value,
+        next_calls: usize = 0,
+        callback_calls: usize = 0,
+        releases: usize = 0,
+        last_receiver: ?Value = null,
+    };
+    const Host = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            const value_state = state(userdata);
+            if (sameValue(value, value_state.operation)) return .function;
+            if (sameValue(value, value_state.source) or sameValue(value, value_state.iterator) or
+                sameValue(value, value_state.callback_interface) or sameValue(value, value_state.null_value) or
+                sameValue(value, value_state.result)) return .object;
+            return .number;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(userdata: *anyopaque, function: Value, receiver: Value, _: []const Value) Error!Value {
+            const value_state = state(userdata);
+            if (!sameValue(function, value_state.operation)) return error.TypeError;
+            value_state.callback_calls += 1;
+            value_state.last_receiver = receiver;
+            return value_state.result;
+        }
+        fn getIteratorHost(userdata: *anyopaque, value: Value) Error!Value {
+            const value_state = state(userdata);
+            if (!sameValue(value, value_state.source)) return error.TypeError;
+            return value_state.iterator;
+        }
+        fn next(userdata: *anyopaque, candidate: Value) Error!IteratorStep {
+            const value_state = state(userdata);
+            if (!sameValue(candidate, value_state.iterator)) return error.TypeError;
+            value_state.next_calls += 1;
+            return .{ .value = value_state.result, .done = true };
+        }
+        fn property(userdata: *anyopaque, object: Value, _: OwnPropertyKey) Error!PropertyResult {
+            const value_state = state(userdata);
+            if (!sameValue(object, value_state.callback_interface)) return error.TypeError;
+            return .{ .value = value_state.operation, .release = release };
+        }
+        fn release(userdata: *anyopaque, _: *const PropertyResult) void {
+            state(userdata).releases += 1;
+        }
+        fn callable(userdata: *anyopaque, value: Value) Error!bool {
+            return sameValue(value, state(userdata).operation);
+        }
+    };
+
+    var markers: [6]u8 = .{ 0, 1, 2, 3, 4, 5 };
+    var state = State{
+        .source = .{ .handle = @ptrCast(&markers[0]) },
+        .iterator = .{ .handle = @ptrCast(&markers[1]) },
+        .callback_interface = .{ .handle = @ptrCast(&markers[2]) },
+        .operation = .{ .handle = @ptrCast(&markers[3]) },
+        .null_value = .{ .handle = @ptrCast(&markers[4]) },
+        .result = .{ .handle = @ptrCast(&markers[5]) },
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .getProperty = Host.property,
+        .call = Host.call,
+        .isCallable = Host.callable,
+        .getIterator = Host.getIteratorHost,
+        .iteratorNext = Host.next,
+    };
+
+    try std.testing.expect(sameValue(state.iterator, try defaultIteratorObject(&adapter, state.source)));
+    const step = try iteratorNext(&adapter, state.iterator);
+    try std.testing.expect(step.done);
+    try std.testing.expect(sameValue(state.result, step.value));
+    try std.testing.expectEqual(@as(usize, 1), state.next_calls);
+
+    const descriptor = CallbackInterfaceDescriptor{ .operation = .{ .string = "handleEvent" } };
+    const callback_result = try invokeCallbackInterface(&adapter, state.callback_interface, descriptor, &.{});
+    try std.testing.expect(sameValue(state.result, callback_result));
+    try std.testing.expect(sameValue(state.callback_interface, state.last_receiver.?));
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+    try std.testing.expectError(error.TypeError, invokeLegacyCallbackInterfaceObject(&adapter, state.operation, state.callback_interface, &.{}));
+
+    const legacy_null = try invokeCallbackWithLegacyNull(&adapter, state.null_value, state.callback_interface, &.{}, state.null_value);
+    try std.testing.expect(sameValue(state.null_value, legacy_null));
+    try std.testing.expectEqual(@as(usize, 1), state.callback_calls);
+}
+
+test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14891-L14938 #L15008-L15018 exception creation and propagation preserve opaque identity" {
+    const State = struct {
+        constructor: Value,
+        message: Value,
+        name: Value,
+        exception: Value,
+        calls: usize = 0,
+        last_argument_count: usize = 0,
+    };
+    const Host = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            const value_state = state(userdata);
+            if (sameValue(value, value_state.constructor)) return .function;
+            if (sameValue(value, value_state.message) or sameValue(value, value_state.name) or sameValue(value, value_state.exception)) return .object;
+            return .number;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Exception;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn construct(userdata: *anyopaque, _: Value, arguments: []const Value) Error!Value {
+            const value_state = state(userdata);
+            value_state.calls += 1;
+            value_state.last_argument_count = arguments.len;
+            return value_state.exception;
+        }
+        fn exception(userdata: *anyopaque) ?Value {
+            return state(userdata).exception;
+        }
+    };
+
+    var markers: [4]u8 = .{ 0, 1, 2, 3 };
+    var state = State{
+        .constructor = .{ .handle = @ptrCast(&markers[0]) },
+        .message = .{ .handle = @ptrCast(&markers[1]) },
+        .name = .{ .handle = @ptrCast(&markers[2]) },
+        .exception = .{ .handle = @ptrCast(&markers[3]) },
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .call = Host.call,
+        .construct = Host.construct,
+        .exceptionValue = Host.exception,
+    };
+
+    try std.testing.expect(sameValue(state.exception, try createException(&adapter, .simple, state.constructor, state.message, null)));
+    try std.testing.expectEqual(@as(usize, 1), state.last_argument_count);
+    try std.testing.expect(sameValue(state.exception, try createException(&adapter, .dom_exception, state.constructor, state.message, state.name)));
+    try std.testing.expectEqual(@as(usize, 2), state.last_argument_count);
+    try std.testing.expect(sameValue(state.exception, try exceptionObject(&adapter, error.Exception)));
+    try std.testing.expectError(error.Exception, getProperty(&adapter, state.exception, .{ .string = "valueOf" }));
+}
+
+test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9581-L9612 #L10805-L10815 extended and legacy extended attributes stay explicit host policy" {
+    const State = struct {
+        source: BufferSource,
+        null_value: Value,
+        result: Value,
+        releases: usize = 0,
+        calls: usize = 0,
+    };
+    const Host = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(userdata: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            state(userdata).calls += 1;
+            return state(userdata).result;
+        }
+        fn buffer(userdata: *anyopaque, _: Value) Error!BufferSource {
+            return state(userdata).source;
+        }
+        fn release(userdata: *anyopaque, _: *const BufferSource) void {
+            state(userdata).releases += 1;
+        }
+        fn callable(_: *anyopaque, _: Value) Error!bool {
+            return false;
+        }
+    };
+
+    var bytes = [_]u8{ 1, 2, 3 };
+    var null_marker: u8 = 0;
+    var result_marker: u8 = 1;
+    var state = State{
+        .source = .{
+            .kind = .array_buffer_view,
+            .bytes = bytes[0..],
+            .byte_offset = 4,
+            .byte_length = bytes.len,
+            .lifetime = .shared,
+            .shared = true,
+            .resizable = true,
+            .release = Host.release,
+        },
+        .null_value = .{ .handle = @ptrCast(&null_marker) },
+        .result = .{ .handle = @ptrCast(&result_marker) },
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .call = Host.call,
+        .isCallable = Host.callable,
+        .bufferSource = Host.buffer,
+    };
+
+    var source = try toBufferSource(&adapter, state.null_value);
+    try std.testing.expect(source.shared);
+    try std.testing.expect(source.resizable);
+    releaseBufferSource(&adapter, &source);
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+    const callback_result = try invokeCallbackWithLegacyNull(&adapter, state.null_value, state.null_value, &.{}, state.null_value);
+    try std.testing.expect(sameValue(state.null_value, callback_result));
+    try std.testing.expectEqual(@as(usize, 0), state.calls);
 }

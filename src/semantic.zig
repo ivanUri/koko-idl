@@ -1021,10 +1021,16 @@ fn isPromiseType(doc: ast.Document, ty: ast.Type) bool {
 fn interfaceAttribute(doc: ast.Document, name: []const u8, member_name: []const u8, depth: usize) Error!?ast.Attribute {
     if (depth > doc.interfaces.len) return error.InheritanceCycle;
     const index = interfaceIndex(doc, name) orelse return error.UnknownType;
-    for (doc.interfaces[index].members) |member| switch (member) {
-        .attribute => |attribute| if (equal(attribute.name, member_name)) return attribute,
-        else => {},
-    };
+    // Partial interface declarations contribute members to the same exposed
+    // interface. Searching only the first fragment makes PutForwards and
+    // inherited attribute checks depend on source-file ordering.
+    for (doc.interfaces) |fragment| {
+        if (!equal(fragment.name, name)) continue;
+        for (fragment.members) |member| switch (member) {
+            .attribute => |attribute| if (equal(attribute.name, member_name)) return attribute,
+            else => {},
+        };
+    }
     for (doc.includes) |include| {
         if (!equal(include.target, name)) continue;
         for (doc.interfaces) |mixin| if (mixin.mixin and equal(mixin.name, include.mixin)) {
@@ -3082,6 +3088,9 @@ test "validate operation defaults and PutForwards target surfaces" {
 
     const valid = try parser.parseDocument(arena.allocator(), "interface Target { attribute DOMString value; }; interface X { [PutForwards=value] readonly attribute Target target; [Default] object toJSON(); [NewObject] Promise<Target> make(); }; ");
     try analyze(valid);
+
+    const partial_target = try parser.parseDocument(arena.allocator(), "interface Target {}; partial interface Target { attribute DOMString value; }; interface X { [PutForwards=value] readonly attribute Target target; }; ");
+    try analyze(partial_target);
 
     const missing_target = try parser.parseDocument(arena.allocator(), "interface Target { attribute DOMString value; }; interface X { [PutForwards=missing] readonly attribute Target target; }; ");
     try std.testing.expectError(error.InvalidExtendedAttribute, analyze(missing_target));

@@ -1190,6 +1190,43 @@ pub fn invokeCallbackInterface(
     return invoke(adapter, operation.value, callback_interface, arguments);
 }
 
+/// Apply Web IDL's legacy-platform "is an array index" algorithm to an opaque
+/// property key. CanonicalNumericIndexString accepts only the exact decimal
+/// spelling that JavaScript would produce for a non-negative integer; this
+/// deliberately rejects `-0`, leading zeroes, exponent/decimal spellings, and
+/// the array-length sentinel 2^32-1 without allocating or coercing through a
+/// host Number conversion.
+pub fn isLegacyArrayIndex(key: OwnPropertyKey) bool {
+    const name = switch (key) {
+        .string => |value| value,
+        .symbol => return false,
+    };
+    if (name.len == 0 or std.mem.eql(u8, name, "-0")) return false;
+    if (name.len > 1 and name[0] == '0') return false;
+    var index: u64 = 0;
+    for (name) |character| {
+        if (character < '0' or character > '9') return false;
+        const digit = @as(u64, character - '0');
+        if (index > 0xFFFF_FFFE / 10) return false;
+        index = index * 10 + digit;
+        if (index >= 0xFFFF_FFFF) return false;
+    }
+    return true;
+}
+
+test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14205-L14221 canonical legacy array-index names preserve boundaries" {
+    try std.testing.expect(isLegacyArrayIndex(.{ .string = "0" }));
+    try std.testing.expect(isLegacyArrayIndex(.{ .string = "4294967294" }));
+    try std.testing.expect(!isLegacyArrayIndex(.{ .string = "-0" }));
+    try std.testing.expect(!isLegacyArrayIndex(.{ .string = "00" }));
+    try std.testing.expect(!isLegacyArrayIndex(.{ .string = "1.0" }));
+    try std.testing.expect(!isLegacyArrayIndex(.{ .string = "1e0" }));
+    try std.testing.expect(!isLegacyArrayIndex(.{ .string = "4294967295" }));
+    try std.testing.expect(!isLegacyArrayIndex(.{ .string = "999999999999999999999999" }));
+    var symbol_marker: u8 = 0;
+    try std.testing.expect(!isLegacyArrayIndex(.{ .symbol = .{ .handle = @ptrCast(&symbol_marker) } }));
+}
+
 /// Forward [[HasProperty]] to the host. This cannot be implemented by reading
 /// a property and comparing it with undefined, because presence and value are
 /// observably different and prototype/Symbol semantics belong to the host.

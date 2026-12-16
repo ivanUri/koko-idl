@@ -20,22 +20,22 @@
       "status": "IN_PROGRESS",
       "checkpoint": {
         "status": "IN_PROGRESS",
-        "scope_review": "Dictionary trailing/default argument rules, typedef resolution, union any/overlap rejection, callback-vs-dictionary distinguishability, namespace overload/constant validation and non-nullable object defaults are implemented and tested. Corpus: 21 accepted / 55 rejected; semantic suite: 59/59. Remaining semantic inventory stays UNTESTED.",
-        "checkpoint": "5ff9c62"
+        "scope_review": "Dictionary trailing/default argument rules, typedef resolution, union any/overlap rejection, callback-vs-dictionary distinguishability, namespace overload/constant validation, non-nullable object defaults and a legacy extended-attribute applicability cluster are implemented and tested. Corpus: 21 accepted / 55 rejected; semantic suite: 60/60. Remaining semantic inventory stays UNTESTED.",
+        "checkpoint": "713d203"
       }
     },
     "conversion": {
       "status": "IN_PROGRESS",
       "checkpoint": {
         "status": "IN_PROGRESS",
-        "scope_review": "Scalar conversion has adapter-backed numeric and string entry points; cleanup-aware dictionary/sequence and bounded record-key contracts plus runtime exception/iterator contracts are covered by independent Zig runners: conversion 11/11, strings 8/8, composite 19/19. The wider conversion inventory remains UNTESTED; record value conversion, union/buffer/promise algorithms are not claimed.",
-        "checkpoint": "8162b33"
+        "scope_review": "Scalar conversion has adapter-backed numeric and string entry points; cleanup-aware dictionary/sequence, bounded record-key, nullable and bounded union contracts plus runtime exception/iterator contracts are covered by independent Zig runners: conversion 13/13, strings 8/8, composite 27/27. The wider conversion inventory remains UNTESTED; record value, async iterable and Promise algorithms are not claimed.",
+        "checkpoint": "2b0ebf9"
       }
     },
     "ir": {
       "status": "IN_PROGRESS",
-      "scope_review": "Stable IR identifiers now include structural metadata for generic, nullable, union, extended-attribute, inheritance and interface declaration forms. Independent IR suite: 64/64. No inventory rows are assigned to IR; conformance claims remain outside the 724-row ledger.",
-      "checkpoint": "e4411a2"
+      "scope_review": "Stable IR identifiers include structural metadata for generic, nullable, union, extended-attribute, inheritance and interface declaration forms; lowered modules now preserve mixed source declaration order, inheritance and includes. Independent IR suite: 66/66. No inventory rows are assigned to IR; conformance claims remain outside the 724-row ledger.",
+      "checkpoint": "492ae4a"
     },
     "codegen": {
       "status": "IN_PROGRESS",
@@ -44,8 +44,8 @@
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime preserves adapter exception identity, distinguishes missing iterator return from adapter failure, applies IteratorClose abrupt/normal completion rules, and exposes ordered own String/Symbol key enumeration with explicit cleanup. Independent runtime suite: 6/6; composite compatibility suite: 19/19. The 206 runtime inventory rows remain UNTESTED.",
-      "checkpoint": "917e42c"
+      "scope_review": "Runtime preserves adapter exception identity, distinguishes missing iterator return from adapter failure, applies IteratorClose abrupt/normal completion rules, exposes ordered own String/Symbol key enumeration with explicit cleanup, and validates bounded BufferSource metadata/lifetime. Independent runtime suite: 9/9; composite compatibility suite: 19/19. The 206 runtime inventory rows remain UNTESTED.",
+      "checkpoint": "b1cbcf3"
     },
     "stability": {
       "status": "WAITING",

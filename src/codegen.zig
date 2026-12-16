@@ -88,6 +88,23 @@ fn emitDictionary(out: *std.ArrayList(u8), allocator: std.mem.Allocator, diction
     try emit(out, allocator, "};\n");
 }
 
+const opaque_handle_type = "*anyopaque";
+
+/// Emit the runtime-neutral boundary for values whose representation belongs
+/// to a host adapter. This deliberately describes no conversion, ownership, or
+/// engine behavior; those contracts stay outside generated declarations.
+fn emitOpaqueHandle(out: *std.ArrayList(u8), allocator: std.mem.Allocator, ty: ir.Type) Error!void {
+    switch (ty.kind) {
+        .promise => if (ty.arguments.len != 1) return error.UnsupportedType,
+        .union_type => if (ty.arguments.len < 2) return error.UnsupportedType,
+        .any, .object, .symbol, .array_buffer, .data_view, .array_buffer_view, .buffer_source, .typed_array => {
+            if (ty.arguments.len != 0) return error.UnsupportedType;
+        },
+        else => unreachable,
+    }
+    try emit(out, allocator, opaque_handle_type);
+}
+
 fn emitType(out: *std.ArrayList(u8), allocator: std.mem.Allocator, ty: ir.Type) Error!void {
     if (ty.nullable) try emit(out, allocator, "?");
     switch (ty.kind) {
@@ -110,14 +127,8 @@ fn emitType(out: *std.ArrayList(u8), allocator: std.mem.Allocator, ty: ir.Type) 
             try emit(out, allocator, " }");
             return;
         },
-        .promise, .union_type => {
-            // Runtime-owned values cross the generated contract through an
-            // explicit opaque adapter handle; the compiler core stays engine-neutral.
-            try emit(out, allocator, "*anyopaque");
-            return;
-        },
-        .any, .object, .symbol, .array_buffer, .data_view, .array_buffer_view, .buffer_source, .typed_array => {
-            try emit(out, allocator, "*anyopaque");
+        .promise, .union_type, .any, .object, .symbol, .array_buffer, .data_view, .array_buffer_view, .buffer_source, .typed_array => {
+            try emitOpaqueHandle(out, allocator, ty);
             return;
         },
         else => {},
@@ -444,6 +455,54 @@ test "merge partial declarations into one native contract" {
     try std.testing.expect(std.mem.indexOf(u8, generated, "pub const second = *const fn") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, "pub const ping = *const fn") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, "pub const pong = *const fn") != null);
+}
+
+test "emit bounded opaque Promise BufferSource and union contracts" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const doc = try parser.parseDocument(
+        arena.allocator(),
+        "interface OpaqueContracts { " ++
+            "attribute Promise<DOMString> pending; " ++
+            "readonly attribute (DOMString or BufferSource)? value; " ++
+            "Promise<DOMString> fetch(BufferSource source, Uint8Array view); " ++
+            "(DOMString or BufferSource)? choose((DOMString or ArrayBuffer) input); " ++
+            "};",
+    );
+    const first = try generate(std.testing.allocator, doc);
+    defer std.testing.allocator.free(first);
+    const second = try generate(std.testing.allocator, doc);
+    defer std.testing.allocator.free(second);
+
+    try std.testing.expectEqualStrings(first, second);
+    try std.testing.expect(std.mem.indexOf(u8, first, "get_pending = *const fn () *anyopaque;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, first, "get_value = *const fn () ?*anyopaque;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, first, "fetch = *const fn (source: *anyopaque, view: *anyopaque) *anyopaque;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, first, "choose = *const fn (input: *anyopaque) ?*anyopaque;") != null);
+    try expectGeneratedZigCompiles(first);
+}
+
+test "reject malformed opaque IR shapes" {
+    const bad_promise = ir.Type{ .kind = .promise, .nullable = false, .name = "Promise" };
+    const bad_promise_members = [_]ir.Member{.{ .operation = .{
+        .name = "badPromise",
+        .result = bad_promise,
+        .parameters = &[_]ir.Parameter{},
+    } }};
+    const bad_promise_interfaces = [_]ir.Interface{.{ .name = "BadPromise", .members = &bad_promise_members }};
+    try std.testing.expectError(error.UnsupportedType, generateIR(std.testing.allocator, .{ .interfaces = &bad_promise_interfaces }));
+
+    const bad_union = ir.Type{ .kind = .union_type, .nullable = false, .name = "union", .arguments = &[_]ir.Type{
+        .{ .kind = .long, .nullable = false, .name = "long" },
+    } };
+    const bad_union_members = [_]ir.Member{.{ .operation = .{
+        .name = "badUnion",
+        .result = bad_union,
+        .parameters = &[_]ir.Parameter{},
+    } }};
+    const bad_union_interfaces = [_]ir.Interface{.{ .name = "BadUnion", .members = &bad_union_members }};
+    try std.testing.expectError(error.UnsupportedType, generateIR(std.testing.allocator, .{ .interfaces = &bad_union_interfaces }));
 }
 
 fn expectGeneratedZigCompiles(generated: []const u8) !void {

@@ -477,7 +477,7 @@ fn validateDefinitionGraphs(allocator: std.mem.Allocator, module: ir.Module) Err
 }
 
 fn validateDeclarationGraph(allocator: std.mem.Allocator, module: ir.Module) Error!void {
-    try validateDefinitionSequence(module);
+    try validateDefinitionSequence(allocator, module);
     var names = std.StringHashMap(u8).init(allocator);
     defer names.deinit();
 
@@ -570,7 +570,18 @@ fn validateDeclarationGraph(allocator: std.mem.Allocator, module: ir.Module) Err
             }
             if (!has_primary) return error.MissingPrimaryDefinition;
         }
-        try validateGeneratedMembers(allocator, item.members, true);
+        if (!item.partial) {
+            var merged_members: std.ArrayList(ir.Member) = .empty;
+            defer merged_members.deinit(allocator);
+            if (item.materialized) {
+                try merged_members.appendSlice(allocator, item.effective_members);
+            } else {
+                for (module.namespaces) |part| {
+                    if (std.mem.eql(u8, part.name, item.name)) try merged_members.appendSlice(allocator, part.members);
+                }
+            }
+            try validateGeneratedMembers(allocator, merged_members.items, true);
+        }
     }
 
     for (module.interfaces) |item| if (item.inheritance) |parent| {
@@ -666,7 +677,10 @@ fn validateModuleReferences(module: ir.Module) Error!void {
         try validateType(module, item.result);
         try validateParameters(module, item.parameters);
     }
-    for (module.namespaces) |item| for (item.members) |member| try validateMember(module, member);
+    for (module.namespaces) |item| {
+        const members = if (item.materialized) item.effective_members else item.members;
+        for (members) |member| try validateMember(module, member);
+    }
     for (module.includes) |include| {
         var target_is_interface = false;
         var mixin_is_valid = false;
@@ -679,7 +693,7 @@ fn validateModuleReferences(module: ir.Module) Error!void {
     }
 }
 
-fn definitionMatches(definition: ir.Definition, kind: std.meta.Tag(ir.Definition), name: []const u8) bool {
+fn definitionMatches(definition: ir.Definition, kind: std.meta.Tag(ir.Definition), name: []const u8, mixin: ?[]const u8) bool {
     return switch (definition) {
         .interface => |item| kind == .interface and std.mem.eql(u8, item.name, name),
         .dictionary => |item| kind == .dictionary and std.mem.eql(u8, item.name, name),
@@ -687,13 +701,22 @@ fn definitionMatches(definition: ir.Definition, kind: std.meta.Tag(ir.Definition
         .typedef => |item| kind == .typedef and std.mem.eql(u8, item.name, name),
         .callback => |item| kind == .callback and std.mem.eql(u8, item.name, name),
         .namespace => |item| kind == .namespace and std.mem.eql(u8, item.name, name),
-        .include => |item| kind == .include and std.mem.eql(u8, item.target, name),
+        .include => |item| kind == .include and std.mem.eql(u8, item.target, name) and mixin != null and std.mem.eql(u8, item.mixin, mixin.?),
     };
 }
 
-fn requireDefinitionOccurrence(module: ir.Module, kind: std.meta.Tag(ir.Definition), name: []const u8) Error!void {
-    for (module.definitions) |definition| {
-        if (definitionMatches(definition, kind, name)) return;
+fn consumeDefinitionOccurrence(
+    module: ir.Module,
+    used: []bool,
+    kind: std.meta.Tag(ir.Definition),
+    name: []const u8,
+    mixin: ?[]const u8,
+) Error!void {
+    for (module.definitions, 0..) |definition, index| {
+        if (!used[index] and definitionMatches(definition, kind, name, mixin)) {
+            used[index] = true;
+            return;
+        }
     }
     return error.InvalidDefinitionSequence;
 }
@@ -702,18 +725,21 @@ fn requireDefinitionOccurrence(module: ir.Module, kind: std.meta.Tag(ir.Definiti
 /// emitting only the subset present in that manifest would lose declarations
 /// from an otherwise valid module. Validate the manifest before allocating any
 /// output so stale hand-built IR fails deterministically.
-fn validateDefinitionSequence(module: ir.Module) Error!void {
+fn validateDefinitionSequence(allocator: std.mem.Allocator, module: ir.Module) Error!void {
     if (module.definitions.len == 0) return;
     const expected = module.interfaces.len + module.dictionaries.len + module.enumerations.len +
         module.typedefs.len + module.callbacks.len + module.namespaces.len + module.includes.len;
     if (module.definitions.len != expected) return error.InvalidDefinitionSequence;
-    for (module.interfaces) |item| try requireDefinitionOccurrence(module, .interface, item.name);
-    for (module.dictionaries) |item| try requireDefinitionOccurrence(module, .dictionary, item.name);
-    for (module.enumerations) |item| try requireDefinitionOccurrence(module, .enumeration, item.name);
-    for (module.typedefs) |item| try requireDefinitionOccurrence(module, .typedef, item.name);
-    for (module.callbacks) |item| try requireDefinitionOccurrence(module, .callback, item.name);
-    for (module.namespaces) |item| try requireDefinitionOccurrence(module, .namespace, item.name);
-    for (module.includes) |item| try requireDefinitionOccurrence(module, .include, item.target);
+    const used = try allocator.alloc(bool, module.definitions.len);
+    defer allocator.free(used);
+    @memset(used, false);
+    for (module.interfaces) |item| try consumeDefinitionOccurrence(module, used, .interface, item.name, null);
+    for (module.dictionaries) |item| try consumeDefinitionOccurrence(module, used, .dictionary, item.name, null);
+    for (module.enumerations) |item| try consumeDefinitionOccurrence(module, used, .enumeration, item.name, null);
+    for (module.typedefs) |item| try consumeDefinitionOccurrence(module, used, .typedef, item.name, null);
+    for (module.callbacks) |item| try consumeDefinitionOccurrence(module, used, .callback, item.name, null);
+    for (module.namespaces) |item| try consumeDefinitionOccurrence(module, used, .namespace, item.name, null);
+    for (module.includes) |item| try consumeDefinitionOccurrence(module, used, .include, item.target, item.mixin);
 }
 
 fn operationOrdinal(members: []const ir.Member, index: usize, name: []const u8) usize {
@@ -1119,12 +1145,17 @@ fn emitNamespaceDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocato
     defer merged_members.deinit(allocator);
     var merged_attributes: std.ArrayList(ast.ExtendedAttribute) = .empty;
     defer merged_attributes.deinit(allocator);
-    for (module.namespaces) |part| if (std.mem.eql(u8, part.name, name)) try merged_members.appendSlice(allocator, part.members);
+    const members = if (namespace.materialized)
+        namespace.effective_members
+    else blk: {
+        for (module.namespaces) |part| if (std.mem.eql(u8, part.name, name)) try merged_members.appendSlice(allocator, part.members);
+        break :blk merged_members.items;
+    };
     if (namespace.effective_extended_attributes.len == 0) {
         for (module.namespaces) |part| if (std.mem.eql(u8, part.name, name)) try merged_attributes.appendSlice(allocator, part.extended_attributes);
         namespace.effective_extended_attributes = merged_attributes.items;
     }
-    namespace.members = merged_members.items;
+    namespace.members = members;
     try emitNamespace(out, allocator, namespace);
 }
 
@@ -1619,4 +1650,42 @@ test "merge namespace metadata in manifest and array-only generation paths" {
     const manifest = try generateIR(std.testing.allocator, .{ .interfaces = &.{}, .namespaces = &namespaces, .definitions = &definitions });
     defer std.testing.allocator.free(manifest);
     try std.testing.expectEqualStrings(array_only, manifest);
+}
+
+test "reject manifest with mismatched include pairs" {
+    const interfaces = [_]ir.Interface{
+        .{ .name = "Host", .members = &.{} },
+        .{ .name = "First", .members = &.{}, .mixin = true },
+        .{ .name = "Second", .members = &.{}, .mixin = true },
+    };
+    const includes = [_]ir.Include{
+        .{ .target = "Host", .mixin = "First" },
+        .{ .target = "Host", .mixin = "Second" },
+    };
+    const definitions = [_]ir.Definition{
+        .{ .interface = interfaces[0] },
+        .{ .interface = interfaces[1] },
+        .{ .interface = interfaces[2] },
+        .{ .include = includes[0] },
+        .{ .include = .{ .target = "Host", .mixin = "Wrong" } },
+    };
+    try std.testing.expectError(error.InvalidDefinitionSequence, generateIR(std.testing.allocator, .{
+        .interfaces = &interfaces,
+        .includes = &includes,
+        .definitions = &definitions,
+    }));
+}
+
+test "validate generated names across partial namespace declarations" {
+    const long_type = ir.Type{ .kind = .long, .nullable = false, .name = "long" };
+    const primary_members = [_]ir.Member{.{ .attribute = .{ .name = "value", .ty = long_type, .readonly = false } }};
+    const partial_members = [_]ir.Member{.{ .attribute = .{ .name = "value", .ty = long_type, .readonly = false } }};
+    const namespaces = [_]ir.Namespace{
+        .{ .name = "Tools", .members = &primary_members },
+        .{ .name = "Tools", .members = &partial_members, .partial = true },
+    };
+    try std.testing.expectError(error.DuplicateDefinition, generateIR(std.testing.allocator, .{
+        .interfaces = &.{},
+        .namespaces = &namespaces,
+    }));
 }

@@ -176,6 +176,9 @@ pub const Namespace = struct {
     /// Metadata from all partial namespace declarations in source order.
     effective_extended_attributes: []const ast.ExtendedAttribute = &.{},
     source_spans: []const ast.Span = &.{},
+    /// The merged member surface of the primary declaration.
+    effective_members: []const Member = &.{},
+    materialized: bool = false,
 };
 
 pub const Interface = struct {
@@ -543,6 +546,7 @@ fn appendDictionaryMembers(
     dictionaries: []Dictionary,
     index: usize,
     states: []u8,
+    declaration_order: []const ast.Definition,
 ) Error!void {
     if (states[index] == 1) return error.InvalidDictionaryInheritanceCycle;
     if (states[index] == 2) {
@@ -554,24 +558,82 @@ fn appendDictionaryMembers(
     const primary = primaryDictionaryIndex(dictionaries, name) orelse return error.UnknownInheritance;
     if (dictionaries[primary].inheritance) |parent_name| {
         const parent = primaryDictionaryIndex(dictionaries, parent_name) orelse return error.UnknownInheritance;
-        try appendDictionaryMembers(allocator, out, dictionaries, parent, states);
+        try appendDictionaryMembers(allocator, out, dictionaries, parent, states, declaration_order);
     }
-    for (dictionaries) |part| {
-        if (std.mem.eql(u8, part.name, name)) try out.appendSlice(allocator, part.members);
+    if (declaration_order.len != 0) {
+        var occurrence: usize = 0;
+        for (declaration_order) |definition| switch (definition) {
+            .dictionary => |part| {
+                if (!std.mem.eql(u8, part.name, name)) continue;
+                const part_index = dictionaryPartIndex(dictionaries, name, occurrence) orelse return error.UnknownInheritance;
+                try out.appendSlice(allocator, dictionaries[part_index].members);
+                occurrence += 1;
+            },
+            else => {},
+        };
+    } else {
+        for (dictionaries) |part| {
+            if (std.mem.eql(u8, part.name, name)) try out.appendSlice(allocator, part.members);
+        }
     }
     dictionaries[primary].effective_members = try out.toOwnedSlice(allocator);
     dictionaries[primary].materialized = true;
     states[primary] = 2;
 }
 
-fn materializeDictionaries(allocator: std.mem.Allocator, dictionaries: []Dictionary) Error!void {
+fn dictionaryPartIndex(dictionaries: []const Dictionary, name: []const u8, occurrence: usize) ?usize {
+    var seen: usize = 0;
+    for (dictionaries, 0..) |item, index| {
+        if (!std.mem.eql(u8, item.name, name)) continue;
+        if (seen == occurrence) return index;
+        seen += 1;
+    }
+    return null;
+}
+
+fn materializeDictionaries(allocator: std.mem.Allocator, dictionaries: []Dictionary, declaration_order: []const ast.Definition) Error!void {
     const states = try allocator.alloc(u8, dictionaries.len);
     @memset(states, 0);
     defer allocator.free(states);
     for (dictionaries, 0..) |item, index| {
         if (item.partial) continue;
         var members: std.ArrayList(DictionaryMember) = .empty;
-        try appendDictionaryMembers(allocator, &members, dictionaries, index, states);
+        try appendDictionaryMembers(allocator, &members, dictionaries, index, states, declaration_order);
+    }
+}
+
+fn namespacePartIndex(namespaces: []const Namespace, name: []const u8, occurrence: usize) ?usize {
+    var seen: usize = 0;
+    for (namespaces, 0..) |item, index| {
+        if (!std.mem.eql(u8, item.name, name)) continue;
+        if (seen == occurrence) return index;
+        seen += 1;
+    }
+    return null;
+}
+
+fn materializeNamespaces(allocator: std.mem.Allocator, namespaces: []Namespace, declaration_order: []const ast.Definition) Error!void {
+    for (namespaces, 0..) |item, index| {
+        if (item.partial) continue;
+        var members: std.ArrayList(Member) = .empty;
+        if (declaration_order.len != 0) {
+            var occurrence: usize = 0;
+            for (declaration_order) |definition| switch (definition) {
+                .namespace => |part| {
+                    if (!std.mem.eql(u8, part.name, item.name)) continue;
+                    const part_index = namespacePartIndex(namespaces, item.name, occurrence) orelse return error.UnknownInheritance;
+                    try members.appendSlice(allocator, namespaces[part_index].members);
+                    occurrence += 1;
+                },
+                else => {},
+            };
+        } else {
+            for (namespaces) |part| {
+                if (std.mem.eql(u8, part.name, item.name)) try members.appendSlice(allocator, part.members);
+            }
+        }
+        namespaces[index].effective_members = try members.toOwnedSlice(allocator);
+        namespaces[index].materialized = true;
     }
 }
 
@@ -657,7 +719,8 @@ pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
     for (doc.includes, 0..) |item, i| includes[i] = .{ .target = item.target, .mixin = item.mixin };
 
     try materializeInterfaces(allocator, interfaces, includes, doc.definitions);
-    try materializeDictionaries(allocator, dictionaries);
+    try materializeDictionaries(allocator, dictionaries, doc.definitions);
+    try materializeNamespaces(allocator, namespaces, doc.definitions);
 
     // A backend emits one declaration for a group of partial declarations.
     // Keep the complete metadata set attached to that primary IR node instead
@@ -1056,4 +1119,28 @@ test "lower retains callbacks, namespaces, and declaration order after resolutio
     try std.testing.expectEqualStrings("Host", module.definitions[3].interface.name);
     try std.testing.expectEqual(Kind.dom_string, module.namespaces[0].members[0].operation.result.kind);
     try std.testing.expectEqual(Kind.named, module.interfaces[0].members[0].operation.result.kind);
+}
+
+test "materialize partial namespaces and dictionaries in source order" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const source =
+        "namespace Tools { undefined first(); }; " ++
+        "dictionary Options { long first; }; " ++
+        "partial namespace Tools { undefined second(); }; " ++
+        "dictionary Other {}; " ++
+        "partial dictionary Options { long second; };";
+    const module = try lower(arena.allocator(), try parser.parseDocument(arena.allocator(), source));
+
+    try std.testing.expect(module.namespaces[0].materialized);
+    try std.testing.expectEqual(@as(usize, 2), module.namespaces[0].effective_members.len);
+    try std.testing.expectEqualStrings("first", module.namespaces[0].effective_members[0].operation.name);
+    try std.testing.expectEqualStrings("second", module.namespaces[0].effective_members[1].operation.name);
+
+    try std.testing.expect(module.dictionaries[0].materialized);
+    try std.testing.expectEqual(@as(usize, 2), module.dictionaries[0].effective_members.len);
+    try std.testing.expectEqualStrings("first", module.dictionaries[0].effective_members[0].name);
+    try std.testing.expectEqualStrings("second", module.dictionaries[0].effective_members[1].name);
 }

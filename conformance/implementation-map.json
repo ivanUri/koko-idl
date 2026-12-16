@@ -2014,10 +2014,12 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:validateConditionalAttributeTarget",
+        "src/semantic.zig:validateMemberExposureSubset"
       ],
       "tests": [
-        "src/semantic.zig#tests",
+        "src/semantic.zig#validate residual callback and legacy interface attribute matrices",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "BOOTSTRAP_PRESERVED"
@@ -3401,12 +3403,14 @@
         "line": 11881
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:getProperty",
+        "src/runtime.zig:hasProperty",
+        "src/runtime.zig:invoke",
+        "src/runtime.zig:construct",
+        "src/runtime.zig:releasePropertyResult"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#generic property and callable cluster preserves keys, identity, Unsupported, and cleanup"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3418,12 +3422,12 @@
         "line": 11928
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:isCallable",
+        "src/runtime.zig:construct",
+        "src/runtime.zig:invoke"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#generic property and callable cluster preserves keys, identity, Unsupported, and cleanup"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3724,7 +3728,7 @@
         "line": 13007
       },
       "implementation": [
-        "src/runtime.zig:Adapter.getAsyncIterator",
+        "src/runtime.zig:getAsyncIterator",
         "src/runtime.zig:getAsyncIterator",
         "src/runtime.zig:asyncIteratorNext",
         "src/runtime.zig:asyncIteratorClose"
@@ -3743,7 +3747,7 @@
         "line": 13115
       },
       "implementation": [
-        "src/runtime.zig:Adapter.asyncIteratorNext",
+        "src/runtime.zig:asyncIteratorNext",
         "src/runtime.zig:asyncIteratorNext",
         "src/runtime.zig:releasePromiseResolution"
       ],
@@ -5311,10 +5315,12 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:callbackOperationGroupCount"
       ],
       "tests": [
-        "src/semantic.zig#tests",
+        "src/semantic.zig#validate callback functions constructors and grouped callback overloads",
+        "src/semantic.zig#apply callback and dictionary distinguishability categories",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "NORMATIVE_REQUIREMENT"
@@ -5361,11 +5367,13 @@
         "line": 6175
       },
       "implementation": [
+        "src/parser.zig:parseDocument",
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:validateArguments"
       ],
       "tests": [
-        "src/semantic.zig#tests",
+        "src/semantic.zig#validate callback functions constructors and grouped callback overloads",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "NORMATIVE_REQUIREMENT"
@@ -6382,10 +6390,11 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:validateLegacyInterfaceAttributes"
       ],
       "tests": [
-        "src/semantic.zig#tests",
+        "src/semantic.zig#validate residual callback and legacy interface attribute matrices",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "NORMATIVE_REQUIREMENT"
@@ -6579,10 +6588,11 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateLegacyInterfaceAttributes",
+        "src/semantic.zig:validateLegacyInterfaceIdentifierCollisions"
       ],
       "tests": [
-        "src/semantic.zig#tests",
+        "src/semantic.zig#validate residual callback and legacy interface attribute matrices",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "NORMATIVE_REQUIREMENT"
@@ -6632,10 +6642,11 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateLegacyInterfaceAttributes",
+        "src/semantic.zig:validateLegacyInterfaceIdentifierCollisions"
       ],
       "tests": [
-        "src/semantic.zig#tests",
+        "src/semantic.zig#validate residual callback and legacy interface attribute matrices",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "NORMATIVE_REQUIREMENT"
@@ -6649,10 +6660,11 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateLegacyInterfaceAttributes",
+        "src/semantic.zig:validateLegacyInterfaceIdentifierCollisions"
       ],
       "tests": [
-        "src/semantic.zig#tests",
+        "src/semantic.zig#validate residual callback and legacy interface attribute matrices",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "NORMATIVE_REQUIREMENT"

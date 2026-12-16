@@ -143,6 +143,7 @@ fn benchmarkIr(init: std.process.Init, source: []const u8, iterations: usize, sa
 fn benchmarkCodegen(init: std.process.Init, source: []const u8, iterations: usize, samples: usize) !StageResult {
     var elapsed: [7]i96 = undefined;
     var checksum: u64 = 0;
+    var deterministic_hash: ?u64 = null;
     for (elapsed[0..samples]) |*sample| {
         const start = std.Io.Clock.awake.now(init.io);
         for (0..iterations) |_| {
@@ -151,7 +152,13 @@ fn benchmarkCodegen(init: std.process.Init, source: []const u8, iterations: usiz
             try idl.semantic.analyze(document);
             const module = try idl.ir.lower(arena.allocator(), document);
             const generated = try idl.codegen.generateIR(arena.allocator(), module);
-            checksum +%= hashBytes(generated);
+            const generated_hash = hashBytes(generated);
+            if (deterministic_hash) |expected| {
+                if (expected != generated_hash) return error.NonDeterministicCodegen;
+            } else {
+                deterministic_hash = generated_hash;
+            }
+            checksum +%= generated_hash;
             arena.deinit();
         }
         sample.* = start.durationTo(std.Io.Clock.awake.now(init.io)).toNanoseconds();

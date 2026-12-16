@@ -242,6 +242,87 @@ test "reference differential matrix keeps parser semantic conversion and runtime
     try std.testing.expectError(error.Unsupported, conversion.objectValue(&adapter, value));
 }
 
+const DifferentialCase = struct {
+    name: []const u8,
+    source: []const u8,
+    parse_ok: bool,
+    semantic_ok: bool,
+};
+
+// These expectations are authored independently of the implementation.  A
+// successful parse is not treated as a successful semantic analysis, and a
+// semantic rejection must never be silently converted into an IR/codegen
+// success.  The matrix intentionally includes both parser and semantic
+// failures so each stage is exercised at its own boundary.
+const differential_cases = [_]DifferentialCase{
+    .{ .name = "interface", .source = "interface Stable { long add(long a, long b); };", .parse_ok = true, .semantic_ok = true },
+    .{ .name = "dictionary", .source = "dictionary Options { boolean enabled = true; sequence<DOMString> labels; };", .parse_ok = true, .semantic_ok = true },
+    .{ .name = "enum and typedef", .source = "enum Color { \"red\", \"blue\" }; typedef long Count; interface Values { Count get(); };", .parse_ok = true, .semantic_ok = true },
+    .{ .name = "inheritance", .source = "interface Base {}; interface Child : Base {};", .parse_ok = true, .semantic_ok = true },
+    .{ .name = "duplicate member", .source = "interface Duplicate { long value(); long value(); };", .parse_ok = true, .semantic_ok = false },
+    .{ .name = "unknown parent", .source = "interface Child : Missing {};", .parse_ok = true, .semantic_ok = false },
+    .{ .name = "required default", .source = "dictionary Bad { required DOMString name = \"x\"; };", .parse_ok = true, .semantic_ok = false },
+    .{ .name = "unterminated interface", .source = "interface Broken {", .parse_ok = false, .semantic_ok = false },
+    .{ .name = "unquoted enum", .source = "enum Color { red };", .parse_ok = false, .semantic_ok = false },
+};
+
+test "independent differential matrix covers every compiler stage" {
+    for (differential_cases) |case| {
+        var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+        defer arena.deinit();
+        const document = parser.parseDocument(arena.allocator(), case.source) catch |err| {
+            try std.testing.expect(!case.parse_ok);
+            try std.testing.expect(err != error.OutOfMemory);
+            continue;
+        };
+        try std.testing.expect(case.parse_ok);
+
+        semantic.analyze(document) catch |err| {
+            try std.testing.expect(!case.semantic_ok);
+            try std.testing.expect(err != error.OutOfMemory);
+            continue;
+        };
+        try std.testing.expect(case.semantic_ok);
+
+        const module = ir.lower(arena.allocator(), document) catch |err| {
+            std.debug.print("differential case={s} IR error={s}\n", .{ case.name, @errorName(err) });
+            return err;
+        };
+        const first = try codegen.generateIR(arena.allocator(), module);
+        const second = try codegen.generateIR(arena.allocator(), module);
+        try std.testing.expectEqualSlices(u8, first, second);
+        try std.testing.expect(first.len > 0);
+    }
+}
+
+test "independent numeric conversion vectors preserve normative modulo results" {
+    const vectors = [_]struct { input: f64, expected: i8 }{
+        .{ .input = 0, .expected = 0 },
+        .{ .input = 257, .expected = 1 },
+        .{ .input = -257, .expected = -1 },
+        .{ .input = 128, .expected = -128 },
+        .{ .input = -129, .expected = 127 },
+    };
+    var state = ReferenceHostState{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = ReferenceHost.typeOf,
+        .toNumber = ReferenceHost.number,
+        .toStringUtf16 = ReferenceHost.string,
+        .get = ReferenceHost.get,
+        .call = ReferenceHost.call,
+    };
+    const value = runtime.Value{ .handle = @ptrCast(&state) };
+    for (vectors) |vector| {
+        state.number = vector.input;
+        const converted = try conversion.numericValue(&adapter, value, .{ .integer = .{ .target = .byte, .mode = .modulo } });
+        switch (converted) {
+            .byte => |number| try std.testing.expectEqual(vector.expected, number),
+            else => return error.TestUnexpectedResult,
+        }
+    }
+}
+
 fn allocationFailurePipeline(allocator: std.mem.Allocator, source: []const u8) !void {
     var arena = std.heap.ArenaAllocator.init(allocator);
     defer arena.deinit();
@@ -249,9 +330,12 @@ fn allocationFailurePipeline(allocator: std.mem.Allocator, source: []const u8) !
 }
 
 test "full compiler pipeline releases allocations on induced failure" {
-    try std.testing.checkAllAllocationFailures(
-        std.testing.allocator,
-        allocationFailurePipeline,
-        .{"interface Stable { long add(long a, long b); }; dictionary Options { sequence<DOMString> labels; };"},
-    );
+    const sources = [_][]const u8{
+        "interface Stable { long add(long a, long b); }; dictionary Options { sequence<DOMString> labels; };",
+        "enum Color { \"red\", \"blue\" }; typedef long Count; interface Values { Count get(); };",
+        "interface Base {}; interface Child : Base {};",
+    };
+    for (sources) |source| {
+        try std.testing.checkAllAllocationFailures(std.testing.allocator, allocationFailurePipeline, .{source});
+    }
 }

@@ -141,13 +141,26 @@ pub fn recordValueWithDestroy(
         }
 
         var key = try key_convert(adapter, property_key, allocator);
-        const raw_value = adapter.get(adapter.userdata, input, property_key) catch |err| {
-            if (destroy_key) |destroy| destroy(adapter, &key, allocator);
-            return err;
-        };
-        const value = value_convert(adapter, raw_value, allocator) catch |err| {
-            if (destroy_key) |destroy| destroy(adapter, &key, allocator);
-            return err;
+        const value = blk: {
+            if (adapter.getProperty) |get_property| {
+                var result = get_property(adapter.userdata, input, .{ .string = property_key }) catch |err| {
+                    if (destroy_key) |destroy| destroy(adapter, &key, allocator);
+                    return err;
+                };
+                defer runtime.releasePropertyResult(adapter, &result);
+                break :blk value_convert(adapter, result.value, allocator) catch |err| {
+                    if (destroy_key) |destroy| destroy(adapter, &key, allocator);
+                    return err;
+                };
+            }
+            const raw_value = adapter.get(adapter.userdata, input, property_key) catch |err| {
+                if (destroy_key) |destroy| destroy(adapter, &key, allocator);
+                return err;
+            };
+            break :blk value_convert(adapter, raw_value, allocator) catch |err| {
+                if (destroy_key) |destroy| destroy(adapter, &key, allocator);
+                return err;
+            };
         };
         var entry = RecordEntry(Key, Value){ .key = key, .value = value };
 
@@ -332,6 +345,48 @@ fn assignDictionaryField(
     try field.assign(context, value);
 }
 
+fn assignDictionaryProperty(
+    adapter: *const runtime.Adapter,
+    input: runtime.Value,
+    context: *anyopaque,
+    field: DictionaryField,
+    index: usize,
+    transaction: ?*DictionaryTransaction,
+) Error!void {
+    if (adapter.getProperty) |get_property| {
+        var result = try get_property(adapter.userdata, input, .{ .string = field.name });
+        defer runtime.releasePropertyResult(adapter, &result);
+        const raw_kind = try adapter.typeOf(adapter.userdata, result.value);
+        if (raw_kind == .undefined) {
+            if (field.default_factory) |factory| {
+                const value = try factory(adapter, context);
+                return assignDictionaryField(context, field, value, index, transaction);
+            }
+            if (field.default_value) |default_value| {
+                return assignDictionaryField(context, field, default_value, index, transaction);
+            }
+            if (field.required) return error.RequiredMemberMissing;
+            return;
+        }
+        return assignDictionaryField(context, field, result.value, index, transaction);
+    }
+
+    const raw = try adapter.get(adapter.userdata, input, field.name);
+    const raw_kind = try adapter.typeOf(adapter.userdata, raw);
+    if (raw_kind == .undefined) {
+        if (field.default_factory) |factory| {
+            const value = try factory(adapter, context);
+            return assignDictionaryField(context, field, value, index, transaction);
+        }
+        if (field.default_value) |default_value| {
+            return assignDictionaryField(context, field, default_value, index, transaction);
+        }
+        if (field.required) return error.RequiredMemberMissing;
+        return;
+    }
+    return assignDictionaryField(context, field, raw, index, transaction);
+}
+
 /// Convert an IDL dictionary while preserving WebIDL's observable rules:
 /// null/undefined are empty dictionaries, primitive values are rejected, and
 /// each declared member is read exactly once in WebIDL dictionary order. The
@@ -400,20 +455,7 @@ fn dictionaryImpl(
             }
             continue;
         }
-        const raw: runtime.Value = try adapter.get(adapter.userdata, input, field.name);
-        const raw_kind = try adapter.typeOf(adapter.userdata, raw);
-        if (raw_kind == .undefined) {
-            if (field.default_factory) |factory| {
-                const value = try factory(adapter, context);
-                try assignDictionaryField(context, field, value, index, transaction);
-            } else if (field.default_value) |default_value| {
-                try assignDictionaryField(context, field, default_value, index, transaction);
-            } else if (field.required) {
-                return error.RequiredMemberMissing;
-            }
-            continue;
-        }
-        try assignDictionaryField(context, field, raw, index, transaction);
+        try assignDictionaryProperty(adapter, input, context, field, index, transaction);
     }
 }
 
@@ -516,6 +558,14 @@ pub const AsyncIterableAdapter = struct {
         iterator: runtime.Value,
         completion: runtime.IteratorCompletion,
     ) runtime.Error!runtime.IteratorCloseResult,
+    /// Optional async close capability for hosts that need to return a
+    /// PromiseResolution from `return()`. The legacy enum-only hook remains
+    /// valid for hosts whose close operation has no unobserved promise.
+    iteratorCloseWithResolution: ?*const fn (
+        userdata: *anyopaque,
+        iterator: runtime.Value,
+        completion: runtime.IteratorCompletion,
+    ) runtime.Error!runtime.AsyncIteratorCloseResult = null,
 };
 
 /// Convert a bounded async iterable while preserving acquisition order and the
@@ -538,11 +588,12 @@ pub fn asyncSequenceWithDestroy(
     var iterator_close_needed = true;
     errdefer {
         if (iterator_close_needed) {
-            _ = async_adapter.iteratorCloseResult(
-                async_adapter.userdata,
-                iterator,
-                .abrupt,
-            ) catch {};
+            if (async_adapter.iteratorCloseWithResolution) |close| {
+                var close_result = close(async_adapter.userdata, iterator, .abrupt) catch null;
+                if (close_result) |*result| runtime.releaseAsyncIteratorClose(adapter, result);
+            } else {
+                _ = async_adapter.iteratorCloseResult(async_adapter.userdata, iterator, .abrupt) catch {};
+            }
         }
         if (!ownership_transferred) if (destroy) |drop| for (items.items) |*item| drop(adapter, item, allocator);
         items.deinit(allocator);
@@ -794,6 +845,76 @@ test "async sequence abrupt completion closes and preserves conversion error" {
     try std.testing.expectEqual(@as(usize, 1), state.destroyed);
     try std.testing.expectEqual(@as(usize, 1), state.closed);
     try std.testing.expectEqual(@as(?runtime.IteratorCompletion, .abrupt), state.close_completion);
+}
+
+test "async sequence releases an unobserved close promise on abrupt cleanup" {
+    const State = struct { next: usize = 0, closes: usize = 0, close_releases: usize = 0, marker: u8 = 0 };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn getIterator(_: *anyopaque, value: runtime.Value) runtime.Error!runtime.Value {
+            return value;
+        }
+        fn next(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.IteratorStep {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.next += 1;
+            return .{ .value = .{ .handle = userdata }, .done = false };
+        }
+        fn close(userdata: *anyopaque, _: runtime.Value, _: runtime.IteratorCompletion) runtime.Error!runtime.IteratorCloseResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.closes += 1;
+            return .closed;
+        }
+        fn asyncClose(userdata: *anyopaque, _: runtime.Value, _: runtime.IteratorCompletion) runtime.Error!runtime.AsyncIteratorCloseResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.closes += 1;
+            return .{ .status = .closed, .resolution = .{ .promise = .{ .handle = userdata }, .release = release } };
+        }
+        fn release(userdata: *anyopaque, _: *const runtime.PromiseResolution) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.close_releases += 1;
+        }
+        fn convert(_: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) Error!u8 {
+            return error.Exception;
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    const async_adapter = AsyncIterableAdapter{
+        .userdata = @ptrCast(&state),
+        .getIterator = Mock.getIterator,
+        .iteratorNext = Mock.next,
+        .iteratorCloseResult = Mock.close,
+        .iteratorCloseWithResolution = Mock.asyncClose,
+    };
+
+    try std.testing.expectError(
+        error.Exception,
+        asyncSequence(u8, std.testing.allocator, &adapter, &async_adapter, .{ .handle = @ptrCast(&state) }, Mock.convert, 2),
+    );
+    try std.testing.expectEqual(@as(usize, 1), state.closes);
+    try std.testing.expectEqual(@as(usize, 1), state.close_releases);
 }
 
 test "array materialization destroys owned values when host creation fails" {
@@ -2276,4 +2397,87 @@ test "record conversion rejects duplicate raw keys before a second Get" {
     );
     try std.testing.expectEqual(@as(usize, 1), state.gets);
     try std.testing.expectEqual(@as(usize, 1), state.releases);
+}
+
+test "dictionary and record conversion keep host property results alive through conversion" {
+    const State = struct {
+        input: u8 = 0,
+        raw: u8 = 0,
+        live: bool = false,
+        releases: usize = 0,
+        dictionary_saw_live: bool = false,
+        record_saw_live: bool = false,
+    };
+    const Mock = struct {
+        fn typeOf(userdata: *anyopaque, value: runtime.Value) runtime.Error!runtime.ValueKind {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            if (value.handle == @as(*anyopaque, @ptrCast(&state.input))) return .object;
+            if (value.handle == @as(*anyopaque, @ptrCast(&state.raw))) return .string;
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn getProperty(userdata: *anyopaque, _: runtime.Value, _: runtime.OwnPropertyKey) runtime.Error!runtime.PropertyResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.live = true;
+            return .{ .value = .{ .handle = @ptrCast(&state.raw) }, .release = releaseProperty };
+        }
+        fn releaseProperty(userdata: *anyopaque, _: *const runtime.PropertyResult) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.live = false;
+            state.releases += 1;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn assign(context: *anyopaque, _: runtime.Value) Error!void {
+            const state: *State = @ptrCast(@alignCast(context));
+            state.dictionary_saw_live = state.live;
+        }
+        fn enumerate(userdata: *anyopaque, _: runtime.Value, _: std.mem.Allocator, _: usize) Error!RecordKeySnapshot {
+            return .{ .keys = &.{"value"}, .release_context = userdata, .release = releaseSnapshot };
+        }
+        fn releaseSnapshot(_: *anyopaque, _: std.mem.Allocator) Error!void {}
+        fn convertKey(_: *const runtime.Adapter, key: runtime.PropertyKey, _: std.mem.Allocator) Error!runtime.PropertyKey {
+            return key;
+        }
+        fn equal(left: *const runtime.PropertyKey, right: *const runtime.PropertyKey) bool {
+            return std.mem.eql(u8, left.*, right.*);
+        }
+        fn convertValue(adapter: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) Error!u8 {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            state.record_saw_live = state.live;
+            return 1;
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .getProperty = Mock.getProperty,
+        .call = Mock.call,
+    };
+    const input = runtime.Value{ .handle = @ptrCast(&state.input) };
+    const fields = [_]DictionaryField{.{ .name = "value", .assign = Mock.assign }};
+    try dictionary(&adapter, input, @ptrCast(&state), &fields);
+    try std.testing.expect(state.dictionary_saw_live);
+    try std.testing.expect(!state.live);
+
+    const record_adapter = RecordAdapter{ .adapter = &adapter, .enumerateOwnEnumerableStringKeys = Mock.enumerate };
+    const entries = try recordValue(runtime.PropertyKey, u8, std.testing.allocator, &record_adapter, input, Mock.convertKey, Mock.equal, Mock.convertValue, 1);
+    defer std.testing.allocator.free(entries);
+    try std.testing.expect(state.record_saw_live);
+    try std.testing.expect(!state.live);
+    try std.testing.expectEqual(@as(usize, 2), state.releases);
 }

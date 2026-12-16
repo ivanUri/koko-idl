@@ -3,6 +3,7 @@
 //! Modulo uses IEEE-754 decomposition rather than floating-point remainder.
 const std = @import("std");
 const runtime = @import("runtime.zig");
+const strings = @import("strings.zig");
 
 pub const Mode = enum { modulo, clamp, enforce_range };
 pub const Error = runtime.Error;
@@ -262,8 +263,79 @@ pub const PromiseValue = struct {
     }
 };
 
+/// BufferSource conversion policy is explicit because Web IDL's
+/// `AllowSharedBufferSource` typedef changes only the shared-memory rule; it
+/// does not make detached backing stores usable. The host still owns the
+/// actual ArrayBuffer/ArrayBufferView classification and byte range.
+pub const BufferSourcePolicy = struct {
+    allow_shared: bool = false,
+    allow_detached: bool = false,
+};
+
+/// The complete engine-neutral JavaScript type-mapping dispatch surface. The
+/// target carries only semantic choices; host-sensitive operations use the
+/// explicit capabilities passed to `mapValue`.
+pub const TypeMappingTarget = union(enum) {
+    any,
+    undefined,
+    boolean,
+    numeric: NumericTarget,
+    dom_string,
+    usv_string,
+    byte_string,
+    object,
+    symbol,
+    interface: InterfaceMatcher,
+    callback_interface,
+    callback_function,
+    dictionary,
+    enumeration: []const []const u16,
+    promise,
+    buffer_source: BufferSourcePolicy,
+};
+
+pub const TypeMappingCapabilities = struct {
+    numeric: ?*const NumericCapabilities = null,
+    object: ?*const ObjectCapabilities = null,
+    undefined: ?*const UndefinedCapabilities = null,
+};
+
+pub const TypeMappingValue = union(enum) {
+    value: runtime.Value,
+    boolean: bool,
+    numeric: NumericValue,
+    string: strings.StringValue,
+    enumeration: usize,
+    promise: PromiseValue,
+    buffer_source: BufferSourceValue,
+
+    pub fn deinit(self: *TypeMappingValue, allocator: std.mem.Allocator, adapter: *const runtime.Adapter) void {
+        switch (self.*) {
+            .string => |*string| strings.releaseStringValue(allocator, string),
+            .numeric => |*numeric| releaseNumericValue(numeric),
+            .promise => |*promise| promise.deinit(),
+            .buffer_source => |*source| source.deinit(),
+            else => {},
+        }
+        _ = adapter;
+        self.* = .{ .value = undefined };
+    }
+};
+
+pub fn bufferSourceValueWithPolicy(
+    adapter: *const runtime.Adapter,
+    value: runtime.Value,
+    policy: BufferSourcePolicy,
+) Error!BufferSourceValue {
+    var source = try runtime.toBufferSource(adapter, value);
+    errdefer runtime.releaseBufferSource(adapter, &source);
+    if (source.shared and !policy.allow_shared) return error.TypeError;
+    if (source.detached and !policy.allow_detached) return error.TypeError;
+    return .{ .adapter = adapter, .source = source };
+}
+
 pub fn bufferSourceValue(adapter: *const runtime.Adapter, value: runtime.Value) Error!BufferSourceValue {
-    return .{ .adapter = adapter, .source = try runtime.toBufferSource(adapter, value) };
+    return bufferSourceValueWithPolicy(adapter, value, .{});
 }
 
 pub fn promiseValue(adapter: *const runtime.Adapter, value: runtime.Value) Error!PromiseValue {
@@ -760,6 +832,45 @@ pub fn numericValueWithCapabilities(
             defer releaseBigIntView(&view);
             return error.TypeError;
         },
+    };
+}
+
+/// Dispatch one Web IDL JavaScript type mapping without falling back to
+/// ValueKind guesses. Every operation is routed through the same scalar,
+/// string, object, collection, Promise, and BufferSource primitives exposed by
+/// this module, so generated bindings get one consistent cleanup boundary.
+pub fn mapValue(
+    adapter: *const runtime.Adapter,
+    value: runtime.Value,
+    allocator: std.mem.Allocator,
+    target: TypeMappingTarget,
+    capabilities: *const TypeMappingCapabilities,
+) Error!TypeMappingValue {
+    return switch (target) {
+        .any => .{ .value = anyValue(value) },
+        .undefined => .{ .value = try undefinedValue(capabilities.undefined orelse return error.Unsupported, value) },
+        .boolean => .{ .boolean = try booleanValue(adapter, value) },
+        .numeric => |numeric| .{ .numeric = if (capabilities.numeric) |numeric_capabilities|
+            try numericValueWithCapabilities(numeric_capabilities, value, allocator, numeric)
+        else
+            try numericValue(adapter, value, numeric) },
+        .dom_string => .{ .string = try strings.stringValue(adapter, value, allocator, .dom_string) },
+        .usv_string => .{ .string = try strings.stringValue(adapter, value, allocator, .usv_string) },
+        .byte_string => .{ .string = try strings.stringValue(adapter, value, allocator, .byte_string) },
+        .object => .{ .value = if (capabilities.object) |object_capabilities|
+            try objectValueWithCapabilities(object_capabilities, value)
+        else
+            try objectValue(adapter, value) },
+        .symbol => .{ .value = try symbolValue(adapter, value) },
+        .interface => |matches| .{ .value = try interfaceValue(adapter, value, matches) },
+        .callback_interface, .callback_function => .{ .value = try callbackFunctionValue(adapter, value) },
+        .dictionary => .{ .value = if (capabilities.object) |object_capabilities|
+            try dictionaryValueWithCapabilities(object_capabilities, value)
+        else
+            try dictionaryValue(adapter, value) },
+        .enumeration => |allowed| .{ .enumeration = try enumerationValue(adapter, value, allocator, allowed) },
+        .promise => .{ .promise = try promiseValue(adapter, value) },
+        .buffer_source => |policy| .{ .buffer_source = try bufferSourceValueWithPolicy(adapter, value, policy) },
     };
 }
 
@@ -1593,6 +1704,37 @@ test "general type mappings preserve identity and require explicit host capabili
     try std.testing.expectEqual(value.handle, (try dictionaryValue(&adapter, value)).handle);
     state.kind = .string;
     try std.testing.expectError(error.Unsupported, dictionaryValue(&adapter, value));
+
+    const mapping_capabilities = TypeMappingCapabilities{ .undefined = &undefined_capabilities };
+    var mapped_any = try mapValue(&adapter, value, std.testing.allocator, .any, &mapping_capabilities);
+    defer mapped_any.deinit(std.testing.allocator, &adapter);
+    try std.testing.expectEqual(value.handle, mapped_any.value.handle);
+
+    state.kind = .number;
+    var mapped_number = try mapValue(&adapter, value, std.testing.allocator, .{ .numeric = .{ .integer = .{ .target = .long, .mode = .enforce_range } } }, &mapping_capabilities);
+    defer mapped_number.deinit(std.testing.allocator, &adapter);
+    try std.testing.expectEqual(@as(i32, 0), mapped_number.numeric.long);
+
+    state.kind = .string;
+    state.text = &.{ 'o', 'k' };
+    var mapped_string = try mapValue(&adapter, value, std.testing.allocator, .dom_string, &mapping_capabilities);
+    defer mapped_string.deinit(std.testing.allocator, &adapter);
+    try std.testing.expectEqualSlices(u16, &.{ 'o', 'k' }, mapped_string.string.utf16);
+
+    const mapped_allowed = [_][]const u16{&.{ 'o', 'k' }};
+    var mapped_enum = try mapValue(&adapter, value, std.testing.allocator, .{ .enumeration = &mapped_allowed }, &mapping_capabilities);
+    defer mapped_enum.deinit(std.testing.allocator, &adapter);
+    try std.testing.expectEqual(@as(usize, 0), mapped_enum.enumeration);
+
+    state.kind = .object;
+    var mapped_object = try mapValue(&adapter, value, std.testing.allocator, .object, &mapping_capabilities);
+    defer mapped_object.deinit(std.testing.allocator, &adapter);
+    try std.testing.expectEqual(value.handle, mapped_object.value.handle);
+
+    state.callable = true;
+    var mapped_callback = try mapValue(&adapter, value, std.testing.allocator, .callback_function, &mapping_capabilities);
+    defer mapped_callback.deinit(std.testing.allocator, &adapter);
+    try std.testing.expectEqual(value.handle, mapped_callback.value.handle);
 }
 
 test "whatwg.js_type_mapping_sections.js-byte and whatwg.algorithm_blocks.js-to-byte use modulo width" {
@@ -1929,6 +2071,64 @@ test "whatwg.algorithm_blocks.js-to-buffer-source and whatwg.algorithm_blocks.bu
     try std.testing.expectEqual(@as(usize, 1), state.releases);
     const unsupported = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call };
     try std.testing.expectError(error.Unsupported, bufferSourceValue(&unsupported, .{ .handle = @ptrCast(&state) }));
+}
+
+test "buffer source policy rejects detached and shared storage before ownership escapes" {
+    const State = struct { releases: usize = 0, mode: u8 = 0, bytes: [1]u8 = .{1} };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn buffer(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.BufferSource {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{
+                .kind = .array_buffer,
+                .bytes = if (state.mode == 1) &.{} else state.bytes[0..],
+                .byte_length = if (state.mode == 1) 0 else state.bytes.len,
+                .detached = state.mode == 1,
+                .shared = state.mode == 2,
+                .release = release,
+            };
+        }
+        fn release(userdata: *anyopaque, _: *const runtime.BufferSource) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.releases += 1;
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .bufferSource = Mock.buffer,
+    };
+    const value = runtime.Value{ .handle = @ptrCast(&state) };
+    state.mode = 1;
+    try std.testing.expectError(error.TypeError, bufferSourceValue(&adapter, value));
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+    state.mode = 2;
+    try std.testing.expectError(error.TypeError, bufferSourceValue(&adapter, value));
+    try std.testing.expectEqual(@as(usize, 2), state.releases);
+    var shared = try bufferSourceValueWithPolicy(&adapter, value, .{ .allow_shared = true });
+    defer shared.deinit();
+    try std.testing.expect(shared.source.shared);
+    try std.testing.expectEqual(@as(usize, 2), state.releases);
 }
 
 test "whatwg.algorithm_blocks.js-to-promise and whatwg.algorithm_blocks.js-to-buffer-source release owned results exactly once" {

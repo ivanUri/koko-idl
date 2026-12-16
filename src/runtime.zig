@@ -533,6 +533,10 @@ pub const Adapter = struct {
     /// explicit Unsupported; callers must not infer callability from a failed
     /// invocation.
     isCallable: ?*const fn (userdata: *anyopaque, value: Value) Error!bool = null,
+    /// Optional host classification for constructor values. When absent, the
+    /// runtime still enforces the object boundary and lets [[Construct]] be
+    /// the host's source of truth for callable/constructor policy.
+    isConstructor: ?*const fn (userdata: *anyopaque, value: Value) Error!bool = null,
     /// Return the host's canonical undefined value for callback invocation.
     /// The runtime never fabricates a null or object sentinel when a callback
     /// interface function must receive `undefined` as its this value.
@@ -1677,8 +1681,12 @@ pub fn invoke(adapter: *const Adapter, function: Value, this_value: Value, argum
 /// layer does not synthesize a prototype, allocate an object, or retry a host
 /// exception when the capability is absent or fails.
 pub fn construct(adapter: *const Adapter, constructor: Value, arguments: []const Value) Error!Value {
+    if (!(try isObject(adapter, constructor))) return error.TypeError;
+    if (adapter.isConstructor) |check| if (!(try check(adapter.userdata, constructor))) return error.TypeError;
     const create = adapter.construct orelse return error.Unsupported;
-    return create(adapter.userdata, constructor, arguments);
+    const result = try create(adapter.userdata, constructor, arguments);
+    if (!(try isObject(adapter, result))) return error.TypeError;
+    return result;
 }
 
 /// Construct through an explicit environment/newTarget boundary. The host is
@@ -1693,10 +1701,72 @@ pub fn constructInEnvironment(
 ) Error!Value {
     if (!(try isObject(adapter, constructor))) return error.TypeError;
     if (!(try isObject(adapter, new_target))) return error.TypeError;
+    if (adapter.isConstructor) |check| {
+        if (!(try check(adapter.userdata, constructor)) or !(try check(adapter.userdata, new_target))) return error.TypeError;
+    }
     const create = adapter.constructWithNewTarget orelse return error.Unsupported;
     const result = try create(adapter.userdata, constructor, new_target, arguments);
     if (!(try isObject(adapter, result))) return error.TypeError;
     return result;
+}
+
+test "runtime WHATWG #L14809 callback constructor validates constructor and result boundaries" {
+    const State = struct {
+        primitive: Value,
+        result: Value,
+        constructor_allowed: bool = true,
+        return_primitive: bool = false,
+    };
+    const Mock = struct {
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return if (sameValue(value, state.primitive)) .number else .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn isConstructor(userdata: *anyopaque, _: Value) Error!bool {
+            return (@as(*State, @ptrCast(@alignCast(userdata)))).constructor_allowed;
+        }
+        fn construct(userdata: *anyopaque, _: Value, _: []const Value) Error!Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return if (state.return_primitive) state.primitive else state.result;
+        }
+    };
+
+    var primitive_marker: u8 = 0;
+    var result_marker: u8 = 0;
+    var state = State{
+        .primitive = .{ .handle = @ptrCast(&primitive_marker) },
+        .result = .{ .handle = @ptrCast(&result_marker) },
+    };
+    var adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .isConstructor = Mock.isConstructor,
+        .construct = Mock.construct,
+    };
+
+    try std.testing.expectError(error.TypeError, construct(&adapter, state.primitive, &.{}));
+    state.constructor_allowed = false;
+    try std.testing.expectError(error.TypeError, construct(&adapter, state.result, &.{}));
+    state.constructor_allowed = true;
+    try std.testing.expect(sameValue(try construct(&adapter, state.result, &.{}), state.result));
+    state.return_primitive = true;
+    try std.testing.expectError(error.TypeError, construct(&adapter, state.result, &.{}));
 }
 
 /// Construct through a `[LegacyFactoryFunction]` while retaining the factory

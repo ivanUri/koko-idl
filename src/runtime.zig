@@ -78,6 +78,17 @@ pub const IteratorCloseResult = enum { closed, no_return };
 pub const IteratorCompletion = enum { normal, abrupt };
 pub const ExceptionObservation = struct { code: Error, value: ?Value };
 
+/// The result of requesting an async iterator's `return` operation. Async
+/// iterator close is itself promise-producing, so the host returns the
+/// promise resolution capability instead of this layer pretending to await
+/// it. `no_return` means the host observed no callable return operation; a
+/// host may still provide a resolution when its close protocol has an
+/// explicit asynchronous completion to expose.
+pub const AsyncIteratorCloseResult = struct {
+    status: IteratorCloseResult,
+    resolution: ?PromiseResolution = null,
+};
+
 pub const PromiseState = enum { fulfilled, rejected };
 
 /// A host-owned result delivered by the Promise reaction capability. The
@@ -155,6 +166,12 @@ pub const Adapter = struct {
     /// failure. The legacy `iteratorClose` hook remains supported for hosts
     /// that already provide a close operation without this distinction.
     iteratorCloseResult: ?*const fn (userdata: *anyopaque, iterator: Value, completion: IteratorCompletion) Error!IteratorCloseResult = null,
+    /// Async iterator operations are host capabilities. `asyncIteratorNext`
+    /// and `asyncIteratorClose` return host-owned Promise resolutions; this
+    /// layer does not schedule, adopt, or synchronously inspect them.
+    getAsyncIterator: ?*const fn (userdata: *anyopaque, value: Value) Error!Value = null,
+    asyncIteratorNext: ?*const fn (userdata: *anyopaque, iterator: Value) Error!PromiseResolution = null,
+    asyncIteratorClose: ?*const fn (userdata: *anyopaque, iterator: Value, completion: IteratorCompletion) Error!AsyncIteratorCloseResult = null,
     exceptionValue: ?*const fn (userdata: *anyopaque) ?Value = null,
     /// The callback must preserve the host's [[OwnPropertyKeys]] order and
     /// return both String and Symbol keys without deduplicating or reordering
@@ -463,6 +480,40 @@ pub fn iteratorClosePreserving(comptime T: type, adapter: *const Adapter, iterat
     };
     _ = try iteratorCloseResult(adapter, iterator, .normal);
     return value;
+}
+
+/// Acquire an async iterator through the host's async-iteration protocol.
+/// Returning an opaque iterator handle keeps @@asyncIterator lookup and
+/// method-call semantics in the host, where JavaScript observability belongs.
+pub fn getAsyncIterator(adapter: *const Adapter, value: Value) Error!Value {
+    const get = adapter.getAsyncIterator orelse return error.Unsupported;
+    return get(adapter.userdata, value);
+}
+
+/// Request one async iterator step. The returned PromiseResolution remains
+/// owned by the caller until `releasePromiseResolution` is called; no attempt
+/// is made here to turn a promise into a synchronous IteratorStep.
+pub fn asyncIteratorNext(adapter: *const Adapter, iterator: Value) Error!PromiseResolution {
+    const next = adapter.asyncIteratorNext orelse return error.Unsupported;
+    return next(adapter.userdata, iterator);
+}
+
+/// Request async IteratorClose with the supplied completion. A normal close
+/// failure is returned by the host as an adapter error; the promise returned
+/// for a successful request remains available to the caller. For an abrupt
+/// completion, callers can preserve the original exception while retaining
+/// and observing the returned close promise through the normal Promise API.
+pub fn asyncIteratorClose(adapter: *const Adapter, iterator: Value, completion: IteratorCompletion) Error!AsyncIteratorCloseResult {
+    const close = adapter.asyncIteratorClose orelse return error.Unsupported;
+    return close(adapter.userdata, iterator, completion);
+}
+
+/// Release the optional async-close promise at most once and clear the
+/// descriptor. This is deliberately separate from close invocation so a
+/// caller can observe rejection/fulfillment before dropping the host handle.
+pub fn releaseAsyncIteratorClose(adapter: *const Adapter, result: *AsyncIteratorCloseResult) void {
+    if (result.resolution) |*resolution| releasePromiseResolution(adapter, resolution);
+    result.* = .{ .status = .no_return };
 }
 
 /// Read the adapter's current exception identity without introducing an
@@ -1422,4 +1473,170 @@ test "keyed collection contract preserves order, lifetime, identity, and Unsuppo
     const observation = observeException(&failing, error.Exception);
     try std.testing.expectEqual(@intFromPtr(state.exception.handle), @intFromPtr(observation.value.?.handle));
     try std.testing.expectEqual(@as(usize, 1), state.exception_calls);
+}
+
+test "async iterator forwards opaque promises and closes with one-shot cleanup" {
+    const State = struct {
+        get_calls: usize = 0,
+        next_calls: usize = 0,
+        close_calls: usize = 0,
+        releases: usize = 0,
+        last_completion: IteratorCompletion = .normal,
+        iterator: Value,
+        promise: Value,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn getAsync(userdata: *anyopaque, _: Value) Error!Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.get_calls += 1;
+            return state.iterator;
+        }
+        fn next(userdata: *anyopaque, _: Value) Error!PromiseResolution {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.next_calls += 1;
+            return .{ .promise = state.promise, .lifetime = .context_bound, .release = release };
+        }
+        fn close(userdata: *anyopaque, _: Value, completion: IteratorCompletion) Error!AsyncIteratorCloseResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.close_calls += 1;
+            state.last_completion = completion;
+            return .{
+                .status = .closed,
+                .resolution = .{ .promise = state.promise, .lifetime = .context_bound, .release = release },
+            };
+        }
+        fn release(userdata: *anyopaque, _: *const PromiseResolution) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.releases += 1;
+        }
+    };
+
+    var input_marker: u8 = 0;
+    var iterator_marker: u8 = 0;
+    var promise_marker: u8 = 0;
+    var state = State{
+        .iterator = .{ .handle = @ptrCast(&iterator_marker) },
+        .promise = .{ .handle = @ptrCast(&promise_marker) },
+    };
+    const input = Value{ .handle = @ptrCast(&input_marker) };
+    const base = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    try std.testing.expectError(error.Unsupported, getAsyncIterator(&base, input));
+    try std.testing.expectError(error.Unsupported, asyncIteratorNext(&base, state.iterator));
+    try std.testing.expectError(error.Unsupported, asyncIteratorClose(&base, state.iterator, .normal));
+
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .getAsyncIterator = Mock.getAsync,
+        .asyncIteratorNext = Mock.next,
+        .asyncIteratorClose = Mock.close,
+    };
+    const iterator = try getAsyncIterator(&adapter, input);
+    try std.testing.expectEqual(@intFromPtr(state.iterator.handle), @intFromPtr(iterator.handle));
+    var next_promise = try asyncIteratorNext(&adapter, iterator);
+    try std.testing.expectEqual(@intFromPtr(state.promise.handle), @intFromPtr(next_promise.promise.handle));
+    releasePromiseResolution(&adapter, &next_promise);
+    releasePromiseResolution(&adapter, &next_promise);
+
+    var close_result = try asyncIteratorClose(&adapter, iterator, .normal);
+    try std.testing.expectEqual(IteratorCloseResult.closed, close_result.status);
+    try std.testing.expect(close_result.resolution != null);
+    releaseAsyncIteratorClose(&adapter, &close_result);
+    releaseAsyncIteratorClose(&adapter, &close_result);
+    try std.testing.expectEqual(@as(usize, 2), state.releases);
+    try std.testing.expectEqual(@as(usize, 1), state.get_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.next_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.close_calls);
+    try std.testing.expectEqual(IteratorCompletion.normal, state.last_completion);
+}
+
+test "async iterator close preserves abrupt completion identity and Unsupported" {
+    const State = struct {
+        close_calls: usize = 0,
+        completion: IteratorCompletion = .normal,
+        exception: Value,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn close(userdata: *anyopaque, _: Value, completion: IteratorCompletion) Error!AsyncIteratorCloseResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.close_calls += 1;
+            state.completion = completion;
+            return error.Exception;
+        }
+        fn exception(userdata: *anyopaque) ?Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return state.exception;
+        }
+    };
+
+    var exception_marker: u8 = 0;
+    var iterator_marker: u8 = 0;
+    var state = State{ .exception = .{ .handle = @ptrCast(&exception_marker) } };
+    const iterator = Value{ .handle = @ptrCast(&iterator_marker) };
+    const unsupported = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    try std.testing.expectError(error.Unsupported, asyncIteratorClose(&unsupported, iterator, .abrupt));
+
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .asyncIteratorClose = Mock.close,
+        .exceptionValue = Mock.exception,
+    };
+    try std.testing.expectError(error.Exception, asyncIteratorClose(&adapter, iterator, .abrupt));
+    try std.testing.expectEqual(IteratorCompletion.abrupt, state.completion);
+    const observed = observeException(&adapter, error.Exception);
+    try std.testing.expectEqual(@intFromPtr(state.exception.handle), @intFromPtr(observed.value.?.handle));
+    try std.testing.expectEqual(@as(usize, 1), state.close_calls);
 }

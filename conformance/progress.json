@@ -28,8 +28,8 @@
       "status": "IN_PROGRESS",
       "checkpoint": {
         "status": "IN_PROGRESS",
-        "scope_review": "Scalar conversion has adapter-backed numeric and string entry points; cleanup-aware dictionary/sequence, bounded record-key, nullable and bounded union contracts plus runtime exception/iterator contracts are covered by independent Zig runners: conversion 13/13, strings 8/8, composite 27/27. The wider conversion inventory remains UNTESTED; record value, async iterable and Promise algorithms are not claimed.",
-        "checkpoint": "2b0ebf9"
+        "scope_review": "Scalar conversion has adapter-backed numeric and string entry points; cleanup-aware dictionary/sequence, bounded record-key/value, nullable and bounded union contracts plus runtime exception/iterator contracts are covered by independent Zig runners: conversion 13/13, strings 8/8, composite 32/32. The wider conversion inventory remains UNTESTED; async iterable and full host/differential Promise evidence are not claimed.",
+        "checkpoint": "4cecd85"
       }
     },
     "ir": {

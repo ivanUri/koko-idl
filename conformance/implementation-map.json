@@ -6161,10 +6161,13 @@
       "implementation": [
         "src/composite.zig:RecordAdapter",
         "src/composite.zig:enumerateRecordKeys",
+        "src/composite.zig:recordValue",
+        "src/composite.zig:recordValueWithDestroy",
         "src/runtime.zig:ownPropertyKeys"
       ],
       "tests": [
         "src/composite.zig#record key contract is ordered, bounded, and explicitly released",
+        "src/composite.zig#record conversion preserves order and applies last value for equal converted keys",
         "src/runtime.zig#own property keys preserve ordered strings and opaque symbols"
       ],
       "review": "NORMATIVE_REQUIREMENT"
@@ -10321,10 +10324,13 @@
       "implementation": [
         "src/composite.zig:RecordAdapter",
         "src/composite.zig:enumerateRecordKeys",
+        "src/composite.zig:recordValue",
+        "src/composite.zig:recordValueWithDestroy",
         "src/runtime.zig:ownPropertyKeys"
       ],
       "tests": [
         "src/composite.zig#record key contract is ordered, bounded, and explicitly released",
+        "src/composite.zig#record conversion cleans owned entries and preserves abrupt errors",
         "src/runtime.zig#own property keys preserve ordered strings and opaque symbols"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"

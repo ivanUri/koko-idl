@@ -6,7 +6,13 @@
 const std = @import("std");
 const runtime = @import("runtime.zig");
 
-pub const Error = runtime.Error || error{ ResourceLimit, NoUnionBranch, InvalidDictionaryOrder, InvalidDictionaryCleanup };
+pub const Error = runtime.Error || error{
+    ResourceLimit,
+    NoUnionBranch,
+    InvalidDictionaryOrder,
+    InvalidDictionaryCleanup,
+    DuplicateRecordKey,
+};
 
 pub const DefaultValueFactory = *const fn (*const runtime.Adapter, *anyopaque) Error!runtime.Value;
 pub const DictionaryDestructor = *const fn (*anyopaque) void;
@@ -41,6 +47,168 @@ pub const RecordAdapter = struct {
         max_entries: usize,
     ) Error!RecordKeySnapshot,
 };
+
+/// A native record entry. Record conversion preserves the first position of a
+/// converted key when a key conversion makes two distinct JavaScript strings
+/// equal; the later value replaces the earlier one.
+pub fn RecordEntry(comptime Key: type, comptime Value: type) type {
+    return struct {
+        key: Key,
+        value: Value,
+    };
+}
+
+fn destroyRecordEntry(
+    comptime Key: type,
+    comptime Value: type,
+    adapter: *const runtime.Adapter,
+    entry: *RecordEntry(Key, Value),
+    allocator: std.mem.Allocator,
+    destroy_key: ?*const fn (*const runtime.Adapter, *Key, std.mem.Allocator) void,
+    destroy_value: ?*const fn (*const runtime.Adapter, *Value, std.mem.Allocator) void,
+) void {
+    // Value conversion happens after key conversion, so unwind in reverse
+    // acquisition order when an entry is discarded.
+    if (destroy_value) |destroy| destroy(adapter, &entry.value, allocator);
+    if (destroy_key) |destroy| destroy(adapter, &entry.key, allocator);
+}
+
+fn cleanupRecordEntries(
+    comptime Key: type,
+    comptime Value: type,
+    adapter: *const runtime.Adapter,
+    entries: []RecordEntry(Key, Value),
+    allocator: std.mem.Allocator,
+    destroy_key: ?*const fn (*const runtime.Adapter, *Key, std.mem.Allocator) void,
+    destroy_value: ?*const fn (*const runtime.Adapter, *Value, std.mem.Allocator) void,
+) void {
+    var i = entries.len;
+    while (i != 0) {
+        i -= 1;
+        destroyRecordEntry(Key, Value, adapter, &entries[i], allocator, destroy_key, destroy_value);
+    }
+}
+
+/// Convert an object to an IDL record using the host's bounded enumerable-key
+/// snapshot. The host supplies JavaScript observability through `RecordAdapter`;
+/// this function only performs the specified key -> Get -> value conversion
+/// order and native ownership management.
+///
+/// The snapshot order is preserved. Duplicate raw property keys are rejected
+/// as a malformed host result. Distinct raw keys that become equal after key
+/// conversion use last-value-wins semantics while retaining the first entry's
+/// position, matching record assignment semantics. `key_equal` is an explicit
+/// IDL-key equality contract because generic native keys cannot be compared
+/// soundly by this layer.
+pub fn recordValueWithDestroy(
+    comptime Key: type,
+    comptime Value: type,
+    allocator: std.mem.Allocator,
+    record_adapter: *const RecordAdapter,
+    input: runtime.Value,
+    key_convert: *const fn (*const runtime.Adapter, runtime.PropertyKey, std.mem.Allocator) Error!Key,
+    key_equal: *const fn (*const Key, *const Key) bool,
+    value_convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) Error!Value,
+    max_entries: usize,
+    destroy_key: ?*const fn (*const runtime.Adapter, *Key, std.mem.Allocator) void,
+    destroy_value: ?*const fn (*const runtime.Adapter, *Value, std.mem.Allocator) void,
+) Error![]RecordEntry(Key, Value) {
+    const adapter = record_adapter.adapter;
+    const input_kind = try adapter.typeOf(adapter.userdata, input);
+    if (input_kind != .object and input_kind != .function) return error.TypeError;
+
+    var snapshot = try enumerateRecordKeys(record_adapter, input, allocator, max_entries);
+    var snapshot_released = false;
+    var entries: std.ArrayList(RecordEntry(Key, Value)) = .empty;
+    var ownership_transferred = false;
+    errdefer {
+        if (!ownership_transferred) {
+            cleanupRecordEntries(Key, Value, adapter, entries.items, allocator, destroy_key, destroy_value);
+            entries.deinit(allocator);
+        }
+        if (!snapshot_released) {
+            // An existing conversion error has priority over key cleanup.
+            snapshot_released = true;
+            _ = snapshot.release(snapshot.release_context, allocator) catch {};
+        }
+    }
+
+    for (snapshot.keys, 0..) |property_key, index| {
+        // [[OwnPropertyKeys]] cannot return duplicates. Rejecting a malformed
+        // snapshot before conversion avoids observable duplicate Gets.
+        for (snapshot.keys[0..index]) |previous| {
+            if (std.mem.eql(u8, previous, property_key)) return error.DuplicateRecordKey;
+        }
+
+        var key = try key_convert(adapter, property_key, allocator);
+        const raw_value = adapter.get(adapter.userdata, input, property_key) catch |err| {
+            if (destroy_key) |destroy| destroy(adapter, &key, allocator);
+            return err;
+        };
+        const value = value_convert(adapter, raw_value, allocator) catch |err| {
+            if (destroy_key) |destroy| destroy(adapter, &key, allocator);
+            return err;
+        };
+        var entry = RecordEntry(Key, Value){ .key = key, .value = value };
+
+        var existing: ?usize = null;
+        for (entries.items, 0..) |*previous, previous_index| {
+            if (key_equal(&previous.key, &entry.key)) {
+                existing = previous_index;
+                break;
+            }
+        }
+        if (existing) |previous_index| {
+            destroyRecordEntry(Key, Value, adapter, &entries.items[previous_index], allocator, destroy_key, destroy_value);
+            entries.items[previous_index] = entry;
+            continue;
+        }
+
+        entries.append(allocator, entry) catch |err| {
+            destroyRecordEntry(Key, Value, adapter, &entry, allocator, destroy_key, destroy_value);
+            return err;
+        };
+    }
+
+    // Release exactly once. If release fails, errdefer cleans the native
+    // entries and returns the release error because conversion was otherwise
+    // successful. If conversion already failed, errdefer preserves that error.
+    snapshot_released = true;
+    try snapshot.release(snapshot.release_context, allocator);
+
+    const result = try entries.toOwnedSlice(allocator);
+    ownership_transferred = true;
+    return result;
+}
+
+/// Record conversion for values whose key and value lifetimes are adapter- or
+/// caller-owned. Use `recordValueWithDestroy` when either converted component
+/// owns native storage.
+pub fn recordValue(
+    comptime Key: type,
+    comptime Value: type,
+    allocator: std.mem.Allocator,
+    record_adapter: *const RecordAdapter,
+    input: runtime.Value,
+    key_convert: *const fn (*const runtime.Adapter, runtime.PropertyKey, std.mem.Allocator) Error!Key,
+    key_equal: *const fn (*const Key, *const Key) bool,
+    value_convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) Error!Value,
+    max_entries: usize,
+) Error![]RecordEntry(Key, Value) {
+    return recordValueWithDestroy(
+        Key,
+        Value,
+        allocator,
+        record_adapter,
+        input,
+        key_convert,
+        key_equal,
+        value_convert,
+        max_entries,
+        null,
+        null,
+    );
+}
 
 /// Request a record key snapshot and defensively enforce the caller's bound.
 /// A malformed host result is released before the bound error is returned.
@@ -1418,4 +1586,260 @@ test "record key release preserves an abrupt error and exposes normal release er
         releaseRecordKeysPreserving(u8, snapshot, std.testing.allocator, @as(Error!u8, 7)),
     );
     try std.testing.expectEqual(@as(usize, 3), state.releases);
+}
+
+test "record conversion preserves order and applies last value for equal converted keys" {
+    const Cell = struct { kind: runtime.ValueKind, tag: u8 = 0 };
+    const State = struct {
+        object: Cell = .{ .kind = .object },
+        values: [3]Cell = .{
+            .{ .kind = .number, .tag = 3 },
+            .{ .kind = .number, .tag = 4 },
+            .{ .kind = .number, .tag = 9 },
+        },
+        keys: [3]runtime.PropertyKey = .{ "first", "second", "third" },
+        key_count: usize = 3,
+        gets: [3]runtime.PropertyKey = undefined,
+        get_count: usize = 0,
+        releases: usize = 0,
+        destroyed_keys: usize = 0,
+        destroyed_values: usize = 0,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, input: runtime.Value) runtime.Error!runtime.ValueKind {
+            const cell: *Cell = @ptrCast(@alignCast(input.handle));
+            return cell.kind;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(userdata: *anyopaque, _: runtime.Value, property_key: runtime.PropertyKey) runtime.Error!runtime.Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.gets[state.get_count] = property_key;
+            state.get_count += 1;
+            if (std.mem.eql(u8, property_key, "first")) return .{ .handle = @ptrCast(&state.values[0]) };
+            if (std.mem.eql(u8, property_key, "second")) return .{ .handle = @ptrCast(&state.values[1]) };
+            if (std.mem.eql(u8, property_key, "third")) return .{ .handle = @ptrCast(&state.values[2]) };
+            return error.Exception;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn enumerate(userdata: *anyopaque, _: runtime.Value, _: std.mem.Allocator, max_entries: usize) Error!RecordKeySnapshot {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            if (state.key_count > max_entries) return error.ResourceLimit;
+            return .{ .keys = state.keys[0..state.key_count], .release_context = userdata, .release = release };
+        }
+        fn release(userdata: *anyopaque, _: std.mem.Allocator) Error!void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.releases += 1;
+        }
+        fn keyConvert(_: *const runtime.Adapter, property_key: runtime.PropertyKey, _: std.mem.Allocator) Error!u8 {
+            if (std.mem.eql(u8, property_key, "first") or std.mem.eql(u8, property_key, "second")) return 1;
+            if (std.mem.eql(u8, property_key, "third")) return 2;
+            return 3;
+        }
+        fn equal(left: *const u8, right: *const u8) bool {
+            return left.* == right.*;
+        }
+        fn valueConvert(_: *const runtime.Adapter, raw: runtime.Value, _: std.mem.Allocator) Error!u8 {
+            const cell: *Cell = @ptrCast(@alignCast(raw.handle));
+            return cell.tag;
+        }
+        fn destroyKey(adapter: *const runtime.Adapter, _: *u8, _: std.mem.Allocator) void {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            state.destroyed_keys += 1;
+        }
+        fn destroyValue(adapter: *const runtime.Adapter, _: *u8, _: std.mem.Allocator) void {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            state.destroyed_values += 1;
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    const record_adapter = RecordAdapter{ .adapter = &adapter, .enumerateOwnEnumerableStringKeys = Mock.enumerate };
+    const result = try recordValueWithDestroy(
+        u8,
+        u8,
+        std.testing.allocator,
+        &record_adapter,
+        .{ .handle = @ptrCast(&state.object) },
+        Mock.keyConvert,
+        Mock.equal,
+        Mock.valueConvert,
+        3,
+        Mock.destroyKey,
+        Mock.destroyValue,
+    );
+    try std.testing.expectEqual(@as(usize, 3), state.get_count);
+    try std.testing.expectEqualStrings("first", state.gets[0]);
+    try std.testing.expectEqualStrings("second", state.gets[1]);
+    try std.testing.expectEqualStrings("third", state.gets[2]);
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+    try std.testing.expectEqual(@as(usize, 2), result.len);
+    try std.testing.expectEqual(@as(u8, 1), result[0].key);
+    try std.testing.expectEqual(@as(u8, 4), result[0].value);
+    try std.testing.expectEqual(@as(u8, 2), result[1].key);
+    try std.testing.expectEqual(@as(u8, 9), result[1].value);
+    try std.testing.expectEqual(@as(usize, 1), state.destroyed_keys);
+    try std.testing.expectEqual(@as(usize, 1), state.destroyed_values);
+
+    cleanupRecordEntries(u8, u8, &adapter, result, std.testing.allocator, Mock.destroyKey, Mock.destroyValue);
+    std.testing.allocator.free(result);
+    try std.testing.expectEqual(@as(usize, 3), state.destroyed_keys);
+    try std.testing.expectEqual(@as(usize, 3), state.destroyed_values);
+}
+
+test "record conversion cleans owned entries and preserves abrupt errors" {
+    const Cell = struct { kind: runtime.ValueKind, tag: u8 = 0 };
+    const State = struct {
+        object: Cell = .{ .kind = .object },
+        first: Cell = .{ .kind = .number, .tag = 7 },
+        keys: [2]runtime.PropertyKey = .{ "first", "missing" },
+        get_count: usize = 0,
+        releases: usize = 0,
+        destroyed_keys: usize = 0,
+        destroyed_values: usize = 0,
+        release_error: ?Error = error.TypeError,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, input: runtime.Value) runtime.Error!runtime.ValueKind {
+            const cell: *Cell = @ptrCast(@alignCast(input.handle));
+            return cell.kind;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(userdata: *anyopaque, _: runtime.Value, property_key: runtime.PropertyKey) runtime.Error!runtime.Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.get_count += 1;
+            if (std.mem.eql(u8, property_key, "first")) return .{ .handle = @ptrCast(&state.first) };
+            return error.Exception;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn enumerate(userdata: *anyopaque, _: runtime.Value, _: std.mem.Allocator, _: usize) Error!RecordKeySnapshot {
+            return .{ .keys = &[_]runtime.PropertyKey{ "first", "missing" }, .release_context = userdata, .release = release };
+        }
+        fn release(userdata: *anyopaque, _: std.mem.Allocator) Error!void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.releases += 1;
+            if (state.release_error) |err| return err;
+        }
+        fn keyConvert(_: *const runtime.Adapter, _: runtime.PropertyKey, _: std.mem.Allocator) Error!u8 {
+            return 1;
+        }
+        fn equal(left: *const u8, right: *const u8) bool {
+            return left.* == right.*;
+        }
+        fn valueConvert(_: *const runtime.Adapter, raw: runtime.Value, _: std.mem.Allocator) Error!u8 {
+            const cell: *Cell = @ptrCast(@alignCast(raw.handle));
+            return cell.tag;
+        }
+        fn destroyKey(adapter: *const runtime.Adapter, _: *u8, _: std.mem.Allocator) void {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            state.destroyed_keys += 1;
+        }
+        fn destroyValue(adapter: *const runtime.Adapter, _: *u8, _: std.mem.Allocator) void {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            state.destroyed_values += 1;
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    const record_adapter = RecordAdapter{ .adapter = &adapter, .enumerateOwnEnumerableStringKeys = Mock.enumerate };
+    try std.testing.expectError(
+        error.Exception,
+        recordValueWithDestroy(
+            u8,
+            u8,
+            std.testing.allocator,
+            &record_adapter,
+            .{ .handle = @ptrCast(&state.object) },
+            Mock.keyConvert,
+            Mock.equal,
+            Mock.valueConvert,
+            2,
+            Mock.destroyKey,
+            Mock.destroyValue,
+        ),
+    );
+    try std.testing.expectEqual(@as(usize, 2), state.get_count);
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+    try std.testing.expectEqual(@as(usize, 2), state.destroyed_keys);
+    try std.testing.expectEqual(@as(usize, 1), state.destroyed_values);
+}
+
+test "record conversion rejects duplicate raw keys before a second Get" {
+    const Cell = struct { kind: runtime.ValueKind = .object };
+    const State = struct { object: Cell = .{}, gets: usize = 0, releases: usize = 0 };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, input: runtime.Value) runtime.Error!runtime.ValueKind {
+            const cell: *Cell = @ptrCast(@alignCast(input.handle));
+            return cell.kind;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(userdata: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.gets += 1;
+            return .{ .handle = @ptrCast(&state.object) };
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn enumerate(userdata: *anyopaque, _: runtime.Value, _: std.mem.Allocator, _: usize) Error!RecordKeySnapshot {
+            return .{ .keys = &[_]runtime.PropertyKey{ "same", "same" }, .release_context = userdata, .release = release };
+        }
+        fn release(userdata: *anyopaque, _: std.mem.Allocator) Error!void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.releases += 1;
+        }
+        fn keyConvert(_: *const runtime.Adapter, _: runtime.PropertyKey, _: std.mem.Allocator) Error!u8 {
+            return 1;
+        }
+        fn equal(left: *const u8, right: *const u8) bool {
+            return left.* == right.*;
+        }
+        fn valueConvert(_: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) Error!u8 {
+            return 0;
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call };
+    const record_adapter = RecordAdapter{ .adapter = &adapter, .enumerateOwnEnumerableStringKeys = Mock.enumerate };
+    try std.testing.expectError(
+        error.DuplicateRecordKey,
+        recordValue(u8, u8, std.testing.allocator, &record_adapter, .{ .handle = @ptrCast(&state.object) }, Mock.keyConvert, Mock.equal, Mock.valueConvert, 2),
+    );
+    try std.testing.expectEqual(@as(usize, 1), state.gets);
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
 }

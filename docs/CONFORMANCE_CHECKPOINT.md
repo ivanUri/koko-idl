@@ -2,7 +2,7 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `7379975`; checkpoint report commit: `114d2f9`.
+Latest implementation checkpoint: `89094d0`; checkpoint report commit: `b9a1028`.
 
 ## Verified state
 
@@ -10,8 +10,10 @@ Latest implementation checkpoint: `7379975`; checkpoint report commit: `114d2f9`
 - Status: `181 PASS`, `543 UNTESTED`, `0 FAIL`.
 - Grammar alternatives: `312/312` across `117` pinned WHATWG productions.
 - Parser reference corpus: `31 accepted / 6 rejected`.
-- Semantic reference corpus: `21 accepted / 54 rejected`.
-- Scalar conversion runner: `conversion.zig 7/7`, `strings.zig 3/3`.
+- Semantic reference corpus: `21 accepted / 55 rejected`; semantic suite `59/59`.
+- Conversion runners: `conversion.zig 10/10`, `strings.zig 8/8`, `composite.zig 17/17`.
+- Runtime runner: `runtime.zig 4/4`, including iterator-close and exception identity contracts.
+- IR/codegen runners: `ir.zig 64/64`, `codegen.zig 69/69`, including generated-Zig compilation.
 - Full workflow: `validate` and `test` pass with the pinned Zig `0.17.1` toolchain.
 - `koko-core` was not built.
 
@@ -26,12 +28,19 @@ Latest implementation checkpoint: `7379975`; checkpoint report commit: `114d2f9`
 - `fb8b2c7`: dictionary argument/default rules, typedef resolution and union distinguishability.
 - `7379975`: namespace overload and constant validation.
 - `4ce394e`: semantic checkpoint and current corpus evidence.
+- `f0bbc52`: reject `null` defaults for non-nullable object types.
+- `5de776a`: adapter-backed DOMString, USVString and ByteString conversion entry points.
+- `27434ea`: map adapter-backed string conversion symbols in the implementation map.
+- `e4411a2`: include structural metadata in stable IR identifiers.
+- `8162b33`: preserve conversion cleanup ownership and original errors.
+- `2621ff7`: preserve runtime iterator-close and exception contracts.
+- `89094d0`: compile deterministic generated-Zig codegen fixtures.
 
 ## Remaining blockers / next work
 
 - Semantic: `197` rows remain UNTESTED; next high-value clusters are union/callback/dictionary matrices, legacy extended-attribute catalog and remaining Gecko parser cases.
-- Conversion: `140` rows remain UNTESTED. Scalar code has focused tests, but all widths and independent vectors still need coverage; composite dictionary/sequence, nullable/union, record, buffer-source and Promise algorithms need adapter contracts.
-- IR/codegen: no inventory rows are currently assigned, but independent audit identified missing stable IDs, spans, declaration ordering, inheritance resolution and generated-Zig compilation coverage.
+- Conversion: `140` rows remain UNTESTED. Numeric/string and cleanup slices have focused tests, but all widths and independent vectors still need coverage; nullable/union, record, buffer-source and Promise algorithms need adapter contracts.
+- IR/codegen: no inventory rows are currently assigned. Stable-ID and generated-compilation slices are covered, while spans, declaration ordering, inheritance resolution and broader type emission remain open.
 - Runtime: `206` rows remain UNTESTED; JavaScript-engine behavior is intentionally not claimed by the runtime-neutral adapter.
 - No PASS was added for these blocked or partially covered areas.
 

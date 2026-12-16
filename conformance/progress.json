@@ -20,29 +20,32 @@
       "status": "IN_PROGRESS",
       "checkpoint": {
         "status": "IN_PROGRESS",
-        "scope_review": "Dictionary trailing/default argument rules, typedef resolution, union any/overlap rejection, callback-vs-dictionary distinguishability and namespace overload/constant validation are implemented and tested. Corpus: 21 accepted / 54 rejected; semantic suite: 59/59. Remaining semantic inventory stays UNTESTED.",
-        "checkpoint": "7379975"
+        "scope_review": "Dictionary trailing/default argument rules, typedef resolution, union any/overlap rejection, callback-vs-dictionary distinguishability, namespace overload/constant validation and non-nullable object defaults are implemented and tested. Corpus: 21 accepted / 55 rejected; semantic suite: 59/59. Remaining semantic inventory stays UNTESTED.",
+        "checkpoint": "f0bbc52"
       }
     },
     "conversion": {
       "status": "IN_PROGRESS",
       "checkpoint": {
         "status": "IN_PROGRESS",
-        "scope_review": "Scalar conversion slice now has adapter-backed ToNumber entry points and independent Zig test runner: conversion 6/6 and strings 3/3. The wider conversion inventory remains UNTESTED; dictionary/sequence/union/record/buffer/promise algorithms are not claimed.",
-        "checkpoint": "83e01d2"
+        "scope_review": "Scalar conversion has adapter-backed numeric and string entry points; cleanup-aware dictionary/sequence conversion and runtime exception/iterator contracts are covered by independent Zig runners: conversion 10/10, strings 8/8, composite 17/17. The wider conversion inventory remains UNTESTED; union/record/buffer/promise algorithms are not claimed.",
+        "checkpoint": "8162b33"
       }
     },
     "ir": {
-      "status": "WAITING",
-      "checkpoint": {}
+      "status": "IN_PROGRESS",
+      "scope_review": "Stable IR identifiers now include structural metadata for generic, nullable, union, extended-attribute, inheritance and interface declaration forms. Independent IR suite: 64/64. No inventory rows are assigned to IR; conformance claims remain outside the 724-row ledger.",
+      "checkpoint": "e4411a2"
     },
     "codegen": {
-      "status": "WAITING",
-      "checkpoint": {}
+      "status": "IN_PROGRESS",
+      "scope_review": "Codegen has deterministic generateIR fixture coverage, optional/variadic parameter emission and standalone generated-Zig compilation. Independent suite: 69/69. No inventory rows are assigned to codegen; conformance claims remain outside the 724-row ledger.",
+      "checkpoint": "89094d0"
     },
     "runtime": {
-      "status": "WAITING",
-      "checkpoint": {}
+      "status": "IN_PROGRESS",
+      "scope_review": "Runtime preserves adapter exception identity, distinguishes missing iterator return from adapter failure, and applies IteratorClose abrupt/normal completion rules. Independent runtime suite: 4/4; composite compatibility suite: 17/17. The 206 runtime inventory rows remain UNTESTED.",
+      "checkpoint": "2621ff7"
     },
     "stability": {
       "status": "WAITING",

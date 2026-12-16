@@ -84,6 +84,12 @@ def main():
         result = subprocess.run([sys.executable, str(ROOT / "test_conversion_reference.py")], cwd=ROOT.parent)
         if result.returncode:
             return result.returncode
+        result = subprocess.run([sys.executable, str(ROOT / "test_runtime_reference.py")], cwd=ROOT.parent)
+        if result.returncode:
+            return result.returncode
+        result = subprocess.run([sys.executable, str(ROOT / "test_ir_codegen_reference.py")], cwd=ROOT.parent)
+        if result.returncode:
+            return result.returncode
     return 0
 if __name__ == "__main__":
     try:

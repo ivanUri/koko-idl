@@ -2,8 +2,7 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `4ce394e`  
-Checkpoint report commit: `856b21d`
+Latest implementation checkpoint: `7379975`; checkpoint report commit: `114d2f9`.
 
 ## Verified state
 

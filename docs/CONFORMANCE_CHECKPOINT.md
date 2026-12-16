@@ -2,7 +2,7 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `ba2c6cd`; source batches are `bab7f30`, `df9135a` and `1df6dc8`, with metadata recorded after direct evidence review.
+Latest implementation checkpoint: `46145db`; source batches are `bab7f30`, `df9135a`, `1df6dc8` and `46145db`, with metadata recorded after direct evidence review.
 
 ## Verified state
 
@@ -15,7 +15,7 @@ Latest implementation checkpoint: `ba2c6cd`; source batches are `bab7f30`, `df91
 - Runtime runner: `runtime.zig 56/56`, including canonical legacy array-index recognition, stateful maplike/setlike method contracts, partial unified-dispatch fallback to typed collection capabilities, partial legacy-property dispatch fallback to typed indexed/named capabilities, legacy `[[Set]]` Receiver handling and generic fallback, callback-constructor object/result validation, primitive target rejection before legacy internal-method dispatch, the legacy platform and observable-array `[[PreventExtensions]]` false invariants, LegacyLenientSetter/LegacyLenientThis receiver policies, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability boundaries.
 - IR/codegen runners: `ir.zig 120/120`, `codegen.zig 161/161`, including stable IDs for all top-level declaration kinds, deterministic source manifests, byte escaping, source-span/order validation, unnamed/special operation identifiers, typedef/reference resolution, callbacks/namespaces, inheritance/includes materialization, graph-cycle validation, allocation-failure cleanup and generated-Zig compilation.
 - Stability: `fuzz.zig 260/260`; deterministic stress covered 2,000 malformed inputs and 256 mutations, with allocation-failure cleanup, independent differential matrix and reproducible ReleaseFast benchmark checksums. Native coverage-guided fuzzing remains unsupported by Zig on Windows.
-- Last full workflow: `validate` and `test` passed at `ba2c6cd` with Zig `0.17.1`; the workflow covered grammar `312/312`, parser `31 accepted / 6 rejected`, semantic `21 accepted / 55 rejected`, conversion `151/151`, runtime/composite `98/98`, IR `120/120` and codegen `161/161`.
+- Last full workflow: `validate` and `test` passed at `ba2c6cd` with Zig `0.17.1`; the subsequent keyed-collection boundary patch passes targeted runtime `56/56`. The workflow covered grammar `312/312`, parser `31 accepted / 6 rejected`, semantic `21 accepted / 55 rejected`, conversion `151/151`, runtime/composite `98/98`, IR `120/120` and codegen `161/161`.
 - `koko-core` was not built.
 
 ## Batches completed
@@ -148,6 +148,9 @@ Latest implementation checkpoint: `ba2c6cd`; source batches are `bab7f30`, `df91
 - `ba2c6cd`: record direct runtime evidence for legacy `[[DefineOwnProperty]]` and
   `[[OwnPropertyKeys]]` object-boundary checks; ledger is `610 PASS`, `114
   UNTESTED`, `0 FAIL`.
+- `46145db`: apply the same primitive-receiver boundary to unified
+  `maplike`/`setlike` dispatch; targeted runtime remains `56/56`. No ledger row
+  was promoted without an independent engine-level oracle.
 
 ## Remaining blockers / next work
 

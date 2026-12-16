@@ -93,6 +93,10 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   is `120/120` and `161/161`.
 - Metadata checkpoint `ba2c6cd` records two direct runtime boundary rows; the
   ledger is now `610 PASS`, `114 UNTESTED`, `0 FAIL`.
+- Source checkpoint `46145db` extends primitive-receiver rejection to unified
+  keyed-collection dispatch; targeted runtime coverage remains `56/56`. The
+  inventory remains unchanged because an adapter boundary is not evidence of
+  complete JavaScript Map/Set engine semantics.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a
   reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still

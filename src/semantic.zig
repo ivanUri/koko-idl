@@ -106,7 +106,7 @@ fn validateType(doc: ast.Document, ty: ast.Type) Error!void {
                 if (typeEquivalent(previous, item) or !typesDistinguishable(doc, previous, item)) return error.InvalidUnion;
             }
         }
-        if (ty.nullable) for (ty.union_types) |item| if (includesDictionaryLike(doc, item)) return error.InvalidNullableType;
+        if (ty.nullable) for (ty.union_types) |item| if (includesDictionaryType(doc, item)) return error.InvalidNullableType;
         return;
     }
     if (!typeExists(doc, ty.name)) return error.UnknownType;
@@ -174,10 +174,8 @@ fn includesNullable(ty: ast.Type) bool {
     return false;
 }
 
-fn includesDictionaryLike(doc: ast.Document, ty: ast.Type) bool {
-    if (distinguishCategory(doc, ty) == .dictionary_like) return true;
-    for (ty.union_types) |member| if (includesDictionaryLike(doc, member)) return true;
-    return false;
+fn includesDictionaryType(doc: ast.Document, ty: ast.Type) bool {
+    return resolvesDictionaryType(doc, ty, 0);
 }
 
 fn typeContainsUndefined(ty: ast.Type) bool {
@@ -377,8 +375,8 @@ fn baseTypesDistinguishable(doc: ast.Document, left: ast.Type, right: ast.Type) 
 fn typesDistinguishable(doc: ast.Document, left: ast.Type, right: ast.Type) bool {
     const left_nullable = includesNullable(left);
     const right_nullable = includesNullable(right);
-    if (left_nullable and (right_nullable or includesDictionaryLike(doc, right))) return false;
-    if (right_nullable and includesDictionaryLike(doc, left)) return false;
+    if (left_nullable and (right_nullable or includesDictionaryType(doc, right))) return false;
+    if (right_nullable and includesDictionaryType(doc, left)) return false;
     if (left.union_types.len != 0 and right.union_types.len != 0) {
         for (left.union_types) |a| for (right.union_types) |b| if (!typesDistinguishable(doc, a, b)) return false;
         return true;
@@ -1130,6 +1128,12 @@ test "apply WHATWG distinguishability categories to overloads" {
     try std.testing.expectError(error.InvalidOverload, analyze(union_overlap));
     const nullable_dictionary = try parser.parseDocument(arena.allocator(), "dictionary Options {}; interface Obj {}; interface X { undefined f(Obj? value); undefined f(optional Options value = {}); }; ");
     try std.testing.expectError(error.InvalidOverload, analyze(nullable_dictionary));
+    const callback_nullable_union = try parser.parseDocument(arena.allocator(), "callback Handler = undefined(); callback interface Listener { undefined handleEvent(); }; interface X { attribute (Handler or Listener)? value; }; ");
+    try analyze(callback_nullable_union);
+    const nullable_callback_overloads = try parser.parseDocument(arena.allocator(), "callback Handler = undefined(); callback interface Listener { undefined handleEvent(); }; interface X { undefined f(DOMString? value); undefined f(Listener listener); undefined g(DOMString? value); undefined g(Handler handler); }; ");
+    try analyze(nullable_callback_overloads);
+    const callback_interface_dictionary = try parser.parseDocument(arena.allocator(), "callback interface Listener { undefined handleEvent(); }; dictionary Options {}; interface X { undefined f(Listener value); undefined f(optional Options options = {}); }; ");
+    try std.testing.expectError(error.InvalidOverload, analyze(callback_interface_dictionary));
 }
 
 test "reject typedef and dictionary inheritance cycles" {

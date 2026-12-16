@@ -21,6 +21,9 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   host-created Promise capability settlement and CrossOriginIsolated/Default examples.
 - Source checkpoint `5f07258` adds a direct semantic type matrix passing 99/99;
   the conformance ledger is `581 PASS`, `143 UNTESTED`, `0 FAIL`.
+- Source checkpoint `8434c60` adds targeted runtime 48/48 coverage for
+  LegacyLenientSetter and LegacyLenientThis; the ledger is `583 PASS`,
+  `141 UNTESTED`, `0 FAIL`.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a
   reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still

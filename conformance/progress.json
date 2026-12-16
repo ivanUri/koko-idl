@@ -38,8 +38,8 @@
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, malformed host cleanup, observable-array traps, special default/toJSON/stringifier dispatch, legacy prototype ownership, named-property internal methods, callback boundaries, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 47/47; composite 88/88.",
-      "checkpoint": "04ed831"
+      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, malformed host cleanup, observable-array traps, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback boundaries, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 48/48; composite 88/88.",
+      "checkpoint": "8434c60"
     },
     "stability": {
       "status": "IN_PROGRESS",
@@ -3619,10 +3619,16 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 84d95b4; direct test: src/composite.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9570 materializes an observable-array snapshot without retaining iterator storage."
     },
     "whatwg.algorithm_blocks.algorithm-line-9989": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "8434c60",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 8434c60: src/runtime.zig#runtime WHATWG #L9989 #L10006 lenient attribute policies preserve no-op setters and receiver checks."
     },
     "whatwg.algorithm_blocks.algorithm-line-10006": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "8434c60",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 8434c60: src/runtime.zig#runtime WHATWG #L9989 #L10006 lenient attribute policies preserve no-op setters and receiver checks."
     },
     "whatwg.algorithm_blocks.algorithm-line-10079": {
       "status": "UNTESTED"

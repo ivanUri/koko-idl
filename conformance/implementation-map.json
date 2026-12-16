@@ -11514,7 +11514,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG #L9989 #L10006 lenient attribute policies preserve no-op setters and receiver checks"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -11531,7 +11532,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG #L9989 #L10006 lenient attribute policies preserve no-op setters and receiver checks"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

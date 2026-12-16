@@ -2809,3 +2809,30 @@ test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9570 materializes an obse
     try std.testing.expectEqual(@as(usize, 1), state.host_calls);
     try std.testing.expectEqualSlices(u8, &.{ 1, 2, 3 }, state.seen[0..state.seen_len]);
 }
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8727 creates FrozenArray from one ordered iterable snapshot" {
+    var state = NormativeSequenceFixture{};
+    const adapter = NormativeSequenceFixture.makeAdapter(&state);
+    const host = FrozenArrayHost(u8){ .userdata = @ptrCast(&state), .create = NormativeSequenceFixture.create };
+    _ = try frozenArray(u8, std.testing.allocator, &adapter, .{ .handle = @ptrCast(&state) }, NormativeSequenceFixture.convert, 8, &host);
+    try std.testing.expectEqual(@as(usize, 1), state.host_calls);
+    try std.testing.expectEqualSlices(u8, &.{ 1, 2, 3 }, state.seen[0..state.seen_len]);
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8738 routes ObservableArray through its host exotic object" {
+    var state = NormativeSequenceFixture{};
+    const adapter = NormativeSequenceFixture.makeAdapter(&state);
+    const host = ObservableArrayHost(u8){ .userdata = @ptrCast(&state), .create = NormativeSequenceFixture.create };
+    _ = try observableArray(u8, std.testing.allocator, &adapter, .{ .handle = @ptrCast(&state) }, NormativeSequenceFixture.convert, 8, &host);
+    try std.testing.expectEqual(@as(usize, 1), state.host_calls);
+    try std.testing.expectEqualSlices(u8, &.{ 1, 2, 3 }, state.seen[0..state.seen_len]);
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8749 passes the ObservableArray backing list in source order" {
+    var state = NormativeSequenceFixture{};
+    const adapter = NormativeSequenceFixture.makeAdapter(&state);
+    const host = ObservableArrayHost(u8){ .userdata = @ptrCast(&state), .create = NormativeSequenceFixture.create };
+    _ = try observableArray(u8, std.testing.allocator, &adapter, .{ .handle = @ptrCast(&state) }, NormativeSequenceFixture.convert, 8, &host);
+    try std.testing.expectEqual(@as(usize, 3), state.seen_len);
+    try std.testing.expectEqualSlices(u8, &.{ 1, 2, 3 }, state.seen[0..state.seen_len]);
+}

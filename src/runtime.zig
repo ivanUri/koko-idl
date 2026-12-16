@@ -1254,6 +1254,24 @@ fn legacyPropertyArgumentsValid(operation: LegacyPropertyOperation, arguments: L
     };
 }
 
+fn dispatchTypedLegacyProperty(
+    adapter: *const Adapter,
+    object: Value,
+    key: LegacyPropertyKey,
+    operation: LegacyPropertyOperation,
+    arguments: LegacyPropertyArguments,
+) Error!LegacyPropertyResult {
+    return switch (operation) {
+        .get => .{ .property = try legacyGet(adapter, object, key) },
+        .has => .{ .boolean = try legacyHas(adapter, object, key) },
+        .set => blk: {
+            try legacySet(adapter, object, key, arguments.value.?);
+            break :blk .undefined;
+        },
+        .delete => .{ .boolean = try legacyDelete(adapter, object, key) },
+    };
+}
+
 /// Dispatch indexed/named legacy platform-property operations through one
 /// stable surface. If a host has not adopted the unified callback, the
 /// existing typed hooks are composed without coercing indexed keys to strings.
@@ -1265,17 +1283,15 @@ pub fn legacyPropertyDispatch(
     arguments: LegacyPropertyArguments,
 ) Error!LegacyPropertyResult {
     if (!legacyPropertyArgumentsValid(operation, arguments)) return error.TypeError;
-    var result: LegacyPropertyResult = if (adapter.legacyPropertyDispatch) |dispatch|
-        try dispatch(adapter.userdata, object, key, operation, arguments)
-    else switch (operation) {
-        .get => .{ .property = try legacyGet(adapter, object, key) },
-        .has => .{ .boolean = try legacyHas(adapter, object, key) },
-        .set => blk: {
-            try legacySet(adapter, object, key, arguments.value.?);
-            break :blk .undefined;
-        },
-        .delete => .{ .boolean = try legacyDelete(adapter, object, key) },
-    };
+    var result: LegacyPropertyResult = if (adapter.legacyPropertyDispatch) |dispatch| blk: {
+        // Like keyed collections, a host may implement only part of the
+        // unified table. Unsupported is capability negotiation; an exception
+        // must not be hidden by a fallback to a different hook.
+        break :blk dispatch(adapter.userdata, object, key, operation, arguments) catch |err| switch (err) {
+            error.Unsupported => try dispatchTypedLegacyProperty(adapter, object, key, operation, arguments),
+            else => return err,
+        };
+    } else try dispatchTypedLegacyProperty(adapter, object, key, operation, arguments);
     errdefer releaseLegacyPropertyResult(adapter, &result);
 
     switch (operation) {
@@ -5624,6 +5640,87 @@ test "runtime large batch unified legacy property dispatch preserves indexed and
     state.malformed = true;
     try std.testing.expectError(error.TypeError, legacyPropertyDispatch(&adapter, object, .{ .named = "visible" }, .get, .{}));
     try std.testing.expectEqual(@as(usize, 4), state.calls);
+}
+
+test "runtime WHATWG #L14065 #L14126 partial legacy property dispatch falls back to typed indexed and named algorithms" {
+    const State = struct {
+        object: Value,
+        value: Value,
+        dispatch_calls: usize = 0,
+        typed_calls: usize = 0,
+    };
+    const Mock = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn release(_: *anyopaque, _: *const PropertyResult) void {}
+        fn dispatch(userdata: *anyopaque, _: Value, _: LegacyPropertyKey, _: LegacyPropertyOperation, _: LegacyPropertyArguments) Error!LegacyPropertyResult {
+            state(userdata).dispatch_calls += 1;
+            return error.Unsupported;
+        }
+        fn getNamed(userdata: *anyopaque, _: Value, _: PropertyKey) Error!PropertyResult {
+            const state_value = state(userdata);
+            state_value.typed_calls += 1;
+            return .{ .value = state_value.value, .release = release };
+        }
+        fn hasNamed(userdata: *anyopaque, _: Value, _: PropertyKey) Error!bool {
+            state(userdata).typed_calls += 1;
+            return true;
+        }
+        fn setNamed(userdata: *anyopaque, _: Value, _: PropertyKey, _: Value) Error!void {
+            state(userdata).typed_calls += 1;
+        }
+        fn deleteNamed(userdata: *anyopaque, _: Value, _: PropertyKey) Error!bool {
+            state(userdata).typed_calls += 1;
+            return true;
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var value_marker: u8 = 0;
+    const object = Value{ .handle = @ptrCast(&object_marker) };
+    const value = Value{ .handle = @ptrCast(&value_marker) };
+    var state = State{ .object = object, .value = value };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .legacyPropertyDispatch = Mock.dispatch,
+        .legacyNamedGet = Mock.getNamed,
+        .legacyNamedHas = Mock.hasNamed,
+        .legacyNamedSet = Mock.setNamed,
+        .legacyNamedDelete = Mock.deleteNamed,
+    };
+
+    var property = try legacyPropertyDispatch(&adapter, object, .{ .named = "visible" }, .get, .{});
+    try std.testing.expect(sameValue(property.property.value, value));
+    releaseLegacyPropertyResult(&adapter, &property);
+    const has_result = try legacyPropertyDispatch(&adapter, object, .{ .named = "visible" }, .has, .{});
+    try std.testing.expect(has_result.boolean);
+    _ = try legacyPropertyDispatch(&adapter, object, .{ .named = "visible" }, .set, .{ .value = value });
+    const delete_result = try legacyPropertyDispatch(&adapter, object, .{ .named = "visible" }, .delete, .{});
+    try std.testing.expect(delete_result.boolean);
+    try std.testing.expectEqual(@as(usize, 4), state.dispatch_calls);
+    try std.testing.expectEqual(@as(usize, 4), state.typed_calls);
 }
 
 test "runtime large batch observable array traps validate shapes and clean malformed keys" {

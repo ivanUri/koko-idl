@@ -138,7 +138,7 @@ fn validateTypeImpl(doc: ast.Document, ty: ast.Type, depth: usize) Error!void {
         if (ty.union_types.len < 2) return error.InvalidUnion;
         for (ty.union_types, 0..) |item, i| {
             if (equal(item.name, "any")) return error.InvalidUnion;
-            if (item.nullable) return error.InvalidUnion;
+            if (item.nullable or typeIncludesNullableResolved(doc, item, 0)) return error.InvalidUnion;
             try validateType(doc, item);
             for (ty.union_types[0..i]) |previous| {
                 if (typeEquivalentResolved(doc, previous, item, 0) or !typesDistinguishable(doc, previous, item)) return error.InvalidUnion;
@@ -222,6 +222,14 @@ fn callbackTreatsNonObjectAsNull(doc: ast.Document, name: []const u8) bool {
 fn includesNullable(ty: ast.Type) bool {
     if (ty.nullable) return true;
     for (ty.union_types) |member| if (includesNullable(member)) return true;
+    return false;
+}
+
+fn typeIncludesNullableResolved(doc: ast.Document, ty: ast.Type, depth: usize) bool {
+    if (depth > doc.typedefs.len + 1) return true;
+    if (ty.nullable) return true;
+    if (typedefIndex(doc, ty.name)) |index| return typeIncludesNullableResolved(doc, doc.typedefs[index].ty, depth + 1);
+    for (ty.union_types) |member| if (typeIncludesNullableResolved(doc, member, depth + 1)) return true;
     return false;
 }
 
@@ -816,8 +824,15 @@ fn typesDistinguishable(doc: ast.Document, left: ast.Type, right: ast.Type) bool
 }
 
 fn minimumArguments(args: []const ast.Argument) usize {
-    for (args, 0..) |arg, i| if (arg.optional or arg.variadic) return i;
-    return args.len;
+    // Optional arguments may precede a required argument in the grammar.  The
+    // required suffix still determines the smallest callable arity; returning
+    // the first optional index incorrectly makes such overloads look callable
+    // with zero arguments and rejects otherwise distinguishable signatures.
+    var minimum: usize = 0;
+    for (args, 0..) |arg, i| {
+        if (!arg.optional and !arg.variadic) minimum = i + 1;
+    }
+    return minimum;
 }
 
 fn maximumArguments(args: []const ast.Argument) ?usize {
@@ -874,6 +889,13 @@ fn validateArguments(doc: ast.Document, args: []const ast.Argument) Error!void {
         }
         for (args[0..i]) |previous| if (equal(arg.name, previous.name)) return error.DuplicateArgument;
     }
+}
+
+fn operationNameConflictAllowed(left: ast.Operation, right: ast.Operation) bool {
+    // Static and instance operations live on different JavaScript objects and
+    // may share an identifier.  Operations in the same dispatch surface must
+    // still satisfy the normal overload distinguishability rule.
+    return left.static != right.static;
 }
 
 fn validateMembers(doc: ast.Document, members: []const ast.Member, allow_observable_array_attribute: bool) Error!void {
@@ -940,6 +962,7 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member, allow_observa
             switch (member) {
                 .operation => |operation| switch (previous) {
                     .operation => |old| {
+                        if (operationNameConflictAllowed(operation, old)) continue;
                         if (!distinguishable(doc, operation, old)) return error.InvalidOverload;
                         try validateOverloadExtendedAttributes(operation.extended_attributes, old.extended_attributes);
                     },
@@ -953,6 +976,7 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member, allow_observa
 
 fn validateSpecialOperation(operation: ast.Operation) Error!void {
     const special = operation.special orelse return;
+    if (operation.static) return error.InvalidSpecialOperation;
     if (equal(special, "stringifier")) return;
     for (operation.arguments) |argument| if (argument.optional or argument.variadic) return error.InvalidSpecialOperation;
     if (equal(special, "getter")) {
@@ -967,6 +991,13 @@ fn validateSpecialOperation(operation: ast.Operation) Error!void {
     } else if (equal(special, "deleter")) {
         if (operation.arguments.len != 1 or !equal(operation.arguments[0].ty.name, "DOMString")) return error.InvalidSpecialOperation;
         if (!equal(operation.result.name, "undefined")) return error.InvalidSpecialOperation;
+    } else if (equal(special, "legacycaller")) {
+        // Legacy caller signatures use ordinary argument conversion but cannot
+        // contain optional or variadic parameters.  There is one legacy caller
+        // dispatch slot per interface; uniqueness is checked below.
+        return;
+    } else {
+        return error.InvalidSpecialOperation;
     }
 }
 
@@ -976,13 +1007,19 @@ fn validateSpecialOperationSet(members: []const ast.Member) Error!void {
     var setter_indexed = false;
     var setter_named = false;
     var named_deleter = false;
+    var legacy_caller = false;
     for (members) |member| {
         const operation = switch (member) {
             .operation => |item| item,
             else => continue,
         };
         const special = operation.special orelse continue;
-        if (equal(special, "stringifier") or equal(special, "legacycaller")) continue;
+        if (equal(special, "stringifier")) continue;
+        if (equal(special, "legacycaller")) {
+            if (legacy_caller) return error.DuplicateSpecialOperation;
+            legacy_caller = true;
+            continue;
+        }
         const indexed = equal(operation.arguments[0].ty.name, "unsigned long");
         if (equal(special, "getter")) {
             if (indexed) {
@@ -1051,7 +1088,11 @@ fn validateNamespaceMembers(doc: ast.Document, members: []const ast.Member) Erro
             if (!equal(member.name(), previous.name())) continue;
             switch (member) {
                 .operation => |operation| switch (previous) {
-                    .operation => |old| if (!distinguishable(doc, operation, old)) return error.InvalidOverload,
+                    .operation => |old| {
+                        if (operationNameConflictAllowed(operation, old)) continue;
+                        if (!distinguishable(doc, operation, old)) return error.InvalidOverload;
+                        try validateOverloadExtendedAttributes(operation.extended_attributes, old.extended_attributes);
+                    },
                     else => return error.DuplicateMember,
                 },
                 else => return error.DuplicateMember,
@@ -1153,6 +1194,8 @@ fn defaultMatchesType(doc: ast.Document, ty: ast.Type, value: []const u8, depth:
         return false;
     }
     if (equal(ty.name, "boolean")) return equal(value, "true") or equal(value, "false");
+    if (equal(ty.name, "any")) return equal(value, "null") or equal(value, "true") or equal(value, "false") or
+        isNumericLiteral(value) or isStringLiteral(value);
     if (equal(ty.name, "byte") or equal(ty.name, "octet") or equal(ty.name, "short") or
         equal(ty.name, "unsigned short") or equal(ty.name, "long") or equal(ty.name, "unsigned long") or
         equal(ty.name, "long long") or equal(ty.name, "unsigned long long") or equal(ty.name, "float") or
@@ -1275,6 +1318,8 @@ fn validatePartialGroups(doc: ast.Document) Error!void {
         var primary = !iface.partial;
         for (doc.interfaces) |other| {
             if (equal(other.name, iface.name) and !other.partial) primary = true;
+            if (equal(other.name, iface.name) and other.mixin != iface.mixin) return error.InvalidMixinInheritance;
+            if (equal(other.name, iface.name) and other.callback != iface.callback) return error.InvalidCallbackInterface;
         }
         if (iface.partial and !primary) return error.MissingPrimaryDefinition;
         if (iface.mixin and iface.inheritance != null) return error.InvalidMixinInheritance;
@@ -1284,6 +1329,7 @@ fn validatePartialGroups(doc: ast.Document) Error!void {
                 switch (member) {
                     .operation => |op| switch (old) {
                         .operation => |old_op| {
+                            if (operationNameConflictAllowed(op, old_op)) continue;
                             if (distinguishable(doc, op, old_op)) {
                                 try validateOverloadExtendedAttributes(op.extended_attributes, old_op.extended_attributes);
                                 continue;
@@ -1472,6 +1518,27 @@ fn inheritedStringifier(doc: ast.Document, start: usize, depth: usize) Error!boo
 }
 
 fn validateNamedDefinitionCollisions(doc: ast.Document) Error!void {
+    for (doc.interfaces, 0..) |item, i| {
+        for (doc.interfaces[0..i]) |other| if (equal(item.name, other.name) and
+            (!item.partial or !other.partial) and item.partial == other.partial) return error.DuplicateInterface;
+    }
+    for (doc.dictionaries, 0..) |item, i| {
+        for (doc.dictionaries[0..i]) |other| if (equal(item.name, other.name) and
+            (!item.partial or !other.partial) and item.partial == other.partial) return error.DuplicateDefinition;
+    }
+    for (doc.namespaces, 0..) |item, i| {
+        for (doc.namespaces[0..i]) |other| if (equal(item.name, other.name) and
+            (!item.partial or !other.partial) and item.partial == other.partial) return error.DuplicateDefinition;
+    }
+    for (doc.enumerations, 0..) |item, i| {
+        for (doc.enumerations[0..i]) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
+    }
+    for (doc.typedefs, 0..) |item, i| {
+        for (doc.typedefs[0..i]) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
+    }
+    for (doc.callbacks, 0..) |item, i| {
+        for (doc.callbacks[0..i]) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
+    }
     for (doc.interfaces) |item| {
         for (doc.dictionaries) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
         for (doc.enumerations) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
@@ -1590,6 +1657,7 @@ pub fn analyze(doc: ast.Document) Error!void {
         if (stringifierCount(doc, iface.name) > 1) return error.InvalidStringifier;
         if (iface.inheritance) |parent| {
             const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
+            if (doc.interfaces[parent_index].mixin) return error.InvalidMixinInheritance;
             if (iface.callback or doc.interfaces[parent_index].callback) return error.InvalidCallbackInterface;
             if (extendedAttribute(iface.extended_attributes, "LegacyNoInterfaceObject") == null and
                 try hasInterfaceAncestorExtendedAttribute(doc, i, "LegacyNoInterfaceObject", 0)) return error.InvalidExtendedAttribute;
@@ -2388,4 +2456,38 @@ test "validate enum and callback constructor semantic shapes" {
 
     const invalid_constructor = try parser.parseDocument(arena.allocator(), "callback constructor Factory = Promise<DOMString> (); ");
     try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_constructor));
+}
+
+test "run independent Gecko and WHATWG semantic matrix" {
+    const parser = @import("parser.zig");
+    const Case = struct { source: []const u8, accepted: bool };
+    const cases = [_]Case{
+        .{ .source = "dictionary AnyDefaults { any number = 1; any text = \"ok\"; any flag = true; };", .accepted = true },
+        .{ .source = "interface StaticAndInstance { static long thing1(); undefined thing1(); };", .accepted = true },
+        .{ .source = "interface OptionalRequired { undefined f(optional long first, long second); undefined f(DOMString first, DOMString second); };", .accepted = true },
+        .{ .source = "interface LegacyCaller { legacycaller any (long value); };", .accepted = true },
+        .{ .source = "interface AttributeConflict { const byte thing1 = 1; readonly attribute long thing1; };", .accepted = false },
+        .{ .source = "interface OperationAttributeConflict { void thing1(); static readonly attribute long thing1; };", .accepted = false },
+        .{ .source = "namespace Duplicate {}; namespace Duplicate {};", .accepted = false },
+        .{ .source = "typedef long Count; typedef DOMString Count;", .accepted = false },
+        .{ .source = "typedef DOMString? Maybe; interface X { attribute (Maybe or long) value; };", .accepted = false },
+        .{ .source = "interface LegacyCaller { legacycaller any (long value); legacycaller any (DOMString value); };", .accepted = false },
+        .{ .source = "interface MixinParent {}; interface mixin MixinChild {}; interface X : MixinChild {};", .accepted = false },
+        .{ .source = "interface X { static getter DOMString (DOMString name); };", .accepted = false },
+    };
+
+    for (cases) |case| {
+        var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+        defer arena.deinit();
+        const document = parser.parseDocument(arena.allocator(), case.source) catch |err| {
+            if (case.accepted) return err;
+            continue;
+        };
+        if (case.accepted) {
+            try analyze(document);
+        } else {
+            analyze(document) catch continue;
+            try std.testing.expect(false);
+        }
+    }
 }

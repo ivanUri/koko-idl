@@ -2039,8 +2039,12 @@ pub fn observableArrayDispatch(
             .property => {},
             else => return error.TypeError,
         },
-        .set, .delete_property, .define_property, .has, .prevent_extensions => switch (result) {
+        .set, .delete_property, .define_property, .has => switch (result) {
             .boolean => {},
+            else => return error.TypeError,
+        },
+        .prevent_extensions => switch (result) {
+            .boolean => result = .{ .boolean = false },
             else => return error.TypeError,
         },
         .get_own_property_descriptor => switch (result) {
@@ -5809,6 +5813,9 @@ test "runtime WHATWG #L14549 observable array preventExtensions stays extensible
     var keys = try observableArrayOwnPropertyKeys(&adapter, object);
     defer releaseOwnPropertyKeys(&adapter, &keys);
     try std.testing.expect(!(try observableArrayPreventExtensions(&adapter, object)));
+    var direct_prevent = try observableArrayDispatch(&adapter, object, .prevent_extensions, .{});
+    try std.testing.expect(!direct_prevent.boolean);
+    releaseObservableArrayTrapResult(&adapter, &direct_prevent);
 
     state.duplicate = true;
     try std.testing.expectError(error.TypeError, observableArrayOwnPropertyKeys(&adapter, object));

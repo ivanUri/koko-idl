@@ -18,28 +18,28 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "30ccb04",
-      "scope_review": "Semantic batch covers duplicate legacy/exposure attributes, bigint defaults, named-property getter type, iterable/async-iterable argument limits and pinned WHATWG/Gecko matrices. Semantic suite 73/73; corpus 21 accepted / 55 rejected. Remaining semantic inventory stays UNTESTED."
+      "checkpoint": "3f65260; semantic 78/78; full workflow and direct mapped IDs verified; continue remaining Gecko parser, defaults and exposure rows",
+      "scope_review": "Semantic batch now covers conditional security attributes, Global partial named getters, typedef-resolved special operations and pinned Gecko/WHATWG matrices. Standalone semantic suite 78/78; corpus 21 accepted / 55 rejected. Remaining semantic inventory stays UNTESTED."
     },
     "conversion": {
       "status": "IN_PROGRESS",
-      "checkpoint": "30ccb04",
-      "scope_review": "Conversion now covers capability-based BigInt, transactional nullable/union/sequence/record mapping with rollback/commit cleanup, iterator close and exact adapter exception propagation. Conversion 43/43, strings 34/34, composite 48/48."
+      "checkpoint": "3f65260; conversion 45/45, strings 35/35, composite 49/49; general capability mappings and transactional cleanup verified; continue async/Promise/buffer and broader differential rows",
+      "scope_review": "Conversion batch now covers capability-based any/undefined/boolean/object/symbol/interface/callback/enumeration/dictionary mappings plus transactional nullable/union/sequence/record cleanup. Conversion 45/45, strings 35/35, composite 49/49."
     },
     "ir": {
       "status": "IN_PROGRESS",
-      "scope_review": "IR materializes aggregate namespace/dictionary graphs, preserves source order, validates manifests and include pairs and emits deterministic graph metadata. IR 88/88; no ledger rows assigned.",
-      "checkpoint": "cc5fdf5"
+      "scope_review": "IR validates source-backed declaration manifests, graph metadata and stable ordering. Standalone IR suite 94/94; no ledger rows are assigned to IR.",
+      "checkpoint": "3f65260"
     },
     "codegen": {
       "status": "IN_PROGRESS",
-      "scope_review": "Codegen validates aggregate manifests, partial namespace collisions and generated contracts with standalone compilation. Codegen 108/108; no ledger rows assigned.",
-      "checkpoint": "cc5fdf5"
+      "scope_review": "Codegen validates generated identifier escaping, aggregate manifests, member collisions and emitted contracts. Standalone Codegen suite 117/117; no ledger rows are assigned to Codegen.",
+      "checkpoint": "3f65260"
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime validates descriptors, prototypes, Promise values, accessors, legacy presence, collection shapes and cleanup identity with explicit Unsupported for engine-only capabilities. Runtime 23/23 and composite 48/48; 206 inventory rows remain UNTESTED.",
-      "checkpoint": "5a830fe"
+      "scope_review": "Runtime batch now separates legacy internal method capabilities and validates Promise primitives while retaining explicit Unsupported. Runtime 24/24 and composite 49/49; remaining runtime inventory stays UNTESTED.",
+      "checkpoint": "3f65260"
     },
     "stability": {
       "status": "WAITING",
@@ -50,41 +50,44 @@
     "inventory.whatwg_source_pin": {
       "status": "PASS",
       "command": "py -m unittest conformance/test_inventory.py -v; py conformance/workflow.py test",
-      "commit": "dea95fc",
-      "evidence": "3 independent inventory tests passed; Zig 0.17.1 fmt, build and unit tests passed; 719 entries mapped and no behavior requirement marked PASS."
+      "commit": "3f65260",
+      "evidence": "3 independent inventory tests passed; Zig 0.17.1 fmt, build and unit tests passed; 719 entries mapped and no behavior requirement marked PASS. Source regression also passed at commit 3f65260."
     },
     "inventory.gecko_source_pin": {
       "status": "PASS",
       "command": "py -m unittest conformance/test_inventory.py -v; py conformance/workflow.py test",
-      "commit": "dea95fc",
-      "evidence": "3 independent inventory tests passed; Zig 0.17.1 fmt, build and unit tests passed; 719 entries mapped and no behavior requirement marked PASS."
+      "commit": "3f65260",
+      "evidence": "3 independent inventory tests passed; Zig 0.17.1 fmt, build and unit tests passed; 719 entries mapped and no behavior requirement marked PASS. Source regression also passed at commit 3f65260."
     },
     "inventory.structural_classification": {
       "status": "PASS",
       "command": "py -m unittest conformance/test_inventory.py -v; py conformance/workflow.py test",
-      "commit": "dea95fc",
-      "evidence": "3 independent inventory tests passed; Zig 0.17.1 fmt, build and unit tests passed; 719 entries mapped and no behavior requirement marked PASS."
+      "commit": "3f65260",
+      "evidence": "3 independent inventory tests passed; Zig 0.17.1 fmt, build and unit tests passed; 719 entries mapped and no behavior requirement marked PASS. Source regression also passed at commit 3f65260."
     },
     "inventory.package_assignment": {
       "status": "PASS",
       "command": "py -m unittest conformance/test_inventory.py -v; py conformance/workflow.py test",
-      "commit": "dea95fc",
-      "evidence": "3 independent inventory tests passed; Zig 0.17.1 fmt, build and unit tests passed; 719 entries mapped and no behavior requirement marked PASS."
+      "commit": "3f65260",
+      "evidence": "3 independent inventory tests passed; Zig 0.17.1 fmt, build and unit tests passed; 719 entries mapped and no behavior requirement marked PASS. Source regression also passed at commit 3f65260."
     },
     "inventory.independent_checks": {
       "status": "PASS",
       "command": "py -m unittest conformance/test_inventory.py -v; py conformance/workflow.py test",
-      "commit": "dea95fc",
-      "evidence": "3 independent inventory tests passed; Zig 0.17.1 fmt, build and unit tests passed; 719 entries mapped and no behavior requirement marked PASS."
+      "commit": "3f65260",
+      "evidence": "3 independent inventory tests passed; Zig 0.17.1 fmt, build and unit tests passed; 719 entries mapped and no behavior requirement marked PASS. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_any_null.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_argument_identifier_conflicts.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/semantic.zig#gecko.parser.test_argument_identifier_conflicts.py and gecko.parser.test_union_as_length_attr.py."
     },
     "gecko.parser.test_argument_keywords.py": {
       "status": "UNTESTED"
@@ -92,8 +95,8 @@
     "gecko.parser.test_argument_novoid.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_arraybuffer.py": {
       "status": "UNTESTED"
@@ -102,13 +105,16 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_attr_sequence_type.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/semantic.zig#gecko.parser.test_prototype_ident.py and gecko.parser.test_attr_sequence_type.py resolve special operation typedefs."
     },
     "gecko.parser.test_attributes_on_types.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_builtin_filename.py": {
       "status": "UNTESTED"
@@ -122,20 +128,20 @@
     "gecko.parser.test_callback.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_callback_constructor.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_callback_interface.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_cereactions.py": {
       "status": "UNTESTED"
@@ -149,11 +155,14 @@
     "gecko.parser.test_constructor.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_constructor_global.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/semantic.zig#whatwg.extended_attributes.Global partial interface and gecko.parser.test_constructor_global.py."
     },
     "gecko.parser.test_constructor_no_interface_object.py": {
       "status": "UNTESTED"
@@ -161,20 +170,20 @@
     "gecko.parser.test_deduplicate.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_dictionary.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_distinguishability.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_double_null.py": {
       "status": "UNTESTED"
@@ -182,14 +191,17 @@
     "gecko.parser.test_duplicate_qualifiers.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_empty_enum.py": {
       "status": "UNTESTED"
     },
     "gecko.parser.test_empty_sequence_default_value.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/semantic.zig#whatwg.types.idl-frozen-array, whatwg.types.idl-promise and gecko.parser.test_empty_sequence_default_value.py."
     },
     "gecko.parser.test_enum.py": {
       "status": "UNTESTED"
@@ -197,8 +209,8 @@
     "gecko.parser.test_enum_duplicate_values.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_error_colno.py": {
       "status": "UNTESTED"
@@ -209,14 +221,14 @@
     "gecko.parser.test_exposed_extended_attribute.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_extended_attributes.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_float_types.py": {
       "status": "UNTESTED"
@@ -227,14 +239,14 @@
     "gecko.parser.test_global_extended_attr.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_identifier_conflict.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_incomplete_parent.py": {
       "status": "UNTESTED"
@@ -251,14 +263,14 @@
     "gecko.parser.test_interface_identifier_conflicts_across_members.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_interface_maplikesetlikeiterable.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_interfacemixin.py": {
       "status": "UNTESTED"
@@ -269,8 +281,8 @@
     "gecko.parser.test_lenientSetter.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_method.py": {
       "status": "UNTESTED"
@@ -278,14 +290,14 @@
     "gecko.parser.test_namespace.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_newobject.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_nullable_equivalency.py": {
       "status": "UNTESTED"
@@ -293,8 +305,8 @@
     "gecko.parser.test_nullable_void.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_observableArray.py": {
       "status": "UNTESTED"
@@ -302,32 +314,35 @@
     "gecko.parser.test_optional_constraints.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_overload.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_promise.py": {
       "status": "UNTESTED"
     },
     "gecko.parser.test_prototype_ident.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/semantic.zig#gecko.parser.test_prototype_ident.py and gecko.parser.test_attr_sequence_type.py resolve special operation typedefs."
     },
     "gecko.parser.test_putForwards.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_record.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_reflected_attribute.py": {
       "status": "UNTESTED"
@@ -335,8 +350,8 @@
     "gecko.parser.test_replaceable.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_sanity.py": {
       "status": "UNTESTED"
@@ -344,26 +359,26 @@
     "gecko.parser.test_securecontext_extended_attribute.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_special_method_signature_mismatch.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_special_methods.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_special_methods_uniqueness.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_stringifier.py": {
       "status": "UNTESTED"
@@ -371,8 +386,8 @@
     "gecko.parser.test_toJSON.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_treatNonCallableAsNull.py": {
       "status": "UNTESTED"
@@ -392,32 +407,35 @@
     "gecko.parser.test_unforgeable.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_union.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_union_any.py": {
       "status": "UNTESTED"
     },
     "gecko.parser.test_union_as_length_attr.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/semantic.zig#gecko.parser.test_argument_identifier_conflicts.py and gecko.parser.test_union_as_length_attr.py."
     },
     "gecko.parser.test_union_callback_dict.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_union_nullable.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "gecko.parser.test_usvstring.py": {
       "status": "UNTESTED"
@@ -431,206 +449,206 @@
     "conversion.integer.byte.modulo": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.byte.clamp": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.byte.enforce_range": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.octet.modulo": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.octet.clamp": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.octet.enforce_range": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.short.modulo": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.short.clamp": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.short.enforce_range": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.unsigned_short.modulo": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.unsigned_short.clamp": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.unsigned_short.enforce_range": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.long.modulo": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.long.clamp": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.long.enforce_range": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.unsigned_long.modulo": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.unsigned_long.clamp": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.unsigned_long.enforce_range": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.long_long.modulo": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.long_long.clamp": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.long_long.enforce_range": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.unsigned_long_long.modulo": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.unsigned_long_long.clamp": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.integer.unsigned_long_long.enforce_range": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.float.float": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.float.unrestricted_float": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.float.double": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.float.unrestricted_double": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.string.DOMString": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.string.USVString": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "conversion.string.ByteString": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: conversion 45/45, strings 35/35 and composite ownership 48/48; conversion reference runner passed. Source regression also passed at commit 3f65260."
     },
     "attribute.AllowResizable": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "attribute.AllowShared": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "attribute.Clamp": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "attribute.CrossOriginIsolated": {
       "status": "UNTESTED"
@@ -638,50 +656,50 @@
     "attribute.Default": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "attribute.EnforceRange": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "attribute.Exposed": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "attribute.Global": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "attribute.NewObject": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "attribute.PutForwards": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "attribute.Replaceable": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "attribute.SameObject": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "attribute.SecureContext": {
       "status": "UNTESTED"
@@ -710,14 +728,14 @@
     "attribute.LegacyOverrideBuiltIns": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "attribute.LegacyTreatNonObjectAsNull": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "attribute.LegacyUnenumerableNamedProperties": {
       "status": "UNTESTED"
@@ -1065,22 +1083,34 @@
       "status": "UNTESTED"
     },
     "whatwg.sections.legacy-platform-object-getownproperty": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/runtime.zig#legacy internal methods preserve boundaries, descriptor cleanup, key order, and promise object checks."
     },
     "whatwg.sections.legacy-platform-object-set": {
       "status": "UNTESTED"
     },
     "whatwg.sections.legacy-platform-object-defineownproperty": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/runtime.zig#legacy internal methods preserve boundaries, descriptor cleanup, key order, and promise object checks."
     },
     "whatwg.sections.legacy-platform-object-delete": {
       "status": "UNTESTED"
     },
     "whatwg.sections.legacy-platform-object-preventextensions": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/runtime.zig#legacy internal methods preserve boundaries, descriptor cleanup, key order, and promise object checks."
     },
     "whatwg.sections.legacy-platform-object-ownpropertykeys": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/runtime.zig#legacy internal methods preserve boundaries, descriptor cleanup, key order, and promise object checks."
     },
     "whatwg.sections.legacy-platform-object-abstract-ops": {
       "status": "UNTESTED"
@@ -1256,8 +1286,8 @@
     "whatwg.types.idl-interface": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.types.idl-callback-interface": {
       "status": "UNTESTED"
@@ -1265,14 +1295,14 @@
     "whatwg.types.idl-dictionary": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.types.idl-enumeration": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.types.idl-callback-function": {
       "status": "UNTESTED"
@@ -1280,14 +1310,14 @@
     "whatwg.types.idl-nullable-type": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.types.idl-sequence": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.types.idl-async-iterable-type": {
       "status": "UNTESTED"
@@ -1295,32 +1325,38 @@
     "whatwg.types.idl-record": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.types.idl-promise": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/semantic.zig#whatwg.types.idl-frozen-array, whatwg.types.idl-promise and gecko.parser.test_empty_sequence_default_value.py."
     },
     "whatwg.types.idl-union": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.types.idl-annotated-types": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.types.idl-buffer-source-types": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.types.idl-frozen-array": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/semantic.zig#whatwg.types.idl-frozen-array, whatwg.types.idl-promise and gecko.parser.test_empty_sequence_default_value.py."
     },
     "whatwg.types.idl-observable-array": {
       "status": "UNTESTED"
@@ -1329,7 +1365,10 @@
       "status": "UNTESTED"
     },
     "whatwg.js_type_mapping_sections.js-undefined": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
     },
     "whatwg.js_type_mapping_sections.js-boolean": {
       "status": "UNTESTED"
@@ -1454,80 +1493,86 @@
     "whatwg.extended_attributes.AllowResizable": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.extended_attributes.AllowShared": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.extended_attributes.Clamp": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.extended_attributes.CrossOriginIsolated": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/semantic.zig#whatwg.extended_attributes.CrossOriginIsolated and SecureContext."
     },
     "whatwg.extended_attributes.Default": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.extended_attributes.EnforceRange": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.extended_attributes.Exposed": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.extended_attributes.Global": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/semantic.zig#whatwg.extended_attributes.Global partial interface and gecko.parser.test_constructor_global.py."
     },
     "whatwg.extended_attributes.NewObject": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.extended_attributes.PutForwards": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.extended_attributes.Replaceable": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.extended_attributes.SameObject": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.extended_attributes.SecureContext": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/semantic.zig#whatwg.extended_attributes.CrossOriginIsolated and SecureContext."
     },
     "whatwg.extended_attributes.Unscopable": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.extended_attributes.LegacyFactoryFunction": {
       "status": "UNTESTED"
@@ -1535,14 +1580,14 @@
     "whatwg.extended_attributes.LegacyLenientSetter": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.extended_attributes.LegacyLenientThis": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.extended_attributes.LegacyNamespace": {
       "status": "UNTESTED"
@@ -1559,8 +1604,8 @@
     "whatwg.extended_attributes.LegacyTreatNonObjectAsNull": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.extended_attributes.LegacyUnenumerableNamedProperties": {
       "status": "UNTESTED"
@@ -1568,8 +1613,8 @@
     "whatwg.extended_attributes.LegacyUnforgeable": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: semantic suite 73/73; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 3f65260: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 3f65260."
     },
     "whatwg.extended_attributes.LegacyWindowAlias": {
       "status": "UNTESTED"
@@ -1577,746 +1622,746 @@
     "whatwg.grammar.Definitions": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.Definition": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ArgumentNameKeyword": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.CallbackOrInterfaceOrMixin": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.InterfaceOrMixin": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.InterfaceRest": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.Partial": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.PartialDefinition": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.PartialInterfaceOrPartialMixin": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.PartialInterfaceRest": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.InterfaceMembers": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.InterfaceMember": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.PartialInterfaceMembers": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.PartialInterfaceMember": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.Inheritance": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.MixinRest": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.MixinMembers": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.MixinMember": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.IncludesStatement": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.CallbackRestOrInterface": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.CallbackInterfaceMembers": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.CallbackInterfaceMember": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.Const": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ConstValue": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.BooleanLiteral": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.FloatLiteral": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ConstType": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ReadOnlyMember": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ReadOnlyMemberRest": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ReadWriteAttribute": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.InheritAttribute": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.AttributeRest": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.AttributeName": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.AttributeNameKeyword": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.OptionalReadOnly": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.DefaultValue": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.Operation": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.RegularOperation": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.SpecialOperation": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.Special": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.OperationRest": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.OptionalOperationName": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.OperationName": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.OperationNameKeyword": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ArgumentList": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.Arguments": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.Argument": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ArgumentRest": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ArgumentName": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.Ellipsis": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.Constructor": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.Stringifier": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.StringifierRest": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.StaticMember": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.StaticMemberRest": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.Iterable": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.OptionalType": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.AsyncIterable": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.OptionalArgumentList": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ReadWriteMaplike": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.MaplikeRest": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ReadWriteSetlike": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.SetlikeRest": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.Namespace": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.NamespaceMembers": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.NamespaceMember": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.Dictionary": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.DictionaryMembers": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.DictionaryMember": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.DictionaryMemberRest": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.PartialDictionary": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.Default": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.Enum": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.EnumValueList": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.EnumValueListComma": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.EnumValueListString": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.CallbackRest": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.Typedef": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.Type": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.TypeWithExtendedAttributes": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.SingleType": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.UnionType": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.UnionMemberType": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.UnionMemberTypes": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.DistinguishableType": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.PrimitiveType": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.UnrestrictedFloatType": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.FloatType": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.UnsignedIntegerType": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.IntegerType": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.OptionalLong": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.StringType": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.PromiseType": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.RecordType": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.Null": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.BufferRelatedType": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ExtendedAttributeList": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ExtendedAttributes": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ExtendedAttribute": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ExtendedAttributeRest": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ExtendedAttributeInner": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.Other": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.OtherOrComma": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.IdentifierList": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.Identifiers": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.IntegerList": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.Integers": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ExtendedAttributeNoArgs": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ExtendedAttributeArgList": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ExtendedAttributeIdent": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ExtendedAttributeString": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ExtendedAttributeInteger": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ExtendedAttributeDecimal": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ExtendedAttributeWildcard": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ExtendedAttributeIdentList": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ExtendedAttributeIntegerList": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.grammar.ExtendedAttributeNamedArgList": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_grammar_alternatives.py; py -m unittest conformance/test_inventory.py -v",
-      "commit": "96ed486",
-      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+      "commit": "3f65260",
+      "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path. Source regression also passed at commit 3f65260."
     },
     "whatwg.lexical.integer": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "672583f",
-      "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters."
+      "commit": "3f65260",
+      "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters. Source regression also passed at commit 3f65260."
     },
     "whatwg.lexical.decimal": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "672583f",
-      "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters."
+      "commit": "3f65260",
+      "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters. Source regression also passed at commit 3f65260."
     },
     "whatwg.lexical.identifier": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "672583f",
-      "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters."
+      "commit": "3f65260",
+      "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters. Source regression also passed at commit 3f65260."
     },
     "whatwg.lexical.string": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "672583f",
-      "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters."
+      "commit": "3f65260",
+      "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters. Source regression also passed at commit 3f65260."
     },
     "whatwg.lexical.whitespace": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "672583f",
-      "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters."
+      "commit": "3f65260",
+      "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters. Source regression also passed at commit 3f65260."
     },
     "whatwg.lexical.comment": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "672583f",
-      "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters."
+      "commit": "3f65260",
+      "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters. Source regression also passed at commit 3f65260."
     },
     "whatwg.lexical.other": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "672583f",
-      "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters."
+      "commit": "3f65260",
+      "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters. Source regression also passed at commit 3f65260."
     },
     "whatwg.algorithm_blocks.algorithm-line-707": {
       "status": "UNTESTED"
@@ -2367,10 +2412,16 @@
       "status": "UNTESTED"
     },
     "whatwg.algorithm_blocks.js-to-any": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
     },
     "whatwg.algorithm_blocks.js-to-boolean": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
     },
     "whatwg.algorithm_blocks.js-to-byte": {
       "status": "UNTESTED"
@@ -2423,8 +2474,8 @@
     "whatwg.algorithm_blocks.js-to-bigint": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests. Source regression also passed at commit 3f65260."
     },
     "whatwg.algorithm_blocks.bigint-to-js": {
       "status": "UNTESTED"
@@ -2432,8 +2483,8 @@
     "whatwg.algorithm_blocks.js-to-bigint-or-numeric": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "245ebdd",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 245ebdd: conversion 37/37, strings 33/33 and composite ownership 47/47; conversion reference runner passed, including exact BigInt capability tests. Source regression also passed at commit 3f65260."
     },
     "whatwg.algorithm_blocks.js-to-DOMString": {
       "status": "UNTESTED"
@@ -2448,34 +2499,52 @@
       "status": "UNTESTED"
     },
     "whatwg.algorithm_blocks.js-to-object": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
     },
     "whatwg.algorithm_blocks.js-to-symbol": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
     },
     "whatwg.algorithm_blocks.js-to-interface": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
     },
     "whatwg.algorithm_blocks.js-to-callback-interface": {
       "status": "UNTESTED"
     },
     "whatwg.algorithm_blocks.js-to-dictionary": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
     },
     "whatwg.algorithm_blocks.dictionary-to-js": {
       "status": "UNTESTED"
     },
     "whatwg.algorithm_blocks.js-to-enumeration": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
     },
     "whatwg.algorithm_blocks.js-to-callback-function": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
     },
     "whatwg.algorithm_blocks.js-to-nullable": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/conversion.zig#nullable conversion short-circuits null and propagates inner exceptions."
     },
     "whatwg.algorithm_blocks.nullable-to-js": {
       "status": "UNTESTED"
@@ -2483,8 +2552,8 @@
     "whatwg.algorithm_blocks.js-to-sequence": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/conversion.zig#sequence conversion closes iterators and destroys partial results on error."
     },
     "whatwg.algorithm_blocks.sequence-to-js": {
       "status": "UNTESTED"
@@ -2513,8 +2582,8 @@
     "whatwg.algorithm_blocks.js-to-record": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/conversion.zig#record conversion preserves order, last-value-wins, and snapshot cleanup."
     },
     "whatwg.algorithm_blocks.record-to-js": {
       "status": "UNTESTED"
@@ -2579,8 +2648,8 @@
     "whatwg.algorithm_blocks.js-to-union": {
       "status": "PASS",
       "command": "py conformance/workflow.py test",
-      "commit": "30ccb04",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 30ccb04: conversion 43/43, strings 34/34 and composite ownership 48/48; conversion reference runner passed."
+      "commit": "3f65260",
+      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 3f65260: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/conversion.zig#union conversion selects one distinguishable branch without retry."
     },
     "whatwg.algorithm_blocks.js-to-buffer-source": {
       "status": "UNTESTED"

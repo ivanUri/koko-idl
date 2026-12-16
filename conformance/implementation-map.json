@@ -121,6 +121,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
+        "src/semantic.zig#gecko.parser.test_argument_identifier_conflicts.py and gecko.parser.test_union_as_length_attr.py",
         "src/semantic.zig#tests",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
@@ -201,6 +202,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
+        "src/semantic.zig#gecko.parser.test_prototype_ident.py and gecko.parser.test_attr_sequence_type.py resolve special operation typedefs",
         "src/semantic.zig#tests",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
@@ -398,6 +400,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
+        "src/semantic.zig#whatwg.extended_attributes.Global partial interface and gecko.parser.test_constructor_global.py",
         "src/semantic.zig#tests",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
@@ -528,6 +531,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
+        "src/semantic.zig#whatwg.types.idl-frozen-array, whatwg.types.idl-promise and gecko.parser.test_empty_sequence_default_value.py",
         "src/semantic.zig#tests",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
@@ -1001,6 +1005,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
+        "src/semantic.zig#gecko.parser.test_prototype_ident.py and gecko.parser.test_attr_sequence_type.py resolve special operation typedefs",
         "src/semantic.zig#tests",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
@@ -1327,6 +1332,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
+        "src/semantic.zig#gecko.parser.test_argument_identifier_conflicts.py and gecko.parser.test_union_as_length_attr.py",
         "src/semantic.zig#tests",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
@@ -4251,6 +4257,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/runtime.zig#legacy internal methods preserve boundaries, descriptor cleanup, key order, and promise object checks",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -4285,6 +4292,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/runtime.zig#legacy internal methods preserve boundaries, descriptor cleanup, key order, and promise object checks",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -4319,6 +4327,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/runtime.zig#legacy internal methods preserve boundaries, descriptor cleanup, key order, and promise object checks",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -4336,6 +4345,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/runtime.zig#legacy internal methods preserve boundaries, descriptor cleanup, key order, and promise object checks",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -5479,6 +5489,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
+        "src/semantic.zig#whatwg.types.idl-frozen-array, whatwg.types.idl-promise and gecko.parser.test_empty_sequence_default_value.py",
         "src/semantic.zig#tests",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
@@ -5549,6 +5560,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
+        "src/semantic.zig#whatwg.types.idl-frozen-array, whatwg.types.idl-promise and gecko.parser.test_empty_sequence_default_value.py",
         "src/semantic.zig#tests",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
@@ -5603,6 +5615,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"
@@ -6415,6 +6428,7 @@
         "src/semantic.zig:validateLegacyInterfaceAttributes"
       ],
       "tests": [
+        "src/semantic.zig#whatwg.extended_attributes.CrossOriginIsolated and SecureContext",
         "src/semantic.zig#validate residual callback and legacy interface attribute matrices",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
@@ -6488,6 +6502,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
+        "src/semantic.zig#whatwg.extended_attributes.Global partial interface and gecko.parser.test_constructor_global.py",
         "src/semantic.zig#validate global interface structural restrictions",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
@@ -6577,6 +6592,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
+        "src/semantic.zig#whatwg.extended_attributes.CrossOriginIsolated and SecureContext",
         "src/semantic.zig#tests",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
@@ -9539,6 +9555,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -9557,6 +9574,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -10019,6 +10037,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -10037,6 +10056,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -10055,6 +10075,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -10092,6 +10113,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"
@@ -10131,6 +10153,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -10149,6 +10172,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],

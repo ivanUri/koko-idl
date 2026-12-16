@@ -15,7 +15,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   `31 accepted / 6 rejected`, semantic corpus `21 accepted / 55 rejected`,
   conversion `151/151`, strings `73/73`, runtime/composite `98/98`, IR
   `121/121` and codegen `162/162` on Zig `0.17.1`.
-- The current ledger is `613 PASS`, `111 UNTESTED`, `0 FAIL` across 724
+- The current ledger is `647 PASS`, `77 UNTESTED`, `0 FAIL` across 724
   progress requirements. The remaining rows are not converted to PASS merely
   because an adapter symbol exists; runtime-engine synthesis and unverified
   semantic section/algorithm anchors remain explicit blockers.
@@ -102,6 +102,10 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   `toJSON` type classification, and validates ByteString scalar limits. The
   semantic suite passes `100/100`; three direct algorithm rows moved to PASS,
   leaving `613 PASS`, `111 UNTESTED`, `0 FAIL`.
+- Source checkpoint `6caa4cb` expands literal and effective-overload evidence;
+  `5104a34` adds 27 labeled Semantic section behavior cases; `c0cf4ae` adds
+  names, extensibility and privacy/security cases. Semantic now passes `101/101`
+  and the ledger is `647 PASS`, `77 UNTESTED`, `0 FAIL`.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a
   reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still
@@ -131,7 +135,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 
 - Parser still does not cover every current/legacy WebIDL production, including Unicode identifier normalization and all buffer/Promise rules. Extended attributes retain balanced raw argument slices, while the defined simple identifier/integer lists remain split into values. Enum members are restricted to string literals and supported generic containers enforce their required arity. Default-value parsing covers scalar/string and empty `[]`/`{}` literals, with basic scalar/container/enum compatibility checks; the complete WebIDL default-value matrix remains pending. Inherited attributes are represented in AST/IR and semantic validation rejects readonly/static combinations; leading-underscore identifier escaping and reserved definition/member names are enforced. Semantic validation now checks `[Clamp]`/`[EnforceRange]` as integer-only, argument/member qualifiers, mutual exclusion, and readonly-attribute restrictions, plus the syntax and target shape of `[Exposed]`/`[Global]`, `[NewObject]`/`[Default]`/`[PutForwards]`, `[SameObject]`/`[Replaceable]`, and the covered legacy applicability rules for `[LegacyLenientSetter]`, `[LegacyLenientThis]`, `[Unscopable]`, `[LegacyUnforgeable]`, and callback-only `[LegacyTreatNonObjectAsNull]`.
 - Lexer uses an ASCII fast path; Unicode identifier validation and full escape normalization are pending.
-- Semantic analysis is deterministic and now applies the WHATWG distinguishability category matrix, flattened nested-union and nullable-member rules, callback/dictionary combinations and overloads, validates callback constructors/interfaces and residual legacy interface attributes, and enforces UTF-8/ByteString literal boundaries. Complete prose/section anchors, JavaScript method-step behavior and exact runtime conversion remain pending. The compiler now emits a deterministic dependency graph for cross-file planning; module loading remains caller-owned.
+- Semantic analysis is deterministic and now applies the WHATWG distinguishability category matrix, flattened nested-union and nullable-member rules, callback/dictionary combinations and overloads, validates callback constructors/interfaces and residual legacy interface attributes, enforces UTF-8/ByteString literal boundaries and recognizes predefined Function/VoidFunction callback types. Remaining prose/exception/DOMException anchors, JavaScript method-step behavior and exact runtime conversion remain pending. The compiler now emits a deterministic dependency graph for cross-file planning; module loading remains caller-owned.
 - Codegen emits native contracts and opaque adapter handles for Promise/union/record values; it does not generate executable JavaScript/V8 wrappers.
 - Dictionary cleanup uses an explicit conversion-local transaction ledger; callers with owned fields must provide transaction scratch and mark a field when partial assignment acquires ownership.
 - Diagnostics expose stable codes, token locations, deterministic JSON, and

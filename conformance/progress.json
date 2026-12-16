@@ -18,8 +18,8 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "2110322",
-      "scope_review": "Semantic batch covers primitive type names and categories, constant names/literals, legacy/exposure attribute applicability, buffer-interface classification, callback-only TreatNonCallableAsNull, LenientFloat, constructor/default/overload rules, callback/union/nullable matrices, collection contracts, all 81 Gecko fixture rows and LegacyOverrideBuiltIns/LegacyUnenumerableNamedProperties/LegacyWindowAlias. Semantic targeted suite 99/99; corpus 21 accepted / 55 rejected. Partial-interface lookup now scans all same-name fragments for PutForwards, indexed getters, writable attributes, unforgeable members and toJSON. Collection declarations and generated member/operation checks now aggregate same-name partial-interface fragments and source-order-independent inheritance. Semantic algorithm batch: flattened nested-union members and nullable-member counts now follow the pinned WHATWG rules; included interface mixins contribute to toJSON classification; string and ByteString token boundaries are validated. Direct batch evidence covers union flattening/counting and annotated-type association."
+      "checkpoint": "c0cf4ae",
+      "scope_review": "Semantic batch covers primitive type names and categories, constant names/literals, legacy/exposure attribute applicability, buffer-interface classification, callback-only TreatNonCallableAsNull, LenientFloat, constructor/default/overload rules, callback/union/nullable matrices, collection contracts, all 81 Gecko fixture rows and LegacyOverrideBuiltIns/LegacyUnenumerableNamedProperties/LegacyWindowAlias. Semantic targeted suite 99/99; corpus 21 accepted / 55 rejected. Partial-interface lookup now scans all same-name fragments for PutForwards, indexed getters, writable attributes, unforgeable members and toJSON. Collection declarations and generated member/operation checks now aggregate same-name partial-interface fragments and source-order-independent inheritance. Semantic algorithm batch: flattened nested-union members and nullable-member counts now follow the pinned WHATWG rules; included interface mixins contribute to toJSON classification; string and ByteString token boundaries are validated. Direct batch evidence covers union flattening/counting and annotated-type association. Literal/overload batch directly covers integer base/range, decimal lexical/range and float overflow, UTF-8/ByteString scalar boundaries, and effective overload-shape validation. Exact JavaScript numeric rounding and runtime dispatch remain outside this semantic evidence. A labeled section behavior matrix now directly verifies 27 normative declaration/type/member clusters; prose-only sections, exception/DOMException definitions not represented by the current AST, and JavaScript method-step algorithms remain explicit. Names, extensibility and privacy/security scope anchors now have labeled direct behavior cases; prose-only and AST-unsupported exception anchors remain unverified."
     },
     "conversion": {
       "status": "DONE",
@@ -1033,22 +1033,40 @@
       "status": "UNTESTED"
     },
     "whatwg.sections.idl-names": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "c0cf4ae",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit c0cf4ae: src/semantic.zig#whatwg semantic section behavior matrix. The labeled case directly covers source-backed reserved-definition identifier rejection; it does not claim prose-only or JavaScript-engine method-step behavior."
     },
     "whatwg.sections.idl-interfaces": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.idl-interface-mixins": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.using-mixins-and-partials": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.idl-callback-interfaces": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.idl-members": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.idl-constants": {
       "status": "PASS",
@@ -1057,13 +1075,22 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed. Direct focused test: src/semantic.zig#whatwg.sections.idl-constants, whatwg.sections.js-constants and gecko.parser.test_const.py."
     },
     "whatwg.sections.idl-attributes": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.idl-operations": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.idl-tojson-operation": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.idl-constructors": {
       "status": "PASS",
@@ -1072,19 +1099,34 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects."
     },
     "whatwg.sections.idl-stringifiers": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.idl-special-operations": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.idl-indexed-properties": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.idl-named-properties": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.idl-static-attributes-and-operations": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.idl-overloading": {
       "status": "PASS",
@@ -1105,7 +1147,10 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test: src/semantic.zig#enforce value and pair iterable indexed-property contracts."
     },
     "whatwg.sections.idl-async-iterable-declaration": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.idl-maplike": {
       "status": "PASS",
@@ -1120,10 +1165,16 @@
       "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit a4e18ef: src/semantic.zig#validate generated collection member surfaces. Collection declarations, inherited collection surfaces, generated-name conflicts, and mutator signatures are aggregated across all same-name partial-interface fragments; valid and invalid partial mutator cases are checked explicitly."
     },
     "whatwg.sections.idl-namespaces": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.idl-dictionaries": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.idl-exceptions": {
       "status": "UNTESTED"
@@ -1138,13 +1189,22 @@
       "status": "UNTESTED"
     },
     "whatwg.sections.idl-enums": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.idl-callback-functions": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.idl-typedefs": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.idl-objects": {
       "status": "PASS",
@@ -1153,10 +1213,16 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects."
     },
     "whatwg.sections.idl-types": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.idl-extended-attributes": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.javascript-binding": {
       "status": "UNTESTED"
@@ -1648,34 +1714,58 @@
       "status": "UNTESTED"
     },
     "whatwg.sections.ArrayBufferView": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.BufferSource": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.AllowSharedBufferSource": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.idl-DOMException": {
       "status": "UNTESTED"
     },
     "whatwg.sections.Function": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.VoidFunction": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.extensibility": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "c0cf4ae",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit c0cf4ae: src/semantic.zig#whatwg semantic section behavior matrix. The labeled case directly covers partial-interface and interface-mixin includes behavior; it does not claim prose-only or JavaScript-engine method-step behavior."
     },
     "whatwg.sections.legacy-constructs": {
       "status": "UNTESTED"
     },
     "whatwg.sections.referencing": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "5104a34",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 5104a34: src/semantic.zig#whatwg semantic section behavior matrix. The labeled matrix independently exercises declaration inheritance, mixins/includes, partials, callback interfaces/functions, member/attribute/operation rules, toJSON, stringifier and special/indexed/named/static operations, async iterables, namespaces, dictionaries, enums, typedefs, unions, extended attributes, buffer-source builtins, predefined Function/VoidFunction types and references."
     },
     "whatwg.sections.priv-sec": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic section behavior matrix\"",
+      "commit": "c0cf4ae",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit c0cf4ae: src/semantic.zig#whatwg semantic section behavior matrix. The labeled case directly covers SecureContext and CrossOriginIsolated target validation; it does not claim prose-only or JavaScript-engine method-step behavior."
     },
     "whatwg.sections.acknowledgements": {
       "status": "UNTESTED"
@@ -3058,19 +3148,31 @@
       "status": "UNTESTED"
     },
     "whatwg.algorithm_blocks.algorithm-line-1457": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic token and algorithm matrix\"",
+      "commit": "6caa4cb",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 6caa4cb: src/semantic.zig#whatwg semantic token and algorithm matrix. The matrix covers signed/hex/octal integer literals and range rejection, decimal lexical/range boundaries including float overflow, string scalar and ByteString limits, and constructor/optional/variadic overload shapes."
     },
     "whatwg.algorithm_blocks.decimal-token-value": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic token and algorithm matrix\"",
+      "commit": "6caa4cb",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 6caa4cb: src/semantic.zig#whatwg semantic token and algorithm matrix. The matrix covers signed/hex/octal integer literals and range rejection, decimal lexical/range boundaries including float overflow, string scalar and ByteString limits, and constructor/optional/variadic overload shapes."
     },
     "whatwg.algorithm_blocks.string-literal": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic token and algorithm matrix\"",
+      "commit": "6caa4cb",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 6caa4cb: src/semantic.zig#whatwg semantic token and algorithm matrix. The matrix covers signed/hex/octal integer literals and range rejection, decimal lexical/range boundaries including float overflow, string scalar and ByteString limits, and constructor/optional/variadic overload shapes."
     },
     "whatwg.algorithm_blocks.algorithm-line-2388": {
       "status": "UNTESTED"
     },
     "whatwg.algorithm_blocks.algorithm-line-3180": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/semantic.zig --test-filter \"whatwg semantic token and algorithm matrix\"",
+      "commit": "6caa4cb",
+      "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 6caa4cb: src/semantic.zig#whatwg semantic token and algorithm matrix. The matrix covers signed/hex/octal integer literals and range rejection, decimal lexical/range boundaries including float overflow, string scalar and ByteString limits, and constructor/optional/variadic overload shapes."
     },
     "whatwg.algorithm_blocks.algorithm-line-3825": {
       "status": "UNTESTED"

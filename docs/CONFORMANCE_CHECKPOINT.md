@@ -2,15 +2,15 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `2110322`; source batches are `bab7f30`, `df9135a`, `1df6dc8`, `46145db` and `2110322`, with metadata recorded after direct evidence review.
+Latest implementation checkpoint: `c0cf4ae`; source batches are `2110322`, `6caa4cb`, `5104a34` and `c0cf4ae`, with metadata recorded after direct evidence review.
 
 ## Verified state
 
 - Inventory keys: `724/724` preserved.
-- Status: `613 PASS`, `111 UNTESTED`, `0 FAIL` (`608` inventory rows verified; five inventory metadata requirements are included only in progress).
+- Status: `647 PASS`, `77 UNTESTED`, `0 FAIL` (`642` inventory rows verified; five inventory metadata requirements are included only in progress).
 - Grammar alternatives: `312/312` across `117` pinned WHATWG productions.
 - Parser reference corpus: `31 accepted / 6 rejected`.
-- Semantic reference corpus: `21 accepted / 55 rejected`; semantic suite `100/100`, with all 81 tracked Gecko fixture rows, flattened nested-union/nullable-member rules, included-mixin toJSON classification and ByteString scalar boundaries covered by explicit diagnostics.
+- Semantic reference corpus: `21 accepted / 55 rejected`; semantic suite `101/101`, with all 81 tracked Gecko fixture rows, flattened nested-union/nullable-member rules, included-mixin toJSON classification, ByteString scalar boundaries and 30 labeled section behavior cases covered by explicit diagnostics.
 - Conversion runners: `conversion.zig 151/151`, `strings.zig 73/73`, `composite.zig 98/98` (including detached/shared/resizable BufferSource algorithms, reverse string mappings, canonical BigInt views, rollback ownership, unified mappings, property-result lifetime, transactional cleanup, async sequence ownership, FrozenArray/ObservableArray materialization and the native UTF-8/WTF-8 boundary).
 - Runtime runner: `runtime.zig 56/56`, including canonical legacy array-index recognition, stateful maplike/setlike method contracts, partial unified-dispatch fallback to typed collection capabilities, partial legacy-property dispatch fallback to typed indexed/named capabilities, legacy `[[Set]]` Receiver handling and generic fallback, callback-constructor object/result validation, primitive target rejection before legacy internal-method dispatch, the legacy platform and observable-array `[[PreventExtensions]]` false invariants, LegacyLenientSetter/LegacyLenientThis receiver policies, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability boundaries.
 - IR/codegen runners: `ir.zig 121/121`, `codegen.zig 162/162`, including stable IDs for all top-level declaration kinds, deterministic source manifests, byte escaping, source-span/order validation, unnamed/special operation identifiers, typedef/reference resolution, callbacks/namespaces, inheritance/includes materialization, graph-cycle validation, allocation-failure cleanup and generated-Zig compilation.
@@ -156,13 +156,21 @@ Latest implementation checkpoint: `2110322`; source batches are `bab7f30`, `df91
   `toJSON` classification, and validate annotated type boundaries. Semantic
   targeted suite `100/100`; three directly evidenced algorithm rows moved to
   PASS, giving `613 PASS`, `111 UNTESTED`, `0 FAIL`.
+- `6caa4cb`: expand direct integer/decimal/string literal and effective-overload
+  coverage, including float overflow and constructor/variadic shapes.
+- `5104a34`: add a labeled behavior matrix for 27 declaration/type/member
+  sections and predefined callback/buffer types.
+- `c0cf4ae`: cover names, extensibility and privacy/security scope anchors with
+  direct accept/reject cases; the ledger is now `647 PASS`, `77 UNTESTED`,
+  `0 FAIL`.
 
 ## Remaining blockers / next work
 
-- Semantic: `50` rows remain UNTESTED: `43` section/prose anchors plus seven
-  algorithm rows whose complete method-step, conversion or exact value
-  semantics are outside this runtime-neutral semantic pass. The tracked Gecko
-  parser denominator is complete.
+- Semantic: `16` rows remain UNTESTED: introduction, general IDL, exception/
+  DOMException, JavaScript-binding/common, acknowledgements, grammar,
+  conventions and conformance scope anchors, plus three example method-step
+  algorithms (`toJSON` and `supports`) that require executable binding/runtime
+  semantics. The tracked Gecko parser denominator is complete.
 - Conversion: no rows remain UNTESTED in the current ledger. Scalar widths, float normalization, BigInt, reverse string ownership, async ownership, bounded BufferSource/materialization and selected Promise/nullable/record rules are covered; broader normative algorithm evidence remains open.
 - IR/codegen: no inventory rows are currently assigned. Stable IDs, typedef/reference resolution, callbacks/namespaces, mixed declaration ordering, inheritance/includes materialization, source spans, typed collection contracts and generated compilation are covered; full engine binding emission remains open.
 - Runtime: `63` rows remain UNTESTED; JavaScript-engine behavior is intentionally not claimed by the runtime-neutral adapter, including full construct semantics, namespace/exception objects, observable host synthesis/order and async Promise settlement despite the stateful map/set, named-property, callback-interface and platform-boundary contracts now covered.

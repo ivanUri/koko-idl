@@ -166,15 +166,34 @@ fn validateTypeImpl(doc: ast.Document, ty: ast.Type, depth: usize) Error!void {
     if (ty.nullable and (equal(ty.name, "any") or equal(ty.name, "Promise") or equal(ty.name, "ObservableArray"))) return error.InvalidNullableType;
     if (ty.union_types.len != 0) {
         if (ty.union_types.len < 2) return error.InvalidUnion;
-        for (ty.union_types, 0..) |item, i| {
-            if (equal(item.name, "any")) return error.InvalidUnion;
-            if (item.nullable or typeIncludesNullableResolved(doc, item, 0)) return error.InvalidUnion;
+        for (ty.union_types) |item| {
             try validateType(doc, item);
-            for (ty.union_types[0..i]) |previous| {
+            // A typedef whose target is nullable is not itself a nullable
+            // union-member syntax node. Preserve that distinction while
+            // still allowing the explicit `long?` member form from the
+            // union grammar.
+            if (item.union_types.len == 0 and !item.nullable and typeIncludesNullableResolved(doc, item, 0))
+                return error.InvalidUnion;
+        }
+
+        // The WHATWG union algorithms operate on flattened member types. A
+        // nullable nested union contributes its inner flattened members and
+        // one nullable-member count; it is not itself a single opaque member.
+        const nullable_members = nullableUnionMemberCountResolved(doc, ty, 0);
+        if (nullable_members > 1) return error.InvalidUnion;
+        const flattened_count = flattenedUnionMemberCount(ty);
+        for (0..flattened_count) |i| {
+            const item = flattenedUnionMemberAt(ty, i);
+            if (equal(item.name, "any")) return error.InvalidUnion;
+            if (nullable_members == 1 and includesDictionaryType(doc, item)) return error.InvalidNullableType;
+            for (0..i) |j| {
+                const previous = flattenedUnionMemberAt(ty, j);
                 if (typeEquivalentResolved(doc, previous, item, 0) or !typesDistinguishable(doc, previous, item)) return error.InvalidUnion;
             }
         }
-        if (ty.nullable) for (ty.union_types) |item| if (includesDictionaryType(doc, item)) return error.InvalidNullableType;
+        if (ty.nullable and nullable_members == 0) {
+            for (0..flattened_count) |i| if (includesDictionaryType(doc, flattenedUnionMemberAt(ty, i))) return error.InvalidNullableType;
+        }
         return;
     }
     if (!typeExists(doc, ty.name)) return error.UnknownType;
@@ -272,16 +291,58 @@ fn callbackTreatsNonObjectAsNull(doc: ast.Document, name: []const u8) bool {
 
 fn includesNullable(ty: ast.Type) bool {
     if (ty.nullable) return true;
-    for (ty.union_types) |member| if (includesNullable(member)) return true;
-    return false;
+    return ty.union_types.len != 0 and nullableUnionMemberCount(ty) == 1;
+}
+
+fn nullableUnionMemberCount(ty: ast.Type) usize {
+    if (ty.union_types.len == 0) return if (ty.nullable) 1 else 0;
+    var count: usize = 0;
+    for (ty.union_types) |member| count += nullableUnionMemberCount(member);
+    return count;
+}
+
+fn nullableUnionMemberCountResolved(doc: ast.Document, ty: ast.Type, depth: usize) usize {
+    if (depth > doc.typedefs.len + 1) return 2;
+    if (ty.union_types.len == 0 and ty.generic_args.len == 0) {
+        if (typedefIndex(doc, ty.name)) |index| {
+            var resolved = doc.typedefs[index].ty;
+            resolved.nullable = resolved.nullable or ty.nullable;
+            return nullableUnionMemberCountResolved(doc, resolved, depth + 1);
+        }
+    }
+    if (ty.union_types.len == 0) return if (ty.nullable) 1 else 0;
+    var count: usize = 0;
+    for (ty.union_types) |member| count += nullableUnionMemberCountResolved(doc, member, depth + 1);
+    return count;
+}
+
+fn flattenedUnionMemberCount(ty: ast.Type) usize {
+    if (ty.union_types.len == 0) return 1;
+    var count: usize = 0;
+    for (ty.union_types) |member| count += flattenedUnionMemberCount(member);
+    return count;
+}
+
+fn flattenedUnionMemberAt(ty: ast.Type, index: usize) ast.Type {
+    if (ty.union_types.len == 0) {
+        var member = ty;
+        member.nullable = false;
+        return member;
+    }
+    var remaining = index;
+    for (ty.union_types) |nested| {
+        const count = flattenedUnionMemberCount(nested);
+        if (remaining < count) return flattenedUnionMemberAt(nested, remaining);
+        remaining -= count;
+    }
+    unreachable;
 }
 
 fn typeIncludesNullableResolved(doc: ast.Document, ty: ast.Type, depth: usize) bool {
     if (depth > doc.typedefs.len + 1) return true;
     if (ty.nullable) return true;
     if (typedefIndex(doc, ty.name)) |index| return typeIncludesNullableResolved(doc, doc.typedefs[index].ty, depth + 1);
-    for (ty.union_types) |member| if (typeIncludesNullableResolved(doc, member, depth + 1)) return true;
-    return false;
+    return ty.union_types.len != 0 and nullableUnionMemberCount(ty) == 1;
 }
 
 fn includesDictionaryType(doc: ast.Document, ty: ast.Type) bool {
@@ -1174,6 +1235,20 @@ fn interfaceHasToJSON(doc: ast.Document, name: []const u8, depth: usize) bool {
             else => {},
         };
     }
+    // Included interface mixins contribute members to the effective
+    // interface.  Omitting this edge makes JSON-serializable interfaces
+    // depend on whether a toJSON declaration was written directly or arrived
+    // through an includes statement.
+    for (doc.includes) |include| {
+        if (!equal(include.target, name)) continue;
+        for (doc.interfaces) |mixin| {
+            if (!mixin.mixin or !equal(mixin.name, include.mixin)) continue;
+            for (mixin.members) |member| switch (member) {
+                .operation => |operation| if (equal(operation.name, "toJSON")) return true,
+                else => {},
+            };
+        }
+    }
     if (interfaceInheritance(doc, name)) |parent| return interfaceHasToJSON(doc, parent, depth + 1);
     return false;
 }
@@ -1668,7 +1743,58 @@ fn enumContains(doc: ast.Document, name: []const u8, value: []const u8) bool {
 }
 
 fn isStringLiteral(value: []const u8) bool {
-    return value.len >= 2 and value[0] == '"' and value[value.len - 1] == '"';
+    if (value.len < 2 or value[0] != '"' or value[value.len - 1] != '"') return false;
+    for (value[1 .. value.len - 1]) |character| if (character == '"') return false;
+    return validStringScalarValues(value, false);
+}
+
+fn validStringScalarValues(value: []const u8, byte_string: bool) bool {
+    if (value.len < 2 or value[0] != '"' or value[value.len - 1] != '"') return false;
+    var index: usize = 1;
+    const end = value.len - 1;
+    while (index < end) {
+        const first = value[index];
+        var width: usize = 0;
+        var codepoint: u32 = 0;
+        if (first <= 0x7f) {
+            width = 1;
+            codepoint = first;
+        } else if (first >= 0xc2 and first <= 0xdf) {
+            width = 2;
+            codepoint = first & 0x1f;
+        } else if (first >= 0xe0 and first <= 0xef) {
+            width = 3;
+            codepoint = first & 0x0f;
+        } else if (first >= 0xf0 and first <= 0xf4) {
+            width = 4;
+            codepoint = first & 0x07;
+        } else return false;
+        if (index + width > end) return false;
+        for (1..width) |offset| {
+            const continuation = value[index + offset];
+            if (continuation < 0x80 or continuation > 0xbf) return false;
+            codepoint = (codepoint << 6) | (continuation & 0x3f);
+        }
+        if ((width == 2 and codepoint < 0x80) or
+            (width == 3 and (codepoint < 0x800 or (codepoint >= 0xd800 and codepoint <= 0xdfff))) or
+            (width == 4 and (codepoint < 0x10000 or codepoint > 0x10ffff))) return false;
+        if (byte_string and codepoint > 0xff) return false;
+        index += width;
+    }
+    return true;
+}
+
+fn isByteStringLiteral(value: []const u8) bool {
+    return validStringScalarValues(value, true);
+}
+
+fn consumeDecimalExponent(value: []const u8, index: *usize) bool {
+    if (index.* >= value.len or (value[index.*] != 'e' and value[index.*] != 'E')) return true;
+    index.* += 1;
+    if (index.* < value.len and (value[index.*] == '+' or value[index.*] == '-')) index.* += 1;
+    const start = index.*;
+    while (index.* < value.len and std.ascii.isDigit(value[index.*])) index.* += 1;
+    return index.* > start;
 }
 
 fn isNumericLiteral(value: []const u8) bool {
@@ -1676,46 +1802,47 @@ fn isNumericLiteral(value: []const u8) bool {
     if (value.len == 0) return false;
     var index: usize = if (value[0] == '-') 1 else 0;
     if (index == value.len) return false;
-    var digit = false;
-    while (index < value.len) : (index += 1) {
-        const c = value[index];
-        if (std.ascii.isDigit(c)) {
-            digit = true;
-            continue;
-        }
-        if (c == '.' or c == 'e' or c == 'E' or c == '+') continue;
-        return false;
+
+    // Match the scanner's numeric-token forms.  In particular, a plus sign
+    // is legal only after an exponent marker; accepting it anywhere would
+    // let an externally constructed AST smuggle `1+2` through constants.
+    if (index + 2 <= value.len and value[index] == '0' and
+        (value[index + 1] == 'x' or value[index + 1] == 'X'))
+    {
+        index += 2;
+        const start = index;
+        while (index < value.len and std.ascii.isHex(value[index])) index += 1;
+        return index > start and index == value.len;
     }
-    return digit;
+
+    if (value[index] == '.') {
+        index += 1;
+        const start = index;
+        while (index < value.len and std.ascii.isDigit(value[index])) index += 1;
+        if (index == start or !consumeDecimalExponent(value, &index)) return false;
+        return index == value.len;
+    }
+
+    if (!std.ascii.isDigit(value[index])) return false;
+    if (value[index] == '0') {
+        while (index < value.len and value[index] >= '0' and value[index] <= '7') index += 1;
+    } else {
+        while (index < value.len and std.ascii.isDigit(value[index])) index += 1;
+    }
+    if (index < value.len and value[index] == '.') {
+        index += 1;
+        while (index < value.len and std.ascii.isDigit(value[index])) index += 1;
+    }
+    if (!consumeDecimalExponent(value, &index)) return false;
+    return index == value.len;
 }
 
 fn isBigIntLiteral(value: []const u8) bool {
     // WebIDL bigint constants/defaults use an integer literal.  Do not route
     // this through f64: accepting only the lexical integer shape preserves
     // values above the IEEE-754 exact range for the conversion layer.
-    if (value.len == 0) return false;
-    var index: usize = if (value[0] == '-') 1 else 0;
-    if (index == value.len) return false;
-    if (value.len - index > 2 and value[index] == '0' and
-        (value[index + 1] == 'x' or value[index + 1] == 'X' or value[index + 1] == 'o' or value[index + 1] == 'O' or
-            value[index + 1] == 'b' or value[index + 1] == 'B'))
-    {
-        const prefix = value[index + 1];
-        index += 2;
-        if (index == value.len) return false;
-        while (index < value.len) : (index += 1) {
-            const c = value[index];
-            const valid = if (prefix == 'x' or prefix == 'X')
-                std.ascii.isHex(c)
-            else if (prefix == 'o' or prefix == 'O')
-                (c >= '0' and c <= '7')
-            else
-                (c == '0' or c == '1');
-            if (!valid) return false;
-        }
-        return true;
-    }
-    while (index < value.len) : (index += 1) if (!std.ascii.isDigit(value[index])) return false;
+    if (!isNumericLiteral(value)) return false;
+    for (value) |character| if (character == '.' or character == 'e' or character == 'E') return false;
     return true;
 }
 
@@ -1775,7 +1902,8 @@ fn defaultMatchesType(doc: ast.Document, ty: ast.Type, value: []const u8, depth:
         return isNumericLiteral(value) and floatingLiteralInRange(ty.name, value);
     }
     if (equal(ty.name, "bigint")) return isBigIntLiteral(value);
-    if (equal(ty.name, "DOMString") or equal(ty.name, "USVString") or equal(ty.name, "ByteString")) return isStringLiteral(value);
+    if (equal(ty.name, "DOMString") or equal(ty.name, "USVString")) return isStringLiteral(value);
+    if (equal(ty.name, "ByteString")) return isByteStringLiteral(value);
     if (equal(ty.name, "undefined")) return equal(value, "undefined");
     if (equal(value, "{}")) return dictionaryNamed(doc, ty.name);
     for (doc.enumerations) |item| if (equal(item.name, ty.name)) return isStringLiteral(value) and enumContains(doc, ty.name, value);
@@ -3497,6 +3625,58 @@ test "whatwg.sections.idl-constants, whatwg.sections.js-constants and gecko.pars
     try std.testing.expectError(error.UnexpectedToken, parser.parseDocument(arena.allocator(), "interface Constants { const double value = 1e+; }; "));
 }
 
+test "whatwg semantic token and algorithm matrix" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    // WHATWG value-of-integer-token, decimal-token-value and
+    // value-of-string-literal cases.  These are kept as source-backed
+    // constants so the scanner and semantic boundary are exercised together.
+    const literals = try parser.parseDocument(arena.allocator(), "enum Choice { \"ok\", \"other\" }; " ++
+        "interface Literals { const unsigned long decimal = 077; const unsigned long hexadecimal = 0x2a; " ++
+        "const double fraction = 1.25e+2; const double leading = .5; " ++
+        "undefined choose(optional Choice value = \"ok\"); }; ");
+    try analyze(literals);
+    try std.testing.expect(isNumericLiteral("077"));
+    try std.testing.expect(isNumericLiteral("0x2a"));
+    try std.testing.expect(isNumericLiteral("-1.25e+2"));
+    try std.testing.expect(!isNumericLiteral("1+2"));
+    try std.testing.expect(!isNumericLiteral("09"));
+    try std.testing.expect(isStringLiteral("\"escaped\\quote\""));
+    try std.testing.expect(!isStringLiteral("\"unterminated"));
+    try std.testing.expect(!isStringLiteral("\"embedded\"quote\""));
+    try std.testing.expect(isByteStringLiteral("\"caf\xC3\xA9\""));
+    try std.testing.expect(!isByteStringLiteral("\"wide:\xC4\x80\""));
+
+    // WHATWG toJSON and effective-overload-set rules share the same semantic
+    // pass.  The accepted and rejected pairs are intentionally independent of
+    // the broader corpus so the algorithm anchors have direct evidence.
+    const json_and_overloads = try parser.parseDocument(arena.allocator(), "interface Json { object toJSON(); }; interface Overloads { undefined f(long value); undefined f(DOMString value); }; ");
+    try analyze(json_and_overloads);
+    const mixin_json = try parser.parseDocument(arena.allocator(), "interface JsonHost {}; interface mixin JsonSurface { object toJSON(); }; JsonHost includes JsonSurface; interface Uses { JsonHost toJSON(); }; ");
+    try analyze(mixin_json);
+    const bad_json = try parser.parseDocument(arena.allocator(), "interface Json { Promise<long> toJSON(); }; ");
+    try std.testing.expectError(error.InvalidOperation, analyze(bad_json));
+    const bad_overloads = try parser.parseDocument(arena.allocator(), "interface Overloads { undefined f(optional long value); undefined f(long value); }; ");
+    try std.testing.expectError(error.InvalidOverload, analyze(bad_overloads));
+
+    // Union distinguishability and [Clamp]/[EnforceRange] are the semantic
+    // portions of the unnamed union and annotated-type algorithm blocks.
+    const union_and_annotations = try parser.parseDocument(arena.allocator(), "interface Types { undefined use((long or DOMString) value); undefined numeric([Clamp] long value, [EnforceRange] octet other); }; ");
+    try analyze(union_and_annotations);
+    const nullable_member_union = try parser.parseDocument(arena.allocator(), "interface Types { undefined use((long? or DOMString) value); }; ");
+    try analyze(nullable_member_union);
+    const multiple_nullable_members = try parser.parseDocument(arena.allocator(), "interface Types { undefined use((long? or DOMString?) value); }; ");
+    try std.testing.expectError(error.InvalidUnion, analyze(multiple_nullable_members));
+    const bad_union = try parser.parseDocument(arena.allocator(), "interface Types { undefined use((any or DOMString) value); }; ");
+    try std.testing.expectError(error.InvalidUnion, analyze(bad_union));
+    const bad_annotation = try parser.parseDocument(arena.allocator(), "interface Types { undefined numeric([Clamp] DOMString value); }; ");
+    try std.testing.expectError(error.InvalidTypeExtendedAttribute, analyze(bad_annotation));
+    const bad_byte_string = try parser.parseDocument(arena.allocator(), "interface Types { undefined text(optional ByteString value = \"wide:\xC4\x80\"); }; ");
+    try std.testing.expectError(error.InvalidArgumentDefault, analyze(bad_byte_string));
+}
+
 test "whatwg.extended_attributes.LegacyUnforgeable, whatwg.extended_attributes.Unscopable and gecko.parser.test_unenumerable_own_properties.py" {
     const parser = @import("parser.zig");
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
@@ -3913,7 +4093,6 @@ test "gecko parser fixture matrix keeps independent diagnostics" {
         }
     }
 }
-
 test "gecko remaining supported fixtures keep exact diagnostics" {
     const parser = @import("parser.zig");
     const Fixture = struct {

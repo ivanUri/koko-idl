@@ -12653,12 +12653,12 @@
         "line": 14054
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:legacyGetOwnProperty"
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12825,12 +12825,12 @@
         "line": 14306
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:legacyGetOwnPropertyIgnoringNamed"
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

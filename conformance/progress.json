@@ -38,8 +38,8 @@
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, partial unified legacy-property dispatch fallback to typed indexed/named capabilities, legacy platform and observable-array PreventExtensions false invariants, malformed host cleanup, observable-array traps, canonical legacy array-index recognition, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 53/53; composite 88/88.",
-      "checkpoint": "7885ac9"
+      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, partial unified legacy-property dispatch fallback to typed indexed/named capabilities, legacy platform and observable-array PreventExtensions false invariants, malformed host cleanup, observable-array traps, canonical legacy array-index recognition, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 53/53; composite 88/88. Visibility-aware legacy GetOwnProperty dispatch now covers both ordinary and ignoreNamedProps branches with descriptor validation and cleanup.",
+      "checkpoint": "589fabc"
     },
     "stability": {
       "status": "IN_PROGRESS",
@@ -3883,7 +3883,10 @@
       "status": "UNTESTED"
     },
     "whatwg.algorithm_blocks.algorithm-line-14054": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "589fabc",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 589fabc: src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup. The test routes the ordinary legacy [[GetOwnProperty]] entry point through the visibility-aware host callback with ignoreNamedProps=false, then calls the abstract LegacyPlatformObjectGetOwnProperty path with ignoreNamedProps=true. Both descriptor shapes are validated and released exactly once."
     },
     "whatwg.algorithm_blocks.algorithm-line-14065": {
       "status": "PASS",
@@ -3925,7 +3928,10 @@
       "status": "UNTESTED"
     },
     "whatwg.algorithm_blocks.algorithm-line-14306": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "589fabc",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 589fabc: src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup. The test routes the ordinary legacy [[GetOwnProperty]] entry point through the visibility-aware host callback with ignoreNamedProps=false, then calls the abstract LegacyPlatformObjectGetOwnProperty path with ignoreNamedProps=true. Both descriptor shapes are validated and released exactly once."
     },
     "whatwg.algorithm_blocks.algorithm-line-14385": {
       "status": "UNTESTED"

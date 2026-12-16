@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "scope": "Reviewed pinned structural WHATWG inventory plus preserved Gecko/bootstrap entries; no aggregate completion claim",
-  "audited_commit": "7885ac9",
+  "audited_commit": "589fabc",
   "sources": {
     "whatwg": {
       "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -33542,10 +33542,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 589fabc: src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup. The test routes the ordinary legacy [[GetOwnProperty]] entry point through the visibility-aware host callback with ignoreNamedProps=false, then calls the abstract LegacyPlatformObjectGetOwnProperty path with ignoreNamedProps=true. Both descriptor shapes are validated and released exactly once."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -33784,10 +33787,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 589fabc: src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup. The test routes the ordinary legacy [[GetOwnProperty]] entry point through the visibility-aware host callback with ignoreNamedProps=false, then calls the abstract LegacyPlatformObjectGetOwnProperty path with ignoreNamedProps=true. Both descriptor shapes are validated and released exactly once."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",

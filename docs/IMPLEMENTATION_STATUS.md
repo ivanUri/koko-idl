@@ -57,6 +57,10 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   across all same-name partial-interface fragments; targeted suites pass
   runtime `53/53` and semantic `99/99`. Existing evidence was refreshed, so
   the ledger remains `605 PASS`, `119 UNTESTED`, `0 FAIL`.
+- Source checkpoint `589fabc` routes legacy `[[GetOwnProperty]]` through the
+  visibility-aware adapter when available and verifies both `ignoreNamedProps`
+  branches with descriptor validation and one-shot cleanup. Two algorithm rows
+  moved to PASS; the ledger is `607 PASS`, `117 UNTESTED`, `0 FAIL`.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a
   reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still

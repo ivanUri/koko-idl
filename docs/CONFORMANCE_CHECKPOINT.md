@@ -2,12 +2,12 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `7885ac9`; metadata for this batch is recorded after direct evidence review.
+Latest implementation checkpoint: `589fabc`; metadata for this batch is recorded after direct evidence review.
 
 ## Verified state
 
 - Inventory keys: `724/724` preserved.
-- Status: `605 PASS`, `119 UNTESTED`, `0 FAIL` (`600` inventory rows verified; five inventory metadata requirements are included only in progress).
+- Status: `607 PASS`, `117 UNTESTED`, `0 FAIL` (`602` inventory rows verified; five inventory metadata requirements are included only in progress).
 - Grammar alternatives: `312/312` across `117` pinned WHATWG productions.
 - Parser reference corpus: `31 accepted / 6 rejected`.
 - Semantic reference corpus: `21 accepted / 55 rejected`; semantic suite `138/138`, with all 81 tracked Gecko fixture rows and three legacy named-property attribute rows covered by explicit diagnostics.
@@ -120,6 +120,11 @@ Latest implementation checkpoint: `7885ac9`; metadata for this batch is recorded
   indexed getters, writable attributes, unforgeable members and `toJSON`;
   targeted runtime `53/53` and semantic `99/99` pass. Existing evidence was
   refreshed, so the ledger remains `605 PASS`, `119 UNTESTED`, `0 FAIL`.
+- `589fabc`: route legacy `[[GetOwnProperty]]` through the visibility-aware
+  adapter when available and verify both `ignoreNamedProps` branches with
+  descriptor validation and one-shot cleanup; runtime remains `53/53`. Two
+  directly tested algorithm rows moved to PASS, giving `607 PASS`, `117
+  UNTESTED`, `0 FAIL`.
 
 ## Remaining blockers / next work
 

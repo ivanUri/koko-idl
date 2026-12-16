@@ -48,6 +48,67 @@ pub const IteratorCloseResult = enum { closed, no_return };
 pub const IteratorCompletion = enum { normal, abrupt };
 pub const ExceptionObservation = struct { code: Error, value: ?Value };
 
+pub const PromiseState = enum { fulfilled, rejected };
+
+/// A host-owned result delivered by the Promise reaction capability. The
+/// `value` is the exact fulfillment value or rejection reason; this layer does
+/// not translate, copy, or replace it. When `release` is present, the host
+/// keeps the value valid until the observer callback returns and the observer
+/// releases it exactly once.
+pub const PromiseSettlement = struct {
+    state: PromiseState,
+    value: Value,
+    lifetime: Lifetime = .borrowed,
+    release: ?*const fn (userdata: *anyopaque, settlement: *const PromiseSettlement) void = null,
+};
+
+/// The result of wrapping an arbitrary JavaScript value in an IDL Promise.
+/// The host implements Web IDL's NewPromiseCapability(%Promise%) followed by
+/// Call(resolve, undefined, « value »), including thenable adoption. No
+/// scheduling is performed by this package.
+pub const PromiseResolution = struct {
+    promise: Value,
+    lifetime: Lifetime = .engine_managed,
+    release: ?*const fn (userdata: *anyopaque, resolution: *const PromiseResolution) void = null,
+};
+
+/// Host storage for a registered one-shot Promise reaction. The host may call
+/// `deliver` synchronously or later, but must retain this object until the
+/// returned registration is released or delivery has completed. The caller
+/// must keep it alive for that entire period.
+pub const PromiseObserver = struct {
+    adapter: *const Adapter,
+    userdata: *anyopaque,
+    onSettlement: *const fn (userdata: *anyopaque, settlement: PromiseSettlement) Error!void,
+    active: bool = true,
+    registered: bool = false,
+    delivered: bool = false,
+
+    /// Deliver exactly one Promise settlement. A duplicate or late delivery is
+    /// rejected without invoking user code. Settlement cleanup still happens
+    /// for rejected duplicate/late deliveries, so host-owned values cannot be
+    /// leaked through a bad callback sequence.
+    pub fn deliver(self: *PromiseObserver, settlement: PromiseSettlement) Error!void {
+        var owned = settlement;
+        defer releasePromiseSettlement(self.adapter, &owned);
+
+        if (!self.active or self.delivered) return error.TypeError;
+        self.delivered = true;
+        return self.onSettlement(self.userdata, owned);
+    }
+};
+
+/// A host registration that keeps the observer reaction alive. The host owns
+/// the token's meaning; this layer only supplies one-shot release and lifetime
+/// bookkeeping. Releasing also closes the observer before dropping the host
+/// registration, preventing a late host callback from reaching user code.
+pub const PromiseObservationRegistration = struct {
+    observer: ?*PromiseObserver = null,
+    token: ?Value = null,
+    lifetime: Lifetime = .context_bound,
+    release: ?*const fn (userdata: *anyopaque, token: ?Value) void = null,
+};
+
 pub const Adapter = struct {
     userdata: *anyopaque,
     typeOf: *const fn (userdata: *anyopaque, value: Value) Error!ValueKind,
@@ -73,6 +134,14 @@ pub const Adapter = struct {
     /// must preserve detached/shared state and the lifetime needed to keep the
     /// range valid. Missing host capability is explicit Unsupported.
     bufferSource: ?*const fn (userdata: *anyopaque, value: Value) Error!BufferSource = null,
+    /// Wrap an arbitrary value in the host's native Web IDL Promise. This is
+    /// the bounded capability for PromiseResolve/thenable adoption; a missing
+    /// host capability is explicit Unsupported.
+    promiseResolve: ?*const fn (userdata: *anyopaque, value: Value) Error!PromiseResolution = null,
+    /// Register one fulfillment/rejection reaction on a host Promise. The
+    /// host owns reaction scheduling and must call `PromiseObserver.deliver`
+    /// once; this package never pretends to provide a microtask queue.
+    promiseObserve: ?*const fn (userdata: *anyopaque, promise: Value, observer: *PromiseObserver) Error!PromiseObservationRegistration = null,
 };
 
 /// A borrowed value remains valid only until the adapter operation returns.
@@ -163,6 +232,58 @@ pub fn releaseBufferSource(adapter: *const Adapter, source: *BufferSource) void 
         .shared = false,
         .release = null,
     };
+}
+
+/// Release a host-provided Promise resolution at most once. The promise value
+/// remains opaque after cleanup; only the host-owned lifetime is ended here.
+pub fn releasePromiseResolution(adapter: *const Adapter, resolution: *PromiseResolution) void {
+    const release = resolution.release;
+    resolution.release = null;
+    if (release) |cleanup| cleanup(adapter.userdata, resolution);
+}
+
+/// Resolve an arbitrary value through the host's native Promise capability.
+/// In particular, thenable property access and reaction scheduling belong to
+/// the host, not to this runtime-neutral layer.
+pub fn resolvePromise(adapter: *const Adapter, value: Value) Error!PromiseResolution {
+    const resolve = adapter.promiseResolve orelse return error.Unsupported;
+    return resolve(adapter.userdata, value);
+}
+
+/// Release a Promise reaction registration at most once and close its observer
+/// before the host registration is dropped.
+pub fn releasePromiseObservation(adapter: *const Adapter, registration: *PromiseObservationRegistration) void {
+    if (registration.observer) |observer| observer.active = false;
+    const release = registration.release;
+    registration.release = null;
+    if (release) |cleanup| cleanup(adapter.userdata, registration.token);
+    registration.observer = null;
+    registration.token = null;
+    registration.lifetime = .borrowed;
+}
+
+/// Register a one-shot reaction on a host-resolved Promise. The host controls
+/// whether delivery is immediate or queued, and any host exception returned by
+/// registration can be paired with `observeException` without retrying it.
+pub fn observePromise(adapter: *const Adapter, promise: Value, observer: *PromiseObserver) Error!PromiseObservationRegistration {
+    const observe = adapter.promiseObserve orelse return error.Unsupported;
+    if (observer.adapter != adapter or !observer.active or observer.registered or observer.delivered) return error.TypeError;
+    observer.registered = true;
+    var registration = observe(adapter.userdata, promise, observer) catch |err| {
+        if (!observer.delivered) observer.registered = false;
+        return err;
+    };
+    if (registration.observer == null) registration.observer = observer;
+    return registration;
+}
+
+/// Release a delivered settlement. `PromiseObserver.deliver` calls this after
+/// its callback returns, so a callback can only retain the opaque value when
+/// the host declares a lifetime that supports retention.
+pub fn releasePromiseSettlement(adapter: *const Adapter, settlement: *PromiseSettlement) void {
+    const release = settlement.release;
+    settlement.release = null;
+    if (release) |cleanup| cleanup(adapter.userdata, settlement);
 }
 
 pub fn getIterator(adapter: *const Adapter, value: Value) Error!Value {
@@ -766,4 +887,199 @@ test "exception observation preserves adapter identity and samples once" {
         .call = Mock.call,
     };
     try std.testing.expect(observeException(&no_exception, error.Exception).value == null);
+}
+
+test "promise resolution delegates thenable adoption and releases once" {
+    const State = struct {
+        calls: usize = 0,
+        releases: usize = 0,
+        exception_calls: usize = 0,
+        expected_input: Value,
+        resolved_input: ?Value = null,
+        promise: Value,
+        exception: Value,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn resolve(userdata: *anyopaque, value: Value) Error!PromiseResolution {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.calls += 1;
+            state.resolved_input = value;
+            return .{ .promise = state.promise, .lifetime = .engine_managed, .release = releaseResolution };
+        }
+        fn releaseResolution(userdata: *anyopaque, _: *const PromiseResolution) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.releases += 1;
+        }
+        fn failingResolve(_: *anyopaque, _: Value) Error!PromiseResolution {
+            return error.Exception;
+        }
+        fn exception(userdata: *anyopaque) ?Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.exception_calls += 1;
+            return state.exception;
+        }
+    };
+
+    var input_marker: u8 = 0;
+    var promise_marker: u8 = 0;
+    var exception_marker: u8 = 0;
+    var state = State{
+        .expected_input = .{ .handle = @ptrCast(&input_marker) },
+        .promise = .{ .handle = @ptrCast(&promise_marker) },
+        .exception = .{ .handle = @ptrCast(&exception_marker) },
+    };
+    const base = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    try std.testing.expectError(error.Unsupported, resolvePromise(&base, state.expected_input));
+    try std.testing.expectEqual(@as(usize, 0), state.calls);
+
+    const failing = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .promiseResolve = Mock.failingResolve,
+        .exceptionValue = Mock.exception,
+    };
+    try std.testing.expectError(error.Exception, resolvePromise(&failing, state.expected_input));
+    const observed = observeException(&failing, error.Exception);
+    try std.testing.expectEqual(@intFromPtr(state.exception.handle), @intFromPtr(observed.value.?.handle));
+    try std.testing.expectEqual(@as(usize, 1), state.exception_calls);
+
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .promiseResolve = Mock.resolve,
+    };
+    var resolution = try resolvePromise(&adapter, state.expected_input);
+    try std.testing.expectEqual(@intFromPtr(state.expected_input.handle), @intFromPtr(state.resolved_input.?.handle));
+    try std.testing.expectEqual(@intFromPtr(state.promise.handle), @intFromPtr(resolution.promise.handle));
+    try std.testing.expectEqual(Lifetime.engine_managed, resolution.lifetime);
+    releasePromiseResolution(&adapter, &resolution);
+    releasePromiseResolution(&adapter, &resolution);
+    try std.testing.expectEqual(@as(usize, 1), state.calls);
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+}
+
+test "promise observation preserves rejection identity and is one-shot" {
+    const State = struct {
+        observe_calls: usize = 0,
+        callback_calls: usize = 0,
+        settlement_releases: usize = 0,
+        registration_releases: usize = 0,
+        observed_state: PromiseState = .fulfilled,
+        observed_value: ?Value = null,
+        reason: Value,
+        token: Value,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn observe(userdata: *anyopaque, _: Value, observer: *PromiseObserver) Error!PromiseObservationRegistration {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.observe_calls += 1;
+            try observer.deliver(.{
+                .state = .rejected,
+                .value = state.reason,
+                .lifetime = .engine_managed,
+                .release = releaseSettlement,
+            });
+            const duplicate = observer.deliver(.{
+                .state = .fulfilled,
+                .value = state.token,
+                .release = releaseSettlement,
+            });
+            if (duplicate != error.TypeError) return error.TypeError;
+            return .{ .token = state.token, .lifetime = .context_bound, .release = releaseRegistration };
+        }
+        fn releaseSettlement(userdata: *anyopaque, _: *const PromiseSettlement) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.settlement_releases += 1;
+        }
+        fn releaseRegistration(userdata: *anyopaque, _: ?Value) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.registration_releases += 1;
+        }
+        fn onSettlement(userdata: *anyopaque, settlement: PromiseSettlement) Error!void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.callback_calls += 1;
+            state.observed_state = settlement.state;
+            state.observed_value = settlement.value;
+        }
+    };
+
+    var reason_marker: u8 = 0;
+    var token_marker: u8 = 0;
+    var state = State{
+        .reason = .{ .handle = @ptrCast(&reason_marker) },
+        .token = .{ .handle = @ptrCast(&token_marker) },
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .promiseObserve = Mock.observe,
+    };
+    var observer = PromiseObserver{
+        .adapter = &adapter,
+        .userdata = @ptrCast(&state),
+        .onSettlement = Mock.onSettlement,
+    };
+    var registration = try observePromise(&adapter, state.token, &observer);
+    try std.testing.expectEqual(@as(usize, 1), state.observe_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.callback_calls);
+    try std.testing.expectEqual(PromiseState.rejected, state.observed_state);
+    try std.testing.expectEqual(@intFromPtr(state.reason.handle), @intFromPtr(state.observed_value.?.handle));
+    try std.testing.expectEqual(@as(usize, 2), state.settlement_releases);
+    try std.testing.expect(observer.delivered);
+    try std.testing.expectError(error.TypeError, observePromise(&adapter, state.token, &observer));
+
+    releasePromiseObservation(&adapter, &registration);
+    releasePromiseObservation(&adapter, &registration);
+    try std.testing.expectEqual(@as(usize, 1), state.registration_releases);
+    try std.testing.expectError(error.TypeError, observer.deliver(.{ .state = .fulfilled, .value = state.token, .release = Mock.releaseSettlement }));
+    try std.testing.expectEqual(@as(usize, 3), state.settlement_releases);
 }

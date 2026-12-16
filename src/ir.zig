@@ -44,6 +44,10 @@ pub const Type = struct {
     kind: Kind,
     nullable: bool,
     name: []const u8 = "",
+    /// The source spelling when a typedef was resolved. `name` remains the
+    /// canonical target so consumers can emit a usable type, while this field
+    /// keeps the alias distinction available to later binding passes.
+    reference: ?[]const u8 = null,
     arguments: []const Type = &.{},
     extended_attributes: []const ast.ExtendedAttribute = &.{},
     id: u64 = 0,
@@ -123,7 +127,7 @@ pub const Enumeration = struct {
 };
 
 pub const Typedef = struct { name: []const u8, ty: Type, extended_attributes: []const ast.ExtendedAttribute = &.{} };
-pub const Callback = struct { name: []const u8, result: Type, parameters: []const Parameter, extended_attributes: []const ast.ExtendedAttribute = &.{} };
+pub const Callback = struct { name: []const u8, result: Type, parameters: []const Parameter, constructor: bool = false, extended_attributes: []const ast.ExtendedAttribute = &.{} };
 pub const Include = struct { target: []const u8, mixin: []const u8 };
 
 pub const Iterable = struct {
@@ -363,6 +367,7 @@ fn lowerType(allocator: std.mem.Allocator, ty: ast.Type, typedefs: []const ast.T
             var resolved = try lowerType(allocator, typedefs[index].ty, typedefs, resolving + 1);
             resolved.nullable = resolved.nullable or ty.nullable;
             resolved.extended_attributes = ty.extended_attributes;
+            resolved.reference = ty.name;
             resolved.id = stableTypeId(ty);
             resolved.span = ty.span;
             return resolved;
@@ -426,6 +431,7 @@ fn appendInterfaceMembers(
     includes: []const Include,
     index: usize,
     states: []u8,
+    declaration_order: []const ast.Definition,
 ) Error!void {
     if (states[index] == 1) return error.InheritanceCycle;
     if (states[index] == 2) {
@@ -439,19 +445,40 @@ fn appendInterfaceMembers(
     if (interfaces[primary].inheritance) |parent_name| {
         const parent = interfaceIndex(interfaces, parent_name) orelse return error.UnknownInheritance;
         const parent_primary = primaryInterfaceIndex(interfaces, interfaces[parent].name) orelse return error.UnknownInheritance;
-        try appendInterfaceMembers(allocator, out, interfaces, includes, parent_primary, states);
+        try appendInterfaceMembers(allocator, out, interfaces, includes, parent_primary, states, declaration_order);
     }
 
-    for (interfaces) |part| {
-        if (std.mem.eql(u8, part.name, name)) try out.appendSlice(allocator, part.members);
-    }
-    if (!interfaces[primary].mixin) {
-        for (includes) |include| {
-            if (!std.mem.eql(u8, include.target, name)) continue;
-            const mixin = primaryInterfaceIndex(interfaces, include.mixin) orelse return error.UnknownMixin;
-            if (!interfaces[mixin].mixin) return error.InvalidIncludesTarget;
-            for (interfaces) |part| {
-                if (std.mem.eql(u8, part.name, include.mixin)) try out.appendSlice(allocator, part.members);
+    if (declaration_order.len != 0) {
+        var interface_occurrence: usize = 0;
+        for (declaration_order) |definition| switch (definition) {
+            .interface => |part| {
+                if (!std.mem.eql(u8, part.name, name)) continue;
+                const part_index = interfacePartIndex(interfaces, name, interface_occurrence) orelse return error.UnknownInheritance;
+                try out.appendSlice(allocator, interfaces[part_index].members);
+                interface_occurrence += 1;
+            },
+            .include => |include| {
+                if (interfaces[primary].mixin or !std.mem.eql(u8, include.target, name)) continue;
+                const mixin = primaryInterfaceIndex(interfaces, include.mixin) orelse return error.UnknownMixin;
+                if (!interfaces[mixin].mixin) return error.InvalidIncludesTarget;
+                for (interfaces) |part| {
+                    if (std.mem.eql(u8, part.name, include.mixin)) try out.appendSlice(allocator, part.members);
+                }
+            },
+            else => {},
+        };
+    } else {
+        for (interfaces) |part| {
+            if (std.mem.eql(u8, part.name, name)) try out.appendSlice(allocator, part.members);
+        }
+        if (!interfaces[primary].mixin) {
+            for (includes) |include| {
+                if (!std.mem.eql(u8, include.target, name)) continue;
+                const mixin = primaryInterfaceIndex(interfaces, include.mixin) orelse return error.UnknownMixin;
+                if (!interfaces[mixin].mixin) return error.InvalidIncludesTarget;
+                for (interfaces) |part| {
+                    if (std.mem.eql(u8, part.name, include.mixin)) try out.appendSlice(allocator, part.members);
+                }
             }
         }
     }
@@ -461,7 +488,17 @@ fn appendInterfaceMembers(
     states[primary] = 2;
 }
 
-fn materializeInterfaces(allocator: std.mem.Allocator, interfaces: []Interface, includes: []const Include) Error!void {
+fn interfacePartIndex(interfaces: []const Interface, name: []const u8, occurrence: usize) ?usize {
+    var seen: usize = 0;
+    for (interfaces, 0..) |item, index| {
+        if (!std.mem.eql(u8, item.name, name)) continue;
+        if (seen == occurrence) return index;
+        seen += 1;
+    }
+    return null;
+}
+
+fn materializeInterfaces(allocator: std.mem.Allocator, interfaces: []Interface, includes: []const Include, declaration_order: []const ast.Definition) Error!void {
     const states = try allocator.alloc(u8, interfaces.len);
     @memset(states, 0);
     defer allocator.free(states);
@@ -469,7 +506,7 @@ fn materializeInterfaces(allocator: std.mem.Allocator, interfaces: []Interface, 
     for (interfaces, 0..) |item, index| {
         if (item.partial) continue;
         var members: std.ArrayList(Member) = .empty;
-        try appendInterfaceMembers(allocator, &members, interfaces, includes, index, states);
+        try appendInterfaceMembers(allocator, &members, interfaces, includes, index, states, declaration_order);
     }
 }
 
@@ -541,7 +578,7 @@ pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
     const typedefs = try allocator.alloc(Typedef, doc.typedefs.len);
     for (doc.typedefs, 0..) |item, i| typedefs[i] = .{ .name = item.name, .ty = try lowerType(allocator, item.ty, doc.typedefs, 0), .extended_attributes = item.extended_attributes };
     const callbacks = try allocator.alloc(Callback, doc.callbacks.len);
-    for (doc.callbacks, 0..) |item, i| callbacks[i] = .{ .name = item.name, .result = try lowerType(allocator, item.result, doc.typedefs, 0), .parameters = try lowerParameters(allocator, item.arguments, doc.typedefs), .extended_attributes = item.extended_attributes };
+    for (doc.callbacks, 0..) |item, i| callbacks[i] = .{ .name = item.name, .result = try lowerType(allocator, item.result, doc.typedefs, 0), .parameters = try lowerParameters(allocator, item.arguments, doc.typedefs), .constructor = item.constructor, .extended_attributes = item.extended_attributes };
     const namespaces = try allocator.alloc(Namespace, doc.namespaces.len);
     for (doc.namespaces, 0..) |item, i| {
         const members = try allocator.alloc(Member, item.members.len);
@@ -551,7 +588,7 @@ pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
     const includes = try allocator.alloc(Include, doc.includes.len);
     for (doc.includes, 0..) |item, i| includes[i] = .{ .target = item.target, .mixin = item.mixin };
 
-    try materializeInterfaces(allocator, interfaces, includes);
+    try materializeInterfaces(allocator, interfaces, includes, doc.definitions);
     try materializeDictionaries(allocator, dictionaries);
 
     const definition_count = if (doc.definitions.len != 0)
@@ -859,6 +896,39 @@ test "resolve typedef chains and generic references into canonical IR kinds" {
     try std.testing.expectEqual(Kind.promise, members[1].operation.result.kind);
     try std.testing.expectEqual(Kind.dom_string, members[1].operation.result.arguments[0].kind);
     try std.testing.expectEqual(@as(usize, 1), module.typedefs[1].ty.arguments.len);
+    try std.testing.expectEqualStrings("Alias", members[0].attribute.ty.reference.?);
+}
+
+test "materialize includes and partials in top-level source order" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const source =
+        "interface mixin Extra { long from_mixin(); }; " ++
+        "interface Host { long first(); }; " ++
+        "Host includes Extra; " ++
+        "partial interface Host { long last(); };";
+    const module = try lower(arena.allocator(), try parser.parseDocument(arena.allocator(), source));
+    const members = module.interfaces[1].effective_members;
+    try std.testing.expectEqual(@as(usize, 3), members.len);
+    try std.testing.expectEqualStrings("first", members[0].operation.name);
+    try std.testing.expectEqualStrings("from_mixin", members[1].operation.name);
+    try std.testing.expectEqualStrings("last", members[2].operation.name);
+}
+
+test "lower preserves callback constructor and typedef reference distinctions" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const module = try lower(arena.allocator(), try parser.parseDocument(
+        arena.allocator(),
+        "typedef DOMString Alias; callback constructor Maker = Alias (Alias value);",
+    ));
+    try std.testing.expect(module.callbacks[0].constructor);
+    try std.testing.expectEqualStrings("Alias", module.callbacks[0].result.reference.?);
+    try std.testing.expectEqualStrings("Alias", module.callbacks[0].parameters[0].ty.reference.?);
 }
 
 test "lower retains callbacks, namespaces, and declaration order after resolution" {

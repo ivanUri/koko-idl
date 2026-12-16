@@ -56,6 +56,11 @@ pub fn floating(comptime T: type, x: f64, restricted: bool) Error!T {
     if (T != f32 and T != f64) @compileError("unsupported IDL float");
     const y: T = @floatCast(x);
     if (restricted and !std.math.isFinite(y)) return error.TypeError;
+    if (std.math.isNan(y)) return switch (T) {
+        f32 => @bitCast(@as(u32, 0x7fc00000)),
+        f64 => @bitCast(@as(u64, 0x7ff8000000000000)),
+        else => unreachable,
+    };
     return y;
 }
 
@@ -89,6 +94,13 @@ test "restricted floats reject overflow and preserve negative zero" {
     try std.testing.expectError(error.TypeError, floating(f64, std.math.nan(f64), true));
     try std.testing.expect(std.math.isInf(try floating(f32, 1e100, false)));
     try std.testing.expectEqual(@as(u32, 0x80000000), @as(u32, @bitCast(try floating(f32, -0.0, true))));
+}
+
+test "unrestricted floats canonicalize NaN payloads" {
+    const f32_input: f32 = @bitCast(@as(u32, 0x7fc12345));
+    const f64_input: f64 = @bitCast(@as(u64, 0x7ff0123456789abc));
+    try std.testing.expectEqual(@as(u32, 0x7fc00000), @as(u32, @bitCast(try floating(f32, f32_input, false))));
+    try std.testing.expectEqual(@as(u64, 0x7ff8000000000000), @as(u64, @bitCast(try floating(f64, f64_input, false))));
 }
 
 test "adapter-backed numeric conversion calls ToNumber once" {

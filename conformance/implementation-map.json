@@ -1914,7 +1914,7 @@
         "line": 7846
       },
       "implementation": [
-        "src/strings.zig:dOMString"
+        "src/strings.zig:domString"
       ],
       "tests": [
         "src/conversion.zig#tests",
@@ -1931,7 +1931,7 @@
         "line": 7898
       },
       "implementation": [
-        "src/strings.zig:uSVString"
+        "src/strings.zig:usvString"
       ],
       "tests": [
         "src/conversion.zig#tests",

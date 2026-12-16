@@ -106,6 +106,15 @@ pub const OverloadCandidate = struct {
     matches: ?*const fn (userdata: *anyopaque, arguments: []const Value) Error!bool = null,
 };
 
+/// A generated operation descriptor keeps property lookup and overload
+/// selection together without importing an engine object model. The host
+/// still owns the property value, callability rules, conversion predicates,
+/// and exception identity.
+pub const OperationDescriptor = struct {
+    key: OwnPropertyKey,
+    candidates: []const OverloadCandidate,
+};
+
 /// A legacy platform object keeps indexed and named property algorithms
 /// separate from ordinary [[Get]]/[[Set]]. This matters for named property
 /// visibility, indexed bounds, and legacy override behavior; a host can expose
@@ -156,6 +165,7 @@ pub const KeyedCollectionMethod = enum {
     keys,
     values,
     entries,
+    iterator,
     for_each,
 };
 
@@ -174,6 +184,51 @@ pub const KeyedCollectionMethodResult = union(enum) {
     boolean: bool,
     receiver: Value,
     items: KeyedCollectionItems,
+    undefined,
+};
+
+/// The observable-array proxy traps used by Web IDL's observable-array
+/// bindings. No trap is implemented by this module: the host supplies the
+/// actual JavaScript operation and therefore controls proxy, ordering,
+/// descriptor, and exception behavior.
+pub const ObservableArrayTrap = enum {
+    get,
+    set,
+    delete_property,
+    define_property,
+    get_own_property_descriptor,
+    has,
+    own_keys,
+    prevent_extensions,
+};
+
+pub const ObservableArrayTrapArguments = struct {
+    key: ?OwnPropertyKey = null,
+    value: ?Value = null,
+    descriptor: ?PropertyDescriptor = null,
+};
+
+pub const ObservableArrayTrapResult = union(enum) {
+    property: PropertyResult,
+    boolean: bool,
+    descriptor: PropertyDescriptorResult,
+    keys: OwnPropertyKeys,
+};
+
+/// A unified legacy platform-property operation. The typed legacy callbacks
+/// remain the compatibility path; this surface lets generated bindings use a
+/// single operation table while preserving indexed versus named keys.
+pub const LegacyPropertyOperation = enum { get, has, set, delete };
+pub const LegacyPropertyKey = union(enum) {
+    indexed: u32,
+    named: PropertyKey,
+};
+pub const LegacyPropertyArguments = struct {
+    value: ?Value = null,
+};
+pub const LegacyPropertyResult = union(enum) {
+    property: PropertyResult,
+    boolean: bool,
     undefined,
 };
 
@@ -349,6 +404,14 @@ pub const Adapter = struct {
     /// for generated method tables and must return the method's declared
     /// result shape.
     keyedCollectionDispatch: ?*const fn (userdata: *anyopaque, kind: KeyedCollectionKind, object: Value, method: KeyedCollectionMethod, arguments: KeyedCollectionMethodArguments) Error!KeyedCollectionMethodResult = null,
+    /// Typed hosts may expose forEach without implementing the unified method
+    /// table. The host owns callback invocation, mutation visibility, and
+    /// exception propagation; this layer only validates the callback first.
+    keyedCollectionForEach: ?*const fn (userdata: *anyopaque, kind: KeyedCollectionKind, object: Value, callback: Value, this_value: ?Value) Error!void = null,
+    /// Host-owned observable-array proxy trap dispatch. The callback must
+    /// return the shape declared by the selected trap and any returned host
+    /// storage is released through the normal result helpers.
+    observableArrayDispatch: ?*const fn (userdata: *anyopaque, object: Value, trap: ObservableArrayTrap, arguments: ObservableArrayTrapArguments) Error!ObservableArrayTrapResult = null,
     /// Return a byte range for an ArrayBuffer or ArrayBufferView. The callback
     /// must preserve detached/shared state and the lifetime needed to keep the
     /// range valid. Missing host capability is explicit Unsupported.
@@ -379,6 +442,9 @@ pub const Adapter = struct {
     legacyDefineOwnProperty: ?*const fn (userdata: *anyopaque, object: Value, key: OwnPropertyKey, descriptor: PropertyDescriptor) Error!bool = null,
     legacyPreventExtensions: ?*const fn (userdata: *anyopaque, object: Value) Error!bool = null,
     legacyOwnPropertyKeys: ?*const fn (userdata: *anyopaque, object: Value) Error!OwnPropertyKeys = null,
+    /// Optional unified indexed/named legacy-property table. If absent, the
+    /// typed callbacks above are used by `legacyPropertyDispatch`.
+    legacyPropertyDispatch: ?*const fn (userdata: *anyopaque, object: Value, key: LegacyPropertyKey, operation: LegacyPropertyOperation, arguments: LegacyPropertyArguments) Error!LegacyPropertyResult = null,
 };
 
 /// A borrowed value remains valid only until the adapter operation returns.
@@ -607,6 +673,31 @@ pub fn invokePropertyOverload(
     return invokeOverload(adapter, property.value, object, candidates, arguments);
 }
 
+/// Dispatch a generated JavaScript operation from its stable descriptor. This
+/// is intentionally a thin composition of lookup, overload selection, and
+/// invocation so every host-observable step is performed exactly once.
+pub fn invokeOperation(
+    adapter: *const Adapter,
+    object: Value,
+    operation: OperationDescriptor,
+    arguments: []const Value,
+) Error!Value {
+    return invokePropertyOverload(adapter, object, operation.key, operation.candidates, arguments);
+}
+
+/// Invoke a callback after an explicit host callability check. Generated
+/// callback-interface and callback-function bindings should use this helper
+/// instead of inferring callability from a failed call operation.
+pub fn invokeCallback(
+    adapter: *const Adapter,
+    callback: Value,
+    this_value: Value,
+    arguments: []const Value,
+) Error!Value {
+    if (!(try isCallable(adapter, callback))) return error.TypeError;
+    return invoke(adapter, callback, this_value, arguments);
+}
+
 /// Forward [[HasProperty]] to the host. This cannot be implemented by reading
 /// a property and comparing it with undefined, because presence and value are
 /// observably different and prototype/Symbol semantics belong to the host.
@@ -614,11 +705,6 @@ pub fn hasProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey) 
     const has = adapter.hasProperty orelse return error.Unsupported;
     return has(adapter.userdata, object, key);
 }
-
-pub const LegacyPropertyKey = union(enum) {
-    indexed: u32,
-    named: PropertyKey,
-};
 
 /// Dispatch a legacy platform-object operation without converting indexed
 /// keys to strings. This preserves the distinction required by legacy
@@ -651,6 +737,64 @@ pub fn legacyDelete(adapter: *const Adapter, object: Value, key: LegacyPropertyK
         .indexed => |index| legacyIndexedDelete(adapter, object, index),
         .named => |name| legacyNamedDelete(adapter, object, name),
     };
+}
+
+/// Release a result returned by unified legacy-property dispatch. Clearing the
+/// union before host cleanup makes repeated or re-entrant cleanup harmless.
+pub fn releaseLegacyPropertyResult(adapter: *const Adapter, result: *LegacyPropertyResult) void {
+    switch (result.*) {
+        .property => |*property| releasePropertyResult(adapter, property),
+        else => {},
+    }
+    result.* = .undefined;
+}
+
+fn legacyPropertyArgumentsValid(operation: LegacyPropertyOperation, arguments: LegacyPropertyArguments) bool {
+    return switch (operation) {
+        .get, .has, .delete => arguments.value == null,
+        .set => arguments.value != null,
+    };
+}
+
+/// Dispatch indexed/named legacy platform-property operations through one
+/// stable surface. If a host has not adopted the unified callback, the
+/// existing typed hooks are composed without coercing indexed keys to strings.
+pub fn legacyPropertyDispatch(
+    adapter: *const Adapter,
+    object: Value,
+    key: LegacyPropertyKey,
+    operation: LegacyPropertyOperation,
+    arguments: LegacyPropertyArguments,
+) Error!LegacyPropertyResult {
+    if (!legacyPropertyArgumentsValid(operation, arguments)) return error.TypeError;
+    var result: LegacyPropertyResult = if (adapter.legacyPropertyDispatch) |dispatch|
+        try dispatch(adapter.userdata, object, key, operation, arguments)
+    else switch (operation) {
+        .get => .{ .property = try legacyGet(adapter, object, key) },
+        .has => .{ .boolean = try legacyHas(adapter, object, key) },
+        .set => blk: {
+            try legacySet(adapter, object, key, arguments.value.?);
+            break :blk .undefined;
+        },
+        .delete => .{ .boolean = try legacyDelete(adapter, object, key) },
+    };
+    errdefer releaseLegacyPropertyResult(adapter, &result);
+
+    switch (operation) {
+        .get => switch (result) {
+            .property => {},
+            else => return error.TypeError,
+        },
+        .has, .delete => switch (result) {
+            .boolean => {},
+            else => return error.TypeError,
+        },
+        .set => switch (result) {
+            .undefined => {},
+            else => return error.TypeError,
+        },
+    }
+    return result;
 }
 
 /// Forward a legacy platform object's indexed getter. This does not fall back
@@ -901,6 +1045,13 @@ pub fn keyedCollectionEntries(adapter: *const Adapter, kind: KeyedCollectionKind
     return keyedCollectionItemsMethod(adapter, kind, object, .entries, .entries);
 }
 
+/// Web IDL's synthesized `@@iterator` is an entries iterator for maplike
+/// collections and a values iterator for setlike collections.
+pub fn keyedCollectionIterator(adapter: *const Adapter, kind: KeyedCollectionKind, object: Value) Error!KeyedCollectionItems {
+    const iteration: KeyedCollectionIteration = if (kind == .maplike) .entries else .values;
+    return keyedCollectionItemsMethod(adapter, kind, object, .iterator, iteration);
+}
+
 fn keyedCollectionItemsMethod(
     adapter: *const Adapter,
     kind: KeyedCollectionKind,
@@ -938,6 +1089,11 @@ pub fn keyedCollectionForEach(
     callback: Value,
     this_value: ?Value,
 ) Error!void {
+    if (adapter.keyedCollectionForEach) |for_each| {
+        if (!(try isCallable(adapter, callback))) return error.TypeError;
+        try for_each(adapter.userdata, kind, object, callback, this_value);
+        return;
+    }
     var result = try keyedCollectionDispatch(adapter, kind, object, .for_each, .{
         .callback = callback,
         .this_value = this_value,
@@ -983,7 +1139,7 @@ fn validCollectionItems(kind: KeyedCollectionKind, iteration: KeyedCollectionIte
 
 fn collectionMethodAllowed(kind: KeyedCollectionKind, method: KeyedCollectionMethod) bool {
     return switch (method) {
-        .size, .keys, .values, .entries, .for_each => true,
+        .size, .keys, .values, .entries, .iterator, .for_each => true,
         .get, .set => kind == .maplike,
         .add => kind == .setlike,
         .has, .delete, .clear => true,
@@ -992,7 +1148,7 @@ fn collectionMethodAllowed(kind: KeyedCollectionKind, method: KeyedCollectionMet
 
 fn collectionMethodArgumentsValid(method: KeyedCollectionMethod, arguments: KeyedCollectionMethodArguments) bool {
     return switch (method) {
-        .size, .clear, .keys, .values, .entries => arguments.key == null and arguments.value == null and arguments.callback == null and arguments.this_value == null,
+        .size, .clear, .keys, .values, .entries, .iterator => arguments.key == null and arguments.value == null and arguments.callback == null and arguments.this_value == null,
         .get, .has, .delete => arguments.key != null and arguments.value == null and arguments.callback == null and arguments.this_value == null,
         .set => arguments.key != null and arguments.value != null and arguments.callback == null and arguments.this_value == null,
         .add => arguments.key == null and arguments.value != null and arguments.callback == null and arguments.this_value == null,
@@ -1037,7 +1193,12 @@ fn dispatchTypedCollection(
         .keys => .{ .items = try keyedCollectionItems(adapter, kind, object, .keys) },
         .values => .{ .items = try keyedCollectionItems(adapter, kind, object, .values) },
         .entries => .{ .items = try keyedCollectionItems(adapter, kind, object, .entries) },
-        .for_each => error.Unsupported,
+        .iterator => .{ .items = try keyedCollectionItems(adapter, kind, object, if (kind == .maplike) .entries else .values) },
+        .for_each => blk: {
+            const for_each = adapter.keyedCollectionForEach orelse return error.Unsupported;
+            try for_each(adapter.userdata, kind, object, arguments.callback.?, arguments.this_value);
+            break :blk .undefined;
+        },
     };
 }
 
@@ -1084,12 +1245,13 @@ pub fn keyedCollectionDispatch(
             .undefined => {},
             else => return error.TypeError,
         },
-        .keys, .values, .entries => switch (result) {
+        .keys, .values, .entries, .iterator => switch (result) {
             .items => |items| {
                 const expected = switch (method) {
                     .keys => KeyedCollectionIteration.keys,
                     .values => KeyedCollectionIteration.values,
                     .entries => KeyedCollectionIteration.entries,
+                    .iterator => if (kind == .maplike) KeyedCollectionIteration.entries else KeyedCollectionIteration.values,
                     else => unreachable,
                 };
                 if (items.kind != kind or items.iteration != expected or !validCollectionItems(items.kind, items.iteration, items.entries)) return error.TypeError;
@@ -1098,6 +1260,146 @@ pub fn keyedCollectionDispatch(
         },
     }
     return result;
+}
+
+/// Release nested host-owned values returned by an observable-array trap.
+pub fn releaseObservableArrayTrapResult(adapter: *const Adapter, result: *ObservableArrayTrapResult) void {
+    switch (result.*) {
+        .property => |*property| releasePropertyResult(adapter, property),
+        .descriptor => |*descriptor| releasePropertyDescriptorResult(adapter, descriptor),
+        .keys => |*keys| releaseOwnPropertyKeys(adapter, keys),
+        .boolean => {},
+    }
+    result.* = .{ .boolean = false };
+}
+
+fn observableArrayTrapArgumentsValid(trap: ObservableArrayTrap, arguments: ObservableArrayTrapArguments) bool {
+    return switch (trap) {
+        .get, .delete_property, .get_own_property_descriptor, .has => arguments.key != null and arguments.value == null and arguments.descriptor == null,
+        .set => arguments.key != null and arguments.value != null and arguments.descriptor == null,
+        .define_property => arguments.key != null and arguments.value == null and arguments.descriptor != null,
+        .own_keys, .prevent_extensions => arguments.key == null and arguments.value == null and arguments.descriptor == null,
+    };
+}
+
+/// Dispatch an observable-array proxy trap while validating the result shape
+/// and releasing malformed host-owned values. The host remains responsible
+/// for running the underlying ordinary/proxy algorithm and for any exception.
+pub fn observableArrayDispatch(
+    adapter: *const Adapter,
+    object: Value,
+    trap: ObservableArrayTrap,
+    arguments: ObservableArrayTrapArguments,
+) Error!ObservableArrayTrapResult {
+    if (!observableArrayTrapArgumentsValid(trap, arguments)) return error.TypeError;
+    const dispatch = adapter.observableArrayDispatch orelse return error.Unsupported;
+    var result = try dispatch(adapter.userdata, object, trap, arguments);
+    errdefer releaseObservableArrayTrapResult(adapter, &result);
+
+    switch (trap) {
+        .get => switch (result) {
+            .property => {},
+            else => return error.TypeError,
+        },
+        .set, .delete_property, .define_property, .has, .prevent_extensions => switch (result) {
+            .boolean => {},
+            else => return error.TypeError,
+        },
+        .get_own_property_descriptor => switch (result) {
+            .descriptor => |descriptor| {
+                if (descriptor.found != (descriptor.descriptor != null)) return error.TypeError;
+                if (descriptor.descriptor) |value| try validatePropertyDescriptor(adapter, value);
+            },
+            else => return error.TypeError,
+        },
+        .own_keys => switch (result) {
+            .keys => |keys| if (!validOwnPropertyKeys(keys.keys)) return error.TypeError,
+            else => return error.TypeError,
+        },
+    }
+    return result;
+}
+
+fn observableArrayBooleanTrap(
+    adapter: *const Adapter,
+    object: Value,
+    trap: ObservableArrayTrap,
+    arguments: ObservableArrayTrapArguments,
+) Error!bool {
+    var result = try observableArrayDispatch(adapter, object, trap, arguments);
+    switch (result) {
+        .boolean => |value| {
+            result = .{ .boolean = false };
+            return value;
+        },
+        else => {
+            releaseObservableArrayTrapResult(adapter, &result);
+            return error.TypeError;
+        },
+    }
+}
+
+pub fn observableArrayGet(adapter: *const Adapter, object: Value, key: OwnPropertyKey) Error!PropertyResult {
+    var result = try observableArrayDispatch(adapter, object, .get, .{ .key = key });
+    switch (result) {
+        .property => |property| {
+            result = .{ .boolean = false };
+            return property;
+        },
+        else => {
+            releaseObservableArrayTrapResult(adapter, &result);
+            return error.TypeError;
+        },
+    }
+}
+
+pub fn observableArraySet(adapter: *const Adapter, object: Value, key: OwnPropertyKey, value: Value) Error!bool {
+    return observableArrayBooleanTrap(adapter, object, .set, .{ .key = key, .value = value });
+}
+
+pub fn observableArrayDeleteProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey) Error!bool {
+    return observableArrayBooleanTrap(adapter, object, .delete_property, .{ .key = key });
+}
+
+pub fn observableArrayDefineProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey, descriptor: PropertyDescriptor) Error!bool {
+    try validatePropertyDescriptor(adapter, descriptor);
+    return observableArrayBooleanTrap(adapter, object, .define_property, .{ .key = key, .descriptor = descriptor });
+}
+
+pub fn observableArrayGetOwnPropertyDescriptor(adapter: *const Adapter, object: Value, key: OwnPropertyKey) Error!PropertyDescriptorResult {
+    var result = try observableArrayDispatch(adapter, object, .get_own_property_descriptor, .{ .key = key });
+    switch (result) {
+        .descriptor => |descriptor| {
+            result = .{ .boolean = false };
+            return descriptor;
+        },
+        else => {
+            releaseObservableArrayTrapResult(adapter, &result);
+            return error.TypeError;
+        },
+    }
+}
+
+pub fn observableArrayHas(adapter: *const Adapter, object: Value, key: OwnPropertyKey) Error!bool {
+    return observableArrayBooleanTrap(adapter, object, .has, .{ .key = key });
+}
+
+pub fn observableArrayOwnPropertyKeys(adapter: *const Adapter, object: Value) Error!OwnPropertyKeys {
+    var result = try observableArrayDispatch(adapter, object, .own_keys, .{});
+    switch (result) {
+        .keys => |keys| {
+            result = .{ .boolean = false };
+            return keys;
+        },
+        else => {
+            releaseObservableArrayTrapResult(adapter, &result);
+            return error.TypeError;
+        },
+    }
+}
+
+pub fn observableArrayPreventExtensions(adapter: *const Adapter, object: Value) Error!bool {
+    return observableArrayBooleanTrap(adapter, object, .prevent_extensions, .{});
 }
 
 /// Check the bounded invariants of a host-provided byte range. Detached
@@ -2955,12 +3257,13 @@ test "unified collection dispatch validates method shapes and cleans results" {
                 .has, .delete => .{ .boolean = true },
                 .set, .add => .{ .receiver = object },
                 .clear, .for_each => .undefined,
-                .keys, .values, .entries => .{ .items = .{
+                .keys, .values, .entries, .iterator => .{ .items = .{
                     .kind = kind,
                     .iteration = switch (method) {
                         .keys => .keys,
                         .values => .values,
                         .entries => .entries,
+                        .iterator => if (kind == .maplike) .entries else .values,
                         else => unreachable,
                     },
                     .entries = &.{},
@@ -3742,6 +4045,7 @@ test "runtime whatwg.sections.js-maplike and whatwg.sections.js-setlike expose t
                 .keys => .{ .items = .{ .kind = kind, .iteration = .keys, .entries = entries } },
                 .values => .{ .items = .{ .kind = kind, .iteration = .values, .entries = entries } },
                 .entries => .{ .items = .{ .kind = kind, .iteration = .entries, .entries = entries } },
+                .iterator => .{ .items = .{ .kind = kind, .iteration = if (kind == .maplike) .entries else .values, .entries = entries } },
             };
         }
     };
@@ -4079,4 +4383,312 @@ test "runtime whatwg.sections.js-setlike keys and values reject mismatched host 
     try std.testing.expectEqual(@as(usize, 1), state.releases);
     try std.testing.expectError(error.TypeError, keyedCollectionValues(&adapter, .setlike, object));
     try std.testing.expectEqual(@as(usize, 2), state.releases);
+}
+
+test "runtime large batch typed keyed collections preserve iterator and forEach contracts" {
+    const State = struct {
+        object: Value,
+        callback: Value,
+        entries: []const KeyedCollectionEntry,
+        item_calls: usize = 0,
+        for_each_calls: usize = 0,
+        observed_this: ?Value = null,
+        observed_callback: ?Value = null,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn callable(userdata: *anyopaque, value: Value) Error!bool {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return sameValue(value, state.callback);
+        }
+        fn items(userdata: *anyopaque, kind: KeyedCollectionKind, _: Value, iteration: KeyedCollectionIteration) Error!KeyedCollectionItems {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.item_calls += 1;
+            return .{ .kind = kind, .iteration = iteration, .entries = state.entries };
+        }
+        fn forEach(userdata: *anyopaque, _: KeyedCollectionKind, _: Value, callback: Value, this_value: ?Value) Error!void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.for_each_calls += 1;
+            state.observed_callback = callback;
+            state.observed_this = this_value;
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var callback_marker: u8 = 0;
+    var value_marker: u8 = 0;
+    const object = Value{ .handle = @ptrCast(&object_marker) };
+    const callback = Value{ .handle = @ptrCast(&callback_marker) };
+    const value = Value{ .handle = @ptrCast(&value_marker) };
+    const entries = [_]KeyedCollectionEntry{.{ .key = value, .value = value }};
+    var state = State{ .object = object, .callback = callback, .entries = &entries };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .isCallable = Mock.callable,
+        .keyedCollectionItems = Mock.items,
+        .keyedCollectionForEach = Mock.forEach,
+    };
+
+    var map_iterator = try keyedCollectionIterator(&adapter, .maplike, object);
+    defer releaseKeyedCollectionItems(&adapter, &map_iterator);
+    try std.testing.expectEqual(KeyedCollectionIteration.entries, map_iterator.iteration);
+    var set_iterator = try keyedCollectionIterator(&adapter, .setlike, object);
+    defer releaseKeyedCollectionItems(&adapter, &set_iterator);
+    try std.testing.expectEqual(KeyedCollectionIteration.values, set_iterator.iteration);
+
+    try keyedCollectionForEach(&adapter, .setlike, object, callback, object);
+    try std.testing.expectEqual(@as(usize, 3), state.item_calls + state.for_each_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.for_each_calls);
+    try std.testing.expectEqual(@intFromPtr(callback.handle), @intFromPtr(state.observed_callback.?.handle));
+    try std.testing.expectEqual(@intFromPtr(object.handle), @intFromPtr(state.observed_this.?.handle));
+}
+
+test "runtime large batch unified legacy property dispatch preserves indexed and named boundaries" {
+    const State = struct {
+        object: Value,
+        value: Value,
+        calls: usize = 0,
+        releases: usize = 0,
+        malformed: bool = false,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn release(userdata: *anyopaque, _: *const PropertyResult) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).releases += 1;
+        }
+        fn dispatch(userdata: *anyopaque, _: Value, key: LegacyPropertyKey, operation: LegacyPropertyOperation, _: LegacyPropertyArguments) Error!LegacyPropertyResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.calls += 1;
+            if (state.malformed and operation == .get) return .{ .boolean = true };
+            return switch (operation) {
+                .get => .{ .property = .{ .value = state.value, .release = release } },
+                .has, .delete => .{ .boolean = switch (key) {
+                    .indexed => |index| index == 4,
+                    .named => |name| std.mem.eql(u8, name, "visible"),
+                } },
+                .set => .undefined,
+            };
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var value_marker: u8 = 0;
+    const object = Value{ .handle = @ptrCast(&object_marker) };
+    const value = Value{ .handle = @ptrCast(&value_marker) };
+    var state = State{ .object = object, .value = value };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .legacyPropertyDispatch = Mock.dispatch,
+    };
+
+    var property = try legacyPropertyDispatch(&adapter, object, .{ .indexed = 4 }, .get, .{});
+    try std.testing.expectEqual(LegacyPropertyResult.property, std.meta.activeTag(property));
+    releaseLegacyPropertyResult(&adapter, &property);
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+    const has_result = try legacyPropertyDispatch(&adapter, object, .{ .named = "visible" }, .has, .{});
+    try std.testing.expectEqual(LegacyPropertyResult.boolean, std.meta.activeTag(has_result));
+    try std.testing.expect(switch (has_result) {
+        .boolean => |boolean_value| boolean_value,
+        else => false,
+    });
+    _ = try legacyPropertyDispatch(&adapter, object, .{ .named = "visible" }, .set, .{ .value = value });
+    try std.testing.expectError(error.TypeError, legacyPropertyDispatch(&adapter, object, .{ .named = "visible" }, .set, .{}));
+
+    state.malformed = true;
+    try std.testing.expectError(error.TypeError, legacyPropertyDispatch(&adapter, object, .{ .named = "visible" }, .get, .{}));
+    try std.testing.expectEqual(@as(usize, 4), state.calls);
+}
+
+test "runtime large batch observable array traps validate shapes and clean malformed keys" {
+    const State = struct {
+        object: Value,
+        value: Value,
+        keys: []const OwnPropertyKey,
+        duplicate_keys: []const OwnPropertyKey,
+        calls: usize = 0,
+        releases: usize = 0,
+        duplicate: bool = false,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn releaseProperty(userdata: *anyopaque, _: *const PropertyResult) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).releases += 1;
+        }
+        fn releaseKeys(userdata: *anyopaque, _: []const OwnPropertyKey) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).releases += 1;
+        }
+        fn dispatch(userdata: *anyopaque, _: Value, trap: ObservableArrayTrap, arguments: ObservableArrayTrapArguments) Error!ObservableArrayTrapResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.calls += 1;
+            return switch (trap) {
+                .get => .{ .property = .{ .value = state.value, .release = releaseProperty } },
+                .set, .delete_property, .define_property, .has, .prevent_extensions => .{ .boolean = trap == .prevent_extensions or arguments.key != null },
+                .get_own_property_descriptor => .{ .descriptor = .{} },
+                .own_keys => .{ .keys = .{ .keys = if (state.duplicate) state.duplicate_keys else state.keys, .release = releaseKeys } },
+            };
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var value_marker: u8 = 0;
+    const object = Value{ .handle = @ptrCast(&object_marker) };
+    const value = Value{ .handle = @ptrCast(&value_marker) };
+    const unique_keys = [_]OwnPropertyKey{ .{ .string = "0" }, .{ .string = "length" } };
+    const duplicate_keys = [_]OwnPropertyKey{ .{ .string = "0" }, .{ .string = "0" } };
+    var state = State{ .object = object, .value = value, .keys = &unique_keys, .duplicate_keys = &duplicate_keys };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .observableArrayDispatch = Mock.dispatch,
+    };
+
+    var property = try observableArrayGet(&adapter, object, .{ .string = "0" });
+    defer releasePropertyResult(&adapter, &property);
+    try std.testing.expect(try observableArraySet(&adapter, object, .{ .string = "0" }, value));
+    try std.testing.expect(try observableArrayDeleteProperty(&adapter, object, .{ .string = "0" }));
+    try std.testing.expect(try observableArrayDefineProperty(&adapter, object, .{ .string = "0" }, .{ .value = value }));
+    try std.testing.expect(!(try observableArrayHas(&adapter, object, .{ .string = "0" })) == false);
+    var descriptor = try observableArrayGetOwnPropertyDescriptor(&adapter, object, .{ .string = "0" });
+    defer releasePropertyDescriptorResult(&adapter, &descriptor);
+    var keys = try observableArrayOwnPropertyKeys(&adapter, object);
+    defer releaseOwnPropertyKeys(&adapter, &keys);
+    try std.testing.expect(try observableArrayPreventExtensions(&adapter, object));
+
+    state.duplicate = true;
+    try std.testing.expectError(error.TypeError, observableArrayOwnPropertyKeys(&adapter, object));
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+}
+
+test "runtime large batch callback and operation dispatch preserve exception identity" {
+    const State = struct {
+        function: Value,
+        result: Value,
+        exception: Value,
+        calls: usize = 0,
+        releases: usize = 0,
+        fail: bool = false,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .function;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(userdata: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return (@as(*State, @ptrCast(@alignCast(userdata)))).function;
+        }
+        fn property(userdata: *anyopaque, _: Value, _: OwnPropertyKey) Error!PropertyResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{ .value = state.function, .release = releaseProperty };
+        }
+        fn releaseProperty(userdata: *anyopaque, _: *const PropertyResult) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).releases += 1;
+        }
+        fn callable(_: *anyopaque, _: Value) Error!bool {
+            return true;
+        }
+        fn call(userdata: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.calls += 1;
+            if (state.fail) return error.Exception;
+            return state.result;
+        }
+        fn exception(userdata: *anyopaque) ?Value {
+            return (@as(*State, @ptrCast(@alignCast(userdata)))).exception;
+        }
+    };
+
+    var function_marker: u8 = 0;
+    var result_marker: u8 = 0;
+    var exception_marker: u8 = 0;
+    var argument_marker: u8 = 0;
+    const function = Value{ .handle = @ptrCast(&function_marker) };
+    const result = Value{ .handle = @ptrCast(&result_marker) };
+    const exception = Value{ .handle = @ptrCast(&exception_marker) };
+    const argument = Value{ .handle = @ptrCast(&argument_marker) };
+    var state = State{ .function = function, .result = result, .exception = exception };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .getProperty = Mock.property,
+        .call = Mock.call,
+        .isCallable = Mock.callable,
+        .exceptionValue = Mock.exception,
+    };
+    const arguments = [_]Value{argument};
+    const operation = OperationDescriptor{ .key = .{ .string = "run" }, .candidates = &[_]OverloadCandidate{.{ .min_arguments = 1 }} };
+    const callback_result = try invokeCallback(&adapter, function, function, &arguments);
+    try std.testing.expectEqual(@intFromPtr(result.handle), @intFromPtr(callback_result.handle));
+    const operation_result = try invokeOperation(&adapter, function, operation, &arguments);
+    try std.testing.expectEqual(@intFromPtr(result.handle), @intFromPtr(operation_result.handle));
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+
+    state.fail = true;
+    try std.testing.expectError(error.Exception, invokeCallback(&adapter, function, function, &arguments));
+    const observed = observeException(&adapter, error.Exception);
+    try std.testing.expectEqual(@intFromPtr(exception.handle), @intFromPtr(observed.value.?.handle));
+    try std.testing.expectEqual(@as(usize, 3), state.calls);
 }

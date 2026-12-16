@@ -2,17 +2,17 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `9241035`; metadata for this batch is recorded after direct evidence review.
+Latest implementation checkpoint: `376cbc4`; metadata for this batch is recorded after direct evidence review.
 
 ## Verified state
 
 - Inventory keys: `724/724` preserved.
-- Status: `595 PASS`, `129 UNTESTED`, `0 FAIL` (`590` inventory rows verified; five inventory metadata requirements are included only in progress).
+- Status: `597 PASS`, `127 UNTESTED`, `0 FAIL` (`592` inventory rows verified; five inventory metadata requirements are included only in progress).
 - Grammar alternatives: `312/312` across `117` pinned WHATWG productions.
 - Parser reference corpus: `31 accepted / 6 rejected`.
 - Semantic reference corpus: `21 accepted / 55 rejected`; semantic suite `138/138`, with all 81 tracked Gecko fixture rows and three legacy named-property attribute rows covered by explicit diagnostics.
 - Conversion runners: `conversion.zig 137/137`, `strings.zig 62/62`, `composite.zig 86/86` (including detached/shared/resizable BufferSource algorithms, reverse string mappings, canonical BigInt views, rollback ownership, unified mappings, property-result lifetime, transactional cleanup, async sequence ownership and FrozenArray/ObservableArray materialization).
-- Runtime runner: `runtime.zig 49/49`, including stateful maplike/setlike method contracts, partial unified-dispatch fallback to typed collection capabilities, the legacy platform `[[PreventExtensions]]` false invariant, LegacyLenientSetter/LegacyLenientThis receiver policies, named-property internal methods, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability boundaries.
+- Runtime runner: `runtime.zig 50/50`, including stateful maplike/setlike method contracts, partial unified-dispatch fallback to typed collection capabilities, partial legacy-property dispatch fallback to typed indexed/named capabilities, the legacy platform `[[PreventExtensions]]` false invariant, LegacyLenientSetter/LegacyLenientThis receiver policies, named-property internal methods, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability boundaries.
 - IR/codegen runners: `ir.zig 118/118`, `codegen.zig 157/157`, including stable IDs for all top-level declaration kinds, deterministic source manifests, byte escaping, source-span/order validation, typedef/reference resolution, callbacks/namespaces, inheritance/includes materialization, graph-cycle validation, allocation-failure cleanup and generated-Zig compilation.
 - Stability: `fuzz.zig 260/260`; deterministic stress covered 2,000 malformed inputs and 256 mutations, with allocation-failure cleanup, independent differential matrix and reproducible ReleaseFast benchmark checksums. Native coverage-guided fuzzing remains unsupported by Zig on Windows.
 - Last full workflow: `validate` and `test` passed at the prior pinned source checkpoint with Zig `0.17.1`; this batch was validated by targeted `runtime.zig 49/49` plus metadata `validate`.
@@ -109,13 +109,14 @@ Latest implementation checkpoint: `9241035`; metadata for this batch is recorded
 - `8434c60`: runtime LegacyLenientSetter no-op and LegacyLenientThis receiver applicability contracts; two inventory rows moved to PASS.
 - `61bbb2b`: runtime unified keyed-collection dispatch now falls back only on `Unsupported` to typed maplike/setlike capabilities; eleven pinned algorithm rows moved to PASS.
 - `9241035`: enforce the pinned legacy platform `[[PreventExtensions]]` false invariant and refresh the related section evidence; one algorithm row moved to PASS.
+- `376cbc4`: compose partial unified legacy-property dispatch with typed indexed/named hooks; two pinned algorithm rows moved to PASS.
 
 ## Remaining blockers / next work
 
 - Semantic: remaining rows are the unverified WHATWG section/type/extended-attribute matrices; the tracked Gecko parser denominator is now complete.
 - Conversion: `5` rows remain UNTESTED. Scalar widths, floats, BigInt, reverse string ownership, async ownership, bounded BufferSource/materialization and selected Promise/nullable/record rules are covered; Promise examples and broader normative algorithm evidence remain open.
 - IR/codegen: no inventory rows are currently assigned. Stable IDs, typedef/reference resolution, callbacks/namespaces, mixed declaration ordering, inheritance/includes materialization, source spans, typed collection contracts and generated compilation are covered; full engine binding emission remains open.
-- Runtime: `78` rows remain UNTESTED; JavaScript-engine behavior is intentionally not claimed by the runtime-neutral adapter, including full construct semantics, namespace/exception objects and async Promise settlement despite the stateful map/set, named-property and platform-boundary contracts now covered.
+- Runtime: `74` rows remain UNTESTED; JavaScript-engine behavior is intentionally not claimed by the runtime-neutral adapter, including full construct semantics, namespace/exception objects and async Promise settlement despite the stateful map/set, named-property and platform-boundary contracts now covered.
 - No PASS was added for these blocked or partially covered areas.
 
 ## Reproduction

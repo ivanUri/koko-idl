@@ -38,8 +38,8 @@
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, legacy platform PreventExtensions false invariant, malformed host cleanup, observable-array traps, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback boundaries, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 49/49; composite 88/88.",
-      "checkpoint": "9241035"
+      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, partial unified legacy-property dispatch fallback to typed indexed/named capabilities, legacy platform PreventExtensions false invariant, malformed host cleanup, observable-array traps, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback boundaries, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 50/50; composite 88/88.",
+      "checkpoint": "376cbc4"
     },
     "stability": {
       "status": "IN_PROGRESS",
@@ -3883,13 +3883,19 @@
       "status": "UNTESTED"
     },
     "whatwg.algorithm_blocks.algorithm-line-14065": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "376cbc4",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 376cbc4: src/runtime.zig#runtime WHATWG #L14065 #L14126 partial legacy property dispatch falls back to typed indexed and named algorithms. The unified callback falls back only on Unsupported; typed hooks preserve the legacy key kind and operation result shape."
     },
     "whatwg.algorithm_blocks.algorithm-line-14087": {
       "status": "UNTESTED"
     },
     "whatwg.algorithm_blocks.algorithm-line-14126": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "376cbc4",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 376cbc4: src/runtime.zig#runtime WHATWG #L14065 #L14126 partial legacy property dispatch falls back to typed indexed and named algorithms. The unified callback falls back only on Unsupported; typed hooks preserve the legacy key kind and operation result shape."
     },
     "whatwg.algorithm_blocks.algorithm-line-14162": {
       "status": "PASS",

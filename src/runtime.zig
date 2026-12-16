@@ -716,11 +716,14 @@ pub fn legacyPreventExtensions(adapter: *const Adapter, object: Value) Error!boo
     return prevent(adapter.userdata, object);
 }
 
-/// Forward a legacy platform object's [[OwnPropertyKeys]] algorithm. Ordering,
-/// duplicate checks, and String/Symbol identity remain host responsibilities.
+/// Forward a legacy platform object's [[OwnPropertyKeys]] algorithm. Ordering
+/// remains host-defined, while duplicate keys are rejected at this boundary.
 pub fn legacyOwnPropertyKeys(adapter: *const Adapter, object: Value) Error!OwnPropertyKeys {
     const enumerate = adapter.legacyOwnPropertyKeys orelse return error.Unsupported;
-    return enumerate(adapter.userdata, object);
+    var result = try enumerate(adapter.userdata, object);
+    errdefer releaseOwnPropertyKeys(adapter, &result);
+    if (!validOwnPropertyKeys(result.keys)) return error.TypeError;
+    return result;
 }
 
 /// Release a generic property result at most once. Clearing the release hook
@@ -766,7 +769,10 @@ pub fn toBoolean(adapter: *const Adapter, value: Value) Error!bool {
 /// ordered, opaque result and never attempts to emulate a JavaScript object.
 pub fn ownPropertyKeys(adapter: *const Adapter, object: Value) Error!OwnPropertyKeys {
     const enumerate = adapter.ownPropertyKeys orelse return error.Unsupported;
-    return enumerate(adapter.userdata, object);
+    var result = try enumerate(adapter.userdata, object);
+    errdefer releaseOwnPropertyKeys(adapter, &result);
+    if (!validOwnPropertyKeys(result.keys)) return error.TypeError;
+    return result;
 }
 
 /// Release an own-key result supplied with a host cleanup hook. Clearing the
@@ -871,6 +877,30 @@ pub fn keyedCollectionItems(adapter: *const Adapter, kind: KeyedCollectionKind, 
 
 fn sameValue(left: Value, right: Value) bool {
     return @intFromPtr(left.handle) == @intFromPtr(right.handle);
+}
+
+fn samePropertyKey(left: OwnPropertyKey, right: OwnPropertyKey) bool {
+    return switch (left) {
+        .string => |left_name| switch (right) {
+            .string => |right_name| std.mem.eql(u8, left_name, right_name),
+            .symbol => false,
+        },
+        .symbol => |left_symbol| switch (right) {
+            .string => false,
+            .symbol => |right_symbol| sameValue(left_symbol, right_symbol),
+        },
+    };
+}
+
+/// ECMAScript's [[OwnPropertyKeys]] result is an ordered list, but duplicate
+/// keys are never valid. The host remains responsible for the order and for
+/// symbol identity; rejecting duplicates here prevents malformed host data
+/// from escaping into generated binding code without inventing a key table.
+fn validOwnPropertyKeys(keys: []const OwnPropertyKey) bool {
+    for (keys, 0..) |key, index| {
+        for (keys[0..index]) |previous| if (samePropertyKey(previous, key)) return false;
+    }
+    return true;
 }
 
 fn validCollectionItems(kind: KeyedCollectionKind, iteration: KeyedCollectionIteration, entries: []const KeyedCollectionEntry) bool {
@@ -1085,7 +1115,9 @@ pub fn releasePromiseSettlement(adapter: *const Adapter, settlement: *PromiseSet
 
 pub fn getIterator(adapter: *const Adapter, value: Value) Error!Value {
     const get = adapter.getIterator orelse return error.Unsupported;
-    return get(adapter.userdata, value);
+    const iterator = try get(adapter.userdata, value);
+    if (!(try isObject(adapter, iterator))) return error.TypeError;
+    return iterator;
 }
 
 pub fn iteratorNext(adapter: *const Adapter, iterator: Value) Error!IteratorStep {
@@ -1135,7 +1167,9 @@ pub fn iteratorClosePreserving(comptime T: type, adapter: *const Adapter, iterat
 /// method-call semantics in the host, where JavaScript observability belongs.
 pub fn getAsyncIterator(adapter: *const Adapter, value: Value) Error!Value {
     const get = adapter.getAsyncIterator orelse return error.Unsupported;
-    return get(adapter.userdata, value);
+    const iterator = try get(adapter.userdata, value);
+    if (!(try isObject(adapter, iterator))) return error.TypeError;
+    return iterator;
 }
 
 /// Request one async iterator step. The returned PromiseResolution remains
@@ -1158,7 +1192,7 @@ pub fn asyncIteratorClose(adapter: *const Adapter, iterator: Value, completion: 
     const close = adapter.asyncIteratorClose orelse return error.Unsupported;
     var result = try close(adapter.userdata, iterator, completion);
     errdefer releaseAsyncIteratorClose(adapter, &result);
-    if (result.status == .no_return and result.resolution != null) return error.TypeError;
+    if ((result.status == .no_return) != (result.resolution == null)) return error.TypeError;
     if (result.resolution) |resolution| try validatePromiseResolution(adapter, resolution);
     return result;
 }
@@ -1687,7 +1721,7 @@ test "own property keys report unsupported capability and release once" {
     try std.testing.expectEqual(@as(usize, 0), result.keys.len);
 }
 
-test "buffer source preserves view metadata, lifetime, sharing, and one-shot cleanup" {
+test "runtime whatwg.algorithm_blocks.js-to-buffer-source preserves view metadata, lifetime, sharing, and one-shot cleanup" {
     const State = struct {
         calls: usize = 0,
         releases: usize = 0,
@@ -2048,7 +2082,7 @@ test "exception observation preserves adapter identity and samples once" {
     try std.testing.expect(observeException(&no_exception, error.Exception).value == null);
 }
 
-test "promise resolution delegates thenable adoption and releases once" {
+test "runtime whatwg.js_type_mapping_sections.js-promise delegates thenable adoption and releases once" {
     const State = struct {
         calls: usize = 0,
         releases: usize = 0,
@@ -2243,7 +2277,7 @@ test "promise observation preserves rejection identity and is one-shot" {
     try std.testing.expectEqual(@as(usize, 3), state.settlement_releases);
 }
 
-test "keyed collection contract preserves order, lifetime, identity, and Unsupported" {
+test "runtime whatwg.sections.js-maplike whatwg.sections.js-setlike keyed collection contract preserves order, lifetime, identity, and Unsupported" {
     const State = struct {
         size_calls: usize = 0,
         get_calls: usize = 0,
@@ -2451,7 +2485,7 @@ test "keyed collection contract preserves order, lifetime, identity, and Unsuppo
     try std.testing.expectEqual(@as(usize, 1), state.exception_calls);
 }
 
-test "async iterator forwards opaque promises and closes with one-shot cleanup" {
+test "runtime whatwg.sections.js-asynchronous-iterable forwards opaque promises and closes with one-shot cleanup" {
     const State = struct {
         get_calls: usize = 0,
         next_calls: usize = 0,
@@ -3316,7 +3350,7 @@ test "host boundary validates descriptor prototype promise and engine-only capab
     try std.testing.expectEqual(@as(usize, 0), state.collection_get_calls);
 }
 
-test "legacy internal methods preserve boundaries, descriptor cleanup, key order, and promise object checks" {
+test "runtime whatwg.sections.legacy-platform-object-abstract-ops preserves boundaries, descriptor cleanup, key order, and promise object checks" {
     const State = struct {
         descriptor_releases: usize = 0,
         key_releases: usize = 0,
@@ -3326,6 +3360,7 @@ test "legacy internal methods preserve boundaries, descriptor cleanup, key order
         object: Value,
         primitive: Value,
         promise: Value,
+        keys: []const OwnPropertyKey,
     };
     const Mock = struct {
         fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
@@ -3374,7 +3409,7 @@ test "legacy internal methods preserve boundaries, descriptor cleanup, key order
         fn keys(userdata: *anyopaque, _: Value) Error!OwnPropertyKeys {
             const state: *State = @ptrCast(@alignCast(userdata));
             return .{
-                .keys = &.{ .{ .string = "indexed" }, .{ .symbol = state.object } },
+                .keys = state.keys,
                 .lifetime = .owned,
                 .release = releaseKeys,
             };
@@ -3396,10 +3431,12 @@ test "legacy internal methods preserve boundaries, descriptor cleanup, key order
     var object_marker: u8 = 0;
     var primitive_marker: u8 = 0;
     var promise_marker: u8 = 0;
+    const legacy_keys = [_]OwnPropertyKey{ .{ .string = "indexed" }, .{ .symbol = .{ .handle = @ptrCast(&object_marker) } } };
     var state = State{
         .object = .{ .handle = @ptrCast(&object_marker) },
         .primitive = .{ .handle = @ptrCast(&primitive_marker) },
         .promise = .{ .handle = @ptrCast(&promise_marker) },
+        .keys = &legacy_keys,
     };
     const adapter = Adapter{
         .userdata = @ptrCast(&state),
@@ -3452,4 +3489,81 @@ test "legacy internal methods preserve boundaries, descriptor cleanup, key order
     try std.testing.expectError(error.Unsupported, legacyDefineOwnProperty(&ordinary_only, state.object, .{ .string = "x" }, .{}));
     try std.testing.expectError(error.Unsupported, legacyPreventExtensions(&ordinary_only, state.object));
     try std.testing.expectError(error.Unsupported, legacyOwnPropertyKeys(&ordinary_only, state.object));
+}
+
+test "runtime whatwg.sections.js-maplike whatwg.sections.js-setlike whatwg.sections.js-asynchronous-iterable whatwg.js_type_mapping_sections.js-promise whatwg.algorithm_blocks.js-to-buffer-source rejects malformed host contracts" {
+    const State = struct {
+        key_releases: usize = 0,
+        object: Value,
+        primitive: Value,
+        duplicate_keys: []const OwnPropertyKey,
+    };
+    const Mock = struct {
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            if (sameValue(value, state.primitive)) return .number;
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn duplicateKeys(userdata: *anyopaque, _: Value) Error!OwnPropertyKeys {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{ .keys = state.duplicate_keys, .release = releaseKeys };
+        }
+        fn releaseKeys(userdata: *anyopaque, _: []const OwnPropertyKey) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.key_releases += 1;
+        }
+        fn primitiveIterator(userdata: *anyopaque, _: Value) Error!Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return state.primitive;
+        }
+        fn closeWithoutPromise(_: *anyopaque, _: Value, _: IteratorCompletion) Error!AsyncIteratorCloseResult {
+            return .{ .status = .closed };
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var primitive_marker: u8 = 0;
+    const object = Value{ .handle = @ptrCast(&object_marker) };
+    const primitive = Value{ .handle = @ptrCast(&primitive_marker) };
+    const duplicate_keys = [_]OwnPropertyKey{ .{ .string = "same" }, .{ .string = "same" } };
+    var state = State{ .object = object, .primitive = primitive, .duplicate_keys = &duplicate_keys };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .ownPropertyKeys = Mock.duplicateKeys,
+        .legacyOwnPropertyKeys = Mock.duplicateKeys,
+        .getIterator = Mock.primitiveIterator,
+        .getAsyncIterator = Mock.primitiveIterator,
+        .asyncIteratorClose = Mock.closeWithoutPromise,
+    };
+
+    try std.testing.expectError(error.TypeError, ownPropertyKeys(&adapter, object));
+    try std.testing.expectError(error.TypeError, legacyOwnPropertyKeys(&adapter, object));
+    try std.testing.expectEqual(@as(usize, 2), state.key_releases);
+    try std.testing.expectError(error.TypeError, getIterator(&adapter, object));
+    try std.testing.expectError(error.TypeError, getAsyncIterator(&adapter, object));
+    try std.testing.expectError(error.TypeError, asyncIteratorClose(&adapter, object, .normal));
+    try std.testing.expectError(error.TypeError, validateBufferSource(.{
+        .kind = .array_buffer_view,
+        .bytes = &.{},
+        .byte_length = 1,
+        .detached = true,
+        .shared = true,
+    }));
 }

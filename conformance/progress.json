@@ -21,7 +21,7 @@
       "checkpoint": {
         "status": "IN_PROGRESS",
         "scope_review": "Dictionary trailing/default argument rules, typedef resolution, union any/overlap rejection, callback-vs-dictionary distinguishability, namespace overload/constant validation and non-nullable object defaults are implemented and tested. Corpus: 21 accepted / 55 rejected; semantic suite: 59/59. Remaining semantic inventory stays UNTESTED.",
-        "checkpoint": "f0bbc52"
+        "checkpoint": "5ff9c62"
       }
     },
     "conversion": {
@@ -39,8 +39,8 @@
     },
     "codegen": {
       "status": "IN_PROGRESS",
-      "scope_review": "Codegen has deterministic generateIR fixture coverage, optional/variadic parameter emission and standalone generated-Zig compilation. Independent suite: 69/69. No inventory rows are assigned to codegen; conformance claims remain outside the 724-row ledger.",
-      "checkpoint": "89094d0"
+      "scope_review": "Codegen has deterministic generateIR fixture coverage, optional/variadic parameter emission, record entry-slice emission with nested types and standalone generated-Zig compilation. Independent suite: 70/70. No inventory rows are assigned to codegen; conformance claims remain outside the 724-row ledger.",
+      "checkpoint": "cc0dc2f"
     },
     "runtime": {
       "status": "IN_PROGRESS",

@@ -86,6 +86,131 @@ pub const NumericCapabilities = struct {
     toBigInt: ?*const fn (userdata: *anyopaque, value: runtime.Value) Error!BigIntView = null,
 };
 
+/// Host capability used by conversions whose WebIDL algorithm performs
+/// ECMAScript ToObject.  The legacy runtime adapter intentionally does not
+/// synthesize wrapper objects, so callers must opt into this operation when a
+/// host can provide the required boxing semantics.
+pub const ObjectCapabilities = struct {
+    adapter: *const runtime.Adapter,
+    toObject: ?*const fn (userdata: *anyopaque, value: runtime.Value) Error!runtime.Value = null,
+};
+
+/// Convert the general scalar WebIDL mappings without retaining an engine
+/// handle. `any` is a borrowed pass-through; generated bindings that need a
+/// longer lifetime must retain it through their host-specific ownership API.
+pub fn anyValue(value: runtime.Value) runtime.Value {
+    return value;
+}
+
+/// The WebIDL `undefined` mapping always produces the host's undefined
+/// sentinel, regardless of the source value. The existing adapter has no
+/// constructor for that sentinel, so it is an explicit host capability rather
+/// than an unsafe attempt to reinterpret the input value.
+pub const UndefinedCapabilities = struct {
+    adapter: *const runtime.Adapter,
+    undefined: ?*const fn (userdata: *anyopaque) Error!runtime.Value = null,
+};
+
+pub fn undefinedValue(capabilities: *const UndefinedCapabilities, value: runtime.Value) Error!runtime.Value {
+    _ = value;
+    const create = capabilities.undefined orelse return error.Unsupported;
+    return create(capabilities.adapter.userdata);
+}
+
+/// Boolean conversion delegates to the host's ECMAScript ToBoolean operation.
+/// This is deliberately not inferred from ValueKind: objects, including empty
+/// objects, are truthy and only the host can apply proxy/engine semantics.
+pub fn booleanValue(adapter: *const runtime.Adapter, value: runtime.Value) Error!bool {
+    return runtime.toBoolean(adapter, value);
+}
+
+/// Convert to the WebIDL `object` type when the value is already an object or
+/// function. Primitive boxing is a separate capability because this package
+/// cannot manufacture a host object or retain its lifetime on its own.
+pub fn objectValue(adapter: *const runtime.Adapter, value: runtime.Value) Error!runtime.Value {
+    return switch (try adapter.typeOf(adapter.userdata, value)) {
+        .object, .function => value,
+        .null, .undefined => error.TypeError,
+        else => error.Unsupported,
+    };
+}
+
+/// Complete object conversion for hosts that expose ECMAScript ToObject.
+/// Null/undefined still throw before the host callback, while a malformed
+/// callback result is rejected instead of being accepted as an opaque scalar.
+pub fn objectValueWithCapabilities(capabilities: *const ObjectCapabilities, value: runtime.Value) Error!runtime.Value {
+    const kind = try capabilities.adapter.typeOf(capabilities.adapter.userdata, value);
+    switch (kind) {
+        .object, .function => return value,
+        .null, .undefined => return error.TypeError,
+        else => {},
+    }
+    const to_object = capabilities.toObject orelse return error.Unsupported;
+    const boxed = try to_object(capabilities.adapter.userdata, value);
+    if (!(try runtime.isObject(capabilities.adapter, boxed))) return error.TypeError;
+    return boxed;
+}
+
+/// Symbol conversion is a type assertion. A string with the same spelling is
+/// not interchangeable with a Symbol and must not be coerced here.
+pub fn symbolValue(adapter: *const runtime.Adapter, value: runtime.Value) Error!runtime.Value {
+    if (try adapter.typeOf(adapter.userdata, value) != .symbol) return error.TypeError;
+    return value;
+}
+
+/// A host/IDL interface matcher is the only authority for cross-realm and
+/// proxy-aware interface identity. The value is returned unchanged on a match
+/// so generated bindings can retain it according to their own lifetime rules.
+pub const InterfaceMatcher = *const fn (userdata: *anyopaque, value: runtime.Value) Error!bool;
+
+pub fn interfaceValue(adapter: *const runtime.Adapter, value: runtime.Value, matches: InterfaceMatcher) Error!runtime.Value {
+    if (!(try matches(adapter.userdata, value))) return error.TypeError;
+    return value;
+}
+
+/// Callback interfaces and callback functions both require host callability;
+/// checking only ValueKind would incorrectly reject callable proxies and could
+/// incorrectly accept non-callable objects.
+pub fn callbackFunctionValue(adapter: *const runtime.Adapter, value: runtime.Value) Error!runtime.Value {
+    if (!(try runtime.isCallable(adapter, value))) return error.TypeError;
+    return value;
+}
+
+/// Enumeration conversion performs ToString once and compares UTF-16 code
+/// units exactly. The returned index is stable even when two allowed labels
+/// have different lengths; no case folding or Unicode normalization is done.
+pub fn enumerationValue(
+    adapter: *const runtime.Adapter,
+    value: runtime.Value,
+    allocator: std.mem.Allocator,
+    allowed: []const []const u16,
+) Error!usize {
+    const input = try runtime.toStringUtf16(adapter, value, allocator);
+    defer allocator.free(input);
+    for (allowed, 0..) |candidate, index| {
+        if (std.mem.eql(u16, input, candidate)) return index;
+    }
+    return error.TypeError;
+}
+
+/// Dictionary conversion accepts null/undefined as the empty dictionary and
+/// otherwise follows ToObject. This API returns the exact source/object value;
+/// member lookup and defaulting remain the generated binding's responsibility.
+pub fn dictionaryValue(adapter: *const runtime.Adapter, value: runtime.Value) Error!runtime.Value {
+    return switch (try adapter.typeOf(adapter.userdata, value)) {
+        .null, .undefined, .object, .function => value,
+        else => error.Unsupported,
+    };
+}
+
+pub fn dictionaryValueWithCapabilities(capabilities: *const ObjectCapabilities, value: runtime.Value) Error!runtime.Value {
+    const kind = try capabilities.adapter.typeOf(capabilities.adapter.userdata, value);
+    return switch (kind) {
+        .null, .undefined, .object, .function => value,
+        else => objectValueWithCapabilities(capabilities, value),
+    };
+}
+
 /// A runtime-neutral result for the complete scalar Number conversion matrix.
 /// The value is owned by the caller as a plain Zig scalar; no engine handle is
 /// retained. BigInt is deliberately not represented here because the adapter
@@ -248,8 +373,12 @@ pub fn sequenceValueWithDestroy(
     while (true) {
         const step = try runtime.iteratorNext(adapter, iterator);
         if (step.done) {
-            _ = try runtime.iteratorCloseResult(adapter, iterator, .normal);
+            // Normal completion is terminal. If the host's explicit close
+            // operation reports an exception, do not re-enter it from the
+            // errdefer path as an abrupt close; that would duplicate an
+            // observable host operation and could release the iterator twice.
             close_needed = false;
+            _ = try runtime.iteratorCloseResult(adapter, iterator, .normal);
             const result = try items.toOwnedSlice(allocator);
             ownership_transferred = true;
             return result;
@@ -1165,6 +1294,7 @@ test "sequence conversion closes iterators and destroys partial results on error
         converted: usize = 0,
         destroyed: usize = 0,
         fail: bool = false,
+        normal_close_error: bool = false,
     };
     const Mock = struct {
         fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
@@ -1194,6 +1324,7 @@ test "sequence conversion closes iterators and destroys partial results on error
         fn close(userdata: *anyopaque, _: runtime.Value) runtime.Error!void {
             const state: *State = @ptrCast(@alignCast(userdata));
             if (state.fail) state.close_abrupt += 1 else state.close_normal += 1;
+            if (state.normal_close_error) return error.Exception;
         }
         fn convert(userdata: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) ConversionError!i32 {
             const state: *State = @ptrCast(@alignCast(userdata.userdata));
@@ -1213,6 +1344,10 @@ test "sequence conversion closes iterators and destroys partial results on error
     defer std.testing.allocator.free(items);
     try std.testing.expectEqualSlices(i32, &.{ 1, 2, 3 }, items);
     try std.testing.expectEqual(@as(usize, 1), state.close_normal);
+    state = .{ .normal_close_error = true };
+    try std.testing.expectError(error.Exception, sequenceValueWithDestroy(i32, std.testing.allocator, &adapter, input, Mock.convert, 8, Mock.destroy));
+    try std.testing.expectEqual(@as(usize, 1), state.close_normal);
+    try std.testing.expectEqual(@as(usize, 0), state.close_abrupt);
     state = .{ .fail = true };
     try std.testing.expectError(error.Exception, sequenceValueWithDestroy(i32, std.testing.allocator, &adapter, input, Mock.convert, 8, Mock.destroy));
     try std.testing.expectEqual(@as(usize, 1), state.close_abrupt);
@@ -1274,4 +1409,108 @@ test "record conversion preserves order, last-value-wins, and snapshot cleanup" 
     try std.testing.expectEqual(@as(i32, 2), entries[0].value);
     try std.testing.expectEqual(@as(usize, 2), state.get_calls);
     try std.testing.expectEqual(@as(usize, 1), state.releases);
+}
+
+test "general type mappings preserve identity and require explicit host capabilities" {
+    const State = struct {
+        kind: runtime.ValueKind = .undefined,
+        truthy: bool = false,
+        callable: bool = false,
+        boxed: bool = false,
+        text: []const u16 = &.{ 'o', 'k' },
+        interface_match: bool = false,
+    };
+    const Mock = struct {
+        fn typeOf(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return if (state.boxed) .object else state.kind;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(userdata: *anyopaque, _: runtime.Value, allocator: std.mem.Allocator) runtime.Error![]u16 {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return allocator.dupe(u16, state.text);
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn toBoolean(userdata: *anyopaque, _: runtime.Value) runtime.Error!bool {
+            return (@as(*State, @ptrCast(@alignCast(userdata)))).truthy;
+        }
+        fn makeUndefined(userdata: *anyopaque) runtime.Error!runtime.Value {
+            return .{ .handle = userdata };
+        }
+        fn isCallable(userdata: *anyopaque, _: runtime.Value) runtime.Error!bool {
+            return (@as(*State, @ptrCast(@alignCast(userdata)))).callable;
+        }
+        fn toObject(userdata: *anyopaque, value: runtime.Value) runtime.Error!runtime.Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.boxed = true;
+            return value;
+        }
+        fn matches(userdata: *anyopaque, _: runtime.Value) Error!bool {
+            return (@as(*State, @ptrCast(@alignCast(userdata)))).interface_match;
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .toBoolean = Mock.toBoolean,
+        .isCallable = Mock.isCallable,
+    };
+    const value = runtime.Value{ .handle = @ptrCast(&state) };
+
+    try std.testing.expectEqual(value.handle, anyValue(value).handle);
+    const undefined_capabilities = UndefinedCapabilities{ .adapter = &adapter, .undefined = Mock.makeUndefined };
+    state.kind = .string;
+    try std.testing.expectEqual(value.handle, (try undefinedValue(&undefined_capabilities, value)).handle);
+    try std.testing.expectError(error.Unsupported, undefinedValue(&UndefinedCapabilities{ .adapter = &adapter }, value));
+
+    state.truthy = true;
+    try std.testing.expect(try booleanValue(&adapter, value));
+
+    try std.testing.expectError(error.Unsupported, objectValue(&adapter, value));
+    state.kind = .object;
+    try std.testing.expectEqual(value.handle, (try objectValue(&adapter, value)).handle);
+    state.kind = .string;
+    const object_capabilities = ObjectCapabilities{ .adapter = &adapter, .toObject = Mock.toObject };
+    try std.testing.expectEqual(value.handle, (try objectValueWithCapabilities(&object_capabilities, value)).handle);
+    try std.testing.expectEqual(value.handle, (try dictionaryValueWithCapabilities(&object_capabilities, value)).handle);
+
+    state.boxed = false;
+    state.kind = .symbol;
+    try std.testing.expectEqual(value.handle, (try symbolValue(&adapter, value)).handle);
+    state.kind = .string;
+    try std.testing.expectError(error.TypeError, symbolValue(&adapter, value));
+
+    state.interface_match = true;
+    try std.testing.expectEqual(value.handle, (try interfaceValue(&adapter, value, Mock.matches)).handle);
+    state.interface_match = false;
+    try std.testing.expectError(error.TypeError, interfaceValue(&adapter, value, Mock.matches));
+
+    state.callable = true;
+    try std.testing.expectEqual(value.handle, (try callbackFunctionValue(&adapter, value)).handle);
+    state.callable = false;
+    try std.testing.expectError(error.TypeError, callbackFunctionValue(&adapter, value));
+
+    state.text = &.{ 'o', 'k' };
+    const allowed = [_][]const u16{ &.{ 'n', 'o' }, &.{ 'o', 'k' } };
+    try std.testing.expectEqual(@as(usize, 1), try enumerationValue(&adapter, value, std.testing.allocator, &allowed));
+    state.text = &.{ 'N', 'O' };
+    try std.testing.expectError(error.TypeError, enumerationValue(&adapter, value, std.testing.allocator, &allowed));
+
+    state.kind = .null;
+    try std.testing.expectEqual(value.handle, (try dictionaryValue(&adapter, value)).handle);
+    state.kind = .string;
+    try std.testing.expectError(error.Unsupported, dictionaryValue(&adapter, value));
 }

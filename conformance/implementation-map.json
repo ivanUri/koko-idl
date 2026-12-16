@@ -2200,7 +2200,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate residual callback and legacy interface attribute matrices"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2215,7 +2216,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate residual callback and legacy interface attribute matrices"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2230,7 +2232,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate residual callback and legacy interface attribute matrices"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2245,7 +2248,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate residual callback and legacy interface attribute matrices"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2260,7 +2264,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate residual callback and legacy interface attribute matrices"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2275,7 +2280,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate residual callback and legacy interface attribute matrices"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2353,7 +2359,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate residual callback and legacy interface attribute matrices"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2368,7 +2375,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate residual callback and legacy interface attribute matrices"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2401,10 +2409,10 @@
         "src/runtime.zig:keyedCollectionItems"
       ],
       "tests": [
-        "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts",
         "src/runtime.zig#runtime whatwg.sections.js-maplike and whatwg.sections.js-setlike expose the full method surface",
         "src/runtime.zig#runtime whatwg.sections.js-maplike whatwg.sections.js-setlike typed capabilities satisfy unified dispatch",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2419,7 +2427,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2464,7 +2473,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2573,7 +2583,8 @@
       ],
       "tests": [
         "src/runtime.zig#keyed collection contract preserves order, lifetime, identity, and Unsupported",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2618,7 +2629,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2633,7 +2645,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -3502,7 +3515,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#legacy platform internal methods preserve prototype shape and ownership boundaries"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3587,7 +3601,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#legacy platform internal methods preserve prototype shape and ownership boundaries"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3674,7 +3689,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime large batch callback and operation dispatch preserve exception identity"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3867,7 +3883,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3884,7 +3901,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3935,7 +3953,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4074,7 +4093,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4125,7 +4145,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4142,7 +4163,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4420,7 +4442,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4437,7 +4460,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4454,7 +4478,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4471,7 +4496,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4488,7 +4514,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4505,7 +4532,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4522,7 +4550,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4539,7 +4568,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4556,7 +4586,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4573,7 +4604,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime large batch callback and operation dispatch preserve exception identity"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4658,7 +4690,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime large batch callback and operation dispatch preserve exception identity"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -5621,7 +5654,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5660,7 +5694,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5679,7 +5714,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5858,7 +5894,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5957,7 +5994,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#BigInt conversion is explicit Unsupported and never narrowed through ToNumber"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5976,7 +6014,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/strings.zig#whatwg.types.idl-DOMString and whatwg.algorithm_blocks.js-to-DOMString preserve UTF-16 code units"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5995,7 +6034,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/strings.zig#whatwg.types.idl-ByteString and whatwg.algorithm_blocks.js-to-ByteString enforce octets"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -6014,7 +6054,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/strings.zig#whatwg.types.idl-USVString and whatwg.algorithm_blocks.js-to-USVString replace isolated surrogates"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -6033,7 +6074,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -6052,7 +6094,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -6071,7 +6114,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -6090,7 +6134,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -6109,7 +6154,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -6128,7 +6174,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -6147,7 +6194,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -6200,7 +6248,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/composite.zig#sequence conversion closes only on abrupt completion"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -9869,7 +9918,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-float and whatwg.algorithm_blocks.js-to-unrestricted-float preserve infinity"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -9931,7 +9981,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-double and whatwg.algorithm_blocks.js-to-unrestricted-double canonicalize NaN"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10056,7 +10107,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/strings.zig#whatwg.algorithm_blocks.js-to-USVString and js-to-ByteString apply LegacyNullToEmptyString at the scalar entry points"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

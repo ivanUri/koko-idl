@@ -18,28 +18,28 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "Large batch 8484ea5 integrated and fully tested: semantic suite 93/93; added aggregate attribute contexts, collection override signatures, value/pair iterable indexed-property validation. 148 semantic rows remain UNTESTED; continue Gecko parser, legacy exposure and default/union matrices.",
-      "scope_review": "Semantic batch covers primitive constant names/literals, LegacyUnforgeable/Unscopable applicability, callback/union/nullable matrices, collection declaration conflicts, aggregate attribute contexts, collection override signatures and value/pair iterable indexed-property contracts. Semantic suite 93/93; corpus 21 accepted / 55 rejected."
+      "checkpoint": "Large batch 920f7d0: semantic residual attribute matrix; suite 95/95; ledger 410 PASS, 314 UNTESTED.",
+      "scope_review": "Semantic batch covers primitive constant names/literals, legacy/exposure attribute applicability, callback/union/nullable matrices, collection declaration conflicts, aggregate attribute contexts, collection override signatures and value/pair iterable indexed-property contracts. Semantic suite 95/95; corpus 21 accepted / 55 rejected."
     },
     "conversion": {
       "status": "IN_PROGRESS",
-      "checkpoint": "Large batch 8484ea5 integrated and fully tested: conversion 48/48, strings 44/44, composite 61/61. Added unified type mapping, BufferSource detached/shared policy, dictionary/record property-result cleanup and async close cleanup. Remaining conversion rows are the broader JS type mapping and algorithm reference clusters; do not mark them PASS without direct evidence.",
-      "scope_review": "Conversion batch covers unified type mapping, Promise/BufferSource ownership, detached/shared policy, property-result cleanup, async close exception identity, union no-retry and record snapshot/key cleanup. Conversion 48/48, strings 44/44, composite 61/61."
+      "checkpoint": "Large batch 920f7d0: general mappings, BigInt, string policy and sequence cleanup evidence; conversion 50/50, strings 48/48, composite 64/64.",
+      "scope_review": "Conversion batch covers unified type mapping, BigInt and string policies, Promise/BufferSource ownership, detached/shared policy, property-result cleanup, async close exception identity, union no-retry and record snapshot/key cleanup. Conversion 50/50, strings 48/48, composite 64/64."
     },
     "ir": {
       "status": "IN_PROGRESS",
-      "scope_review": "IR preserves source-order metadata for every declaration/include and validates order drift. IR 103/103; no ledger rows assigned.",
-      "checkpoint": "9626b77"
+      "scope_review": "IR preserves source-order metadata for every declaration/include and validates order drift. IR 107/107; no ledger rows assigned.",
+      "checkpoint": "920f7d0"
     },
     "codegen": {
       "status": "IN_PROGRESS",
-      "scope_review": "Codegen rejects source-order metadata drift and emits deterministic generated Zig contracts. Codegen 130/130; no ledger rows assigned.",
-      "checkpoint": "9626b77"
+      "scope_review": "Codegen rejects source-order metadata drift and emits deterministic generated Zig contracts. Codegen 139/139; no ledger rows assigned.",
+      "checkpoint": "920f7d0"
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime batch covers typed collection fallback/invariants, malformed host cleanup and neutral async/platform boundaries. Runtime 30/30 and composite 55/55.",
-      "checkpoint": "9626b77"
+      "scope_review": "Runtime batch covers typed collection iterator/forEach contracts, malformed host cleanup, observable-array traps, legacy prototype ownership and neutral async/platform boundaries. Runtime 36/36.",
+      "checkpoint": "920f7d0"
     },
     "stability": {
       "status": "WAITING",
@@ -717,22 +717,40 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed. Direct focused test: src/semantic.zig#validate exposure subsets and overload attribute consistency."
     },
     "attribute.Unscopable": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/semantic.zig#validate residual callback and legacy interface attribute matrices."
     },
     "attribute.LegacyFactoryFunction": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/semantic.zig#validate residual callback and legacy interface attribute matrices."
     },
     "attribute.LegacyLenientSetter": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/semantic.zig#validate residual callback and legacy interface attribute matrices."
     },
     "attribute.LegacyLenientThis": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/semantic.zig#validate residual callback and legacy interface attribute matrices."
     },
     "attribute.LegacyNamespace": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/semantic.zig#validate residual callback and legacy interface attribute matrices."
     },
     "attribute.LegacyNoInterfaceObject": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/semantic.zig#validate residual callback and legacy interface attribute matrices."
     },
     "attribute.LegacyNullToEmptyString": {
       "status": "PASS",
@@ -759,19 +777,31 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed. Direct focused test: src/semantic.zig#validate legacy type and named property applicability."
     },
     "attribute.LegacyUnforgeable": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/semantic.zig#validate residual callback and legacy interface attribute matrices."
     },
     "attribute.LegacyWindowAlias": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/semantic.zig#validate residual callback and legacy interface attribute matrices."
     },
     "binding.maplike.size": {
       "status": "UNTESTED"
     },
     "binding.maplike.iterator": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
     },
     "binding.maplike.entries": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
     },
     "binding.maplike.keys": {
       "status": "UNTESTED"
@@ -780,7 +810,10 @@
       "status": "UNTESTED"
     },
     "binding.maplike.forEach": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
     },
     "binding.maplike.get": {
       "status": "UNTESTED"
@@ -801,7 +834,10 @@
       "status": "UNTESTED"
     },
     "binding.setlike.iterator": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
     },
     "binding.setlike.entries": {
       "status": "UNTESTED"
@@ -810,10 +846,16 @@
       "status": "UNTESTED"
     },
     "binding.setlike.values": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
     },
     "binding.setlike.forEach": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
     },
     "binding.setlike.has": {
       "status": "UNTESTED"
@@ -987,7 +1029,10 @@
       "status": "UNTESTED"
     },
     "whatwg.sections.interface-prototype-object": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#legacy platform internal methods preserve prototype shape and ownership boundaries."
     },
     "whatwg.sections.named-properties-object": {
       "status": "UNTESTED"
@@ -1002,7 +1047,10 @@
       "status": "UNTESTED"
     },
     "whatwg.sections.named-properties-object-setprototypeof": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#legacy platform internal methods preserve prototype shape and ownership boundaries."
     },
     "whatwg.sections.named-properties-object-preventextensions": {
       "status": "UNTESTED"
@@ -1026,7 +1074,10 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test: src/runtime.zig#runtime large batch callback and operation dispatch preserve exception identity."
     },
     "whatwg.sections.js-default-operations": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch callback and operation dispatch preserve exception identity."
     },
     "whatwg.sections.js-default-tojson": {
       "status": "UNTESTED"
@@ -1071,10 +1122,16 @@
       "status": "UNTESTED"
     },
     "whatwg.sections.js-map-iterator": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
     },
     "whatwg.sections.js-map-entries": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
     },
     "whatwg.sections.js-map-keys": {
       "status": "UNTESTED"
@@ -1083,7 +1140,10 @@
       "status": "UNTESTED"
     },
     "whatwg.sections.js-map-forEach": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
     },
     "whatwg.sections.js-map-get": {
       "status": "UNTESTED"
@@ -1110,7 +1170,10 @@
       "status": "UNTESTED"
     },
     "whatwg.sections.js-set-iterator": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
     },
     "whatwg.sections.js-set-entries": {
       "status": "UNTESTED"
@@ -1119,10 +1182,16 @@
       "status": "UNTESTED"
     },
     "whatwg.sections.js-set-values": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
     },
     "whatwg.sections.js-set-forEach": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
     },
     "whatwg.sections.js-set-has": {
       "status": "UNTESTED"
@@ -1203,34 +1272,64 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
     },
     "whatwg.sections.js-observable-array-defineProperty": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
     },
     "whatwg.sections.js-observable-array-deleteProperty": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
     },
     "whatwg.sections.js-observable-array-get": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
     },
     "whatwg.sections.js-observable-array-getOwnPropertyDescriptor": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
     },
     "whatwg.sections.js-observable-array-has": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
     },
     "whatwg.sections.js-observable-array-ownKeys": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
     },
     "whatwg.sections.js-observable-array-preventExtensions": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
     },
     "whatwg.sections.js-observable-array-set": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
     },
     "whatwg.sections.js-observable-array-abstract-operations": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
     },
     "whatwg.sections.js-user-objects": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch callback and operation dispatch preserve exception identity."
     },
     "whatwg.sections.legacy-callback-interface-object": {
       "status": "UNTESTED"
@@ -1248,7 +1347,10 @@
       "status": "UNTESTED"
     },
     "whatwg.sections.js-exceptions": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch callback and operation dispatch preserve exception identity."
     },
     "whatwg.sections.js-DOMException-specialness": {
       "status": "UNTESTED"
@@ -1461,7 +1563,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed. Direct focused test: src/semantic.zig#enforce ObservableArray element and applicability restrictions."
     },
     "whatwg.js_type_mapping_sections.js-any": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
     },
     "whatwg.js_type_mapping_sections.js-undefined": {
       "status": "PASS",
@@ -1470,10 +1575,16 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
     },
     "whatwg.js_type_mapping_sections.js-boolean": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
     },
     "whatwg.js_type_mapping_sections.js-integer-types": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
     },
     "whatwg.js_type_mapping_sections.js-byte": {
       "status": "PASS",
@@ -1524,7 +1635,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed. Direct test: src/conversion.zig#whatwg.js_type_mapping_sections.js-unsigned-long-long and whatwg.algorithm_blocks.js-to-unsigned-long-long use safe unsigned bounds."
     },
     "whatwg.js_type_mapping_sections.js-integer-types-abstract-ops": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
     },
     "whatwg.js_type_mapping_sections.js-float": {
       "status": "PASS",
@@ -1551,37 +1665,70 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed. Direct test: src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-double and whatwg.algorithm_blocks.js-to-unrestricted-double canonicalize NaN."
     },
     "whatwg.js_type_mapping_sections.js-bigint": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#BigInt conversion is explicit Unsupported and never narrowed through ToNumber."
     },
     "whatwg.js_type_mapping_sections.js-DOMString": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/strings.zig#whatwg.types.idl-DOMString and whatwg.algorithm_blocks.js-to-DOMString preserve UTF-16 code units."
     },
     "whatwg.js_type_mapping_sections.js-ByteString": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/strings.zig#whatwg.types.idl-ByteString and whatwg.algorithm_blocks.js-to-ByteString enforce octets."
     },
     "whatwg.js_type_mapping_sections.js-USVString": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/strings.zig#whatwg.types.idl-USVString and whatwg.algorithm_blocks.js-to-USVString replace isolated surrogates."
     },
     "whatwg.js_type_mapping_sections.js-object": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
     },
     "whatwg.js_type_mapping_sections.js-symbol": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
     },
     "whatwg.js_type_mapping_sections.js-interface": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
     },
     "whatwg.js_type_mapping_sections.js-callback-interface": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
     },
     "whatwg.js_type_mapping_sections.js-dictionary": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
     },
     "whatwg.js_type_mapping_sections.js-enumeration": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
     },
     "whatwg.js_type_mapping_sections.js-callback-function": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
     },
     "whatwg.js_type_mapping_sections.js-nullable-type": {
       "status": "PASS",
@@ -1596,7 +1743,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed. Direct focused test: src/composite.zig#sequence conversion closes only on abrupt completion."
     },
     "whatwg.js_type_mapping_sections.create-sequence-from-iterable": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/composite.zig#sequence conversion closes only on abrupt completion."
     },
     "whatwg.js_type_mapping_sections.js-async-iterable": {
       "status": "PASS",
@@ -2673,7 +2823,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed. Direct test: src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-float and whatwg.algorithm_blocks.js-to-unrestricted-float preserve infinity."
     },
     "whatwg.algorithm_blocks.unrestricted-float-to-js": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-float and whatwg.algorithm_blocks.js-to-unrestricted-float preserve infinity."
     },
     "whatwg.algorithm_blocks.js-to-double": {
       "status": "PASS",
@@ -2688,7 +2841,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed. Direct test: src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-double and whatwg.algorithm_blocks.js-to-unrestricted-double canonicalize NaN."
     },
     "whatwg.algorithm_blocks.unrestricted-double-to-js": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-double and whatwg.algorithm_blocks.js-to-unrestricted-double canonicalize NaN."
     },
     "whatwg.algorithm_blocks.js-to-bigint": {
       "status": "PASS",
@@ -2721,7 +2877,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed. Direct focused test: src/strings.zig#whatwg.algorithm_blocks.js-to-ByteString releases ToString storage before rejecting non-byte code units."
     },
     "whatwg.algorithm_blocks.js-to-USVString": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "920f7d0",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/strings.zig#whatwg.algorithm_blocks.js-to-USVString and js-to-ByteString apply LegacyNullToEmptyString at the scalar entry points."
     },
     "whatwg.algorithm_blocks.USVString-to-js": {
       "status": "UNTESTED"

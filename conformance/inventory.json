@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "scope": "Reviewed pinned structural WHATWG inventory plus preserved Gecko/bootstrap entries; no aggregate completion claim",
-  "audited_commit": "8484ea5",
+  "audited_commit": "920f7d0",
   "sources": {
     "whatwg": {
       "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -18025,9 +18025,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#validate residual callback and legacy interface attribute matrices",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/semantic.zig#validate residual callback and legacy interface attribute matrices."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18045,9 +18049,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#validate residual callback and legacy interface attribute matrices",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/semantic.zig#validate residual callback and legacy interface attribute matrices."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18065,9 +18073,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#validate residual callback and legacy interface attribute matrices",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/semantic.zig#validate residual callback and legacy interface attribute matrices."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18085,9 +18097,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#validate residual callback and legacy interface attribute matrices",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/semantic.zig#validate residual callback and legacy interface attribute matrices."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18105,9 +18121,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#validate residual callback and legacy interface attribute matrices",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/semantic.zig#validate residual callback and legacy interface attribute matrices."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18125,9 +18145,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#validate residual callback and legacy interface attribute matrices",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/semantic.zig#validate residual callback and legacy interface attribute matrices."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18256,9 +18280,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#validate residual callback and legacy interface attribute matrices",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/semantic.zig#validate residual callback and legacy interface attribute matrices."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18276,9 +18304,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#validate residual callback and legacy interface attribute matrices",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/semantic.zig#validate residual callback and legacy interface attribute matrices."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18316,9 +18348,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18336,9 +18372,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18396,9 +18436,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18536,9 +18580,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18596,9 +18644,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18616,9 +18668,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -19782,10 +19838,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#legacy platform internal methods preserve prototype shape and ownership boundaries",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#legacy platform internal methods preserve prototype shape and ownership boundaries."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -19897,10 +19956,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#legacy platform internal methods preserve prototype shape and ownership boundaries",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#legacy platform internal methods preserve prototype shape and ownership boundaries."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20041,10 +20103,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch callback and operation dispatch preserve exception identity",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch callback and operation dispatch preserve exception identity."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20326,10 +20391,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20349,10 +20417,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20418,10 +20489,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20610,10 +20684,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20679,10 +20756,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20702,10 +20782,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -21163,10 +21246,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -21186,10 +21272,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -21209,10 +21298,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -21232,10 +21324,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -21255,10 +21350,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -21278,10 +21376,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -21301,10 +21402,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -21324,10 +21428,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -21347,10 +21454,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -21370,10 +21480,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch callback and operation dispatch preserve exception identity",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch callback and operation dispatch preserve exception identity."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -21488,10 +21601,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch callback and operation dispatch preserve exception identity",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch callback and operation dispatch preserve exception identity."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -22806,11 +22922,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22873,11 +22991,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22898,11 +23018,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23259,11 +23381,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23452,11 +23576,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/conversion.zig#BigInt conversion is explicit Unsupported and never narrowed through ToNumber",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#BigInt conversion is explicit Unsupported and never narrowed through ToNumber."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23477,11 +23603,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/strings.zig#whatwg.types.idl-DOMString and whatwg.algorithm_blocks.js-to-DOMString preserve UTF-16 code units",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/strings.zig#whatwg.types.idl-DOMString and whatwg.algorithm_blocks.js-to-DOMString preserve UTF-16 code units."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23502,11 +23630,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/strings.zig#whatwg.types.idl-ByteString and whatwg.algorithm_blocks.js-to-ByteString enforce octets",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/strings.zig#whatwg.types.idl-ByteString and whatwg.algorithm_blocks.js-to-ByteString enforce octets."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23527,11 +23657,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/strings.zig#whatwg.types.idl-USVString and whatwg.algorithm_blocks.js-to-USVString replace isolated surrogates",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/strings.zig#whatwg.types.idl-USVString and whatwg.algorithm_blocks.js-to-USVString replace isolated surrogates."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23552,11 +23684,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23577,11 +23711,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23602,11 +23738,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23627,11 +23765,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23652,11 +23792,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23677,11 +23819,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23702,11 +23846,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23796,11 +23942,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/composite.zig#sequence conversion closes only on abrupt completion",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/composite.zig#sequence conversion closes only on abrupt completion."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REQUIREMENT",
@@ -29171,11 +29319,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-float and whatwg.algorithm_blocks.js-to-unrestricted-float preserve infinity",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-float and whatwg.algorithm_blocks.js-to-unrestricted-float preserve infinity."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -29283,11 +29433,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-double and whatwg.algorithm_blocks.js-to-unrestricted-double canonicalize NaN",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-double and whatwg.algorithm_blocks.js-to-unrestricted-double canonicalize NaN."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -29524,11 +29676,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/strings.zig#whatwg.algorithm_blocks.js-to-USVString and js-to-ByteString apply LegacyNullToEmptyString at the scalar entry points",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/strings.zig#whatwg.algorithm_blocks.js-to-USVString and js-to-ByteString apply LegacyNullToEmptyString at the scalar entry points."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REVIEW_REQUIRED",

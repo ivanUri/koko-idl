@@ -14,9 +14,13 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - A pinned WebIDL2.js parser smoke corpus is verified (31 accepted, 6 rejected);
   full WebIDL2.js/WPT differential coverage and V8 execution are not yet claimed.
   The pinned Linux parser fuzz smoke passed in GitHub Actions run 44.
-- The pinned conformance workflow passes grammar 312/312, semantic 93/93,
-  conversion 48/48, strings 44/44, runtime 34/34, composite 61/61,
-  IR 106/106 and codegen 136/136 at source checkpoint `8484ea5`.
+- The pinned conformance workflow passes grammar 312/312, semantic 95/95,
+  conversion 50/50, strings 48/48, runtime 36/36, composite 64/64,
+  IR 107/107 and codegen 139/139 at source checkpoint `920f7d0`.
+- The large-batch stability checks pass fuzz 144/144, deterministic malformed
+  stress and mutation repeatability, allocation-failure cleanup, and a
+  reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still
+  unavailable on the Windows host.
 
 ## Feature matrix
 
@@ -35,7 +39,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 | Diagnostics | PARTIALLY_VERIFIED | source-token locations, machine-readable JSON, and conservative top-level multi-error recovery; member-level recovery and source maps pending |
 | Multi-file compiler | VERIFIED for dependency graph slice | cross-file references, stable sorted symbol IDs and deterministic inheritance/include/type-reference metadata; module loading remains caller-owned |
 | WebIDL conformance | NOT_IMPLEMENTED | no pinned WebIDL2.js/WPT differential suite yet |
-| Fuzzing / benchmarks | PARTIALLY_VERIFIED | parser fuzz target and deterministic malformed-input stress exist; Linux LLVM fuzz CI and a seven-sample median ReleaseFast benchmark are configured |
+| Fuzzing / benchmarks | PARTIALLY_VERIFIED | parser fuzz target, 2,000-case malformed stress, 256 deterministic mutations, allocation-failure cleanup, and a seven-sample median ReleaseFast benchmark pass; native Windows coverage-guided fuzzing remains unavailable |
 | koko-core migration | BLOCKED | requires native koko-core/V8 compatibility gates and an integration branch |
 
 ## Known limitations

@@ -1,7 +1,9 @@
 const std = @import("std");
 const codegen = @import("codegen.zig");
+const conversion = @import("conversion.zig");
 const ir = @import("ir.zig");
 const parser = @import("parser.zig");
+const runtime = @import("runtime.zig");
 const semantic = @import("semantic.zig");
 
 fn exerciseParserSemantic(allocator: std.mem.Allocator, source: []const u8) !void {
@@ -22,6 +24,13 @@ fn exerciseWithPageAllocator(source: []const u8) void {
     exerciseParserSemantic(arena.allocator(), source) catch return;
 }
 
+fn classifyWithPageAllocator(source: []const u8) bool {
+    var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
+    defer arena.deinit();
+    exerciseParserSemantic(arena.allocator(), source) catch return false;
+    return true;
+}
+
 fn generate(_: void, smith: *std.testing.Smith) !void {
     var buffer: [4096]u8 = undefined;
     const length = smith.slice(&buffer);
@@ -32,7 +41,15 @@ test "fuzz lexer parser and semantic analyzer" {
     try std.testing.fuzz({}, generate, .{});
 }
 
-test "deterministic malformed-input stress" {
+const StressSummary = struct {
+    iterations: usize = 0,
+    accepted: usize = 0,
+    rejected: usize = 0,
+    digest: u64 = 14695981039346656037,
+};
+
+fn runMalformedStress() StressSummary {
+    var summary = StressSummary{};
     var state: u64 = 0x4d595df4d0f33173;
     var buffer: [1024]u8 = undefined;
     for (0..2000) |iteration| {
@@ -43,8 +60,26 @@ test "deterministic malformed-input stress" {
             state ^= state << 8;
             byte.* = @truncate(state);
         }
-        exerciseWithPageAllocator(buffer[0..length]);
+        const accepted_case = classifyWithPageAllocator(buffer[0..length]);
+        summary.iterations += 1;
+        if (accepted_case) summary.accepted += 1 else summary.rejected += 1;
+        summary.digest ^= @as(u64, @intCast(length + iteration));
+        summary.digest *%= 1099511628211;
+        summary.digest ^= if (accepted_case) 1 else 0;
     }
+    return summary;
+}
+
+test "deterministic malformed-input stress has stable classification" {
+    const first = runMalformedStress();
+    const second = runMalformedStress();
+    try std.testing.expectEqual(@as(usize, 2000), first.iterations);
+    try std.testing.expectEqual(first.iterations, second.iterations);
+    try std.testing.expectEqual(first.accepted, second.accepted);
+    try std.testing.expectEqual(first.rejected, second.rejected);
+    try std.testing.expectEqual(first.digest, second.digest);
+    std.debug.print("malformed-stress iterations={d} accepted={d} rejected={d} digest={d}\n", .{ first.iterations, first.accepted, first.rejected, first.digest });
+    try std.testing.expect(first.rejected > 0);
 }
 
 const CorpusExpectation = enum { accepted, rejected };
@@ -136,15 +171,87 @@ test "deterministic mutation corpus is repeatable and exercises failures" {
     try std.testing.expectEqual(first.accepted, second.accepted);
     try std.testing.expectEqual(first.rejected, second.rejected);
     try std.testing.expectEqual(first.digest, second.digest);
+    std.debug.print("mutation-corpus cases={d} accepted={d} rejected={d} digest={d}\n", .{ first.accepted + first.rejected, first.accepted, first.rejected, first.digest });
     try std.testing.expect(first.rejected > 0);
 }
 
-fn allocationFailurePipeline(allocator: std.mem.Allocator) !void {
+const ReferenceHostState = struct {
+    number: f64 = 257.0,
+};
+
+const ReferenceHost = struct {
+    fn typeOf(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+        _ = userdata;
+        return .number;
+    }
+
+    fn number(userdata: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+        const state: *ReferenceHostState = @ptrCast(@alignCast(userdata));
+        return state.number;
+    }
+
+    fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+        return &.{};
+    }
+
+    fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+        return error.Unsupported;
+    }
+
+    fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+        return error.Unsupported;
+    }
+};
+
+test "reference differential matrix keeps parser semantic conversion and runtime independent" {
+    const reference_cases = [_]struct {
+        source: []const u8,
+        accepted: bool,
+    }{
+        .{ .source = "interface Stable { long add(long a, long b); };", .accepted = true },
+        .{ .source = "dictionary Options { boolean enabled = true; };", .accepted = true },
+        .{ .source = "interface Broken {", .accepted = false },
+        .{ .source = "enum Color { red };", .accepted = false },
+    };
+    for (reference_cases) |case| {
+        try std.testing.expectEqual(case.accepted, accepts(case.source));
+        if (case.accepted) {
+            var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+            defer arena.deinit();
+            try exerciseCompilerPipeline(arena.allocator(), case.source);
+        }
+    }
+
+    var state = ReferenceHostState{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = ReferenceHost.typeOf,
+        .toNumber = ReferenceHost.number,
+        .toStringUtf16 = ReferenceHost.string,
+        .get = ReferenceHost.get,
+        .call = ReferenceHost.call,
+    };
+    const value = runtime.Value{ .handle = @ptrCast(&state) };
+    try std.testing.expect(!try runtime.isObject(&adapter, value));
+    try std.testing.expectEqual(state.number, try runtime.toNumber(&adapter, value));
+    const converted = try conversion.numericValue(&adapter, value, .{ .integer = .{ .target = .byte, .mode = .modulo } });
+    switch (converted) {
+        .byte => |number| try std.testing.expectEqual(@as(i8, 1), number),
+        else => return error.TestUnexpectedResult,
+    }
+    try std.testing.expectError(error.Unsupported, conversion.objectValue(&adapter, value));
+}
+
+fn allocationFailurePipeline(allocator: std.mem.Allocator, source: []const u8) !void {
     var arena = std.heap.ArenaAllocator.init(allocator);
     defer arena.deinit();
-    try exerciseCompilerPipeline(arena.allocator(), "interface Stable { long add(long a, long b); }; dictionary Options { sequence<DOMString> labels; };");
+    try exerciseCompilerPipeline(arena.allocator(), source);
 }
 
 test "full compiler pipeline releases allocations on induced failure" {
-    try std.testing.checkAllAllocationFailures(std.testing.allocator, allocationFailurePipeline, .{});
+    try std.testing.checkAllAllocationFailures(
+        std.testing.allocator,
+        allocationFailurePipeline,
+        .{"interface Stable { long add(long a, long b); }; dictionary Options { sequence<DOMString> labels; };"},
+    );
 }

@@ -35,7 +35,24 @@ fn reportStage(name: []const u8, result: StageResult) void {
     );
 }
 
-fn benchmarkParseSemantic(init: std.process.Init, source: []const u8, iterations: usize, samples: usize) !StageResult {
+fn benchmarkParse(init: std.process.Init, source: []const u8, iterations: usize, samples: usize) !StageResult {
+    var elapsed: [7]i96 = undefined;
+    var checksum: u64 = 0;
+    for (elapsed[0..samples]) |*sample| {
+        const start = std.Io.Clock.awake.now(init.io);
+        for (0..iterations) |_| {
+            var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
+            const document = try idl.parser.parseDocument(arena.allocator(), source);
+            checksum +%= @as(u64, @intCast(document.definitions.len + 1));
+            arena.deinit();
+        }
+        sample.* = start.durationTo(std.Io.Clock.awake.now(init.io)).toNanoseconds();
+    }
+    const middle = median(elapsed[0..samples]);
+    return .{ .median_elapsed_ns = middle, .median_ns_per_iteration = @divTrunc(middle, @as(i96, @intCast(iterations))), .min_elapsed_ns = elapsed[0], .max_elapsed_ns = elapsed[samples - 1], .checksum = checksum };
+}
+
+fn benchmarkSemantic(init: std.process.Init, source: []const u8, iterations: usize, samples: usize) !StageResult {
     var elapsed: [7]i96 = undefined;
     var checksum: u64 = 0;
     for (elapsed[0..samples]) |*sample| {
@@ -49,6 +66,57 @@ fn benchmarkParseSemantic(init: std.process.Init, source: []const u8, iterations
         }
         sample.* = start.durationTo(std.Io.Clock.awake.now(init.io)).toNanoseconds();
     }
+    const middle = median(elapsed[0..samples]);
+    return .{ .median_elapsed_ns = middle, .median_ns_per_iteration = @divTrunc(middle, @as(i96, @intCast(iterations))), .min_elapsed_ns = elapsed[0], .max_elapsed_ns = elapsed[samples - 1], .checksum = checksum };
+}
+
+const ConversionMock = struct {
+    fn typeOf(_: *anyopaque, _: idl.runtime.Value) idl.runtime.Error!idl.runtime.ValueKind {
+        return .number;
+    }
+
+    fn number(_: *anyopaque, _: idl.runtime.Value) idl.runtime.Error!f64 {
+        return 257.0;
+    }
+
+    fn string(_: *anyopaque, _: idl.runtime.Value, _: std.mem.Allocator) idl.runtime.Error![]u16 {
+        return &.{};
+    }
+
+    fn get(_: *anyopaque, _: idl.runtime.Value, _: idl.runtime.PropertyKey) idl.runtime.Error!idl.runtime.Value {
+        return error.Unsupported;
+    }
+
+    fn call(_: *anyopaque, _: idl.runtime.Value, _: idl.runtime.Value, _: []const idl.runtime.Value) idl.runtime.Error!idl.runtime.Value {
+        return error.Unsupported;
+    }
+};
+
+fn benchmarkConversion(init: std.process.Init, iterations: usize, samples: usize) !StageResult {
+    var marker: u8 = 0;
+    const value = idl.runtime.Value{ .handle = @ptrCast(&marker) };
+    const adapter = idl.runtime.Adapter{
+        .userdata = @ptrCast(&marker),
+        .typeOf = ConversionMock.typeOf,
+        .toNumber = ConversionMock.number,
+        .toStringUtf16 = ConversionMock.string,
+        .get = ConversionMock.get,
+        .call = ConversionMock.call,
+    };
+    var elapsed: [7]i96 = undefined;
+    var checksum: u64 = 0;
+    for (elapsed[0..samples]) |*sample| {
+        const start = std.Io.Clock.awake.now(init.io);
+        for (0..iterations) |_| {
+            const converted = try idl.conversion.numericValue(&adapter, value, .{ .integer = .{ .target = .byte, .mode = .modulo } });
+            switch (converted) {
+                .byte => |number| checksum +%= @as(u64, @intCast(number)),
+                else => return error.UnexpectedConversionResult,
+            }
+        }
+        sample.* = start.durationTo(std.Io.Clock.awake.now(init.io)).toNanoseconds();
+    }
+    std.mem.doNotOptimizeAway(checksum);
     const middle = median(elapsed[0..samples]);
     return .{ .median_elapsed_ns = middle, .median_ns_per_iteration = @divTrunc(middle, @as(i96, @intCast(iterations))), .min_elapsed_ns = elapsed[0], .max_elapsed_ns = elapsed[samples - 1], .checksum = checksum };
 }
@@ -72,7 +140,7 @@ fn benchmarkIr(init: std.process.Init, source: []const u8, iterations: usize, sa
     return .{ .median_elapsed_ns = middle, .median_ns_per_iteration = @divTrunc(middle, @as(i96, @intCast(iterations))), .min_elapsed_ns = elapsed[0], .max_elapsed_ns = elapsed[samples - 1], .checksum = checksum };
 }
 
-fn benchmarkGeneratedContract(init: std.process.Init, source: []const u8, iterations: usize, samples: usize) !StageResult {
+fn benchmarkCodegen(init: std.process.Init, source: []const u8, iterations: usize, samples: usize) !StageResult {
     var elapsed: [7]i96 = undefined;
     var checksum: u64 = 0;
     for (elapsed[0..samples]) |*sample| {
@@ -81,7 +149,8 @@ fn benchmarkGeneratedContract(init: std.process.Init, source: []const u8, iterat
             var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
             const document = try idl.parser.parseDocument(arena.allocator(), source);
             try idl.semantic.analyze(document);
-            const generated = try idl.codegen.generate(arena.allocator(), document);
+            const module = try idl.ir.lower(arena.allocator(), document);
+            const generated = try idl.codegen.generateIR(arena.allocator(), module);
             checksum +%= hashBytes(generated);
             arena.deinit();
         }
@@ -136,23 +205,29 @@ pub fn main(init: std.process.Init) !void {
         "dictionary Options { boolean enabled = true; sequence<DOMString> labels; };";
     const iterations: usize = 1000;
     const samples: usize = 7;
-    const parse_semantic = try benchmarkParseSemantic(init, source, iterations, samples);
+    const parse = try benchmarkParse(init, source, iterations, samples);
+    const semantic = try benchmarkSemantic(init, source, iterations, samples);
+    const conversion = try benchmarkConversion(init, iterations * 100, samples);
     const ir_lower = try benchmarkIr(init, source, iterations, samples);
-    const generated_contract = try benchmarkGeneratedContract(init, source, iterations, samples);
-    const runtime_adapter = try benchmarkRuntimeAdapter(init, iterations * 10, samples);
-    std.debug.print("{{\"schema\":\"koko-idl-stability-v1\",\"zig\":\"{s}\",\"iterations\":{d},\"samples\":{d},\"input_bytes\":{d},\"input_checksum\":{d},\"stages\":{{", .{
+    const codegen = try benchmarkCodegen(init, source, iterations, samples);
+    const runtime = try benchmarkRuntimeAdapter(init, iterations * 10, samples);
+    std.debug.print("{{\"schema\":\"koko-idl-stability-v2\",\"zig\":\"{s}\",\"iterations\":{d},\"samples\":{d},\"input_bytes\":{d},\"input_checksum\":{d},\"stages\":{{", .{
         builtin.zig_version_string,
         iterations,
         samples,
         source.len,
         hashBytes(source),
     });
-    reportStage("parse_semantic", parse_semantic);
+    reportStage("parse", parse);
+    std.debug.print(",", .{});
+    reportStage("semantic", semantic);
+    std.debug.print(",", .{});
+    reportStage("conversion", conversion);
     std.debug.print(",", .{});
     reportStage("ir_lower", ir_lower);
     std.debug.print(",", .{});
-    reportStage("generated_contract", generated_contract);
+    reportStage("codegen", codegen);
     std.debug.print(",", .{});
-    reportStage("runtime_adapter_dispatch", runtime_adapter);
+    reportStage("runtime_adapter_dispatch", runtime);
     std.debug.print("}}}}\n", .{});
 }

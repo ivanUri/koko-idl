@@ -154,6 +154,97 @@ fn emitType(out: *std.ArrayList(u8), allocator: std.mem.Allocator, ty: ir.Type) 
     try emit(out, allocator, name);
 }
 
+fn moduleDefinesName(module: ir.Module, name: []const u8) bool {
+    for (module.interfaces) |item| if (std.mem.eql(u8, item.name, name)) return true;
+    for (module.dictionaries) |item| if (std.mem.eql(u8, item.name, name)) return true;
+    for (module.enumerations) |item| if (std.mem.eql(u8, item.name, name)) return true;
+    for (module.typedefs) |item| if (std.mem.eql(u8, item.name, name)) return true;
+    for (module.callbacks) |item| if (std.mem.eql(u8, item.name, name)) return true;
+    return false;
+}
+
+fn validateType(module: ir.Module, ty: ir.Type) Error!void {
+    switch (ty.kind) {
+        .named => {
+            if (ty.arguments.len != 0) return error.UnsupportedType;
+            if (ty.name.len == 0 or !moduleDefinesName(module, ty.name)) return error.UnknownType;
+        },
+        .sequence, .frozen_array, .observable_array, .promise => {
+            if (ty.arguments.len != 1) return error.UnsupportedType;
+            try validateType(module, ty.arguments[0]);
+        },
+        .record => {
+            if (ty.arguments.len != 2) return error.UnsupportedType;
+            try validateType(module, ty.arguments[0]);
+            try validateType(module, ty.arguments[1]);
+        },
+        .union_type => {
+            if (ty.arguments.len < 2) return error.UnsupportedType;
+            for (ty.arguments) |member| try validateType(module, member);
+        },
+        .any, .object, .symbol, .array_buffer, .data_view, .array_buffer_view, .buffer_source, .typed_array => {
+            if (ty.arguments.len != 0) return error.UnsupportedType;
+        },
+        else => if (ty.arguments.len != 0) return error.UnsupportedType,
+    }
+}
+
+fn validateParameters(module: ir.Module, parameters: []const ir.Parameter) Error!void {
+    for (parameters) |parameter| {
+        if (parameter.ty.kind == .undefined and !parameter.variadic) return error.UnsupportedType;
+        try validateType(module, parameter.ty);
+    }
+}
+
+fn validateMember(module: ir.Module, member: ir.Member) Error!void {
+    switch (member) {
+        .attribute => |item| try validateType(module, item.ty),
+        .operation => |item| {
+            try validateType(module, item.result);
+            try validateParameters(module, item.parameters);
+        },
+        .constant => |item| try validateType(module, item.ty),
+        .constructor => |item| try validateParameters(module, item.parameters),
+        .iterable => |item| {
+            if (item.key) |key| try validateType(module, key);
+            try validateType(module, item.value);
+            try validateParameters(module, item.parameters);
+        },
+        .maplike => |item| {
+            try validateType(module, item.key);
+            try validateType(module, item.value);
+        },
+        .setlike => |item| try validateType(module, item.value),
+    }
+}
+
+fn validateModuleReferences(module: ir.Module) Error!void {
+    for (module.interfaces) |item| {
+        const members = if (item.materialized) item.effective_members else item.members;
+        for (members) |member| try validateMember(module, member);
+    }
+    for (module.dictionaries) |item| {
+        const members = if (item.materialized) item.effective_members else item.members;
+        for (members) |member| try validateType(module, member.ty);
+    }
+    for (module.typedefs) |item| try validateType(module, item.ty);
+    for (module.callbacks) |item| {
+        try validateType(module, item.result);
+        try validateParameters(module, item.parameters);
+    }
+    for (module.namespaces) |item| for (item.members) |member| try validateMember(module, member);
+    for (module.includes) |include| {
+        var target_is_interface = false;
+        var mixin_is_valid = false;
+        for (module.interfaces) |item| {
+            if (std.mem.eql(u8, item.name, include.target) and !item.mixin) target_is_interface = true;
+            if (std.mem.eql(u8, item.name, include.mixin) and item.mixin) mixin_is_valid = true;
+        }
+        if (!target_is_interface) return error.UnknownMixin;
+        if (!mixin_is_valid) return error.InvalidIncludesTarget;
+    }
+}
+
 fn operationOrdinal(members: []const ir.Member, index: usize, name: []const u8) usize {
     var ordinal: usize = 0;
     for (members[0..index]) |member| switch (member) {
@@ -342,10 +433,20 @@ fn collectionCount(members: []const ir.Member) usize {
     return count;
 }
 
+fn collectionOrdinal(members: []const ir.Member, index: usize) usize {
+    var ordinal: usize = 0;
+    for (members[0..index]) |member| switch (member) {
+        .iterable, .maplike, .setlike => ordinal += 1,
+        else => {},
+    };
+    return ordinal;
+}
+
 fn emitNamespace(out: *std.ArrayList(u8), allocator: std.mem.Allocator, namespace: ir.Namespace) Error!void {
     try emit(out, allocator, "pub const ");
     try emitIdentifier(out, allocator, namespace.name);
     try emit(out, allocator, " = struct {\n");
+    const qualify_collections = collectionCount(namespace.members) > 1;
     for (namespace.members, 0..) |member, index| switch (member) {
         .attribute => |attr| {
             try emit(out, allocator, "    pub const get_");
@@ -383,11 +484,9 @@ fn emitNamespace(out: *std.ArrayList(u8), allocator: std.mem.Allocator, namespac
             try emit(out, allocator, ";\n");
         },
         .constructor => return error.UnsupportedType,
-        .iterable => |item| {
-            try emitIterable(out, allocator, item, "", 0);
-        },
-        .maplike => try emit(out, allocator, "    pub const maplike = *const fn () *anyopaque;\n"),
-        .setlike => try emit(out, allocator, "    pub const setlike = *const fn () *anyopaque;\n"),
+        .iterable => |item| try emitIterable(out, allocator, item, if (qualify_collections) "iterable" else "", collectionOrdinal(namespace.members, index)),
+        .maplike => |item| try emitMaplike(out, allocator, item, if (qualify_collections) "maplike" else "", collectionOrdinal(namespace.members, index)),
+        .setlike => |item| try emitSetlike(out, allocator, item, if (qualify_collections) "setlike" else "", collectionOrdinal(namespace.members, index)),
     };
     try emit(out, allocator, "};\n");
 }
@@ -400,11 +499,159 @@ pub fn generate(allocator: std.mem.Allocator, doc: ast.Document) Error![]u8 {
     return generateIR(allocator, try ir.lower(arena.allocator(), doc));
 }
 
+fn emitDictionaryDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, name: []const u8) Error!void {
+    var selected: ?ir.Dictionary = null;
+    var primary: ?ir.Dictionary = null;
+    for (module.dictionaries) |item| {
+        if (!std.mem.eql(u8, item.name, name)) continue;
+        if (selected == null) selected = item;
+        if (!item.partial and primary == null) primary = item;
+    }
+    const dictionary = primary orelse selected orelse return error.UnknownType;
+    var merged_members: std.ArrayList(ir.DictionaryMember) = .empty;
+    defer merged_members.deinit(allocator);
+    const members = if (dictionary.materialized)
+        dictionary.effective_members
+    else blk: {
+        for (module.dictionaries) |part| if (std.mem.eql(u8, part.name, name)) try merged_members.appendSlice(allocator, part.members);
+        break :blk merged_members.items;
+    };
+    var merged = dictionary;
+    merged.members = members;
+    try emitDictionary(out, allocator, merged);
+}
+
+fn emitInterfaceDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, name: []const u8) Error!void {
+    var selected: ?ir.Interface = null;
+    var primary: ?ir.Interface = null;
+    for (module.interfaces) |item| {
+        if (!std.mem.eql(u8, item.name, name)) continue;
+        if (selected == null) selected = item;
+        if (!item.partial and primary == null) primary = item;
+    }
+    const iface = primary orelse selected orelse return error.UnknownType;
+    var merged_members: std.ArrayList(ir.Member) = .empty;
+    defer merged_members.deinit(allocator);
+    const members = if (iface.materialized)
+        iface.effective_members
+    else blk: {
+        for (module.interfaces) |part| if (std.mem.eql(u8, part.name, name)) try merged_members.appendSlice(allocator, part.members);
+        break :blk merged_members.items;
+    };
+    const qualify_collections = collectionCount(members) > 1;
+    try emit(out, allocator, "pub const ");
+    try emitIdentifier(out, allocator, iface.name);
+    try emit(out, allocator, " = struct {\n");
+    for (members, 0..) |member, member_index| switch (member) {
+        .attribute => |attr| {
+            try emit(out, allocator, "    pub const ");
+            try emitAttributeIdentifier(out, allocator, "get_", attr.name);
+            try emit(out, allocator, " = *const fn () ");
+            try emitType(out, allocator, attr.ty);
+            try emit(out, allocator, ";\n");
+            if (!attr.readonly) {
+                try emit(out, allocator, "    pub const ");
+                try emitAttributeIdentifier(out, allocator, "set_", attr.name);
+                try emit(out, allocator, " = *const fn (value: ");
+                try emitType(out, allocator, attr.ty);
+                try emit(out, allocator, ") void;\n");
+            }
+        },
+        .operation => |op| {
+            try emit(out, allocator, "    pub const ");
+            try emitOperationIdentifier(out, allocator, op.name, operationOrdinal(members, member_index, op.name));
+            try emit(out, allocator, " = *const fn (");
+            try emitParameters(out, allocator, op.parameters);
+            try emit(out, allocator, ") ");
+            try emitType(out, allocator, op.result);
+            try emit(out, allocator, ";\n");
+        },
+        .constant => |constant| {
+            try emit(out, allocator, "    pub const ");
+            try emitIdentifier(out, allocator, constant.name);
+            try emit(out, allocator, ": ");
+            try emitType(out, allocator, constant.ty);
+            try emit(out, allocator, " = ");
+            try emitStringLiteral(out, allocator, constant.value);
+            try emit(out, allocator, ";\n");
+        },
+        .constructor => |constructor| try emitConstructor(out, allocator, constructor, constructorOrdinal(members, member_index)),
+        .iterable => |item| try emitIterable(out, allocator, item, if (qualify_collections) "iterable" else "", collectionOrdinal(members, member_index)),
+        .maplike => |item| try emitMaplike(out, allocator, item, if (qualify_collections) "maplike" else "", collectionOrdinal(members, member_index)),
+        .setlike => |item| try emitSetlike(out, allocator, item, if (qualify_collections) "setlike" else "", collectionOrdinal(members, member_index)),
+    };
+    try emit(out, allocator, "};\n");
+}
+
+fn emitNamespaceDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, name: []const u8) Error!void {
+    var selected: ?ir.Namespace = null;
+    for (module.namespaces) |item| if (std.mem.eql(u8, item.name, name)) {
+        if (selected == null) selected = item;
+    };
+    var namespace = selected orelse return error.UnknownType;
+    var merged_members: std.ArrayList(ir.Member) = .empty;
+    defer merged_members.deinit(allocator);
+    for (module.namespaces) |part| if (std.mem.eql(u8, part.name, name)) try merged_members.appendSlice(allocator, part.members);
+    namespace.members = merged_members.items;
+    try emitNamespace(out, allocator, namespace);
+}
+
+fn emitTypedefDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocator, item: ir.Typedef) Error!void {
+    try emit(out, allocator, "pub const ");
+    try emitIdentifier(out, allocator, item.name);
+    try emit(out, allocator, " = ");
+    try emitType(out, allocator, item.ty);
+    try emit(out, allocator, ";\n");
+}
+
+fn emitCallbackDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocator, callback: ir.Callback) Error!void {
+    try emit(out, allocator, "pub const ");
+    try emitIdentifier(out, allocator, callback.name);
+    try emit(out, allocator, " = *const fn (");
+    try emitParameters(out, allocator, callback.parameters);
+    try emit(out, allocator, ") ");
+    try emitType(out, allocator, callback.result);
+    try emit(out, allocator, ";\n");
+}
+
 /// Generate declarations from a validated, lowered module.
 pub fn generateIR(allocator: std.mem.Allocator, doc: ir.Module) Error![]u8 {
     var out: std.ArrayList(u8) = .empty;
     errdefer out.deinit(allocator);
+    try validateModuleReferences(doc);
     try emit(&out, allocator, "//! Generated by koko-idl. Native contract only; no runtime conversion.\n");
+    if (doc.definitions.len != 0) {
+        var emitted: std.StringHashMap(void) = .init(allocator);
+        defer emitted.deinit();
+        for (doc.definitions) |definition| switch (definition) {
+            .interface => |item| if (!emitted.contains(item.name)) {
+                try emitted.put(item.name, {});
+                try emitInterfaceDeclaration(&out, allocator, doc, item.name);
+            },
+            .dictionary => |item| if (!emitted.contains(item.name)) {
+                try emitted.put(item.name, {});
+                try emitDictionaryDeclaration(&out, allocator, doc, item.name);
+            },
+            .enumeration => |item| if (!emitted.contains(item.name)) {
+                try emitted.put(item.name, {});
+                try emitEnum(&out, allocator, item);
+            },
+            .typedef => |item| if (!emitted.contains(item.name)) {
+                try emitted.put(item.name, {});
+                try emitTypedefDeclaration(&out, allocator, item);
+            },
+            .callback => |item| if (!emitted.contains(item.name)) {
+                try emitted.put(item.name, {});
+                try emitCallbackDeclaration(&out, allocator, item);
+            },
+            .namespace => |item| if (!emitted.contains(item.name)) {
+                try emitted.put(item.name, {});
+                try emitNamespaceDeclaration(&out, allocator, doc, item.name);
+            },
+            .include => {},
+        };
+        return out.toOwnedSlice(allocator);
+    }
     for (doc.enumerations) |enumeration| try emitEnum(&out, allocator, enumeration);
     for (doc.dictionaries, 0..) |dictionary, dictionary_index| {
         var first = true;
@@ -495,10 +742,10 @@ pub fn generateIR(allocator: std.mem.Allocator, doc: ir.Module) Error![]u8 {
                     try emitConstructor(&out, allocator, constructor, constructorOrdinal(interface_members, member_index));
                 },
                 .iterable => |iterable| {
-                    try emitIterable(&out, allocator, iterable, if (qualify_collections) "iterable" else "", member_index);
+                    try emitIterable(&out, allocator, iterable, if (qualify_collections) "iterable" else "", collectionOrdinal(interface_members, member_index));
                 },
-                .maplike => |maplike| try emitMaplike(&out, allocator, maplike, if (qualify_collections) "maplike" else "", member_index),
-                .setlike => |setlike| try emitSetlike(&out, allocator, setlike, if (qualify_collections) "setlike" else "", member_index),
+                .maplike => |maplike| try emitMaplike(&out, allocator, maplike, if (qualify_collections) "maplike" else "", collectionOrdinal(interface_members, member_index)),
+                .setlike => |setlike| try emitSetlike(&out, allocator, setlike, if (qualify_collections) "setlike" else "", collectionOrdinal(interface_members, member_index)),
             }
         }
         try emit(&out, allocator, "};\n");
@@ -656,6 +903,52 @@ test "emit bounded opaque Promise BufferSource and union contracts" {
     try expectGeneratedZigCompiles(first);
 }
 
+test "emit source definitions in stable declaration order after typedef resolution" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const source =
+        "enum Color { \"red\", \"class\" }; " ++
+        "typedef sequence<long> Numbers; " ++
+        "callback Handler = undefined(); " ++
+        "namespace Tools { undefined ping(); }; " ++
+        "dictionary Options { Numbers values; }; " ++
+        "interface Host { Handler register(Handler value); };";
+    const generated = try generate(std.testing.allocator, try parser.parseDocument(arena.allocator(), source));
+    defer std.testing.allocator.free(generated);
+
+    const enum_position = std.mem.indexOf(u8, generated, "pub const Color") orelse unreachable;
+    const typedef_position = std.mem.indexOf(u8, generated, "pub const Numbers") orelse unreachable;
+    const callback_position = std.mem.indexOf(u8, generated, "pub const Handler") orelse unreachable;
+    const namespace_position = std.mem.indexOf(u8, generated, "pub const Tools") orelse unreachable;
+    const dictionary_position = std.mem.indexOf(u8, generated, "pub const Options") orelse unreachable;
+    const interface_position = std.mem.indexOf(u8, generated, "pub const Host") orelse unreachable;
+    try std.testing.expect(enum_position < typedef_position);
+    try std.testing.expect(typedef_position < callback_position);
+    try std.testing.expect(callback_position < namespace_position);
+    try std.testing.expect(namespace_position < dictionary_position);
+    try std.testing.expect(dictionary_position < interface_position);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "values: []const i32") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "register = *const fn (value: Handler) Handler;") != null);
+    try expectGeneratedZigCompiles(generated);
+}
+
+test "emit namespace collection names from collection ordinals" {
+    const long_type = ir.Type{ .kind = .long, .nullable = false, .name = "long" };
+    const string_type = ir.Type{ .kind = .dom_string, .nullable = false, .name = "DOMString" };
+    const members = [_]ir.Member{
+        .{ .operation = .{ .name = "before", .result = .{ .kind = .undefined, .nullable = false, .name = "undefined" }, .parameters = &.{} } },
+        .{ .maplike = .{ .key = string_type, .value = long_type } },
+        .{ .setlike = .{ .value = string_type } },
+    };
+    const namespaces = [_]ir.Namespace{.{ .name = "Registry", .members = &members }};
+    const generated = try generateIR(std.testing.allocator, .{ .interfaces = &.{}, .namespaces = &namespaces });
+    defer std.testing.allocator.free(generated);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "pub const maplike_0_key_type = []const u8;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "pub const setlike_1_value_type = []const u8;") != null);
+    try expectGeneratedZigCompiles(generated);
+}
+
 test "reject malformed opaque IR shapes" {
     const bad_promise = ir.Type{ .kind = .promise, .nullable = false, .name = "Promise" };
     const bad_promise_members = [_]ir.Member{.{ .operation = .{
@@ -676,6 +969,17 @@ test "reject malformed opaque IR shapes" {
     } }};
     const bad_union_interfaces = [_]ir.Interface{.{ .name = "BadUnion", .members = &bad_union_members }};
     try std.testing.expectError(error.UnsupportedType, generateIR(std.testing.allocator, .{ .interfaces = &bad_union_interfaces }));
+}
+
+test "reject unknown IR references and release output on validation failure" {
+    const missing = ir.Type{ .kind = .named, .nullable = false, .name = "Missing" };
+    const members = [_]ir.Member{.{ .operation = .{
+        .name = "lookup",
+        .result = missing,
+        .parameters = &[_]ir.Parameter{},
+    } }};
+    const interfaces = [_]ir.Interface{.{ .name = "Broken", .members = &members }};
+    try std.testing.expectError(error.UnknownType, generateIR(std.testing.allocator, .{ .interfaces = &interfaces }));
 }
 
 fn expectGeneratedZigCompiles(generated: []const u8) !void {

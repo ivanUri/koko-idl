@@ -334,6 +334,8 @@ fn kindOf(name: []const u8) Kind {
         .{ "Float64Array", Kind.typed_array },
         .{ "BigInt64Array", Kind.typed_array },
         .{ "BigUint64Array", Kind.typed_array },
+        .{ "Float16Array", Kind.typed_array },
+        .{ "SharedArrayBuffer", Kind.typed_array },
     };
     inline for (names) |entry| {
         if (std.mem.eql(u8, name, entry[0])) return entry[1];
@@ -341,23 +343,39 @@ fn kindOf(name: []const u8) Kind {
     return .named;
 }
 
-fn lowerType(allocator: std.mem.Allocator, ty: ast.Type) Error!Type {
+fn typedefIndex(typedefs: []const ast.Typedef, name: []const u8) ?usize {
+    for (typedefs, 0..) |item, index| if (std.mem.eql(u8, item.name, name)) return index;
+    return null;
+}
+
+fn lowerType(allocator: std.mem.Allocator, ty: ast.Type, typedefs: []const ast.Typedef, resolving: usize) Error!Type {
     if (ty.union_types.len != 0) {
         const members = try allocator.alloc(Type, ty.union_types.len);
-        for (ty.union_types, 0..) |member, i| members[i] = try lowerType(allocator, member);
+        for (ty.union_types, 0..) |member, i| members[i] = try lowerType(allocator, member, typedefs, resolving);
         return .{ .kind = .union_type, .nullable = ty.nullable, .name = ty.name, .arguments = members, .extended_attributes = ty.extended_attributes, .id = stableTypeId(ty), .span = ty.span };
     }
     const arguments = try allocator.alloc(Type, ty.generic_args.len);
-    for (ty.generic_args, 0..) |arg, i| arguments[i] = try lowerType(allocator, arg);
+    for (ty.generic_args, 0..) |arg, i| arguments[i] = try lowerType(allocator, arg, typedefs, resolving);
     const kind = kindOf(ty.name);
+    if (kind == .named) {
+        if (typedefIndex(typedefs, ty.name)) |index| {
+            if (resolving >= typedefs.len + 1) return error.TypedefCycle;
+            var resolved = try lowerType(allocator, typedefs[index].ty, typedefs, resolving + 1);
+            resolved.nullable = resolved.nullable or ty.nullable;
+            resolved.extended_attributes = ty.extended_attributes;
+            resolved.id = stableTypeId(ty);
+            resolved.span = ty.span;
+            return resolved;
+        }
+    }
     return .{ .kind = kind, .nullable = ty.nullable, .name = ty.name, .arguments = arguments, .extended_attributes = ty.extended_attributes, .id = stableTypeId(ty), .span = ty.span };
 }
 
-fn lowerParameters(allocator: std.mem.Allocator, arguments: []const ast.Argument) Error![]const Parameter {
+fn lowerParameters(allocator: std.mem.Allocator, arguments: []const ast.Argument, typedefs: []const ast.Typedef) Error![]const Parameter {
     const params = try allocator.alloc(Parameter, arguments.len);
     for (arguments, 0..) |arg, i| params[i] = .{
         .name = arg.name,
-        .ty = try lowerType(allocator, arg.ty),
+        .ty = try lowerType(allocator, arg.ty, typedefs, 0),
         .optional = arg.optional,
         .variadic = arg.variadic,
         .default_value = arg.default_value,
@@ -367,15 +385,15 @@ fn lowerParameters(allocator: std.mem.Allocator, arguments: []const ast.Argument
     return params;
 }
 
-fn lowerMember(allocator: std.mem.Allocator, member: ast.Member) Error!Member {
+fn lowerMember(allocator: std.mem.Allocator, member: ast.Member, typedefs: []const ast.Typedef) Error!Member {
     return switch (member) {
-        .attribute => |attr| .{ .attribute = .{ .name = attr.name, .ty = try lowerType(allocator, attr.ty), .readonly = attr.readonly, .inherit = attr.inherit, .static = attr.static, .stringifier = attr.stringifier, .extended_attributes = attr.extended_attributes, .span = attr.span } },
-        .operation => |op| .{ .operation = .{ .name = op.name, .result = try lowerType(allocator, op.result), .parameters = try lowerParameters(allocator, op.arguments), .static = op.static, .special = op.special, .extended_attributes = op.extended_attributes, .span = op.span } },
-        .constant => |constant| .{ .constant = .{ .name = constant.name, .ty = try lowerType(allocator, constant.ty), .value = constant.value, .extended_attributes = constant.extended_attributes, .span = constant.span } },
-        .constructor => |constructor| .{ .constructor = .{ .parameters = try lowerParameters(allocator, constructor.arguments), .extended_attributes = constructor.extended_attributes, .span = constructor.span } },
-        .iterable => |item| .{ .iterable = .{ .key = if (item.key) |key| try lowerType(allocator, key) else null, .value = try lowerType(allocator, item.value), .async = item.async, .parameters = try lowerParameters(allocator, item.arguments), .extended_attributes = item.extended_attributes, .span = item.span } },
-        .maplike => |item| .{ .maplike = .{ .key = try lowerType(allocator, item.key), .value = try lowerType(allocator, item.value), .readonly = item.readonly, .extended_attributes = item.extended_attributes, .span = item.span } },
-        .setlike => |item| .{ .setlike = .{ .value = try lowerType(allocator, item.value), .readonly = item.readonly, .extended_attributes = item.extended_attributes, .span = item.span } },
+        .attribute => |attr| .{ .attribute = .{ .name = attr.name, .ty = try lowerType(allocator, attr.ty, typedefs, 0), .readonly = attr.readonly, .inherit = attr.inherit, .static = attr.static, .stringifier = attr.stringifier, .extended_attributes = attr.extended_attributes, .span = attr.span } },
+        .operation => |op| .{ .operation = .{ .name = op.name, .result = try lowerType(allocator, op.result, typedefs, 0), .parameters = try lowerParameters(allocator, op.arguments, typedefs), .static = op.static, .special = op.special, .extended_attributes = op.extended_attributes, .span = op.span } },
+        .constant => |constant| .{ .constant = .{ .name = constant.name, .ty = try lowerType(allocator, constant.ty, typedefs, 0), .value = constant.value, .extended_attributes = constant.extended_attributes, .span = constant.span } },
+        .constructor => |constructor| .{ .constructor = .{ .parameters = try lowerParameters(allocator, constructor.arguments, typedefs), .extended_attributes = constructor.extended_attributes, .span = constructor.span } },
+        .iterable => |item| .{ .iterable = .{ .key = if (item.key) |key| try lowerType(allocator, key, typedefs, 0) else null, .value = try lowerType(allocator, item.value, typedefs, 0), .async = item.async, .parameters = try lowerParameters(allocator, item.arguments, typedefs), .extended_attributes = item.extended_attributes, .span = item.span } },
+        .maplike => |item| .{ .maplike = .{ .key = try lowerType(allocator, item.key, typedefs, 0), .value = try lowerType(allocator, item.value, typedefs, 0), .readonly = item.readonly, .extended_attributes = item.extended_attributes, .span = item.span } },
+        .setlike => |item| .{ .setlike = .{ .value = try lowerType(allocator, item.value, typedefs, 0), .readonly = item.readonly, .extended_attributes = item.extended_attributes, .span = item.span } },
     };
 }
 
@@ -501,7 +519,7 @@ pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
     for (doc.interfaces, 0..) |iface, i| {
         const members = try allocator.alloc(Member, iface.members.len);
         for (iface.members, 0..) |member, j| {
-            members[j] = try lowerMember(allocator, member);
+            members[j] = try lowerMember(allocator, member, doc.typedefs);
         }
         interfaces[i] = .{ .name = iface.name, .members = members, .inheritance = iface.inheritance, .partial = iface.partial, .mixin = iface.mixin, .callback = iface.callback, .extended_attributes = iface.extended_attributes, .id = stableInterfaceId(iface), .span = iface.span };
     }
@@ -510,7 +528,7 @@ pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
         const members = try allocator.alloc(DictionaryMember, dictionary.members.len);
         for (dictionary.members, 0..) |member, j| members[j] = .{
             .name = member.name,
-            .ty = try lowerType(allocator, member.ty),
+            .ty = try lowerType(allocator, member.ty, doc.typedefs, 0),
             .required = member.required,
             .default_value = member.default_value,
             .extended_attributes = member.extended_attributes,
@@ -521,13 +539,13 @@ pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
     const enumerations = try allocator.alloc(Enumeration, doc.enumerations.len);
     for (doc.enumerations, 0..) |enumeration, i| enumerations[i] = .{ .name = enumeration.name, .values = enumeration.values, .extended_attributes = enumeration.extended_attributes };
     const typedefs = try allocator.alloc(Typedef, doc.typedefs.len);
-    for (doc.typedefs, 0..) |item, i| typedefs[i] = .{ .name = item.name, .ty = try lowerType(allocator, item.ty), .extended_attributes = item.extended_attributes };
+    for (doc.typedefs, 0..) |item, i| typedefs[i] = .{ .name = item.name, .ty = try lowerType(allocator, item.ty, doc.typedefs, 0), .extended_attributes = item.extended_attributes };
     const callbacks = try allocator.alloc(Callback, doc.callbacks.len);
-    for (doc.callbacks, 0..) |item, i| callbacks[i] = .{ .name = item.name, .result = try lowerType(allocator, item.result), .parameters = try lowerParameters(allocator, item.arguments), .extended_attributes = item.extended_attributes };
+    for (doc.callbacks, 0..) |item, i| callbacks[i] = .{ .name = item.name, .result = try lowerType(allocator, item.result, doc.typedefs, 0), .parameters = try lowerParameters(allocator, item.arguments, doc.typedefs), .extended_attributes = item.extended_attributes };
     const namespaces = try allocator.alloc(Namespace, doc.namespaces.len);
     for (doc.namespaces, 0..) |item, i| {
         const members = try allocator.alloc(Member, item.members.len);
-        for (item.members, 0..) |member, j| members[j] = try lowerMember(allocator, member);
+        for (item.members, 0..) |member, j| members[j] = try lowerMember(allocator, member, doc.typedefs);
         namespaces[i] = .{ .name = item.name, .members = members, .partial = item.partial, .extended_attributes = item.extended_attributes };
     }
     const includes = try allocator.alloc(Include, doc.includes.len);
@@ -822,4 +840,41 @@ test "lower and serialize source spans deterministically" {
     const span_fragment = try std.fmt.allocPrint(std.testing.allocator, "\"span\":{{\"start\":{d}", .{type_start});
     defer std.testing.allocator.free(span_fragment);
     try std.testing.expect(std.mem.indexOf(u8, json, span_fragment) != null);
+}
+
+test "resolve typedef chains and generic references into canonical IR kinds" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const doc = try parser.parseDocument(
+        arena.allocator(),
+        "typedef sequence<long> Numbers; typedef Numbers Alias; " ++
+            "typedef Promise<DOMString> Pending; interface X { attribute Alias values; Pending load(); };",
+    );
+    const module = try lower(arena.allocator(), doc);
+    const members = module.interfaces[0].members;
+    try std.testing.expectEqual(Kind.sequence, members[0].attribute.ty.kind);
+    try std.testing.expectEqual(Kind.long, members[0].attribute.ty.arguments[0].kind);
+    try std.testing.expectEqual(Kind.promise, members[1].operation.result.kind);
+    try std.testing.expectEqual(Kind.dom_string, members[1].operation.result.arguments[0].kind);
+    try std.testing.expectEqual(@as(usize, 1), module.typedefs[1].ty.arguments.len);
+}
+
+test "lower retains callbacks, namespaces, and declaration order after resolution" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const source =
+        "typedef DOMString Name; namespace Tools { Name ping(Name value); }; " ++
+        "callback Handler = undefined(Name value); interface Host { Handler register(Handler value); };";
+    const module = try lower(arena.allocator(), try parser.parseDocument(arena.allocator(), source));
+    try std.testing.expectEqual(@as(usize, 4), module.definitions.len);
+    try std.testing.expectEqualStrings("Name", module.definitions[0].typedef.name);
+    try std.testing.expectEqualStrings("Tools", module.definitions[1].namespace.name);
+    try std.testing.expectEqualStrings("Handler", module.definitions[2].callback.name);
+    try std.testing.expectEqualStrings("Host", module.definitions[3].interface.name);
+    try std.testing.expectEqual(Kind.dom_string, module.namespaces[0].members[0].operation.result.kind);
+    try std.testing.expectEqual(Kind.named, module.interfaces[0].members[0].operation.result.kind);
 }

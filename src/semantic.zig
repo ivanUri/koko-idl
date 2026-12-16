@@ -3568,3 +3568,196 @@ test "whatwg default and overload matrices cover any aggregates and platform obj
     const invalid_mixin_constructor = try parser.parseDocument(arena.allocator(), "[Constructor] interface mixin ConstructibleMixin {};");
     try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_mixin_constructor));
 }
+
+test "gecko parser fixture matrix keeps independent diagnostics" {
+    // These are fixture-level slices from the pinned Gecko parser tests, not
+    // aliases for the broad semantic corpus.  Each row retains the upstream
+    // fixture id and an exact semantic diagnostic where rejection is expected.
+    const parser = @import("parser.zig");
+    const Fixture = struct {
+        id: []const u8,
+        case_name: []const u8,
+        source: []const u8,
+        expected: ?Error = null,
+    };
+    const fixtures = [_]Fixture{
+        .{
+            .id = "gecko.parser.test_argument_keywords.py",
+            .case_name = "constructor is a legal argument identifier",
+            .source = "interface Foo { undefined foo(object constructor); };",
+        },
+        .{
+            .id = "gecko.parser.test_empty_enum.py",
+            .case_name = "empty enum is rejected",
+            .source = "enum TestEmptyEnum {};",
+            .expected = error.InvalidEnumeration,
+        },
+        .{
+            .id = "gecko.parser.test_enum.py",
+            .case_name = "enum values and enum-typed members",
+            .source = "enum TestEnum { \"\", \"foo\", \"bar\" }; interface TestEnumInterface { TestEnum doFoo(boolean arg); readonly attribute TestEnum foo; };",
+        },
+        .{
+            .id = "gecko.parser.test_enum.py",
+            .case_name = "enum default must be one of its values",
+            .source = "enum Enum { \"a\", \"b\", \"c\" }; interface TestInterface { undefined foo(optional Enum e = \"d\"); };",
+            .expected = error.InvalidArgumentDefault,
+        },
+        .{
+            .id = "gecko.parser.test_interface_const_identifier_conflicts.py",
+            .case_name = "duplicate constant identifier",
+            .source = "interface IdentifierConflict { const byte thing1 = 1; const unsigned long thing1 = 1; };",
+            .expected = error.DuplicateMember,
+        },
+        .{
+            .id = "gecko.parser.test_interfacemixin.py",
+            .case_name = "empty interface mixin",
+            .source = "interface mixin Foo {};",
+        },
+        .{
+            .id = "gecko.parser.test_interfacemixin.py",
+            .case_name = "mixin members can be included by an interface",
+            .source = "interface Interface {}; interface mixin Mixin { attribute short x; }; Interface includes Mixin;",
+        },
+        .{
+            .id = "gecko.parser.test_interfacemixin.py",
+            .case_name = "mixin getter is rejected",
+            .source = "interface mixin Mixin { getter double (DOMString propertyName); };",
+            .expected = error.InvalidMixinMember,
+        },
+        .{
+            .id = "gecko.parser.test_interfacemixin.py",
+            .case_name = "mixin cannot be an includes target",
+            .source = "interface mixin NotInterface {}; interface mixin Mixin { attribute short x; }; NotInterface includes Mixin;",
+            .expected = error.InvalidIncludesTarget,
+        },
+        .{
+            .id = "gecko.parser.test_method.py",
+            .case_name = "ordinary optional and variadic methods",
+            .source = "interface TestMethods { undefined basic(); static undefined basicStatic(); undefined optionalArg(optional byte? arg1, optional sequence<byte> arg2); undefined variadicArg(byte?... arg1); object getObject(); undefined setAny(any arg1); };",
+        },
+        .{
+            .id = "gecko.parser.test_nullable_equivalency.py",
+            .case_name = "nullable primitive, string, object, enum and interface attributes",
+            .source = "enum TestEnum { \"Foo\", \"Bar\" }; interface TestInterface { attribute long a; attribute long? b; }; interface TestEnumInterface { attribute TestEnum a; attribute TestEnum? b; }; interface TestObjectInterface { attribute object a; attribute object? b; };",
+        },
+        .{
+            .id = "gecko.parser.test_nullable_equivalency.py",
+            .case_name = "nullable Promise is not an equivalent object type",
+            .source = "interface TestPromise { readonly attribute Promise<DOMString> a; readonly attribute Promise<DOMString> b; };",
+        },
+        .{
+            .id = "gecko.parser.test_typedef.py",
+            .case_name = "typedef aliases resolve in constants and arguments",
+            .source = "typedef long mylong; typedef long? mynullablelong; interface Foo { const mylong X = 5; undefined foo(optional mynullablelong arg = 7); undefined bar(optional mynullablelong arg = null); undefined baz(mylong arg); };",
+        },
+        .{
+            .id = "gecko.parser.test_typedef_identifier_conflict.py",
+            .case_name = "duplicate typedef identifier",
+            .source = "typedef long foo; typedef long foo;",
+            .expected = error.DuplicateDefinition,
+        },
+        .{
+            .id = "gecko.parser.test_union_any.py",
+            .case_name = "any cannot be a union member",
+            .source = "interface AnyNotInUnion { undefined foo((any or DOMString) arg); };",
+            .expected = error.InvalidUnion,
+        },
+        .{
+            .id = "gecko.parser.test_variadic_callback.py",
+            .case_name = "variadic callback argument",
+            .source = "callback TestVariadicCallback = any(any... arguments);",
+        },
+        .{
+            .id = "gecko.parser.test_variadic_constraints.py",
+            .case_name = "variadic argument must be last",
+            .source = "interface VariadicConstraints1 { undefined foo(byte... arg1, byte arg2); };",
+            .expected = error.InvalidArgumentOrder,
+        },
+        .{
+            .id = "gecko.parser.test_variadic_constraints.py",
+            .case_name = "variadic argument cannot precede optional argument",
+            .source = "interface VariadicConstraints2 { undefined foo(byte... arg1, optional byte arg2); };",
+            .expected = error.InvalidArgumentOrder,
+        },
+        .{
+            .id = "gecko.parser.test_variadic_constraints.py",
+            .case_name = "variadic argument cannot be optional",
+            .source = "interface VariadicConstraints3 { undefined foo(optional byte... arg1); };",
+            .expected = error.InvalidArgumentOrder,
+        },
+        .{
+            .id = "gecko.parser.test_variadic_constraints.py",
+            .case_name = "variadic argument cannot have a default",
+            .source = "interface VariadicConstraints4 { undefined foo(byte... arg1 = 0); };",
+            .expected = error.InvalidArgumentDefault,
+        },
+        .{
+            .id = "gecko.parser.test_interface.py",
+            .case_name = "interface inheritance",
+            .source = "interface Foo {}; interface Bar : Foo {};",
+        },
+        .{
+            .id = "gecko.parser.test_interface.py",
+            .case_name = "interface inheritance cycle",
+            .source = "interface A : B {}; interface B : A {};",
+            .expected = error.InheritanceCycle,
+        },
+        .{
+            .id = "gecko.parser.test_attr.py",
+            .case_name = "ordinary and readonly attributes",
+            .source = "interface TestAttr { attribute byte b; readonly attribute byte rb; attribute DOMString str; readonly attribute DOMString rstr; attribute object obj; readonly attribute object robj; attribute float f; readonly attribute float rf; };",
+        },
+        .{
+            .id = "gecko.parser.test_attr.py",
+            .case_name = "SameObject requires an object-valued attribute",
+            .source = "interface A { [SameObject] readonly attribute boolean foo; };",
+            .expected = error.InvalidExtendedAttribute,
+        },
+        .{
+            .id = "gecko.parser.test_reflected_attribute.py",
+            .case_name = "Reflect applies to a writable attribute",
+            .source = "interface Reflected { [Reflect] attribute DOMString title; };",
+        },
+        .{
+            .id = "gecko.parser.test_reflected_attribute.py",
+            .case_name = "Reflect cannot apply to an operation",
+            .source = "interface Reflected { [Reflect] undefined title(); };",
+            .expected = error.InvalidExtendedAttribute,
+        },
+        .{
+            .id = "gecko.parser.test_observableArray.py",
+            .case_name = "ObservableArray element types",
+            .source = "interface Observable { attribute ObservableArray<long> values; attribute ObservableArray<(boolean or long)> mixed; };",
+        },
+        .{
+            .id = "gecko.parser.test_observableArray.py",
+            .case_name = "nullable ObservableArray is rejected",
+            .source = "interface Observable { attribute ObservableArray<long>? values; };",
+            .expected = error.InvalidNullableType,
+        },
+    };
+
+    for (fixtures) |fixture| {
+        var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+        defer arena.deinit();
+        const document = parser.parseDocument(arena.allocator(), fixture.source) catch |err| {
+            std.debug.print("{s} ({s}) parser diagnostic: {s}\n", .{ fixture.id, fixture.case_name, @errorName(err) });
+            try std.testing.expect(fixture.expected != null);
+            continue;
+        };
+        if (fixture.expected) |expected| {
+            analyze(document) catch |actual| {
+                if (actual != expected) {
+                    std.debug.print("{s} ({s}) expected {s}, got {s}\n", .{ fixture.id, fixture.case_name, @errorName(expected), @errorName(actual) });
+                    try std.testing.expect(false);
+                }
+                continue;
+            };
+            std.debug.print("{s} ({s}) expected diagnostic {s}, but analysis succeeded\n", .{ fixture.id, fixture.case_name, @errorName(expected) });
+            try std.testing.expect(false);
+        } else {
+            try analyze(document);
+        }
+    }
+}

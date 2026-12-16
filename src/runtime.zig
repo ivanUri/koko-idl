@@ -1409,8 +1409,13 @@ pub fn legacyNamedDelete(adapter: *const Adapter, object: Value, name: PropertyK
 /// falling back to ordinary [[GetOwnProperty]]. The descriptor contract is
 /// validated and malformed host results are released before the error escapes.
 pub fn legacyGetOwnProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey) Error!PropertyDescriptorResult {
-    const get = adapter.legacyGetOwnProperty orelse return error.Unsupported;
-    var result = try get(adapter.userdata, object, key);
+    var result = if (adapter.legacyGetOwnPropertyWithVisibility) |get| blk: {
+        break :blk try get(adapter.userdata, object, key, false);
+    } else if (adapter.legacyGetOwnProperty) |get| blk: {
+        break :blk try get(adapter.userdata, object, key);
+    } else {
+        return error.Unsupported;
+    };
     errdefer releasePropertyDescriptorResult(adapter, &result);
     if (result.found != (result.descriptor != null)) return error.TypeError;
     if (result.descriptor) |descriptor| try validatePropertyDescriptor(adapter, descriptor);
@@ -5008,6 +5013,7 @@ test "runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible 
         key_releases: usize = 0,
         define_calls: usize = 0,
         prevent_calls: usize = 0,
+        visibility_calls: usize = 0,
         observe_calls: usize = 0,
         object: Value,
         primitive: Value,
@@ -5043,6 +5049,11 @@ test "runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible 
                 .lifetime = .owned,
                 .release = releaseDescriptor,
             };
+        }
+        fn descriptorWithVisibility(userdata: *anyopaque, object: Value, key: OwnPropertyKey, _: bool) Error!PropertyDescriptorResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.visibility_calls += 1;
+            return descriptor(userdata, object, key);
         }
         fn releaseDescriptor(userdata: *anyopaque, _: *const PropertyDescriptorResult) void {
             const state: *State = @ptrCast(@alignCast(userdata));
@@ -5110,6 +5121,15 @@ test "runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible 
     releasePropertyDescriptorResult(&adapter, &descriptor);
     releasePropertyDescriptorResult(&adapter, &descriptor);
     try std.testing.expectEqual(@as(usize, 1), state.descriptor_releases);
+
+    var visibility_adapter = adapter;
+    visibility_adapter.legacyGetOwnProperty = null;
+    visibility_adapter.legacyGetOwnPropertyWithVisibility = Mock.descriptorWithVisibility;
+    var visibility_descriptor = try legacyGetOwnProperty(&visibility_adapter, state.object, .{ .string = "indexed" });
+    releasePropertyDescriptorResult(&visibility_adapter, &visibility_descriptor);
+    var ignored_descriptor = try legacyGetOwnPropertyIgnoringNamed(&visibility_adapter, state.object, .{ .string = "named" }, true);
+    releasePropertyDescriptorResult(&visibility_adapter, &ignored_descriptor);
+    try std.testing.expectEqual(@as(usize, 2), state.visibility_calls);
 
     try std.testing.expect(try legacyDefineOwnProperty(&adapter, state.object, .{ .string = "indexed" }, .{ .value = state.object }));
     try std.testing.expect(!(try legacyPreventExtensions(&adapter, state.object)));

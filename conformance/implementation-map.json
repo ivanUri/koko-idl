@@ -11688,7 +11688,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -11705,7 +11706,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -11722,7 +11724,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -11739,7 +11742,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -11756,7 +11760,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -11881,7 +11886,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -11898,7 +11904,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -11915,7 +11922,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -11932,7 +11940,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -11949,7 +11958,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -11966,7 +11976,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

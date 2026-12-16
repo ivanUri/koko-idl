@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "scope": "Reviewed pinned structural WHATWG inventory plus preserved Gecko/bootstrap entries; no aggregate completion claim",
-  "audited_commit": "8434c60",
+  "audited_commit": "61bbb2b",
   "sources": {
     "whatwg": {
       "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -32275,10 +32275,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 61bbb2b: src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -32298,10 +32301,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 61bbb2b: src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -32321,10 +32327,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 61bbb2b: src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -32344,10 +32353,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 61bbb2b: src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -32367,10 +32379,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 61bbb2b: src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -32546,10 +32561,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 61bbb2b: src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -32569,10 +32587,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 61bbb2b: src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -32592,10 +32613,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 61bbb2b: src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -32615,10 +32639,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 61bbb2b: src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -32638,10 +32665,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 61bbb2b: src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -32661,10 +32691,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 61bbb2b: src/runtime.zig#runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",

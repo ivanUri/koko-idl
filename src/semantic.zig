@@ -3276,6 +3276,39 @@ test "whatwg.js-promise-examples and CrossOriginIsolated/Default examples preser
     try analyze(default_example);
 }
 
+test "whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const primitive_surface = try parser.parseDocument(arena.allocator(), "interface PrimitiveTypes { " ++
+        "undefined acceptUndefined(); " ++
+        "boolean acceptBoolean(boolean value); " ++
+        "byte acceptByte(byte value); " ++
+        "octet acceptOctet(octet value); " ++
+        "short acceptShort(short value); " ++
+        "unsigned short acceptUnsignedShort(unsigned short value); " ++
+        "long acceptLong(long value); " ++
+        "unsigned long acceptUnsignedLong(unsigned long value); " ++
+        "long long acceptLongLong(long long value); " ++
+        "unsigned long long acceptUnsignedLongLong(unsigned long long value); " ++
+        "float acceptFloat(float value); " ++
+        "unrestricted float acceptUnrestrictedFloat(unrestricted float value); " ++
+        "double acceptDouble(double value); " ++
+        "unrestricted double acceptUnrestrictedDouble(unrestricted double value); " ++
+        "DOMString acceptDOMString(DOMString value); " ++
+        "ByteString acceptByteString(ByteString value); " ++
+        "USVString acceptUSVString(USVString value); " ++
+        "object acceptObject(object value); " ++
+        "symbol acceptSymbol(symbol value); " ++
+        "}; " ++
+        "interface AsyncTypes { async_iterable<long>; }; ");
+    try analyze(primitive_surface);
+
+    const invalid_async_shape = try parser.parseDocument(arena.allocator(), "interface InvalidAsyncTypes { async_iterable<long>(long... values); }; ");
+    try std.testing.expectError(error.InvalidAsyncIterableArguments, analyze(invalid_async_shape));
+}
+
 test "whatwg.extended_attributes.Global partial interface and gecko.parser.test_constructor_global.py" {
     const parser = @import("parser.zig");
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);

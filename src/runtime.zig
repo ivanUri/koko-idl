@@ -440,6 +440,13 @@ pub const Adapter = struct {
     /// while deliberately leaving the generic capability unavailable.
     legacyGetOwnProperty: ?*const fn (userdata: *anyopaque, object: Value, key: OwnPropertyKey) Error!PropertyDescriptorResult = null,
     legacyDefineOwnProperty: ?*const fn (userdata: *anyopaque, object: Value, key: OwnPropertyKey, descriptor: PropertyDescriptor) Error!bool = null,
+    /// Legacy named-property objects keep prototype and extensibility
+    /// internal methods separate from ordinary object operations. A host may
+    /// therefore implement the legacy [[SetPrototypeOf]] invariant without
+    /// accidentally routing it through a normal proxy/object capability.
+    legacyGetPrototypeOf: ?*const fn (userdata: *anyopaque, object: Value) Error!PrototypeResult = null,
+    legacySetPrototypeOf: ?*const fn (userdata: *anyopaque, object: Value, prototype: ?Value) Error!bool = null,
+    legacyIsExtensible: ?*const fn (userdata: *anyopaque, object: Value) Error!bool = null,
     legacyPreventExtensions: ?*const fn (userdata: *anyopaque, object: Value) Error!bool = null,
     legacyOwnPropertyKeys: ?*const fn (userdata: *anyopaque, object: Value) Error!OwnPropertyKeys = null,
     /// Optional unified indexed/named legacy-property table. If absent, the
@@ -861,6 +868,35 @@ pub fn legacyDefineOwnProperty(adapter: *const Adapter, object: Value, key: OwnP
     try validatePropertyDescriptor(adapter, descriptor);
     const define = adapter.legacyDefineOwnProperty orelse return error.Unsupported;
     return define(adapter.userdata, object, key, descriptor);
+}
+
+/// Forward a legacy platform object's [[GetPrototypeOf]] algorithm. The
+/// result is validated with the same object/null rule as ordinary prototype
+/// access and is released on malformed host data.
+pub fn legacyGetPrototypeOf(adapter: *const Adapter, object: Value) Error!PrototypeResult {
+    const get = adapter.legacyGetPrototypeOf orelse return error.Unsupported;
+    var result = try get(adapter.userdata, object);
+    errdefer releasePrototypeResult(adapter, &result);
+    if (result.prototype) |prototype| if (!(try isObject(adapter, prototype))) return error.TypeError;
+    return result;
+}
+
+/// Forward a legacy platform object's [[SetPrototypeOf]] algorithm without
+/// falling back to the ordinary-object hook. JavaScript permits null or an
+/// object prototype only; validating that shape here prevents a malformed
+/// host handle from escaping to the generated binding.
+pub fn legacySetPrototypeOf(adapter: *const Adapter, object: Value, prototype: ?Value) Error!bool {
+    if (prototype) |candidate| if (!(try isObject(adapter, candidate))) return error.TypeError;
+    const set = adapter.legacySetPrototypeOf orelse return error.Unsupported;
+    return set(adapter.userdata, object, prototype);
+}
+
+/// Forward the legacy platform object's extensibility query. This must remain
+/// distinct from ordinary [[IsExtensible]] because named-property objects may
+/// apply their own invariant checks.
+pub fn legacyIsExtensible(adapter: *const Adapter, object: Value) Error!bool {
+    const check = adapter.legacyIsExtensible orelse return error.Unsupported;
+    return check(adapter.userdata, object);
 }
 
 /// Forward a legacy platform object's [[PreventExtensions]] algorithm without
@@ -1500,7 +1536,15 @@ pub fn observePromise(adapter: *const Adapter, promise: Value, observer: *Promis
     };
     if (registration.observer) |registered_observer| {
         if (registered_observer != observer) {
-            releasePromiseObservation(adapter, &registration);
+            // The host returned a registration for a different observer. Do
+            // release its token, but never cancel the foreign observer: it is
+            // not owned by this registration and may still be live elsewhere.
+            const release = registration.release;
+            const token = registration.token;
+            registration.release = null;
+            registration.token = null;
+            registration.observer = null;
+            if (release) |cleanup| cleanup(adapter.userdata, token);
             if (!observer.delivered) observer.registered = false;
             return error.TypeError;
         }
@@ -4691,4 +4735,155 @@ test "runtime large batch callback and operation dispatch preserve exception ide
     const observed = observeException(&adapter, error.Exception);
     try std.testing.expectEqual(@intFromPtr(exception.handle), @intFromPtr(observed.value.?.handle));
     try std.testing.expectEqual(@as(usize, 3), state.calls);
+}
+
+test "legacy platform internal methods preserve prototype shape and ownership boundaries" {
+    const State = struct {
+        object: Value,
+        prototype: Value,
+        primitive: Value,
+        calls: usize = 0,
+        releases: usize = 0,
+        malformed: bool = false,
+    };
+    const Mock = struct {
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return if (sameValue(value, state.primitive)) .number else .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn getPrototype(userdata: *anyopaque, _: Value) Error!PrototypeResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.calls += 1;
+            return .{
+                .prototype = if (state.malformed) state.primitive else state.prototype,
+                .release = releasePrototype,
+            };
+        }
+        fn releasePrototype(userdata: *anyopaque, _: *const PrototypeResult) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).releases += 1;
+        }
+        fn setPrototype(userdata: *anyopaque, _: Value, _: ?Value) Error!bool {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).calls += 1;
+            return true;
+        }
+        fn isExtensible(userdata: *anyopaque, _: Value) Error!bool {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).calls += 1;
+            return true;
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var prototype_marker: u8 = 0;
+    var primitive_marker: u8 = 0;
+    const object = Value{ .handle = @ptrCast(&object_marker) };
+    const prototype = Value{ .handle = @ptrCast(&prototype_marker) };
+    const primitive = Value{ .handle = @ptrCast(&primitive_marker) };
+    var state = State{ .object = object, .prototype = prototype, .primitive = primitive };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .legacyGetPrototypeOf = Mock.getPrototype,
+        .legacySetPrototypeOf = Mock.setPrototype,
+        .legacyIsExtensible = Mock.isExtensible,
+    };
+
+    var result = try legacyGetPrototypeOf(&adapter, object);
+    try std.testing.expectEqual(@intFromPtr(prototype.handle), @intFromPtr(result.prototype.?.handle));
+    releasePrototypeResult(&adapter, &result);
+    releasePrototypeResult(&adapter, &result);
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+    try std.testing.expect(try legacySetPrototypeOf(&adapter, object, null));
+    try std.testing.expect(try legacySetPrototypeOf(&adapter, object, prototype));
+    try std.testing.expectError(error.TypeError, legacySetPrototypeOf(&adapter, object, primitive));
+    try std.testing.expect(try legacyIsExtensible(&adapter, object));
+    try std.testing.expectEqual(@as(usize, 4), state.calls);
+
+    state.malformed = true;
+    try std.testing.expectError(error.TypeError, legacyGetPrototypeOf(&adapter, object));
+    try std.testing.expectEqual(@as(usize, 2), state.releases);
+}
+
+test "foreign promise registrations release only their token" {
+    const State = struct {
+        promise: Value,
+        token: Value,
+        foreign: ?*PromiseObserver = null,
+        registrations_released: usize = 0,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn observe(userdata: *anyopaque, _: Value, _: *PromiseObserver) Error!PromiseObservationRegistration {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{ .observer = state.foreign, .token = state.token, .release = releaseRegistration };
+        }
+        fn releaseRegistration(userdata: *anyopaque, _: ?Value) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).registrations_released += 1;
+        }
+        fn onSettlement(_: *anyopaque, _: PromiseSettlement) Error!void {
+            return;
+        }
+    };
+
+    var promise_marker: u8 = 0;
+    var token_marker: u8 = 0;
+    var state = State{
+        .promise = .{ .handle = @ptrCast(&promise_marker) },
+        .token = .{ .handle = @ptrCast(&token_marker) },
+    };
+    var foreign = PromiseObserver{
+        .adapter = undefined,
+        .userdata = @ptrCast(&state),
+        .onSettlement = Mock.onSettlement,
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .promiseObserve = Mock.observe,
+    };
+    foreign.adapter = &adapter;
+    state.foreign = &foreign;
+
+    var observer = PromiseObserver{
+        .adapter = &adapter,
+        .userdata = @ptrCast(&state),
+        .onSettlement = Mock.onSettlement,
+    };
+    try std.testing.expectError(error.TypeError, observePromise(&adapter, state.promise, &observer));
+    try std.testing.expect(observer.registered == false);
+    try std.testing.expect(foreign.active);
+    try std.testing.expectEqual(@as(usize, 1), state.registrations_released);
 }

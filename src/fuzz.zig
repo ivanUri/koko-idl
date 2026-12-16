@@ -15,7 +15,9 @@ fn exerciseCompilerPipeline(allocator: std.mem.Allocator, source: []const u8) !v
     const document = try parser.parseDocument(allocator, source);
     try semantic.analyze(document);
     const module = try ir.lower(allocator, document);
-    _ = try codegen.generateIR(allocator, module);
+    const first = try codegen.generateIR(allocator, module);
+    const second = try codegen.generateIR(allocator, module);
+    try std.testing.expectEqualSlices(u8, first, second);
 }
 
 fn exerciseWithPageAllocator(source: []const u8) void {
@@ -48,6 +50,15 @@ const StressSummary = struct {
     digest: u64 = 14695981039346656037,
 };
 
+fn absorbDigest(digest: *u64, bytes: []const u8) void {
+    digest.* ^= @as(u64, @intCast(bytes.len));
+    digest.* *%= 1099511628211;
+    for (bytes) |byte| {
+        digest.* ^= @as(u64, byte);
+        digest.* *%= 1099511628211;
+    }
+}
+
 fn runMalformedStress() StressSummary {
     var summary = StressSummary{};
     var state: u64 = 0x4d595df4d0f33173;
@@ -63,7 +74,8 @@ fn runMalformedStress() StressSummary {
         const accepted_case = classifyWithPageAllocator(buffer[0..length]);
         summary.iterations += 1;
         if (accepted_case) summary.accepted += 1 else summary.rejected += 1;
-        summary.digest ^= @as(u64, @intCast(length + iteration));
+        absorbDigest(&summary.digest, buffer[0..length]);
+        summary.digest ^= @as(u64, @intCast(iteration));
         summary.digest *%= 1099511628211;
         summary.digest ^= if (accepted_case) 1 else 0;
     }
@@ -144,7 +156,8 @@ fn runMutationBatch() MutationSummary {
         const source = mutate(template, index, &buffer);
         const accepted_case = accepts(source);
         if (accepted_case) summary.accepted += 1 else summary.rejected += 1;
-        summary.digest ^= @as(u64, @intCast(source.len + index));
+        absorbDigest(&summary.digest, source);
+        summary.digest ^= @as(u64, @intCast(index));
         summary.digest *%= 1099511628211;
         summary.digest ^= if (accepted_case) 1 else 0;
     }

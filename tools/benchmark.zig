@@ -42,9 +42,9 @@ fn benchmarkParse(init: std.process.Init, source: []const u8, iterations: usize,
         const start = std.Io.Clock.awake.now(init.io);
         for (0..iterations) |_| {
             var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
+            defer arena.deinit();
             const document = try idl.parser.parseDocument(arena.allocator(), source);
             checksum +%= @as(u64, @intCast(document.definitions.len + 1));
-            arena.deinit();
         }
         sample.* = start.durationTo(std.Io.Clock.awake.now(init.io)).toNanoseconds();
     }
@@ -59,10 +59,10 @@ fn benchmarkSemantic(init: std.process.Init, source: []const u8, iterations: usi
         const start = std.Io.Clock.awake.now(init.io);
         for (0..iterations) |_| {
             var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
+            defer arena.deinit();
             const document = try idl.parser.parseDocument(arena.allocator(), source);
             try idl.semantic.analyze(document);
             checksum +%= @as(u64, @intCast(document.definitions.len + 1));
-            arena.deinit();
         }
         sample.* = start.durationTo(std.Io.Clock.awake.now(init.io)).toNanoseconds();
     }
@@ -130,11 +130,11 @@ fn benchmarkIr(init: std.process.Init, source: []const u8, iterations: usize, sa
         const start = std.Io.Clock.awake.now(init.io);
         for (0..iterations) |_| {
             var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
+            defer arena.deinit();
             const document = try idl.parser.parseDocument(arena.allocator(), source);
             try idl.semantic.analyze(document);
             const module = try idl.ir.lower(arena.allocator(), document);
             checksum +%= @as(u64, @intCast(module.definitions.len + 1));
-            arena.deinit();
         }
         sample.* = start.durationTo(std.Io.Clock.awake.now(init.io)).toNanoseconds();
     }
@@ -150,6 +150,7 @@ fn benchmarkCodegen(init: std.process.Init, source: []const u8, iterations: usiz
         const start = std.Io.Clock.awake.now(init.io);
         for (0..iterations) |_| {
             var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
+            defer arena.deinit();
             const document = try idl.parser.parseDocument(arena.allocator(), source);
             try idl.semantic.analyze(document);
             const module = try idl.ir.lower(arena.allocator(), document);
@@ -161,7 +162,6 @@ fn benchmarkCodegen(init: std.process.Init, source: []const u8, iterations: usiz
                 deterministic_hash = generated_hash;
             }
             checksum +%= generated_hash;
-            arena.deinit();
         }
         sample.* = start.durationTo(std.Io.Clock.awake.now(init.io)).toNanoseconds();
     }

@@ -3691,6 +3691,7 @@ test "whatwg semantic section behavior matrix" {
         expected: ?Error = null,
     };
     const cases = [_]Case{
+        .{ .section = "idl-names", .source = "interface constructor {};", .accepted = false, .expected = error.InvalidIdentifier },
         .{ .section = "idl-interfaces", .source = "interface Parent {}; interface Child : Parent {};" },
         .{ .section = "idl-interface-mixins", .source = "interface Host {}; interface mixin Features { attribute DOMString label; }; Host includes Features;" },
         .{ .section = "using-mixins-and-partials", .source = "interface Host {}; partial interface Host { attribute long value; };" },
@@ -3712,6 +3713,8 @@ test "whatwg semantic section behavior matrix" {
         .{ .section = "idl-typedefs", .source = "typedef long Count; interface Counts { undefined use(Count value); };" },
         .{ .section = "idl-types", .source = "interface Types { attribute (long or DOMString) value; attribute sequence<long> values; };" },
         .{ .section = "idl-extended-attributes", .source = "[Exposed=Window] interface Exposed { undefined run([Clamp] long value); };" },
+        .{ .section = "extensibility", .source = "interface Extensible {}; partial interface Extensible { attribute long value; }; interface mixin Extra { attribute DOMString label; }; Extensible includes Extra;" },
+        .{ .section = "priv-sec", .source = "[Exposed=Window, SecureContext] interface SecureSurface {}; [Exposed=Window, CrossOriginIsolated] interface IsolatedSurface {};" },
         .{ .section = "ArrayBufferView", .source = "interface Buffers { undefined use(ArrayBufferView value); };" },
         .{ .section = "BufferSource", .source = "interface Buffers { undefined use(BufferSource value); };" },
         .{ .section = "AllowSharedBufferSource", .source = "interface Buffers { undefined use([AllowShared] Uint8Array value); };" },

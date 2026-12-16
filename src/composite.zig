@@ -70,6 +70,33 @@ fn cleanupDictionary(fields: []const DictionaryField, context: *anyopaque, trans
     }
 }
 
+fn assignDictionaryField(
+    context: *anyopaque,
+    field: DictionaryField,
+    value: runtime.Value,
+    index: usize,
+    transaction: ?*DictionaryTransaction,
+) Error!void {
+    if (transaction) |ledger| {
+        ledger.current_field = index;
+        field.assign(context, value) catch |err| {
+            // A converter may acquire native state before reporting an error.
+            // Prefer the explicit transaction mark, but retain the legacy
+            // initialization probe as a safe fallback for generated bindings
+            // that cannot access the ledger from their assignment callback.
+            if (!ledger.initialized[index]) {
+                if (field.is_initialized) |is_initialized| {
+                    if (is_initialized(context)) ledger.initialized[index] = true;
+                }
+            }
+            return err;
+        };
+        ledger.initialized[index] = true;
+        return;
+    }
+    try field.assign(context, value);
+}
+
 /// Convert an IDL dictionary while preserving WebIDL's observable rules:
 /// null/undefined are empty dictionaries, primitive values are rejected, and
 /// each declared member is read exactly once in WebIDL dictionary order. The
@@ -124,17 +151,15 @@ fn dictionaryImpl(
         @memset(ledger.initialized[0..fields.len], false);
     };
     for (fields, 0..) |field, index| {
-        if (transaction) |ledger| ledger.current_field = index;
         // Null and undefined are converted to an empty dictionary. They do
         // not become the value of every member; defaults and required-member
         // checks are applied exactly as for a missing property.
         if (empty) {
             if (field.default_factory) |factory| {
-                try field.assign(context, try factory(adapter, context));
-                if (transaction) |ledger| ledger.initialized[index] = true;
+                const value = try factory(adapter, context);
+                try assignDictionaryField(context, field, value, index, transaction);
             } else if (field.default_value) |default_value| {
-                try field.assign(context, default_value);
-                if (transaction) |ledger| ledger.initialized[index] = true;
+                try assignDictionaryField(context, field, default_value, index, transaction);
             } else if (field.required) {
                 return error.RequiredMemberMissing;
             }
@@ -154,8 +179,7 @@ fn dictionaryImpl(
             }
             continue;
         }
-        try field.assign(context, raw);
-        if (transaction) |ledger| ledger.initialized[index] = true;
+        try assignDictionaryField(context, field, raw, index, transaction);
     }
 }
 
@@ -524,6 +548,61 @@ test "iterator close failure never replaces the original conversion error" {
     try std.testing.expectEqual(@as(usize, 1), state.closed);
 }
 
+test "sequence resource limit closes once and preserves converted ownership" {
+    const State = struct { next: usize = 0, closed: usize = 0 };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn getIterator(_: *anyopaque, value: runtime.Value) runtime.Error!runtime.Value {
+            return value;
+        }
+        fn next(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.IteratorStep {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.next += 1;
+            return .{ .value = .{ .handle = userdata }, .done = false };
+        }
+        fn close(userdata: *anyopaque, _: runtime.Value) runtime.Error!void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.closed += 1;
+        }
+        fn convert(adapter: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) Error!u8 {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            return @intCast(state.next);
+        }
+    };
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .getIterator = Mock.getIterator,
+        .iteratorNext = Mock.next,
+        .iteratorClose = Mock.close,
+    };
+    try std.testing.expectError(
+        error.ResourceLimit,
+        sequence(u8, std.testing.allocator, &adapter, .{ .handle = @ptrCast(&state) }, Mock.convert, 2),
+    );
+    try std.testing.expectEqual(@as(usize, 3), state.next);
+    try std.testing.expectEqual(@as(usize, 1), state.closed);
+}
+
 test "dictionary conversion gets fields once in declaration order and applies defaults" {
     const Cell = struct { kind: runtime.ValueKind, tag: u8 = 0 };
     const State = struct {
@@ -743,7 +822,6 @@ test "dictionary transaction cleans only state acquired by this conversion" {
         object: Cell = .{ .kind = .object },
         missing: Cell = .{ .kind = .undefined },
         partial: Cell = .{ .kind = .object },
-        transaction: *DictionaryTransaction = undefined,
         acquired: usize = 0,
         destroyed: usize = 0,
     };
@@ -769,7 +847,6 @@ test "dictionary transaction cleans only state acquired by this conversion" {
         fn assignPartial(context: *anyopaque, _: runtime.Value) Error!void {
             const state: *State = @ptrCast(@alignCast(context));
             state.acquired += 1;
-            state.transaction.markCurrent();
             return error.TypeError;
         }
         fn assignMissing(_: *anyopaque, _: runtime.Value) Error!void {
@@ -786,7 +863,6 @@ test "dictionary transaction cleans only state acquired by this conversion" {
     var state = State{};
     var initialized = [_]bool{ false, false };
     var transaction = DictionaryTransaction{ .initialized = &initialized };
-    state.transaction = &transaction;
     const adapter = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call };
     const fields = [_]DictionaryField{
         .{ .name = "missing", .assign = Mock.assignMissing, .is_initialized = Mock.alwaysInitialized, .destroy = Mock.destroy },
@@ -799,6 +875,62 @@ test "dictionary transaction cleans only state acquired by this conversion" {
     // Failed conversions clear the transaction ledger after cleanup so it
     // cannot be reused as stale ownership evidence.
     try std.testing.expect(!initialized[1]);
+}
+
+test "dictionary preserves property errors and cleans earlier owned fields" {
+    const Cell = struct { kind: runtime.ValueKind };
+    const State = struct {
+        object: Cell = .{ .kind = .object },
+        first: Cell = .{ .kind = .number },
+        destroyed: usize = 0,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, value: runtime.Value) runtime.Error!runtime.ValueKind {
+            const cell: *Cell = @ptrCast(@alignCast(value.handle));
+            return cell.kind;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(userdata: *anyopaque, _: runtime.Value, key: runtime.PropertyKey) runtime.Error!runtime.Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            if (std.mem.eql(u8, key, "first")) return .{ .handle = @ptrCast(&state.first) };
+            return error.Exception;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn assign(_: *anyopaque, _: runtime.Value) Error!void {}
+        fn destroy(context: *anyopaque) void {
+            const state: *State = @ptrCast(@alignCast(context));
+            state.destroyed += 1;
+        }
+    };
+    var state = State{};
+    var initialized = [_]bool{ false, false };
+    var transaction = DictionaryTransaction{ .initialized = &initialized };
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    const fields = [_]DictionaryField{
+        .{ .name = "first", .assign = Mock.assign, .destroy = Mock.destroy },
+        .{ .name = "second", .assign = Mock.assign, .destroy = Mock.destroy },
+    };
+    try std.testing.expectError(
+        error.Exception,
+        dictionaryWithTransaction(&adapter, .{ .handle = @ptrCast(&state.object) }, @ptrCast(&state), &fields, &transaction),
+    );
+    try std.testing.expectEqual(@as(usize, 1), state.destroyed);
+    try std.testing.expectEqual(@as(bool, false), initialized[0]);
+    try std.testing.expectEqual(@as(bool, false), initialized[1]);
 }
 
 test "dictionary plan rejects duplicate inherited members" {

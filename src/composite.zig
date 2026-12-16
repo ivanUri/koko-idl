@@ -554,7 +554,15 @@ pub fn sequenceWithDestroy(
     var iterator_close_needed = true;
     errdefer {
         if (iterator_close_needed) runtime.iteratorClose(adapter, iterator) catch {};
-        if (!ownership_transferred) if (destroy) |drop| for (items.items) |*item| drop(adapter, item, allocator);
+        if (!ownership_transferred) {
+            if (destroy) |drop| {
+                var index = items.items.len;
+                while (index != 0) {
+                    index -= 1;
+                    drop(adapter, &items.items[index], allocator);
+                }
+            }
+        }
         items.deinit(allocator);
     }
     while (true) {
@@ -645,7 +653,15 @@ pub fn asyncSequenceWithDestroy(
                 _ = async_adapter.iteratorCloseResult(async_adapter.userdata, iterator, .abrupt) catch {};
             }
         }
-        if (!ownership_transferred) if (destroy) |drop| for (items.items) |*item| drop(adapter, item, allocator);
+        if (!ownership_transferred) {
+            if (destroy) |drop| {
+                var index = items.items.len;
+                while (index != 0) {
+                    index -= 1;
+                    drop(adapter, &items.items[index], allocator);
+                }
+            }
+        }
         items.deinit(allocator);
     }
 
@@ -1435,9 +1451,9 @@ test "sequence conversion closes only on abrupt completion" {
     try std.testing.expect(!state.closed);
 }
 
-test "sequence destroys converted elements on conversion failure" {
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8194 rolls back JS-to-sequence ownership in reverse order" {
     const Owned = struct { value: u8 };
-    const State = struct { next: usize = 0, destroyed: usize = 0, closed: bool = false };
+    const State = struct { next: usize = 0, destroyed: usize = 0, destroyed_values: [2]u8 = undefined, closed: bool = false };
     const Mock = struct {
         fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
             return .object;
@@ -1459,7 +1475,7 @@ test "sequence destroys converted elements on conversion failure" {
         }
         fn next(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.IteratorStep {
             const state: *State = @ptrCast(@alignCast(userdata));
-            if (state.next == 2) return .{ .value = .{ .handle = userdata }, .done = true };
+            if (state.next == 3) return .{ .value = .{ .handle = userdata }, .done = true };
             state.next += 1;
             return .{ .value = .{ .handle = userdata }, .done = false };
         }
@@ -1469,19 +1485,20 @@ test "sequence destroys converted elements on conversion failure" {
         }
         fn convert(adapter: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) Error!Owned {
             const state: *State = @ptrCast(@alignCast(adapter.userdata));
-            if (state.next == 2) return error.Exception;
             return .{ .value = @intCast(state.next) };
         }
         fn destroy(adapter: *const runtime.Adapter, item: *Owned, _: std.mem.Allocator) void {
             const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            state.destroyed_values[state.destroyed] = item.value;
             state.destroyed += 1;
             item.value = 0;
         }
     };
     var state = State{};
     const adapter = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call, .getIterator = Mock.getIterator, .iteratorNext = Mock.next, .iteratorClose = Mock.close };
-    try std.testing.expectError(error.Exception, sequenceWithDestroy(Owned, std.testing.allocator, &adapter, .{ .handle = @ptrCast(&state) }, Mock.convert, 8, Mock.destroy));
-    try std.testing.expectEqual(@as(usize, 1), state.destroyed);
+    try std.testing.expectError(error.ResourceLimit, sequenceWithDestroy(Owned, std.testing.allocator, &adapter, .{ .handle = @ptrCast(&state) }, Mock.convert, 2, Mock.destroy));
+    try std.testing.expectEqual(@as(usize, 2), state.destroyed);
+    try std.testing.expectEqualSlices(u8, &.{ 2, 1 }, state.destroyed_values[0..state.destroyed]);
     try std.testing.expect(state.closed);
 }
 

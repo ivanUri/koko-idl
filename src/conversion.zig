@@ -706,8 +706,12 @@ fn releaseBigIntView(view: *const BigIntView) void {
 
 fn copyBigInt(allocator: std.mem.Allocator, view: BigIntView) Error!BigInt {
     defer releaseBigIntView(&view);
-    if (view.limbs.len != 0 and view.limbs[view.limbs.len - 1] == 0) return error.TypeError;
-    const limbs = try allocator.dupe(u64, view.limbs);
+    // Hosts may expose a non-minimal little-endian magnitude. Normalize
+    // redundant most-significant zero limbs instead of rejecting an otherwise
+    // valid ToBigInt result. This also canonicalizes negative zero below.
+    var limb_count = view.limbs.len;
+    while (limb_count != 0 and view.limbs[limb_count - 1] == 0) limb_count -= 1;
+    const limbs = try allocator.dupe(u64, view.limbs[0..limb_count]);
     return .{
         .negative = view.negative and limbs.len != 0,
         .limbs = limbs,
@@ -1388,6 +1392,54 @@ test "direct ToBigInt is separate from ToNumeric and preserves zero sign policy"
         error.Unsupported,
         numericValue(&adapter, .{ .handle = @ptrCast(&state) }, .bigint),
     );
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7812 and #L7832 normalize non-minimal BigInt magnitudes" {
+    const State = struct { releases: usize = 0, limbs: [3]u64 = .{ 7, 0, 0 } };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .number;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn release(userdata: *anyopaque, _: *const BigIntView) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).releases += 1;
+        }
+        fn toBigInt(userdata: *anyopaque, _: runtime.Value) runtime.Error!BigIntView {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{ .negative = true, .limbs = state.limbs[0..], .release_context = userdata, .release = release };
+        }
+    };
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    const capabilities = NumericCapabilities{ .adapter = &adapter, .toBigInt = Mock.toBigInt };
+    var result = try numericValueWithCapabilities(&capabilities, .{ .handle = @ptrCast(&state) }, std.testing.allocator, .bigint);
+    defer releaseNumericValue(&result);
+    switch (result) {
+        .bigint => |bigint| {
+            try std.testing.expect(bigint.negative);
+            try std.testing.expectEqualSlices(u64, &.{7}, bigint.limbs);
+        },
+        else => return error.TestUnexpectedResult,
+    }
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
 }
 
 test "BigInt host view is released when owned-copy allocation fails" {

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "scope": "Reviewed pinned structural WHATWG inventory plus preserved Gecko/bootstrap entries; no aggregate completion claim",
-  "audited_commit": "9626b77",
+  "audited_commit": "8484ea5",
   "sources": {
     "whatwg": {
       "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -2990,7 +2990,7 @@
     {
       "id": "whatwg.types.idl-nullable-type",
       "group": "types",
-      "requirement": "Nullable types — |T|?",
+      "requirement": "Nullable types \u2014 |T|?",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L6195",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -3012,7 +3012,7 @@
     {
       "id": "whatwg.types.idl-sequence",
       "group": "types",
-      "requirement": "Sequence types — sequence<|T|>",
+      "requirement": "Sequence types \u2014 sequence<|T|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L6252",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -3034,7 +3034,7 @@
     {
       "id": "whatwg.types.idl-async-iterable-type",
       "group": "types",
-      "requirement": "Async sequence types — async_sequence<|T|>",
+      "requirement": "Async sequence types \u2014 async_sequence<|T|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L6285",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -3052,7 +3052,7 @@
     {
       "id": "whatwg.types.idl-record",
       "group": "types",
-      "requirement": "Record types — record<|K|, |V|>",
+      "requirement": "Record types \u2014 record<|K|, |V|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L6312",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -3074,7 +3074,7 @@
     {
       "id": "whatwg.types.idl-promise",
       "group": "types",
-      "requirement": "Promise types — Promise<|T|>",
+      "requirement": "Promise types \u2014 Promise<|T|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L6337",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -3158,7 +3158,7 @@
     {
       "id": "whatwg.types.idl-frozen-array",
       "group": "types",
-      "requirement": "Frozen array types — FrozenArray<|T|>",
+      "requirement": "Frozen array types \u2014 FrozenArray<|T|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L6678",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -3176,7 +3176,7 @@
     {
       "id": "whatwg.types.idl-observable-array",
       "group": "types",
-      "requirement": "Observable array types — ObservableArray<|T|>",
+      "requirement": "Observable array types \u2014 ObservableArray<|T|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L6728",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -3754,7 +3754,7 @@
     {
       "id": "whatwg.js_type_mapping_sections.js-nullable-type",
       "group": "js_type_mapping_sections",
-      "requirement": "Nullable types — |T|?",
+      "requirement": "Nullable types \u2014 |T|?",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L8141",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -3774,7 +3774,7 @@
     {
       "id": "whatwg.js_type_mapping_sections.js-sequence",
       "group": "js_type_mapping_sections",
-      "requirement": "Sequences — sequence<|T|>",
+      "requirement": "Sequences \u2014 sequence<|T|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L8189",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -3814,7 +3814,7 @@
     {
       "id": "whatwg.js_type_mapping_sections.js-async-iterable",
       "group": "js_type_mapping_sections",
-      "requirement": "Async sequences — async_sequence<|T|>",
+      "requirement": "Async sequences \u2014 async_sequence<|T|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L8333",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -3854,7 +3854,7 @@
     {
       "id": "whatwg.js_type_mapping_sections.js-record",
       "group": "js_type_mapping_sections",
-      "requirement": "Records — record<|K|, |V|>",
+      "requirement": "Records \u2014 record<|K|, |V|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L8489",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -3874,7 +3874,7 @@
     {
       "id": "whatwg.js_type_mapping_sections.js-promise",
       "group": "js_type_mapping_sections",
-      "requirement": "Promise types — Promise<|T|>",
+      "requirement": "Promise types \u2014 Promise<|T|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L8586",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -3974,7 +3974,7 @@
     {
       "id": "whatwg.js_type_mapping_sections.js-frozen-array",
       "group": "js_type_mapping_sections",
-      "requirement": "Frozen arrays — FrozenArray<|T|>",
+      "requirement": "Frozen arrays \u2014 FrozenArray<|T|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L9509",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -4014,7 +4014,7 @@
     {
       "id": "whatwg.js_type_mapping_sections.js-observable-array",
       "group": "js_type_mapping_sections",
-      "requirement": "Observable arrays — ObservableArray<|T|>",
+      "requirement": "Observable arrays \u2014 ObservableArray<|T|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L9558",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -19164,9 +19164,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#enforce value and pair iterable indexed-property contracts",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test covers value and pair iterable indexed-property contracts."
+        }
       ],
       "package": "semantic",
       "review": "SCOPE_ANCHOR",
@@ -19579,11 +19583,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test covers unified type mapping and scalar/composite conversion contracts."
+        }
       ],
       "package": "conversion",
       "review": "SCOPE_ANCHOR",
@@ -20009,10 +20015,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch callback and operation dispatch preserve exception identity",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test covers operation dispatch, callability and exception identity."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20808,10 +20817,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#host boundary validates descriptor prototype promise and engine-only capabilities",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test covers host-defined platform-object capability boundaries."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20867,10 +20879,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch unified legacy property dispatch preserves indexed and named boundaries",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test covers unified indexed/named legacy property dispatch."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20926,10 +20941,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch unified legacy property dispatch preserves indexed and named boundaries",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test covers legacy set operation shape and boundaries."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20985,10 +21003,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch unified legacy property dispatch preserves indexed and named boundaries",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test covers legacy delete operation shape and boundaries."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -21116,10 +21137,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test covers observable-array trap dispatch and cleanup."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -21392,10 +21416,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch callback and operation dispatch preserve exception identity",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test covers callback callability and exception identity."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -22505,7 +22532,7 @@
     {
       "id": "whatwg.types.idl-nullable-type",
       "group": "types",
-      "requirement": "Nullable types — |T|?",
+      "requirement": "Nullable types \u2014 |T|?",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L6195",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -22531,7 +22558,7 @@
     {
       "id": "whatwg.types.idl-sequence",
       "group": "types",
-      "requirement": "Sequence types — sequence<|T|>",
+      "requirement": "Sequence types \u2014 sequence<|T|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L6252",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -22557,7 +22584,7 @@
     {
       "id": "whatwg.types.idl-async-iterable-type",
       "group": "types",
-      "requirement": "Async sequence types — async_sequence<|T|>",
+      "requirement": "Async sequence types \u2014 async_sequence<|T|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L6285",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -22579,7 +22606,7 @@
     {
       "id": "whatwg.types.idl-record",
       "group": "types",
-      "requirement": "Record types — record<|K|, |V|>",
+      "requirement": "Record types \u2014 record<|K|, |V|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L6312",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -22605,7 +22632,7 @@
     {
       "id": "whatwg.types.idl-promise",
       "group": "types",
-      "requirement": "Promise types — Promise<|T|>",
+      "requirement": "Promise types \u2014 Promise<|T|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L6337",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -22714,7 +22741,7 @@
     {
       "id": "whatwg.types.idl-frozen-array",
       "group": "types",
-      "requirement": "Frozen array types — FrozenArray<|T|>",
+      "requirement": "Frozen array types \u2014 FrozenArray<|T|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L6678",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -22745,7 +22772,7 @@
     {
       "id": "whatwg.types.idl-observable-array",
       "group": "types",
-      "requirement": "Observable array types — ObservableArray<|T|>",
+      "requirement": "Observable array types \u2014 ObservableArray<|T|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L6728",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -23692,7 +23719,7 @@
     {
       "id": "whatwg.js_type_mapping_sections.js-nullable-type",
       "group": "js_type_mapping_sections",
-      "requirement": "Nullable types — |T|?",
+      "requirement": "Nullable types \u2014 |T|?",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L8141",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -23729,7 +23756,7 @@
     {
       "id": "whatwg.js_type_mapping_sections.js-sequence",
       "group": "js_type_mapping_sections",
-      "requirement": "Sequences — sequence<|T|>",
+      "requirement": "Sequences \u2014 sequence<|T|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L8189",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -23786,7 +23813,7 @@
     {
       "id": "whatwg.js_type_mapping_sections.js-async-iterable",
       "group": "js_type_mapping_sections",
-      "requirement": "Async sequences — async_sequence<|T|>",
+      "requirement": "Async sequences \u2014 async_sequence<|T|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L8333",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -23860,7 +23887,7 @@
     {
       "id": "whatwg.js_type_mapping_sections.js-record",
       "group": "js_type_mapping_sections",
-      "requirement": "Records — record<|K|, |V|>",
+      "requirement": "Records \u2014 record<|K|, |V|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L8489",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -23897,7 +23924,7 @@
     {
       "id": "whatwg.js_type_mapping_sections.js-promise",
       "group": "js_type_mapping_sections",
-      "requirement": "Promise types — Promise<|T|>",
+      "requirement": "Promise types \u2014 Promise<|T|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L8586",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -24050,7 +24077,7 @@
     {
       "id": "whatwg.js_type_mapping_sections.js-frozen-array",
       "group": "js_type_mapping_sections",
-      "requirement": "Frozen arrays — FrozenArray<|T|>",
+      "requirement": "Frozen arrays \u2014 FrozenArray<|T|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L9509",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -24109,7 +24136,7 @@
     {
       "id": "whatwg.js_type_mapping_sections.js-observable-array",
       "group": "js_type_mapping_sections",
-      "requirement": "Observable arrays — ObservableArray<|T|>",
+      "requirement": "Observable arrays \u2014 ObservableArray<|T|>",
       "source": {
         "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L9558",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -29727,11 +29754,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/composite.zig#dictionary and record conversion keep host property results alive through conversion",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test covers dictionary property-result lifetime and cleanup."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -33105,10 +33134,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test covers observable-array defineProperty trap."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -33128,10 +33160,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test covers observable-array deleteProperty trap."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -33151,10 +33186,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test covers observable-array get trap."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -33174,10 +33212,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test covers observable-array getOwnPropertyDescriptor trap."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -33197,10 +33238,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test covers observable-array has trap."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -33220,10 +33264,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test covers observable-array ownKeys trap."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -33243,10 +33290,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test covers observable-array preventExtensions trap."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -33266,10 +33316,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test covers observable-array set trap."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",

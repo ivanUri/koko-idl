@@ -2383,7 +2383,9 @@
         "src/runtime.zig:keyedCollectionSize"
       ],
       "tests": [
-        "src/runtime.zig#keyed collection contract preserves order, lifetime, identity, and Unsupported",
+        "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts",
+        "src/runtime.zig#runtime whatwg.sections.js-maplike and whatwg.sections.js-setlike expose the full method surface",
+        "src/runtime.zig#runtime whatwg.sections.js-maplike whatwg.sections.js-setlike typed capabilities satisfy unified dispatch",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "BOOTSTRAP_PRESERVED"
@@ -2399,7 +2401,9 @@
         "src/runtime.zig:keyedCollectionItems"
       ],
       "tests": [
-        "src/runtime.zig#keyed collection contract preserves order, lifetime, identity, and Unsupported",
+        "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts",
+        "src/runtime.zig#runtime whatwg.sections.js-maplike and whatwg.sections.js-setlike expose the full method surface",
+        "src/runtime.zig#runtime whatwg.sections.js-maplike whatwg.sections.js-setlike typed capabilities satisfy unified dispatch",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "BOOTSTRAP_PRESERVED"
@@ -2550,7 +2554,9 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
-        "src/semantic.zig#tests",
+        "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts",
+        "src/runtime.zig#runtime whatwg.sections.js-maplike and whatwg.sections.js-setlike expose the full method surface",
+        "src/runtime.zig#runtime whatwg.sections.js-maplike whatwg.sections.js-setlike typed capabilities satisfy unified dispatch",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "BOOTSTRAP_PRESERVED"
@@ -3354,7 +3360,8 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
-        "src/conversion.zig#tests",
+        "src/conversion.zig#general type mappings preserve identity and require explicit host capabilities",
+        "src/conversion.zig#numeric matrix preserves negative zero, NaN policy, and all scalar targets",
         "src/strings.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -4254,8 +4261,8 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime large batch unified legacy property dispatch preserves indexed and named boundaries",
+        "src/runtime.zig#runtime whatwg.sections.legacy-platform-object-abstract-ops preserves boundaries, descriptor cleanup, key order, and promise object checks"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4289,8 +4296,8 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime large batch unified legacy property dispatch preserves indexed and named boundaries",
+        "src/runtime.zig#runtime whatwg.sections.legacy-platform-object-abstract-ops preserves boundaries, descriptor cleanup, key order, and promise object checks"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4324,8 +4331,8 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime large batch unified legacy property dispatch preserves indexed and named boundaries",
+        "src/runtime.zig#runtime whatwg.sections.legacy-platform-object-abstract-ops preserves boundaries, descriptor cleanup, key order, and promise object checks"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4395,8 +4402,8 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys",
+        "src/runtime.zig#runtime whatwg.sections.js-maplike whatwg.sections.js-setlike whatwg.sections.js-asynchronous-iterable whatwg.js_type_mapping_sections.js-promise whatwg.algorithm_blocks.js-to-buffer-source rejects malformed host contracts"
       ],
       "review": "SCOPE_ANCHOR"
     },

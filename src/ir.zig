@@ -47,6 +47,7 @@ pub const Type = struct {
     arguments: []const Type = &.{},
     extended_attributes: []const ast.ExtendedAttribute = &.{},
     id: u64 = 0,
+    span: ast.Span = .{},
 };
 
 pub const Parameter = struct {
@@ -56,6 +57,7 @@ pub const Parameter = struct {
     variadic: bool = false,
     default_value: ?[]const u8 = null,
     extended_attributes: []const ast.ExtendedAttribute = &.{},
+    span: ast.Span = .{},
 };
 
 pub const Attribute = struct {
@@ -66,6 +68,7 @@ pub const Attribute = struct {
     static: bool = false,
     stringifier: bool = false,
     extended_attributes: []const ast.ExtendedAttribute = &.{},
+    span: ast.Span = .{},
 };
 
 pub const Operation = struct {
@@ -75,6 +78,7 @@ pub const Operation = struct {
     static: bool = false,
     special: ?[]const u8 = null,
     extended_attributes: []const ast.ExtendedAttribute = &.{},
+    span: ast.Span = .{},
 };
 
 pub const Constant = struct {
@@ -82,11 +86,13 @@ pub const Constant = struct {
     ty: Type,
     value: []const u8,
     extended_attributes: []const ast.ExtendedAttribute = &.{},
+    span: ast.Span = .{},
 };
 
 pub const Constructor = struct {
     parameters: []const Parameter,
     extended_attributes: []const ast.ExtendedAttribute = &.{},
+    span: ast.Span = .{},
 };
 
 pub const DictionaryMember = struct {
@@ -95,6 +101,7 @@ pub const DictionaryMember = struct {
     required: bool,
     default_value: ?[]const u8 = null,
     extended_attributes: []const ast.ExtendedAttribute = &.{},
+    span: ast.Span = .{},
 };
 
 pub const Dictionary = struct {
@@ -121,6 +128,7 @@ pub const Iterable = struct {
     async: bool = false,
     parameters: []const Parameter = &.{},
     extended_attributes: []const ast.ExtendedAttribute = &.{},
+    span: ast.Span = .{},
 };
 
 pub const Maplike = struct {
@@ -128,12 +136,14 @@ pub const Maplike = struct {
     value: Type,
     readonly: bool = false,
     extended_attributes: []const ast.ExtendedAttribute = &.{},
+    span: ast.Span = .{},
 };
 
 pub const Setlike = struct {
     value: Type,
     readonly: bool = false,
     extended_attributes: []const ast.ExtendedAttribute = &.{},
+    span: ast.Span = .{},
 };
 
 pub const Member = union(enum) {
@@ -162,6 +172,7 @@ pub const Interface = struct {
     callback: bool = false,
     extended_attributes: []const ast.ExtendedAttribute = &.{},
     id: u64 = 0,
+    span: ast.Span = .{},
 };
 
 /// A top-level declaration in its source order. The kind-specific Module
@@ -325,12 +336,12 @@ fn lowerType(allocator: std.mem.Allocator, ty: ast.Type) Error!Type {
     if (ty.union_types.len != 0) {
         const members = try allocator.alloc(Type, ty.union_types.len);
         for (ty.union_types, 0..) |member, i| members[i] = try lowerType(allocator, member);
-        return .{ .kind = .union_type, .nullable = ty.nullable, .name = ty.name, .arguments = members, .extended_attributes = ty.extended_attributes, .id = stableTypeId(ty) };
+        return .{ .kind = .union_type, .nullable = ty.nullable, .name = ty.name, .arguments = members, .extended_attributes = ty.extended_attributes, .id = stableTypeId(ty), .span = ty.span };
     }
     const arguments = try allocator.alloc(Type, ty.generic_args.len);
     for (ty.generic_args, 0..) |arg, i| arguments[i] = try lowerType(allocator, arg);
     const kind = kindOf(ty.name);
-    return .{ .kind = kind, .nullable = ty.nullable, .name = ty.name, .arguments = arguments, .extended_attributes = ty.extended_attributes, .id = stableTypeId(ty) };
+    return .{ .kind = kind, .nullable = ty.nullable, .name = ty.name, .arguments = arguments, .extended_attributes = ty.extended_attributes, .id = stableTypeId(ty), .span = ty.span };
 }
 
 fn lowerParameters(allocator: std.mem.Allocator, arguments: []const ast.Argument) Error![]const Parameter {
@@ -342,19 +353,20 @@ fn lowerParameters(allocator: std.mem.Allocator, arguments: []const ast.Argument
         .variadic = arg.variadic,
         .default_value = arg.default_value,
         .extended_attributes = arg.extended_attributes,
+        .span = arg.span,
     };
     return params;
 }
 
 fn lowerMember(allocator: std.mem.Allocator, member: ast.Member) Error!Member {
     return switch (member) {
-        .attribute => |attr| .{ .attribute = .{ .name = attr.name, .ty = try lowerType(allocator, attr.ty), .readonly = attr.readonly, .inherit = attr.inherit, .static = attr.static, .stringifier = attr.stringifier, .extended_attributes = attr.extended_attributes } },
-        .operation => |op| .{ .operation = .{ .name = op.name, .result = try lowerType(allocator, op.result), .parameters = try lowerParameters(allocator, op.arguments), .static = op.static, .special = op.special, .extended_attributes = op.extended_attributes } },
-        .constant => |constant| .{ .constant = .{ .name = constant.name, .ty = try lowerType(allocator, constant.ty), .value = constant.value, .extended_attributes = constant.extended_attributes } },
-        .constructor => |constructor| .{ .constructor = .{ .parameters = try lowerParameters(allocator, constructor.arguments), .extended_attributes = constructor.extended_attributes } },
-        .iterable => |item| .{ .iterable = .{ .key = if (item.key) |key| try lowerType(allocator, key) else null, .value = try lowerType(allocator, item.value), .async = item.async, .parameters = try lowerParameters(allocator, item.arguments), .extended_attributes = item.extended_attributes } },
-        .maplike => |item| .{ .maplike = .{ .key = try lowerType(allocator, item.key), .value = try lowerType(allocator, item.value), .readonly = item.readonly, .extended_attributes = item.extended_attributes } },
-        .setlike => |item| .{ .setlike = .{ .value = try lowerType(allocator, item.value), .readonly = item.readonly, .extended_attributes = item.extended_attributes } },
+        .attribute => |attr| .{ .attribute = .{ .name = attr.name, .ty = try lowerType(allocator, attr.ty), .readonly = attr.readonly, .inherit = attr.inherit, .static = attr.static, .stringifier = attr.stringifier, .extended_attributes = attr.extended_attributes, .span = attr.span } },
+        .operation => |op| .{ .operation = .{ .name = op.name, .result = try lowerType(allocator, op.result), .parameters = try lowerParameters(allocator, op.arguments), .static = op.static, .special = op.special, .extended_attributes = op.extended_attributes, .span = op.span } },
+        .constant => |constant| .{ .constant = .{ .name = constant.name, .ty = try lowerType(allocator, constant.ty), .value = constant.value, .extended_attributes = constant.extended_attributes, .span = constant.span } },
+        .constructor => |constructor| .{ .constructor = .{ .parameters = try lowerParameters(allocator, constructor.arguments), .extended_attributes = constructor.extended_attributes, .span = constructor.span } },
+        .iterable => |item| .{ .iterable = .{ .key = if (item.key) |key| try lowerType(allocator, key) else null, .value = try lowerType(allocator, item.value), .async = item.async, .parameters = try lowerParameters(allocator, item.arguments), .extended_attributes = item.extended_attributes, .span = item.span } },
+        .maplike => |item| .{ .maplike = .{ .key = try lowerType(allocator, item.key), .value = try lowerType(allocator, item.value), .readonly = item.readonly, .extended_attributes = item.extended_attributes, .span = item.span } },
+        .setlike => |item| .{ .setlike = .{ .value = try lowerType(allocator, item.value), .readonly = item.readonly, .extended_attributes = item.extended_attributes, .span = item.span } },
     };
 }
 
@@ -368,7 +380,7 @@ pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
         for (iface.members, 0..) |member, j| {
             members[j] = try lowerMember(allocator, member);
         }
-        interfaces[i] = .{ .name = iface.name, .members = members, .inheritance = iface.inheritance, .partial = iface.partial, .mixin = iface.mixin, .callback = iface.callback, .extended_attributes = iface.extended_attributes, .id = stableInterfaceId(iface) };
+        interfaces[i] = .{ .name = iface.name, .members = members, .inheritance = iface.inheritance, .partial = iface.partial, .mixin = iface.mixin, .callback = iface.callback, .extended_attributes = iface.extended_attributes, .id = stableInterfaceId(iface), .span = iface.span };
     }
     const dictionaries = try allocator.alloc(Dictionary, doc.dictionaries.len);
     for (doc.dictionaries, 0..) |dictionary, i| {
@@ -379,6 +391,7 @@ pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
             .required = member.required,
             .default_value = member.default_value,
             .extended_attributes = member.extended_attributes,
+            .span = member.span,
         };
         dictionaries[i] = .{ .name = dictionary.name, .members = members, .inheritance = dictionary.inheritance, .partial = dictionary.partial, .extended_attributes = dictionary.extended_attributes };
     }
@@ -630,4 +643,31 @@ test "stable interface IDs include declaration metadata" {
     const plain = try lower(arena.allocator(), try parser.parseDocument(arena.allocator(), "interface X {};"));
     const inherited = try lower(arena.allocator(), try parser.parseDocument(arena.allocator(), "interface Base {}; interface X : Base {};"));
     try std.testing.expect(plain.interfaces[0].id != inherited.interfaces[1].id);
+}
+
+test "lower and serialize source spans deterministically" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const source = "interface Box {\n  attribute sequence<long> values;\n};";
+    const doc = try parser.parseDocument(arena.allocator(), source);
+    const module = try lower(arena.allocator(), doc);
+    const attribute = module.interfaces[0].members[0].attribute;
+    const type_start = std.mem.indexOf(u8, source, "sequence").?;
+    const argument_start = std.mem.indexOf(u8, source, "long").?;
+
+    try std.testing.expectEqual(type_start, attribute.ty.span.start);
+    try std.testing.expectEqual(@as(usize, 2), attribute.ty.span.line);
+    try std.testing.expectEqual(@as(usize, 13), attribute.ty.span.column);
+    try std.testing.expectEqual(argument_start, attribute.ty.arguments[0].span.start);
+
+    const json = try toJson(std.testing.allocator, module);
+    defer std.testing.allocator.free(json);
+    const repeated = try toJson(std.testing.allocator, module);
+    defer std.testing.allocator.free(repeated);
+    try std.testing.expectEqualStrings(json, repeated);
+    const span_fragment = try std.fmt.allocPrint(std.testing.allocator, "\"span\":{{\"start\":{d}", .{type_start});
+    defer std.testing.allocator.free(span_fragment);
+    try std.testing.expect(std.mem.indexOf(u8, json, span_fragment) != null);
 }

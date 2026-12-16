@@ -2257,7 +2257,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
-        "src/semantic.zig#tests",
+        "src/semantic.zig#validate legacy type and named property applicability",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "BOOTSTRAP_PRESERVED"
@@ -2272,7 +2272,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
-        "src/semantic.zig#tests",
+        "src/semantic.zig#validate legacy type and named property applicability",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "BOOTSTRAP_PRESERVED"
@@ -2287,7 +2287,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
-        "src/semantic.zig#tests",
+        "src/semantic.zig#validate legacy type and named property applicability",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "BOOTSTRAP_PRESERVED"
@@ -2302,7 +2302,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
-        "src/semantic.zig#tests",
+        "src/semantic.zig#validate legacy type and named property applicability",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "BOOTSTRAP_PRESERVED"

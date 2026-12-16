@@ -2,7 +2,7 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `2b0ebf9`; checkpoint report commit: `b05b1c9`.
+Latest implementation checkpoint: `2b0ebf9`; checkpoint report commit: `d5be2b9`.
 
 ## Verified state
 
@@ -44,6 +44,7 @@ Latest implementation checkpoint: `2b0ebf9`; checkpoint report commit: `b05b1c9`
 - `b1cbcf3`: add bounded BufferSource metadata, lifetime and cleanup contracts.
 - `2b0ebf9`: add nullable and bounded non-speculative union conversion contracts.
 - `b05b1c9`: map the verified composite and BufferSource symbols to their pinned requirements.
+- `d5be2b9`: map the verified legacy semantic applicability test to its four inventory rows.
 
 ## Remaining blockers / next work
 

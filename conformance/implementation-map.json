@@ -809,12 +809,13 @@
         "blob": "a121e0e5519897e0e5f90a41167a68f66480ba41"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:collectionDeclarations",
+        "src/semantic.zig:validateCollectionMemberNames"
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate generated collection member surfaces"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -3180,13 +3181,15 @@
         "line": 4316
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:collectionDeclarations",
+        "src/semantic.zig:collectionInfo",
+        "src/semantic.zig:validateCollectionOperations"
       ],
       "tests": [
         "src/semantic.zig#whatwg.sections.idl-maplike, whatwg.sections.idl-setlike and gecko.parser.test_interface_maplikesetlikeiterable.py",
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate generated collection member surfaces"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3198,13 +3201,15 @@
         "line": 4407
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:collectionDeclarations",
+        "src/semantic.zig:collectionInfo",
+        "src/semantic.zig:validateCollectionOperations"
       ],
       "tests": [
         "src/semantic.zig#whatwg.sections.idl-maplike, whatwg.sections.idl-setlike and gecko.parser.test_interface_maplikesetlikeiterable.py",
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate generated collection member surfaces"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3944,15 +3949,13 @@
         "line": 13313
       },
       "implementation": [
-        "src/runtime.zig:keyedCollectionSize",
-        "src/runtime.zig:keyedCollectionGet",
-        "src/runtime.zig:keyedCollectionItems",
-        "src/runtime.zig:releaseKeyedCollectionItems"
+        "src/semantic.zig:validateCollectionMemberNames"
       ],
       "tests": [
         "src/runtime.zig#runtime whatwg.sections.js-maplike whatwg.sections.js-setlike keyed collection contract preserves order, lifetime, identity, and Unsupported",
         "src/semantic.zig#whatwg.sections.js-maplike rejects inherited generated-name conflicts",
-        "src/runtime.zig#keyed collection contract preserves order, lifetime, identity, and Unsupported"
+        "src/runtime.zig#keyed collection contract preserves order, lifetime, identity, and Unsupported",
+        "src/semantic.zig#validate generated collection member surfaces"
       ],
       "review": "SCOPE_ANCHOR"
     },

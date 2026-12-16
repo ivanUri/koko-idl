@@ -18,8 +18,8 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "7885ac9",
-      "scope_review": "Semantic batch covers primitive type names and categories, constant names/literals, legacy/exposure attribute applicability, buffer-interface classification, callback-only TreatNonCallableAsNull, LenientFloat, constructor/default/overload rules, callback/union/nullable matrices, collection contracts, all 81 Gecko fixture rows and LegacyOverrideBuiltIns/LegacyUnenumerableNamedProperties/LegacyWindowAlias. Semantic targeted suite 99/99; corpus 21 accepted / 55 rejected. Partial-interface lookup now scans all same-name fragments for PutForwards, indexed getters, writable attributes, unforgeable members and toJSON."
+      "checkpoint": "a4e18ef",
+      "scope_review": "Semantic batch covers primitive type names and categories, constant names/literals, legacy/exposure attribute applicability, buffer-interface classification, callback-only TreatNonCallableAsNull, LenientFloat, constructor/default/overload rules, callback/union/nullable matrices, collection contracts, all 81 Gecko fixture rows and LegacyOverrideBuiltIns/LegacyUnenumerableNamedProperties/LegacyWindowAlias. Semantic targeted suite 99/99; corpus 21 accepted / 55 rejected. Partial-interface lookup now scans all same-name fragments for PutForwards, indexed getters, writable attributes, unforgeable members and toJSON. Collection declarations and generated member/operation checks now aggregate same-name partial-interface fragments and source-order-independent inheritance."
     },
     "conversion": {
       "status": "IN_PROGRESS",
@@ -332,9 +332,9 @@
     },
     "gecko.parser.test_interface_maplikesetlikeiterable.py": {
       "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "9626b77",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 9626b77: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77."
+      "command": "zig test src/semantic.zig",
+      "commit": "a4e18ef",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit a4e18ef: src/semantic.zig#validate generated collection member surfaces. Collection declarations, inherited collection surfaces, generated-name conflicts, and mutator signatures are aggregated across all same-name partial-interface fragments; valid and invalid partial mutator cases are checked explicitly."
     },
     "gecko.parser.test_interfacemixin.py": {
       "status": "PASS",
@@ -1109,15 +1109,15 @@
     },
     "whatwg.sections.idl-maplike": {
       "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "9626b77",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed. Direct focused test: src/semantic.zig#whatwg.sections.idl-maplike, whatwg.sections.idl-setlike and gecko.parser.test_interface_maplikesetlikeiterable.py."
+      "command": "zig test src/semantic.zig",
+      "commit": "a4e18ef",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit a4e18ef: src/semantic.zig#validate generated collection member surfaces. Collection declarations, inherited collection surfaces, generated-name conflicts, and mutator signatures are aggregated across all same-name partial-interface fragments; valid and invalid partial mutator cases are checked explicitly."
     },
     "whatwg.sections.idl-setlike": {
       "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "9626b77",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed. Direct focused test: src/semantic.zig#whatwg.sections.idl-maplike, whatwg.sections.idl-setlike and gecko.parser.test_interface_maplikesetlikeiterable.py."
+      "command": "zig test src/semantic.zig",
+      "commit": "a4e18ef",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit a4e18ef: src/semantic.zig#validate generated collection member surfaces. Collection declarations, inherited collection surfaces, generated-name conflicts, and mutator signatures are aggregated across all same-name partial-interface fragments; valid and invalid partial mutator cases are checked explicitly."
     },
     "whatwg.sections.idl-namespaces": {
       "status": "UNTESTED"
@@ -1331,9 +1331,9 @@
     },
     "whatwg.sections.js-maplike": {
       "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "9626b77",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed. Direct test: src/runtime.zig#runtime whatwg.sections.js-maplike whatwg.sections.js-setlike keyed collection contract preserves order, lifetime, identity, and Unsupported."
+      "command": "zig test src/semantic.zig",
+      "commit": "a4e18ef",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit a4e18ef: src/semantic.zig#validate generated collection member surfaces. Collection declarations, inherited collection surfaces, generated-name conflicts, and mutator signatures are aggregated across all same-name partial-interface fragments; valid and invalid partial mutator cases are checked explicitly."
     },
     "whatwg.sections.js-map-size": {
       "status": "PASS",

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "scope": "Reviewed pinned structural WHATWG inventory plus preserved Gecko/bootstrap entries; no aggregate completion claim",
-  "audited_commit": "e23396c",
+  "audited_commit": "a4e18ef",
   "sources": {
     "whatwg": {
       "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -15916,9 +15916,9 @@
       "verification": "PASS",
       "tests": [
         {
-          "command": "src/semantic.zig#tests",
+          "id": "src/semantic.zig#validate generated collection member surfaces",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit a4e18ef: src/semantic.zig#validate generated collection member surfaces. Collection declarations, inherited collection surfaces, generated-name conflicts, and mutator signatures are aggregated across all same-name partial-interface fragments; valid and invalid partial mutator cases are checked explicitly."
         }
       ],
       "source_kind": "gecko_bootstrap",
@@ -19501,14 +19501,9 @@
       "verification": "PASS",
       "tests": [
         {
-          "command": "src/semantic.zig#whatwg.sections.idl-maplike, whatwg.sections.idl-setlike and gecko.parser.test_interface_maplikesetlikeiterable.py",
+          "id": "src/semantic.zig#validate generated collection member surfaces",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
-        },
-        {
-          "command": "src/semantic.zig#tests",
-          "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit a4e18ef: src/semantic.zig#validate generated collection member surfaces. Collection declarations, inherited collection surfaces, generated-name conflicts, and mutator signatures are aggregated across all same-name partial-interface fragments; valid and invalid partial mutator cases are checked explicitly."
         }
       ],
       "package": "semantic",
@@ -19532,14 +19527,9 @@
       "verification": "PASS",
       "tests": [
         {
-          "command": "src/semantic.zig#whatwg.sections.idl-maplike, whatwg.sections.idl-setlike and gecko.parser.test_interface_maplikesetlikeiterable.py",
+          "id": "src/semantic.zig#validate generated collection member surfaces",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
-        },
-        {
-          "command": "src/semantic.zig#tests",
-          "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit a4e18ef: src/semantic.zig#validate generated collection member surfaces. Collection declarations, inherited collection surfaces, generated-name conflicts, and mutator signatures are aggregated across all same-name partial-interface fragments; valid and invalid partial mutator cases are checked explicitly."
         }
       ],
       "package": "semantic",
@@ -20617,19 +20607,9 @@
       "verification": "PASS",
       "tests": [
         {
-          "command": "src/runtime.zig#runtime whatwg.sections.js-maplike whatwg.sections.js-setlike keyed collection contract preserves order, lifetime, identity, and Unsupported",
+          "id": "src/semantic.zig#validate generated collection member surfaces",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
-        },
-        {
-          "command": "src/semantic.zig#whatwg.sections.js-maplike rejects inherited generated-name conflicts",
-          "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
-        },
-        {
-          "command": "src/runtime.zig#keyed collection contract preserves order, lifetime, identity, and Unsupported",
-          "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit a4e18ef: src/semantic.zig#validate generated collection member surfaces. Collection declarations, inherited collection surfaces, generated-name conflicts, and mutator signatures are aggregated across all same-name partial-interface fragments; valid and invalid partial mutator cases are checked explicitly."
         }
       ],
       "package": "runtime",

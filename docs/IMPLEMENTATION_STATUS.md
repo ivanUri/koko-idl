@@ -70,6 +70,11 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   validation and rejects malformed primitive construction results. Targeted
   runtime coverage is `55/55`; one callback-constructor algorithm row moved to
   PASS and the ledger is `608 PASS`, `116 UNTESTED`, `0 FAIL`.
+- Source checkpoint `a4e18ef` aggregates collection declarations, inherited
+  surfaces, generated member conflicts and mutator signatures across same-name
+  partial-interface fragments. Targeted semantic coverage is `99/99`; existing
+  collection evidence was refreshed and the ledger remains `608 PASS`, `116
+  UNTESTED`, `0 FAIL`.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a
   reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still

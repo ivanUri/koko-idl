@@ -2,7 +2,7 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `e23396c`; metadata for this batch is recorded after direct evidence review.
+Latest implementation checkpoint: `a4e18ef`; metadata for this batch is recorded after direct evidence review.
 
 ## Verified state
 
@@ -134,6 +134,10 @@ Latest implementation checkpoint: `e23396c`; metadata for this batch is recorded
   reject malformed primitive construction results; targeted runtime `55/55`
   passes. One callback-constructor algorithm row moved to PASS, giving
   `608 PASS`, `116 UNTESTED`, `0 FAIL`.
+- `a4e18ef`: aggregate collection declarations, inherited surfaces, generated
+  member conflicts and mutator signatures across same-name partial-interface
+  fragments; targeted semantic `99/99` passes. Existing collection evidence was
+  refreshed, so the ledger remains `608 PASS`, `116 UNTESTED`, `0 FAIL`.
 
 ## Remaining blockers / next work
 

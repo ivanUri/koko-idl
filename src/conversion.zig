@@ -6,6 +6,12 @@ const runtime = @import("runtime.zig");
 
 pub const Mode = enum { modulo, clamp, enforce_range };
 pub const Error = runtime.Error;
+pub const ConversionError = runtime.Error || error{
+    ResourceLimit,
+    NoUnionBranch,
+    DuplicateRecordKey,
+    InvalidRecordKeys,
+};
 
 /// The integer targets covered by the Web IDL numeric conversion matrix.
 /// The adapter exposes ECMAScript Numbers, so arbitrary-precision BigInt is
@@ -99,6 +105,281 @@ pub const NumericValue = union(enum) {
     unrestricted_double: f64,
     bigint: BigInt,
 };
+
+/// A small reverse-order cleanup ledger for conversion algorithms.  It is
+/// intentionally independent of an engine handle: callers register native
+/// ownership only after acquisition, and rollback clears the ledger before
+/// invoking user cleanup so re-entrant cleanup cannot run an action twice.
+pub const CleanupTransaction = struct {
+    allocator: std.mem.Allocator,
+    actions: std.ArrayList(Action) = .empty,
+
+    pub const Action = struct {
+        context: *anyopaque,
+        cleanup: *const fn (context: *anyopaque) void,
+    };
+
+    pub fn init(allocator: std.mem.Allocator) CleanupTransaction {
+        return .{ .allocator = allocator };
+    }
+
+    pub fn deinit(self: *CleanupTransaction) void {
+        self.rollback();
+        self.actions.deinit(self.allocator);
+    }
+
+    pub fn deferCleanup(self: *CleanupTransaction, context: *anyopaque, cleanup: *const fn (*anyopaque) void) ConversionError!void {
+        try self.actions.append(self.allocator, .{ .context = context, .cleanup = cleanup });
+    }
+
+    pub fn commit(self: *CleanupTransaction) void {
+        self.actions.clearRetainingCapacity();
+    }
+
+    pub fn rollback(self: *CleanupTransaction) void {
+        while (self.actions.items.len != 0) {
+            const index = self.actions.items.len - 1;
+            const action = self.actions.items[index];
+            self.actions.shrinkRetainingCapacity(index);
+            action.cleanup(action.context);
+        }
+    }
+};
+
+/// Nullable conversion is deliberately a wrapper around a caller-supplied
+/// conversion algorithm.  `null` and `undefined` become the nullable null
+/// value without invoking the inner converter; every other value is converted
+/// exactly once and its error is returned unchanged.
+pub fn Nullable(comptime T: type) type {
+    return union(enum) {
+        null,
+        value: T,
+    };
+}
+
+pub fn nullableValue(
+    comptime T: type,
+    adapter: *const runtime.Adapter,
+    input: runtime.Value,
+    allocator: std.mem.Allocator,
+    convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) ConversionError!T,
+) ConversionError!Nullable(T) {
+    return switch (try adapter.typeOf(adapter.userdata, input)) {
+        .null, .undefined => .null,
+        else => .{ .value = try convert(adapter, input, allocator) },
+    };
+}
+
+pub fn destroyNullable(comptime T: type, adapter: *const runtime.Adapter, value: *Nullable(T), allocator: std.mem.Allocator, destroy: ?*const fn (*const runtime.Adapter, *T, std.mem.Allocator) void) void {
+    switch (value.*) {
+        .null => {},
+        .value => |*inner| if (destroy) |drop| drop(adapter, inner, allocator),
+    }
+    value.* = .null;
+}
+
+/// Union branch selection is kept explicit because WebIDL semantic analysis
+/// has already established distinguishability.  A matching branch is selected
+/// once; conversion errors are not treated as a reason to probe another branch
+/// or retry an observable adapter operation.
+pub fn UnionBranch(comptime T: type) type {
+    return struct {
+        matches: *const fn (*const runtime.Adapter, runtime.Value) ConversionError!bool,
+        convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) ConversionError!T,
+        destroy: ?*const fn (*const runtime.Adapter, *T, std.mem.Allocator) void = null,
+    };
+}
+
+pub fn UnionResult(comptime T: type) type {
+    return struct {
+        branch: usize,
+        value: T,
+    };
+}
+
+pub fn unionValue(
+    comptime T: type,
+    adapter: *const runtime.Adapter,
+    input: runtime.Value,
+    allocator: std.mem.Allocator,
+    branches: []const UnionBranch(T),
+) ConversionError!UnionResult(T) {
+    for (branches, 0..) |branch, index| {
+        if (!(try branch.matches(adapter, input))) continue;
+        return .{ .branch = index, .value = try branch.convert(adapter, input, allocator) };
+    }
+    return error.NoUnionBranch;
+}
+
+pub fn destroyUnionResult(comptime T: type, adapter: *const runtime.Adapter, branches: []const UnionBranch(T), result: *UnionResult(T), allocator: std.mem.Allocator) void {
+    if (result.branch < branches.len) if (branches[result.branch].destroy) |drop| drop(adapter, &result.value, allocator);
+    result.* = undefined;
+}
+
+/// Convert a synchronous iterable into owned native items.  The iterator is
+/// closed on both normal and abrupt completion.  A conversion or allocation
+/// failure keeps the original error while all already-owned items are dropped
+/// in reverse order.
+pub fn sequenceValueWithDestroy(
+    comptime T: type,
+    allocator: std.mem.Allocator,
+    adapter: *const runtime.Adapter,
+    input: runtime.Value,
+    convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) ConversionError!T,
+    max_items: usize,
+    destroy: ?*const fn (*const runtime.Adapter, *T, std.mem.Allocator) void,
+) ConversionError![]T {
+    const iterator = try runtime.getIterator(adapter, input);
+    var items: std.ArrayList(T) = .empty;
+    var close_needed = true;
+    var ownership_transferred = false;
+    errdefer {
+        if (close_needed) _ = runtime.iteratorCloseResult(adapter, iterator, .abrupt) catch {};
+        if (!ownership_transferred) {
+            var index = items.items.len;
+            while (index != 0) {
+                index -= 1;
+                if (destroy) |drop| drop(adapter, &items.items[index], allocator);
+            }
+            items.deinit(allocator);
+        }
+    }
+
+    while (true) {
+        const step = try runtime.iteratorNext(adapter, iterator);
+        if (step.done) {
+            _ = try runtime.iteratorCloseResult(adapter, iterator, .normal);
+            close_needed = false;
+            const result = try items.toOwnedSlice(allocator);
+            ownership_transferred = true;
+            return result;
+        }
+        if (items.items.len >= max_items) return error.ResourceLimit;
+        var item = try convert(adapter, step.value, allocator);
+        items.append(allocator, item) catch |err| {
+            if (destroy) |drop| drop(adapter, &item, allocator);
+            return err;
+        };
+    }
+}
+
+pub fn sequenceValue(
+    comptime T: type,
+    allocator: std.mem.Allocator,
+    adapter: *const runtime.Adapter,
+    input: runtime.Value,
+    convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) ConversionError!T,
+    max_items: usize,
+) ConversionError![]T {
+    return sequenceValueWithDestroy(T, allocator, adapter, input, convert, max_items, null);
+}
+
+/// The record-specific adapter contract supplies an ordered snapshot of own
+/// enumerable string keys.  Keeping this callback local avoids pretending that
+/// a generic [[OwnPropertyKeys]] result contains enumerability information.
+pub const RecordKeySnapshot = struct {
+    keys: []const runtime.PropertyKey,
+    context: *anyopaque,
+    release: *const fn (*anyopaque, std.mem.Allocator) ConversionError!void,
+};
+
+pub const RecordAdapter = struct {
+    adapter: *const runtime.Adapter,
+    enumerate: *const fn (*anyopaque, runtime.Value, std.mem.Allocator, usize) ConversionError!RecordKeySnapshot,
+};
+
+pub fn RecordEntry(comptime K: type, comptime V: type) type {
+    return struct { key: K, value: V };
+}
+
+fn destroyRecordEntry(comptime K: type, comptime V: type, adapter: *const runtime.Adapter, entry: *RecordEntry(K, V), allocator: std.mem.Allocator, destroy_key: ?*const fn (*const runtime.Adapter, *K, std.mem.Allocator) void, destroy_value: ?*const fn (*const runtime.Adapter, *V, std.mem.Allocator) void) void {
+    if (destroy_value) |drop| drop(adapter, &entry.value, allocator);
+    if (destroy_key) |drop| drop(adapter, &entry.key, allocator);
+}
+
+pub fn recordValueWithDestroy(
+    comptime K: type,
+    comptime V: type,
+    allocator: std.mem.Allocator,
+    record_adapter: *const RecordAdapter,
+    input: runtime.Value,
+    key_convert: *const fn (*const runtime.Adapter, runtime.PropertyKey, std.mem.Allocator) ConversionError!K,
+    key_equal: *const fn (*const K, *const K) bool,
+    value_convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) ConversionError!V,
+    max_entries: usize,
+    destroy_key: ?*const fn (*const runtime.Adapter, *K, std.mem.Allocator) void,
+    destroy_value: ?*const fn (*const runtime.Adapter, *V, std.mem.Allocator) void,
+) ConversionError![]RecordEntry(K, V) {
+    const adapter = record_adapter.adapter;
+    const kind = try adapter.typeOf(adapter.userdata, input);
+    if (kind != .object and kind != .function) return error.TypeError;
+    var snapshot = try record_adapter.enumerate(record_adapter.adapter.userdata, input, allocator, max_entries);
+    var snapshot_released = false;
+    var entries: std.ArrayList(RecordEntry(K, V)) = .empty;
+    var transferred = false;
+    errdefer {
+        if (!transferred) {
+            var index = entries.items.len;
+            while (index != 0) {
+                index -= 1;
+                destroyRecordEntry(K, V, adapter, &entries.items[index], allocator, destroy_key, destroy_value);
+            }
+            entries.deinit(allocator);
+        }
+        if (!snapshot_released) {
+            snapshot_released = true;
+            _ = snapshot.release(snapshot.context, allocator) catch {};
+        }
+    }
+    if (snapshot.keys.len > max_entries) return error.ResourceLimit;
+
+    for (snapshot.keys, 0..) |property_key, index| {
+        for (snapshot.keys[0..index]) |previous| if (std.mem.eql(u8, previous, property_key)) return error.DuplicateRecordKey;
+        var key = try key_convert(adapter, property_key, allocator);
+        const raw = adapter.get(adapter.userdata, input, property_key) catch |err| {
+            if (destroy_key) |drop| drop(adapter, &key, allocator);
+            return err;
+        };
+        const value = value_convert(adapter, raw, allocator) catch |err| {
+            if (destroy_key) |drop| drop(adapter, &key, allocator);
+            return err;
+        };
+        var entry = RecordEntry(K, V){ .key = key, .value = value };
+        var existing: ?usize = null;
+        for (entries.items, 0..) |*previous, previous_index| if (key_equal(&previous.key, &entry.key)) {
+            existing = previous_index;
+            break;
+        };
+        if (existing) |existing_index| {
+            destroyRecordEntry(K, V, adapter, &entries.items[existing_index], allocator, destroy_key, destroy_value);
+            entries.items[existing_index] = entry;
+        } else {
+            entries.append(allocator, entry) catch |err| {
+                destroyRecordEntry(K, V, adapter, &entry, allocator, destroy_key, destroy_value);
+                return err;
+            };
+        }
+    }
+    snapshot_released = true;
+    try snapshot.release(snapshot.context, allocator);
+    const result = try entries.toOwnedSlice(allocator);
+    transferred = true;
+    return result;
+}
+
+pub fn recordValue(
+    comptime K: type,
+    comptime V: type,
+    allocator: std.mem.Allocator,
+    record_adapter: *const RecordAdapter,
+    input: runtime.Value,
+    key_convert: *const fn (*const runtime.Adapter, runtime.PropertyKey, std.mem.Allocator) ConversionError!K,
+    key_equal: *const fn (*const K, *const K) bool,
+    value_convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) ConversionError!V,
+    max_entries: usize,
+) ConversionError![]RecordEntry(K, V) {
+    return recordValueWithDestroy(K, V, allocator, record_adapter, input, key_convert, key_equal, value_convert, max_entries, null, null);
+}
 
 fn releaseBigIntView(view: *const BigIntView) void {
     if (view.release) |release| {
@@ -262,7 +543,14 @@ pub fn numericValueWithCapabilities(
 
     return switch (try toNumericInput(capabilities, value)) {
         .number => |x| numberValue(x, target),
-        .bigint => |view| .{ .bigint = try copyBigInt(allocator, view) },
+        .bigint => |view| {
+            // WebIDL number conversions use ToNumber and must not narrow a
+            // BigInt through f64.  ToBigInt is reserved for the explicit
+            // bigint target above; still release the borrowed ToNumeric view
+            // before reporting the type error.
+            defer releaseBigIntView(&view);
+            return error.TypeError;
+        },
     };
 }
 
@@ -578,7 +866,7 @@ test "numeric matrix propagates ToNumber exceptions without retry" {
     try std.testing.expectEqual(@as(u32, 1), calls);
 }
 
-test "ToNumeric preserves arbitrary precision BigInt and releases the host view" {
+test "ToNumeric rejects BigInt for number targets and releases the host view" {
     const State = struct {
         limbs: [3]u64 = .{ 0xffffffffffffffff, 0x0123456789abcdef, 0x7 },
         releases: usize = 0,
@@ -627,21 +915,12 @@ test "ToNumeric preserves arbitrary precision BigInt and releases the host view"
         .call = Mock.call,
     };
     const capabilities = NumericCapabilities{ .adapter = &adapter, .toNumeric = Mock.toNumeric };
-    var result = try numericValueWithCapabilities(
+    try std.testing.expectError(error.TypeError, numericValueWithCapabilities(
         &capabilities,
         .{ .handle = @ptrCast(&state) },
         std.testing.allocator,
         .{ .integer = .{ .target = .long, .mode = .modulo } },
-    );
-    defer releaseNumericValue(&result);
-
-    switch (result) {
-        .bigint => |bigint| {
-            try std.testing.expect(bigint.negative);
-            try std.testing.expectEqualSlices(u64, state.limbs[0..], bigint.limbs);
-        },
-        else => return error.TestUnexpectedResult,
-    }
+    ));
     try std.testing.expectEqual(@as(usize, 1), state.releases);
     try std.testing.expectEqual(@as(usize, 0), state.number_calls);
 }
@@ -707,7 +986,7 @@ test "direct ToBigInt is separate from ToNumeric and preserves zero sign policy"
 
 test "BigInt host view is released when owned-copy allocation fails" {
     const Scenario = struct {
-        fn run(allocator: std.mem.Allocator) !void {
+        fn run(allocator: std.mem.Allocator) anyerror!void {
             const State = struct { releases: usize = 0, limbs: [2]u64 = .{ 1, 2 } };
             const Mock = struct {
                 fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
@@ -729,9 +1008,9 @@ test "BigInt host view is released when owned-copy allocation fails" {
                     const state: *State = @ptrCast(@alignCast(context));
                     state.releases += 1;
                 }
-                fn toNumeric(userdata: *anyopaque, _: runtime.Value) runtime.Error!NumericInput {
+                fn toBigInt(userdata: *anyopaque, _: runtime.Value) runtime.Error!BigIntView {
                     const state: *State = @ptrCast(@alignCast(userdata));
-                    return .{ .bigint = .{ .limbs = state.limbs[0..], .release_context = userdata, .release = release } };
+                    return .{ .limbs = state.limbs[0..], .release_context = userdata, .release = release };
                 }
             };
 
@@ -744,16 +1023,255 @@ test "BigInt host view is released when owned-copy allocation fails" {
                 .get = Mock.get,
                 .call = Mock.call,
             };
-            const capabilities = NumericCapabilities{ .adapter = &adapter, .toNumeric = Mock.toNumeric };
-            var result = try numericValueWithCapabilities(
+            const capabilities = NumericCapabilities{ .adapter = &adapter, .toBigInt = Mock.toBigInt };
+            var result = numericValueWithCapabilities(
                 &capabilities,
                 .{ .handle = @ptrCast(&state) },
                 allocator,
-                .{ .floating = .double },
-            );
+                .bigint,
+            ) catch |err| {
+                try std.testing.expectEqual(@as(usize, 1), state.releases);
+                if (err == error.OutOfMemory) return error.OutOfMemory;
+                return err;
+            };
             defer releaseNumericValue(&result);
+            try std.testing.expectEqual(@as(usize, 1), state.releases);
         }
     };
 
     try std.testing.checkAllAllocationFailures(std.testing.allocator, Scenario.run, .{});
+}
+
+test "conversion cleanup transaction rolls back in reverse order and commit is final" {
+    const State = struct {
+        events: [4]u8 = undefined,
+        count: usize = 0,
+    };
+    const Token = struct { state: *State, id: u8 };
+    const Mock = struct {
+        fn cleanup(context: *anyopaque) void {
+            const token: *Token = @ptrCast(@alignCast(context));
+            token.state.events[token.state.count] = token.id;
+            token.state.count += 1;
+        }
+    };
+
+    var state = State{};
+    var first = Token{ .state = &state, .id = 1 };
+    var second = Token{ .state = &state, .id = 2 };
+    var transaction = CleanupTransaction.init(std.testing.allocator);
+    defer transaction.deinit();
+    try transaction.deferCleanup(@ptrCast(&first), Mock.cleanup);
+    try transaction.deferCleanup(@ptrCast(&second), Mock.cleanup);
+    transaction.rollback();
+    try std.testing.expectEqualSlices(u8, &.{ 2, 1 }, state.events[0..state.count]);
+
+    state.count = 0;
+    try transaction.deferCleanup(@ptrCast(&first), Mock.cleanup);
+    transaction.commit();
+    try std.testing.expectEqual(@as(usize, 0), state.count);
+}
+
+test "nullable conversion short-circuits null and propagates inner exceptions" {
+    const State = struct { kind: runtime.ValueKind, calls: usize = 0 };
+    const Mock = struct {
+        fn typeOf(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return (@as(*State, @ptrCast(@alignCast(userdata)))).kind;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn convert(userdata: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) ConversionError!i32 {
+            const state: *State = @ptrCast(@alignCast(userdata.userdata));
+            state.calls += 1;
+            return error.Exception;
+        }
+    };
+    var state = State{ .kind = .null };
+    const adapter = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call };
+    const nullable = try nullableValue(i32, &adapter, .{ .handle = @ptrCast(&state) }, std.testing.allocator, Mock.convert);
+    switch (nullable) {
+        .null => {},
+        else => return error.TestUnexpectedResult,
+    }
+    try std.testing.expectEqual(@as(usize, 0), state.calls);
+    state.kind = .number;
+    try std.testing.expectError(error.Exception, nullableValue(i32, &adapter, .{ .handle = @ptrCast(&state) }, std.testing.allocator, Mock.convert));
+    try std.testing.expectEqual(@as(usize, 1), state.calls);
+}
+
+test "union conversion selects one distinguishable branch without retry" {
+    const State = struct { kind: runtime.ValueKind, matches: usize = 0, conversions: usize = 0 };
+    const Mock = struct {
+        fn typeOf(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return (@as(*State, @ptrCast(@alignCast(userdata)))).kind;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn matchesNumber(adapter: *const runtime.Adapter, value: runtime.Value) ConversionError!bool {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            state.matches += 1;
+            return try adapter.typeOf(adapter.userdata, value) == .number;
+        }
+        fn matchesString(adapter: *const runtime.Adapter, value: runtime.Value) ConversionError!bool {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            state.matches += 1;
+            return try adapter.typeOf(adapter.userdata, value) == .string;
+        }
+        fn convertNumber(adapter: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) ConversionError!i32 {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            state.conversions += 1;
+            return 7;
+        }
+        fn convertString(_: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) ConversionError!i32 {
+            return 8;
+        }
+    };
+    var state = State{ .kind = .number };
+    const adapter = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call };
+    const branches = [_]UnionBranch(i32){ .{ .matches = Mock.matchesNumber, .convert = Mock.convertNumber }, .{ .matches = Mock.matchesString, .convert = Mock.convertString } };
+    const result = try unionValue(i32, &adapter, .{ .handle = @ptrCast(&state) }, std.testing.allocator, &branches);
+    try std.testing.expectEqual(@as(usize, 0), result.branch);
+    try std.testing.expectEqual(@as(i32, 7), result.value);
+    try std.testing.expectEqual(@as(usize, 1), state.conversions);
+    state.kind = .boolean;
+    try std.testing.expectError(error.NoUnionBranch, unionValue(i32, &adapter, .{ .handle = @ptrCast(&state) }, std.testing.allocator, &branches));
+}
+
+test "sequence conversion closes iterators and destroys partial results on error" {
+    const State = struct {
+        next_index: usize = 0,
+        close_normal: usize = 0,
+        close_abrupt: usize = 0,
+        converted: usize = 0,
+        destroyed: usize = 0,
+        fail: bool = false,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn getIterator(_: *anyopaque, value: runtime.Value) runtime.Error!runtime.Value {
+            return value;
+        }
+        fn next(userdata: *anyopaque, value: runtime.Value) runtime.Error!runtime.IteratorStep {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            if (state.next_index == 3) return .{ .value = value, .done = true };
+            state.next_index += 1;
+            return .{ .value = value, .done = false };
+        }
+        fn close(userdata: *anyopaque, _: runtime.Value) runtime.Error!void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            if (state.fail) state.close_abrupt += 1 else state.close_normal += 1;
+        }
+        fn convert(userdata: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) ConversionError!i32 {
+            const state: *State = @ptrCast(@alignCast(userdata.userdata));
+            state.converted += 1;
+            if (state.fail and state.converted == 2) return error.Exception;
+            return @intCast(state.converted);
+        }
+        fn destroy(userdata: *const runtime.Adapter, _: *i32, _: std.mem.Allocator) void {
+            const state: *State = @ptrCast(@alignCast(userdata.userdata));
+            state.destroyed += 1;
+        }
+    };
+    var state = State{};
+    const adapter = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call, .getIterator = Mock.getIterator, .iteratorNext = Mock.next, .iteratorClose = Mock.close };
+    const input = runtime.Value{ .handle = @ptrCast(&state) };
+    const items = try sequenceValueWithDestroy(i32, std.testing.allocator, &adapter, input, Mock.convert, 8, Mock.destroy);
+    defer std.testing.allocator.free(items);
+    try std.testing.expectEqualSlices(i32, &.{ 1, 2, 3 }, items);
+    try std.testing.expectEqual(@as(usize, 1), state.close_normal);
+    state = .{ .fail = true };
+    try std.testing.expectError(error.Exception, sequenceValueWithDestroy(i32, std.testing.allocator, &adapter, input, Mock.convert, 8, Mock.destroy));
+    try std.testing.expectEqual(@as(usize, 1), state.close_abrupt);
+    try std.testing.expectEqual(@as(usize, 1), state.destroyed);
+}
+
+test "record conversion preserves order, last-value-wins, and snapshot cleanup" {
+    const State = struct { get_calls: usize = 0, releases: usize = 0 };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return .{ .handle = undefined };
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn enumerate(userdata: *anyopaque, _: runtime.Value, _: std.mem.Allocator, _: usize) ConversionError!RecordKeySnapshot {
+            return .{ .keys = &.{ "A", "a" }, .context = userdata, .release = release };
+        }
+        fn release(context: *anyopaque, _: std.mem.Allocator) ConversionError!void {
+            const state: *State = @ptrCast(@alignCast(context));
+            state.releases += 1;
+        }
+        fn convertKey(_: *const runtime.Adapter, property_key: runtime.PropertyKey, allocator: std.mem.Allocator) ConversionError![]u8 {
+            const result = try allocator.dupe(u8, property_key);
+            for (result) |*byte| byte.* = std.ascii.toLower(byte.*);
+            return result;
+        }
+        fn equal(left: *const []u8, right: *const []u8) bool {
+            return std.mem.eql(u8, left.*, right.*);
+        }
+        fn value(adapter: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) ConversionError!i32 {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            state.get_calls += 1;
+            return @intCast(state.get_calls);
+        }
+        fn destroyKey(_: *const runtime.Adapter, converted_key: *[]u8, allocator: std.mem.Allocator) void {
+            allocator.free(converted_key.*);
+        }
+    };
+    var state = State{};
+    const adapter = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call };
+    const record_adapter = RecordAdapter{ .adapter = &adapter, .enumerate = Mock.enumerate };
+    const entries = try recordValueWithDestroy([]u8, i32, std.testing.allocator, &record_adapter, .{ .handle = @ptrCast(&state) }, Mock.convertKey, Mock.equal, Mock.value, 4, Mock.destroyKey, null);
+    defer {
+        Mock.destroyKey(&adapter, &entries[0].key, std.testing.allocator);
+        std.testing.allocator.free(entries);
+    }
+    try std.testing.expectEqual(@as(usize, 1), entries.len);
+    try std.testing.expectEqualSlices(u8, "a", entries[0].key);
+    try std.testing.expectEqual(@as(i32, 2), entries[0].value);
+    try std.testing.expectEqual(@as(usize, 2), state.get_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
 }

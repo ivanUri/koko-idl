@@ -99,9 +99,12 @@ fn validateType(doc: ast.Document, ty: ast.Type) Error!void {
     if (ty.union_types.len != 0) {
         if (ty.union_types.len < 2) return error.InvalidUnion;
         for (ty.union_types, 0..) |item, i| {
+            if (equal(item.name, "any")) return error.InvalidUnion;
             if (item.nullable) return error.InvalidUnion;
             try validateType(doc, item);
-            for (ty.union_types[0..i]) |previous| if (typeEquivalent(previous, item)) return error.InvalidUnion;
+            for (ty.union_types[0..i]) |previous| {
+                if (typeEquivalent(previous, item) or !typesDistinguishable(doc, previous, item)) return error.InvalidUnion;
+            }
         }
         if (ty.nullable) for (ty.union_types) |item| if (includesDictionaryLike(doc, item)) return error.InvalidNullableType;
         return;
@@ -160,6 +163,11 @@ fn distinguishCategory(doc: ast.Document, ty: ast.Type) DistinguishCategory {
     return .unknown;
 }
 
+fn callbackTreatsNonObjectAsNull(doc: ast.Document, name: []const u8) bool {
+    for (doc.callbacks) |callback| if (equal(callback.name, name)) return extendedAttribute(callback.extended_attributes, "LegacyTreatNonObjectAsNull") != null;
+    return false;
+}
+
 fn includesNullable(ty: ast.Type) bool {
     if (ty.nullable) return true;
     for (ty.union_types) |member| if (includesNullable(member)) return true;
@@ -179,11 +187,27 @@ fn typeContainsUndefined(ty: ast.Type) bool {
     return false;
 }
 
-fn typeContainsNullableDictionary(doc: ast.Document, ty: ast.Type) bool {
-    if (ty.nullable and dictionaryIndex(doc, ty.name) != null) return true;
-    for (ty.union_types) |member| if (typeContainsNullableDictionary(doc, member)) return true;
-    for (ty.generic_args) |member| if (typeContainsNullableDictionary(doc, member)) return true;
+fn resolvesDictionaryType(doc: ast.Document, ty: ast.Type, depth: usize) bool {
+    if (depth > doc.typedefs.len + doc.dictionaries.len + 1) return false;
+    if (dictionaryIndex(doc, ty.name) != null) return true;
+    if (typedefIndex(doc, ty.name)) |index| return resolvesDictionaryType(doc, doc.typedefs[index].ty, depth + 1);
+    for (ty.union_types) |member| if (resolvesDictionaryType(doc, member, depth + 1)) return true;
     return false;
+}
+
+fn typeContainsNullableDictionaryDepth(doc: ast.Document, ty: ast.Type, depth: usize) bool {
+    if (depth > doc.typedefs.len + doc.dictionaries.len + 1) return false;
+    if (ty.nullable) {
+        if (resolvesDictionaryType(doc, ty, depth + 1)) return true;
+    }
+    if (typedefIndex(doc, ty.name)) |index| if (typeContainsNullableDictionaryDepth(doc, doc.typedefs[index].ty, depth + 1)) return true;
+    for (ty.union_types) |member| if (typeContainsNullableDictionaryDepth(doc, member, depth + 1)) return true;
+    for (ty.generic_args) |member| if (typeContainsNullableDictionaryDepth(doc, member, depth + 1)) return true;
+    return false;
+}
+
+fn typeContainsNullableDictionary(doc: ast.Document, ty: ast.Type) bool {
+    return typeContainsNullableDictionaryDepth(doc, ty, 0);
 }
 
 fn isIntegerType(name: []const u8) bool {
@@ -330,8 +354,8 @@ fn baseTypesDistinguishable(doc: ast.Document, left: ast.Type, right: ast.Type) 
     const b = distinguishCategory(doc, right);
     if (a == .unknown or b == .unknown) return false;
     if (a == .interface_like and b == .interface_like) return !equal(left.name, right.name);
-    if (a == .callback_function and b == .dictionary_like) return false;
-    if (a == .dictionary_like and b == .callback_function) return false;
+    if (a == .callback_function and b == .dictionary_like) return !callbackTreatsNonObjectAsNull(doc, left.name);
+    if (a == .dictionary_like and b == .callback_function) return !callbackTreatsNonObjectAsNull(doc, right.name);
     if (a == .interface_like and b == .interface_like) return !equal(left.name, right.name);
     if (a == .numeric and b == .numeric) return false;
     if (a == .bigint and b == .bigint) return false;
@@ -416,6 +440,14 @@ fn validateArguments(doc: ast.Document, args: []const ast.Argument) Error!void {
         if (arg.variadic and i + 1 != args.len) return error.InvalidArgumentOrder;
         if (arg.variadic and arg.optional) return error.InvalidArgumentOrder;
         if (arg.default_value != null and (!arg.optional or arg.variadic)) return error.InvalidArgumentDefault;
+        if (try includesDefaultableDictionary(doc, arg.ty, 0)) {
+            var followed_only_by_optional = true;
+            for (args[i + 1 ..]) |following| if (!following.optional and !following.variadic) {
+                followed_only_by_optional = false;
+                break;
+            };
+            if (followed_only_by_optional and (!arg.optional or arg.default_value == null)) return error.InvalidArgumentDefault;
+        }
         for (args[0..i]) |previous| if (equal(arg.name, previous.name)) return error.DuplicateArgument;
     }
 }
@@ -641,6 +673,7 @@ fn dictionaryNamed(doc: ast.Document, name: []const u8) bool {
 fn defaultMatchesType(doc: ast.Document, ty: ast.Type, value: []const u8, depth: usize) bool {
     if (depth > doc.typedefs.len + 1) return false;
     if (equal(value, "null")) return ty.nullable or equal(ty.name, "any") or equal(ty.name, "object");
+    if (typedefIndex(doc, ty.name)) |index| return defaultMatchesType(doc, doc.typedefs[index].ty, value, depth + 1);
     if (ty.union_types.len != 0) {
         for (ty.union_types) |member| if (defaultMatchesType(doc, member, value, depth + 1)) return true;
         return false;
@@ -663,7 +696,6 @@ fn defaultMatchesType(doc: ast.Document, ty: ast.Type, value: []const u8, depth:
     if (equal(ty.name, "undefined")) return equal(value, "undefined");
     if (equal(value, "{}")) return dictionaryNamed(doc, ty.name);
     for (doc.enumerations) |item| if (equal(item.name, ty.name)) return isStringLiteral(value) and enumContains(doc, ty.name, value);
-    for (doc.typedefs) |item| if (equal(item.name, ty.name)) return defaultMatchesType(doc, item.ty, value, depth + 1);
     // Named interface/callback/namespace values have no non-null literal
     // default. The grammar accepts the token, but the semantic default-value
     // rules must reject it rather than silently accepting an arbitrary value.
@@ -685,6 +717,22 @@ fn validateDictionaryDefault(doc: ast.Document, member: ast.DictionaryMember) Er
     if (member.ty.union_types.len == 0 and member.ty.generic_args.len == 0 and
         !builtin(member.ty.name) and !typeExists(doc, member.ty.name)) return error.UnknownType;
     if (!defaultMatchesType(doc, member.ty, default_value, 0)) return error.InvalidDictionaryDefault;
+}
+
+fn dictionaryHasRequiredMembers(doc: ast.Document, index: usize, depth: usize) Error!bool {
+    if (depth > doc.dictionaries.len) return error.InvalidDictionaryInheritanceCycle;
+    for (doc.dictionaries[index].members) |member| if (member.required) return true;
+    const parent = doc.dictionaries[index].inheritance orelse return false;
+    const parent_index = dictionaryIndex(doc, parent) orelse return error.UnknownInheritance;
+    return dictionaryHasRequiredMembers(doc, parent_index, depth + 1);
+}
+
+fn includesDefaultableDictionary(doc: ast.Document, ty: ast.Type, depth: usize) Error!bool {
+    if (depth > doc.dictionaries.len + doc.typedefs.len + 1) return error.TypedefCycle;
+    for (ty.union_types) |member| if (try includesDefaultableDictionary(doc, member, depth + 1)) return true;
+    if (dictionaryIndex(doc, ty.name)) |index| return !(try dictionaryHasRequiredMembers(doc, index, 0));
+    if (typedefIndex(doc, ty.name)) |index| return includesDefaultableDictionary(doc, doc.typedefs[index].ty, depth + 1);
+    return false;
 }
 
 fn interfaceIndex(doc: ast.Document, name: []const u8) ?usize {
@@ -1023,6 +1071,20 @@ test "validate generic and union types" {
     try analyze(doc);
 }
 
+test "reject indistinguishable and any union members" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const numeric_overlap = try parser.parseDocument(arena.allocator(), "interface X { attribute (long or double) value; }; ");
+    try std.testing.expectError(error.InvalidUnion, analyze(numeric_overlap));
+    const any_union = try parser.parseDocument(arena.allocator(), "interface X { attribute (any or DOMString) value; }; ");
+    try std.testing.expectError(error.InvalidUnion, analyze(any_union));
+    const callback_dictionary = try parser.parseDocument(arena.allocator(), "dictionary Options { DOMString value; }; callback Handler = undefined(); typedef (Handler or Options) ValidUnion; ");
+    try analyze(callback_dictionary);
+    const legacy_callback_dictionary = try parser.parseDocument(arena.allocator(), "dictionary Options { DOMString value; }; [LegacyTreatNonObjectAsNull] callback Handler = undefined(); typedef (Handler or Options) InvalidUnion; ");
+    try std.testing.expectError(error.InvalidUnion, analyze(legacy_callback_dictionary));
+}
+
 test "validate generic arity" {
     const parser = @import("parser.zig");
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
@@ -1053,7 +1115,7 @@ test "apply WHATWG distinguishability categories to overloads" {
     try analyze(numeric_string);
     const union_overlap = try parser.parseDocument(arena.allocator(), "interface X { undefined f((long or DOMString) value); undefined f(long value); }; ");
     try std.testing.expectError(error.InvalidOverload, analyze(union_overlap));
-    const nullable_dictionary = try parser.parseDocument(arena.allocator(), "dictionary Options {}; interface Obj {}; interface X { undefined f(Obj? value); undefined f(Options value); }; ");
+    const nullable_dictionary = try parser.parseDocument(arena.allocator(), "dictionary Options {}; interface Obj {}; interface X { undefined f(Obj? value); undefined f(optional Options value = {}); }; ");
     try std.testing.expectError(error.InvalidOverload, analyze(nullable_dictionary));
 }
 
@@ -1161,6 +1223,30 @@ test "reject invalid optional argument defaults and record keys" {
     try std.testing.expectError(error.InvalidArgumentOrder, analyze(variadic_optional));
     const nullable_key = try parser.parseDocument(arena.allocator(), "interface X { attribute record<DOMString?, long> values; }; ");
     try std.testing.expectError(error.InvalidRecordKey, analyze(nullable_key));
+}
+
+test "enforce dictionary argument optional defaults" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const missing_optional = try parser.parseDocument(arena.allocator(), "dictionary Options {}; interface X { undefined f(Options options); }; ");
+    try std.testing.expectError(error.InvalidArgumentDefault, analyze(missing_optional));
+    const optional_without_default = try parser.parseDocument(arena.allocator(), "dictionary Options {}; interface X { undefined f(optional Options options); }; ");
+    try std.testing.expectError(error.InvalidArgumentDefault, analyze(optional_without_default));
+    const valid = try parser.parseDocument(arena.allocator(), "dictionary Options {}; dictionary Required { required long count; }; interface X { undefined f(optional Options options = {}, Required required); undefined g(optional (Options or DOMString) options = {}); }; ");
+    try analyze(valid);
+    const required_dictionary = try parser.parseDocument(arena.allocator(), "dictionary Required { required long count; }; interface X { undefined f(Required options); }; ");
+    try analyze(required_dictionary);
+}
+
+test "resolve typedefs for nullable dictionaries and defaults" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const valid = try parser.parseDocument(arena.allocator(), "dictionary Options {}; typedef Options OptionsAlias; dictionary Config { OptionsAlias value = {}; }; ");
+    try analyze(valid);
+    const invalid_nullable = try parser.parseDocument(arena.allocator(), "dictionary Options {}; typedef Options OptionsAlias; dictionary Config { OptionsAlias? value = null; }; ");
+    try std.testing.expectError(error.InvalidNullableDictionary, analyze(invalid_nullable));
 }
 
 test "reject namespace and mixin names as value types" {

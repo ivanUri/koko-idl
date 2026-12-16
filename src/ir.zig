@@ -124,6 +124,9 @@ pub const Dictionary = struct {
     /// backends that emit one merged declaration.
     effective_extended_attributes: []const ast.ExtendedAttribute = &.{},
     source_spans: []const ast.Span = &.{},
+    /// Absolute positions for every declaration part, including a partial
+    /// declaration that precedes the primary declaration.
+    source_orders: []const usize = &.{},
     materialized: bool = false,
 };
 
@@ -181,6 +184,8 @@ pub const Namespace = struct {
     /// Metadata from all partial namespace declarations in source order.
     effective_extended_attributes: []const ast.ExtendedAttribute = &.{},
     source_spans: []const ast.Span = &.{},
+    /// Absolute positions for every declaration part in source order.
+    source_orders: []const usize = &.{},
     /// The merged member surface of the primary declaration.
     effective_members: []const Member = &.{},
     materialized: bool = false,
@@ -208,6 +213,8 @@ pub const Interface = struct {
     /// backends that emit one merged declaration.
     effective_extended_attributes: []const ast.ExtendedAttribute = &.{},
     source_spans: []const ast.Span = &.{},
+    /// Absolute positions for every declaration part in source order.
+    source_orders: []const usize = &.{},
     materialized: bool = false,
 };
 
@@ -649,42 +656,97 @@ fn materializeNamespaces(allocator: std.mem.Allocator, namespaces: []Namespace, 
 const DeclarationMetadata = struct {
     extended_attributes: []const ast.ExtendedAttribute,
     spans: []const ast.Span,
+    source_orders: []const usize,
 };
 
-fn collectInterfaceMetadata(allocator: std.mem.Allocator, declarations: []const ast.Interface, name: []const u8) Error!DeclarationMetadata {
+fn collectInterfaceMetadata(allocator: std.mem.Allocator, declarations: []const ast.Interface, name: []const u8, declaration_order: []const ast.Definition) Error!DeclarationMetadata {
     var attributes: std.ArrayList(ast.ExtendedAttribute) = .empty;
     errdefer attributes.deinit(allocator);
     var spans: std.ArrayList(ast.Span) = .empty;
     errdefer spans.deinit(allocator);
-    for (declarations) |declaration| {
-        if (!std.mem.eql(u8, declaration.name, name)) continue;
-        try attributes.appendSlice(allocator, declaration.extended_attributes);
-        try spans.append(allocator, declaration.span);
+    var orders: std.ArrayList(usize) = .empty;
+    errdefer orders.deinit(allocator);
+    var kind_index: usize = 0;
+    for (declaration_order, 0..) |definition, source_order| switch (definition) {
+        .interface => |declaration| {
+            defer kind_index += 1;
+            if (!std.mem.eql(u8, declaration.name, name)) continue;
+            const item = declarations[kind_index];
+            if (!std.mem.eql(u8, item.name, name)) return error.InvalidDefinitionSequence;
+            try attributes.appendSlice(allocator, item.extended_attributes);
+            try spans.append(allocator, item.span);
+            try orders.append(allocator, source_order);
+        },
+        else => {},
+    };
+    if (declaration_order.len == 0) {
+        for (declarations) |declaration| {
+            if (!std.mem.eql(u8, declaration.name, name)) continue;
+            try attributes.appendSlice(allocator, declaration.extended_attributes);
+            try spans.append(allocator, declaration.span);
+        }
     }
     const owned_attributes = try attributes.toOwnedSlice(allocator);
     errdefer allocator.free(owned_attributes);
     return .{
         .extended_attributes = owned_attributes,
         .spans = try spans.toOwnedSlice(allocator),
+        .source_orders = try orders.toOwnedSlice(allocator),
     };
 }
 
-fn collectDictionaryMetadata(allocator: std.mem.Allocator, declarations: []const ast.Dictionary, name: []const u8) Error!DeclarationMetadata {
+fn collectDictionaryMetadata(allocator: std.mem.Allocator, declarations: []const ast.Dictionary, name: []const u8, declaration_order: []const ast.Definition) Error!DeclarationMetadata {
     var attributes: std.ArrayList(ast.ExtendedAttribute) = .empty;
     errdefer attributes.deinit(allocator);
-    for (declarations) |declaration| {
-        if (std.mem.eql(u8, declaration.name, name)) try attributes.appendSlice(allocator, declaration.extended_attributes);
+    var orders: std.ArrayList(usize) = .empty;
+    errdefer orders.deinit(allocator);
+    var kind_index: usize = 0;
+    for (declaration_order, 0..) |definition, source_order| switch (definition) {
+        .dictionary => |declaration| {
+            defer kind_index += 1;
+            if (!std.mem.eql(u8, declaration.name, name)) continue;
+            const item = declarations[kind_index];
+            if (!std.mem.eql(u8, item.name, name)) return error.InvalidDefinitionSequence;
+            try attributes.appendSlice(allocator, item.extended_attributes);
+            try orders.append(allocator, source_order);
+        },
+        else => {},
+    };
+    if (declaration_order.len == 0) {
+        for (declarations) |declaration| {
+            if (std.mem.eql(u8, declaration.name, name)) {
+                try attributes.appendSlice(allocator, declaration.extended_attributes);
+            }
+        }
     }
-    return .{ .extended_attributes = try attributes.toOwnedSlice(allocator), .spans = &.{} };
+    return .{ .extended_attributes = try attributes.toOwnedSlice(allocator), .spans = &.{}, .source_orders = try orders.toOwnedSlice(allocator) };
 }
 
-fn collectNamespaceMetadata(allocator: std.mem.Allocator, declarations: []const ast.Namespace, name: []const u8) Error!DeclarationMetadata {
+fn collectNamespaceMetadata(allocator: std.mem.Allocator, declarations: []const ast.Namespace, name: []const u8, declaration_order: []const ast.Definition) Error!DeclarationMetadata {
     var attributes: std.ArrayList(ast.ExtendedAttribute) = .empty;
     errdefer attributes.deinit(allocator);
-    for (declarations) |declaration| {
-        if (std.mem.eql(u8, declaration.name, name)) try attributes.appendSlice(allocator, declaration.extended_attributes);
+    var orders: std.ArrayList(usize) = .empty;
+    errdefer orders.deinit(allocator);
+    var kind_index: usize = 0;
+    for (declaration_order, 0..) |definition, source_order| switch (definition) {
+        .namespace => |declaration| {
+            defer kind_index += 1;
+            if (!std.mem.eql(u8, declaration.name, name)) continue;
+            const item = declarations[kind_index];
+            if (!std.mem.eql(u8, item.name, name)) return error.InvalidDefinitionSequence;
+            try attributes.appendSlice(allocator, item.extended_attributes);
+            try orders.append(allocator, source_order);
+        },
+        else => {},
+    };
+    if (declaration_order.len == 0) {
+        for (declarations) |declaration| {
+            if (std.mem.eql(u8, declaration.name, name)) {
+                try attributes.appendSlice(allocator, declaration.extended_attributes);
+            }
+        }
     }
-    return .{ .extended_attributes = try attributes.toOwnedSlice(allocator), .spans = &.{} };
+    return .{ .extended_attributes = try attributes.toOwnedSlice(allocator), .spans = &.{}, .source_orders = try orders.toOwnedSlice(allocator) };
 }
 
 /// The parser keeps both typed declaration arrays and a source-order manifest.
@@ -936,15 +998,17 @@ pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
     // of silently dropping attributes from later parts.
     for (interfaces) |*item| {
         if (item.partial) continue;
-        const metadata = try collectInterfaceMetadata(allocator, doc.interfaces, item.name);
+        const metadata = try collectInterfaceMetadata(allocator, doc.interfaces, item.name, doc.definitions);
         item.effective_extended_attributes = metadata.extended_attributes;
         item.source_spans = metadata.spans;
+        item.source_orders = metadata.source_orders;
     }
     for (dictionaries) |*item| {
         if (item.partial) continue;
-        const metadata = try collectDictionaryMetadata(allocator, doc.dictionaries, item.name);
+        const metadata = try collectDictionaryMetadata(allocator, doc.dictionaries, item.name, doc.definitions);
         item.effective_extended_attributes = metadata.extended_attributes;
         item.source_spans = metadata.spans;
+        item.source_orders = metadata.source_orders;
     }
     for (namespaces, 0..) |*item, index| {
         if (item.partial) continue;
@@ -956,9 +1020,10 @@ pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
             }
         }
         if (already_primary) continue;
-        const metadata = try collectNamespaceMetadata(allocator, doc.namespaces, item.name);
+        const metadata = try collectNamespaceMetadata(allocator, doc.namespaces, item.name, doc.definitions);
         item.effective_extended_attributes = metadata.extended_attributes;
         item.source_spans = metadata.spans;
+        item.source_orders = metadata.source_orders;
     }
 
     const definition_count = if (doc.definitions.len != 0)
@@ -1366,6 +1431,30 @@ test "materialize partial namespaces and dictionaries in source order" {
     try std.testing.expectEqual(@as(usize, 2), module.dictionaries[0].effective_members.len);
     try std.testing.expectEqualStrings("first", module.dictionaries[0].effective_members[0].name);
     try std.testing.expectEqualStrings("second", module.dictionaries[0].effective_members[1].name);
+}
+
+test "retain absolute source orders for every merged declaration part" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const source =
+        "[Before] partial interface X { long before(); }; " ++
+        "enum E { \"value\" }; " ++
+        "[Primary] interface X { long after(); }; " ++
+        "partial dictionary Options { long first; }; " ++
+        "dictionary Options { long second; }; " ++
+        "partial namespace Tools { undefined one(); }; " ++
+        "namespace Tools { undefined two(); };";
+    const module = try lower(arena.allocator(), try parser.parseDocument(arena.allocator(), source));
+
+    const primary_interface = module.interfaces[1];
+    try std.testing.expectEqualSlices(usize, &[_]usize{ 0, 2 }, primary_interface.source_orders);
+    try std.testing.expectEqual(@as(usize, 2), primary_interface.source_order.?);
+    try std.testing.expectEqualStrings("Before", primary_interface.effective_extended_attributes[0].name);
+    try std.testing.expectEqualStrings("Primary", primary_interface.effective_extended_attributes[1].name);
+
+    try std.testing.expectEqualSlices(usize, &[_]usize{ 3, 4 }, module.dictionaries[1].source_orders);
+    try std.testing.expectEqualSlices(usize, &[_]usize{ 5, 6 }, module.namespaces[1].source_orders);
 }
 
 test "reject impossible source spans before lowering the graph" {

@@ -66,6 +66,46 @@ fn emitInlineExtendedAttributes(out: *std.ArrayList(u8), allocator: std.mem.Allo
     }
 }
 
+fn emitSourceMetadata(
+    out: *std.ArrayList(u8),
+    allocator: std.mem.Allocator,
+    source_order: ?usize,
+    source_orders: []const usize,
+    spans: []const ast.Span,
+) Error!void {
+    if (source_orders.len != 0) {
+        for (source_orders) |order| {
+            const text = try std.fmt.allocPrint(allocator, "// idl-source-order={d}\n", .{order});
+            defer allocator.free(text);
+            try emit(out, allocator, text);
+        }
+    } else if (source_order) |order| {
+        const text = try std.fmt.allocPrint(allocator, "// idl-source-order={d}\n", .{order});
+        defer allocator.free(text);
+        try emit(out, allocator, text);
+    }
+    for (spans) |span| {
+        const text = try std.fmt.allocPrint(allocator, "// idl-span={d}:{d}:{d}:{d}\n", .{ span.start, span.end, span.line, span.column });
+        defer allocator.free(text);
+        try emit(out, allocator, text);
+    }
+}
+
+fn emitAttributeFlags(out: *std.ArrayList(u8), allocator: std.mem.Allocator, attribute: ir.Attribute) Error!void {
+    if (attribute.inherit) try emit(out, allocator, "// idl-inherit\n");
+    if (attribute.static) try emit(out, allocator, "// idl-static\n");
+    if (attribute.stringifier) try emit(out, allocator, "// idl-stringifier\n");
+}
+
+fn emitOperationFlags(out: *std.ArrayList(u8), allocator: std.mem.Allocator, operation: ir.Operation) Error!void {
+    if (operation.static) try emit(out, allocator, "// idl-static\n");
+    if (operation.special) |special| {
+        try emit(out, allocator, "// idl-special=");
+        try emitCommentToken(out, allocator, special);
+        try emit(out, allocator, "\n");
+    }
+}
+
 fn isIdentifierSyntax(name: []const u8) bool {
     if (name.len == 0 or !(std.ascii.isAlphabetic(name[0]) or name[0] == '_')) return false;
     for (name[1..]) |ch| {
@@ -180,6 +220,7 @@ fn emitConstantValue(out: *std.ArrayList(u8), allocator: std.mem.Allocator, cons
 }
 
 fn emitEnum(out: *std.ArrayList(u8), allocator: std.mem.Allocator, enumeration: ir.Enumeration) Error!void {
+    try emitSourceMetadata(out, allocator, enumeration.source_order, &.{}, &.{});
     try emitExtendedAttributeComments(out, allocator, enumeration.extended_attributes);
     try emit(out, allocator, "pub const ");
     try emitIdentifier(out, allocator, enumeration.name);
@@ -204,6 +245,7 @@ fn emitDictionary(out: *std.ArrayList(u8), allocator: std.mem.Allocator, diction
         dictionary.effective_extended_attributes
     else
         dictionary.extended_attributes;
+    try emitSourceMetadata(out, allocator, dictionary.source_order, dictionary.source_orders, dictionary.source_spans);
     try emitExtendedAttributeComments(out, allocator, declaration_attributes);
     try emit(out, allocator, "pub const ");
     try emitIdentifier(out, allocator, dictionary.name);
@@ -218,8 +260,7 @@ fn emitDictionary(out: *std.ArrayList(u8), allocator: std.mem.Allocator, diction
         }
         try emitIdentifier(out, allocator, member.name);
         try emit(out, allocator, ": ");
-        if (!member.required) try emit(out, allocator, "?");
-        try emitType(out, allocator, member.ty);
+        try emitOptionalType(out, allocator, member.ty, !member.required);
         try emit(out, allocator, ",\n");
     }
     try emit(out, allocator, "};\n");
@@ -289,6 +330,15 @@ fn emitType(out: *std.ArrayList(u8), allocator: std.mem.Allocator, ty: ir.Type) 
         else => return error.UnsupportedType,
     };
     try emit(out, allocator, name);
+}
+
+/// Add one nullable layer only when the underlying WebIDL type is not already
+/// nullable. Optional dictionary members and parameters both use this helper;
+/// emitting `??T` would be invalid Zig and would also lose the intended
+/// runtime-neutral contract.
+fn emitOptionalType(out: *std.ArrayList(u8), allocator: std.mem.Allocator, ty: ir.Type, optional: bool) Error!void {
+    if (optional and !ty.nullable) try emit(out, allocator, "?");
+    try emitType(out, allocator, ty);
 }
 
 fn moduleDefinesName(module: ir.Module, name: []const u8) bool {
@@ -838,10 +888,10 @@ fn emitOperationIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator
 fn emitParameterType(out: *std.ArrayList(u8), allocator: std.mem.Allocator, parameter: ir.Parameter) Error!void {
     if (parameter.variadic) {
         try emit(out, allocator, "[]const ");
-    } else if (parameter.optional) {
-        try emit(out, allocator, "?");
+        try emitType(out, allocator, parameter.ty);
+    } else {
+        try emitOptionalType(out, allocator, parameter.ty, parameter.optional);
     }
-    try emitType(out, allocator, parameter.ty);
 }
 
 fn emitParameter(out: *std.ArrayList(u8), allocator: std.mem.Allocator, parameter: ir.Parameter) Error!void {
@@ -914,8 +964,8 @@ fn emitMaplike(out: *std.ArrayList(u8), allocator: std.mem.Allocator, item: ir.M
     try emitCollectionMember(out, allocator, prefix, collection_index, "get");
     try emit(out, allocator, "*const fn (key: ");
     try emitType(out, allocator, item.key);
-    try emit(out, allocator, ") ?");
-    try emitType(out, allocator, item.value);
+    try emit(out, allocator, ") ");
+    try emitOptionalType(out, allocator, item.value, true);
     try emit(out, allocator, ";\n");
     try emitCollectionMember(out, allocator, prefix, collection_index, "has");
     try emit(out, allocator, "*const fn (key: ");
@@ -1017,6 +1067,7 @@ fn emitNamespace(out: *std.ArrayList(u8), allocator: std.mem.Allocator, namespac
         namespace.effective_extended_attributes
     else
         namespace.extended_attributes;
+    try emitSourceMetadata(out, allocator, namespace.source_order, namespace.source_orders, namespace.source_spans);
     try emitExtendedAttributeComments(out, allocator, declaration_attributes);
     try emit(out, allocator, "pub const ");
     try emitIdentifier(out, allocator, namespace.name);
@@ -1024,6 +1075,7 @@ fn emitNamespace(out: *std.ArrayList(u8), allocator: std.mem.Allocator, namespac
     const qualify_collections = collectionCount(namespace.members) > 1;
     for (namespace.members, 0..) |member, index| switch (member) {
         .attribute => |attr| {
+            try emitAttributeFlags(out, allocator, attr);
             try emitExtendedAttributeComments(out, allocator, attr.extended_attributes);
             try emit(out, allocator, "    pub const get_");
             try emitIdentifier(out, allocator, attr.name);
@@ -1039,6 +1091,7 @@ fn emitNamespace(out: *std.ArrayList(u8), allocator: std.mem.Allocator, namespac
             }
         },
         .operation => |op| {
+            try emitOperationFlags(out, allocator, op);
             try emitExtendedAttributeComments(out, allocator, op.extended_attributes);
             try emit(out, allocator, "    pub const ");
             try emitOperationIdentifier(out, allocator, op.name, operationOrdinal(namespace.members, index, op.name));
@@ -1142,12 +1195,14 @@ fn emitInterfaceDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocato
         iface.effective_extended_attributes
     else
         iface.extended_attributes;
+    try emitSourceMetadata(out, allocator, iface.source_order, iface.source_orders, iface.source_spans);
     try emitExtendedAttributeComments(out, allocator, declaration_attributes);
     try emit(out, allocator, "pub const ");
     try emitIdentifier(out, allocator, iface.name);
     try emit(out, allocator, " = struct {\n");
     for (members, 0..) |member, member_index| switch (member) {
         .attribute => |attr| {
+            try emitAttributeFlags(out, allocator, attr);
             try emitExtendedAttributeComments(out, allocator, attr.extended_attributes);
             try emit(out, allocator, "    pub const ");
             try emitAttributeIdentifier(out, allocator, "get_", attr.name);
@@ -1163,6 +1218,7 @@ fn emitInterfaceDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocato
             }
         },
         .operation => |op| {
+            try emitOperationFlags(out, allocator, op);
             try emitExtendedAttributeComments(out, allocator, op.extended_attributes);
             try emit(out, allocator, "    pub const ");
             try emitOperationIdentifier(out, allocator, op.name, operationOrdinal(members, member_index, op.name));
@@ -1227,6 +1283,7 @@ fn emitNamespaceDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocato
 }
 
 fn emitTypedefDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocator, item: ir.Typedef) Error!void {
+    try emitSourceMetadata(out, allocator, item.source_order, &.{}, &.{});
     try emitExtendedAttributeComments(out, allocator, item.extended_attributes);
     try emit(out, allocator, "pub const ");
     try emitIdentifier(out, allocator, item.name);
@@ -1236,6 +1293,7 @@ fn emitTypedefDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocator,
 }
 
 fn emitCallbackDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocator, callback: ir.Callback) Error!void {
+    try emitSourceMetadata(out, allocator, callback.source_order, &.{}, &.{});
     try emitExtendedAttributeComments(out, allocator, callback.extended_attributes);
     if (callback.constructor) try emit(out, allocator, "// idl-callback-constructor\n");
     try emit(out, allocator, "pub const ");
@@ -1245,6 +1303,73 @@ fn emitCallbackDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocator
     try emit(out, allocator, ") ");
     try emitType(out, allocator, callback.result);
     try emit(out, allocator, ";\n");
+}
+
+const DefinitionKind = enum { interface, dictionary, enumeration, typedef, callback, namespace, include };
+
+const OrderedDefinition = struct {
+    order: usize,
+    kind: DefinitionKind,
+    index: usize,
+    name: []const u8,
+};
+
+fn orderedDefinitionLessThan(_: void, left: OrderedDefinition, right: OrderedDefinition) bool {
+    return left.order < right.order;
+}
+
+/// Hand-built IR is allowed to omit `Module.definitions`, but a caller that
+/// supplies source-order metadata still expects the same output contract as a
+/// parser-backed module. Use the metadata only when it is complete; otherwise
+/// retain the historical kind-grouped fallback instead of inventing order.
+fn emitSourceOrderedArrays(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module) Error!bool {
+    var ordered: std.ArrayList(OrderedDefinition) = .empty;
+    defer ordered.deinit(allocator);
+    var complete = true;
+
+    for (module.interfaces, 0..) |item, index| {
+        if (item.source_order) |order| try ordered.append(allocator, .{ .order = order, .kind = .interface, .index = index, .name = item.name }) else complete = false;
+    }
+    for (module.dictionaries, 0..) |item, index| {
+        if (item.source_order) |order| try ordered.append(allocator, .{ .order = order, .kind = .dictionary, .index = index, .name = item.name }) else complete = false;
+    }
+    for (module.enumerations, 0..) |item, index| {
+        if (item.source_order) |order| try ordered.append(allocator, .{ .order = order, .kind = .enumeration, .index = index, .name = item.name }) else complete = false;
+    }
+    for (module.typedefs, 0..) |item, index| {
+        if (item.source_order) |order| try ordered.append(allocator, .{ .order = order, .kind = .typedef, .index = index, .name = item.name }) else complete = false;
+    }
+    for (module.callbacks, 0..) |item, index| {
+        if (item.source_order) |order| try ordered.append(allocator, .{ .order = order, .kind = .callback, .index = index, .name = item.name }) else complete = false;
+    }
+    for (module.namespaces, 0..) |item, index| {
+        if (item.source_order) |order| try ordered.append(allocator, .{ .order = order, .kind = .namespace, .index = index, .name = item.name }) else complete = false;
+    }
+    for (module.includes, 0..) |item, index| {
+        if (item.source_order) |order| try ordered.append(allocator, .{ .order = order, .kind = .include, .index = index, .name = item.target }) else complete = false;
+    }
+    if (!complete) return false;
+
+    std.mem.sort(OrderedDefinition, ordered.items, {}, orderedDefinitionLessThan);
+    for (ordered.items[1..], 1..) |item, index| {
+        if (item.order == ordered.items[index - 1].order) return error.InvalidDefinitionSequence;
+    }
+    var emitted = std.StringHashMap(void).init(allocator);
+    defer emitted.deinit();
+    for (ordered.items) |item| {
+        if (item.kind == .include or emitted.contains(item.name)) continue;
+        try emitted.put(item.name, {});
+        switch (item.kind) {
+            .interface => try emitInterfaceDeclaration(out, allocator, module, item.name),
+            .dictionary => try emitDictionaryDeclaration(out, allocator, module, item.name),
+            .enumeration => try emitEnum(out, allocator, module.enumerations[item.index]),
+            .typedef => try emitTypedefDeclaration(out, allocator, module.typedefs[item.index]),
+            .callback => try emitCallbackDeclaration(out, allocator, module.callbacks[item.index]),
+            .namespace => try emitNamespaceDeclaration(out, allocator, module, item.name),
+            .include => unreachable,
+        }
+    }
+    return true;
 }
 
 /// Generate declarations from a validated, lowered module.
@@ -1286,6 +1411,7 @@ pub fn generateIR(allocator: std.mem.Allocator, doc: ir.Module) Error![]u8 {
         };
         return out.toOwnedSlice(allocator);
     }
+    if (try emitSourceOrderedArrays(&out, allocator, doc)) return out.toOwnedSlice(allocator);
     for (doc.enumerations) |enumeration| try emitEnum(&out, allocator, enumeration);
     for (doc.dictionaries, 0..) |dictionary, dictionary_index| {
         var first = true;
@@ -1873,4 +1999,73 @@ test "escape control bytes in generated enum identifiers" {
     defer std.testing.allocator.free(generated);
     try std.testing.expect(std.mem.indexOf(u8, generated, "@\"a\\x01b\"") != null);
     try expectGeneratedZigCompiles(generated);
+}
+
+test "preserve source metadata and avoid duplicate nullable layers" {
+    const long_type = ir.Type{ .kind = .long, .nullable = false, .name = "long" };
+    const nullable_long = ir.Type{ .kind = .long, .nullable = true, .name = "long" };
+    const members = [_]ir.Member{
+        .{ .attribute = .{ .name = "value", .ty = nullable_long, .readonly = false, .inherit = true, .static = true, .stringifier = true } },
+        .{ .operation = .{
+            .name = "lookup",
+            .result = nullable_long,
+            .parameters = &[_]ir.Parameter{.{ .name = "key", .ty = nullable_long, .optional = true }},
+            .static = true,
+            .special = "getter",
+        } },
+    };
+    const spans = [_]ast.Span{.{ .start = 10, .end = 20, .line = 1, .column = 11 }};
+    const interfaces = [_]ir.Interface{.{
+        .name = "Contracts",
+        .members = &members,
+        .source_order = 4,
+        .source_orders = &[_]usize{ 1, 4 },
+        .source_spans = &spans,
+    }};
+    const generated = try generateIR(std.testing.allocator, .{ .interfaces = &interfaces });
+    defer std.testing.allocator.free(generated);
+
+    try std.testing.expect(std.mem.indexOf(u8, generated, "// idl-source-order=1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "// idl-source-order=4") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "// idl-span=10:20:1:11") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "// idl-inherit") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "// idl-special=getter") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "key: ?i32") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "??i32") == null);
+    try expectGeneratedZigCompiles(generated);
+
+    _ = long_type;
+}
+
+test "emit complete hand-built modules in source order when manifest is absent" {
+    const long_type = ir.Type{ .kind = .long, .nullable = false, .name = "long" };
+    const enum_values = [_][]const u8{"\"ready\""};
+    const enumerations = [_]ir.Enumeration{.{ .name = "State", .values = &enum_values, .source_order = 2 }};
+    const typedefs = [_]ir.Typedef{.{ .name = "Count", .ty = long_type, .source_order = 0 }};
+    const interfaces = [_]ir.Interface{.{ .name = "Host", .members = &.{}, .source_order = 1 }};
+    const namespaces = [_]ir.Namespace{.{ .name = "Tools", .members = &.{}, .source_order = 3 }};
+    const generated = try generateIR(std.testing.allocator, .{
+        .interfaces = &interfaces,
+        .enumerations = &enumerations,
+        .typedefs = &typedefs,
+        .namespaces = &namespaces,
+    });
+    defer std.testing.allocator.free(generated);
+
+    const typedef_position = std.mem.indexOf(u8, generated, "pub const Count") orelse unreachable;
+    const interface_position = std.mem.indexOf(u8, generated, "pub const Host") orelse unreachable;
+    const enum_position = std.mem.indexOf(u8, generated, "pub const State") orelse unreachable;
+    const namespace_position = std.mem.indexOf(u8, generated, "pub const Tools") orelse unreachable;
+    try std.testing.expect(typedef_position < interface_position);
+    try std.testing.expect(interface_position < enum_position);
+    try std.testing.expect(enum_position < namespace_position);
+    try expectGeneratedZigCompiles(generated);
+}
+
+test "reject ambiguous hand-built source order metadata" {
+    const interfaces = [_]ir.Interface{
+        .{ .name = "First", .members = &.{}, .source_order = 7 },
+        .{ .name = "Second", .members = &.{}, .source_order = 7 },
+    };
+    try std.testing.expectError(error.InvalidDefinitionSequence, generateIR(std.testing.allocator, .{ .interfaces = &interfaces }));
 }

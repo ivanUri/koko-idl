@@ -974,7 +974,8 @@ fn validOwnPropertyKeys(keys: []const OwnPropertyKey) bool {
 }
 
 fn validCollectionItems(kind: KeyedCollectionKind, iteration: KeyedCollectionIteration, entries: []const KeyedCollectionEntry) bool {
-    if (kind == .setlike and iteration == .entries) {
+    _ = iteration;
+    if (kind == .setlike) {
         for (entries) |entry| if (!sameValue(entry.key, entry.value)) return false;
     }
     return true;
@@ -1010,6 +1011,36 @@ pub fn releaseKeyedCollectionMethodResult(adapter: *const Adapter, result: *Keye
     result.* = .undefined;
 }
 
+/// Adapt the individual typed collection capabilities to the unified method
+/// table. This keeps hosts that expose the precise callbacks from having to
+/// implement a second, semantically equivalent dispatcher. `forEach` remains
+/// explicitly unsupported here because callback invocation and mutation
+/// visibility are host operations, not a safe composition of the other hooks.
+fn dispatchTypedCollection(
+    adapter: *const Adapter,
+    kind: KeyedCollectionKind,
+    object: Value,
+    method: KeyedCollectionMethod,
+    arguments: KeyedCollectionMethodArguments,
+) Error!KeyedCollectionMethodResult {
+    return switch (method) {
+        .size => .{ .size = try keyedCollectionSize(adapter, kind, object) },
+        .get => .{ .lookup = try keyedCollectionGet(adapter, kind, object, arguments.key.?) },
+        .has => .{ .boolean = try keyedCollectionHas(adapter, kind, object, arguments.key.?) },
+        .set => .{ .receiver = try keyedCollectionSet(adapter, kind, object, arguments.key.?, arguments.value.?) },
+        .add => .{ .receiver = try keyedCollectionAdd(adapter, kind, object, arguments.value.?) },
+        .delete => .{ .boolean = try keyedCollectionDelete(adapter, kind, object, arguments.key.?) },
+        .clear => blk: {
+            try keyedCollectionClear(adapter, kind, object);
+            break :blk .undefined;
+        },
+        .keys => .{ .items = try keyedCollectionItems(adapter, kind, object, .keys) },
+        .values => .{ .items = try keyedCollectionItems(adapter, kind, object, .values) },
+        .entries => .{ .items = try keyedCollectionItems(adapter, kind, object, .entries) },
+        .for_each => error.Unsupported,
+    };
+}
+
 /// Dispatch one synthesized maplike/setlike method. The adapter owns all
 /// conversion, callback invocation, iteration and exception behavior. This
 /// layer validates method/kind/argument/result shape and cleans malformed
@@ -1026,8 +1057,10 @@ pub fn keyedCollectionDispatch(
     if (method == .for_each) {
         if (!(try isCallable(adapter, arguments.callback.?))) return error.TypeError;
     }
-    const dispatch = adapter.keyedCollectionDispatch orelse return error.Unsupported;
-    var result = try dispatch(adapter.userdata, kind, object, method, arguments);
+    var result = if (adapter.keyedCollectionDispatch) |dispatch|
+        try dispatch(adapter.userdata, kind, object, method, arguments)
+    else
+        try dispatchTypedCollection(adapter, kind, object, method, arguments);
     errdefer releaseKeyedCollectionMethodResult(adapter, &result);
 
     switch (method) {
@@ -3886,4 +3919,164 @@ test "runtime whatwg.sections.interface-object whatwg.sections.platform-object-s
     try std.testing.expectError(error.Unsupported, legacyDefineOwnProperty(&adapter, object, .{ .string = "x" }, .{ .value = object }));
     try std.testing.expectError(error.Unsupported, legacyPreventExtensions(&adapter, object));
     try std.testing.expectError(error.Unsupported, legacyOwnPropertyKeys(&adapter, object));
+}
+
+test "runtime whatwg.sections.js-maplike whatwg.sections.js-setlike typed capabilities satisfy unified dispatch" {
+    const State = struct {
+        object: Value,
+        value: Value,
+        entries: []const KeyedCollectionEntry,
+        calls: usize = 0,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn size(userdata: *anyopaque, _: KeyedCollectionKind, _: Value) Error!usize {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).calls += 1;
+            return 2;
+        }
+        fn getValue(userdata: *anyopaque, _: Value, _: Value) Error!KeyedCollectionLookup {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.calls += 1;
+            return .{ .found = true, .value = state.value };
+        }
+        fn has(userdata: *anyopaque, _: KeyedCollectionKind, _: Value, _: Value) Error!bool {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).calls += 1;
+            return true;
+        }
+        fn set(userdata: *anyopaque, _: Value, _: Value, _: Value) Error!void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).calls += 1;
+        }
+        fn add(userdata: *anyopaque, _: Value, _: Value) Error!void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).calls += 1;
+        }
+        fn delete(userdata: *anyopaque, _: KeyedCollectionKind, _: Value, _: Value) Error!bool {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).calls += 1;
+            return true;
+        }
+        fn clear(userdata: *anyopaque, _: KeyedCollectionKind, _: Value) Error!void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).calls += 1;
+        }
+        fn items(userdata: *anyopaque, kind: KeyedCollectionKind, _: Value, iteration: KeyedCollectionIteration) Error!KeyedCollectionItems {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.calls += 1;
+            return .{ .kind = kind, .iteration = iteration, .entries = state.entries };
+        }
+        fn callable(_: *anyopaque, _: Value) Error!bool {
+            return true;
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var key_marker: u8 = 0;
+    var value_marker: u8 = 0;
+    const object = Value{ .handle = @ptrCast(&object_marker) };
+    const key = Value{ .handle = @ptrCast(&key_marker) };
+    const value = Value{ .handle = @ptrCast(&value_marker) };
+    const entries = [_]KeyedCollectionEntry{.{ .key = value, .value = value }};
+    var state = State{ .object = object, .value = value, .entries = &entries };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .isCallable = Mock.callable,
+        .keyedCollectionSize = Mock.size,
+        .keyedCollectionGet = Mock.getValue,
+        .keyedCollectionHas = Mock.has,
+        .keyedCollectionSet = Mock.set,
+        .keyedCollectionAdd = Mock.add,
+        .keyedCollectionDelete = Mock.delete,
+        .keyedCollectionClear = Mock.clear,
+        .keyedCollectionItems = Mock.items,
+    };
+
+    _ = try keyedCollectionDispatch(&adapter, .maplike, object, .size, .{});
+    _ = try keyedCollectionDispatch(&adapter, .maplike, object, .get, .{ .key = key });
+    _ = try keyedCollectionDispatch(&adapter, .maplike, object, .has, .{ .key = key });
+    _ = try keyedCollectionDispatch(&adapter, .maplike, object, .set, .{ .key = key, .value = value });
+    _ = try keyedCollectionDispatch(&adapter, .maplike, object, .delete, .{ .key = key });
+    _ = try keyedCollectionDispatch(&adapter, .maplike, object, .clear, .{});
+    var keys = try keyedCollectionDispatch(&adapter, .maplike, object, .keys, .{});
+    defer releaseKeyedCollectionMethodResult(&adapter, &keys);
+    var values = try keyedCollectionDispatch(&adapter, .maplike, object, .values, .{});
+    defer releaseKeyedCollectionMethodResult(&adapter, &values);
+    var entries_result = try keyedCollectionDispatch(&adapter, .maplike, object, .entries, .{});
+    defer releaseKeyedCollectionMethodResult(&adapter, &entries_result);
+    _ = try keyedCollectionDispatch(&adapter, .setlike, object, .size, .{});
+    _ = try keyedCollectionDispatch(&adapter, .setlike, object, .has, .{ .key = value });
+    _ = try keyedCollectionDispatch(&adapter, .setlike, object, .add, .{ .value = value });
+    _ = try keyedCollectionDispatch(&adapter, .setlike, object, .delete, .{ .key = value });
+    _ = try keyedCollectionDispatch(&adapter, .setlike, object, .clear, .{});
+    try std.testing.expectError(error.Unsupported, keyedCollectionDispatch(&adapter, .maplike, object, .for_each, .{ .callback = object }));
+    try std.testing.expectEqual(@as(usize, 14), state.calls);
+}
+
+test "runtime whatwg.sections.js-setlike keys and values reject mismatched host pairs with cleanup" {
+    const State = struct {
+        object: Value,
+        entries: []const KeyedCollectionEntry,
+        releases: usize = 0,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn items(userdata: *anyopaque, kind: KeyedCollectionKind, _: Value, iteration: KeyedCollectionIteration) Error!KeyedCollectionItems {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{ .kind = kind, .iteration = iteration, .entries = state.entries, .release = releaseItems };
+        }
+        fn releaseItems(userdata: *anyopaque, _: []const KeyedCollectionEntry) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).releases += 1;
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var key_marker: u8 = 0;
+    var value_marker: u8 = 0;
+    const object = Value{ .handle = @ptrCast(&object_marker) };
+    const entries = [_]KeyedCollectionEntry{
+        .{ .key = .{ .handle = @ptrCast(&key_marker) }, .value = .{ .handle = @ptrCast(&value_marker) } },
+    };
+    var state = State{ .object = object, .entries = &entries };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .keyedCollectionItems = Mock.items,
+    };
+    try std.testing.expectError(error.TypeError, keyedCollectionKeys(&adapter, .setlike, object));
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+    try std.testing.expectError(error.TypeError, keyedCollectionValues(&adapter, .setlike, object));
+    try std.testing.expectEqual(@as(usize, 2), state.releases);
 }

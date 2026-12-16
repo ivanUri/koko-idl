@@ -46,6 +46,26 @@ fn emitExtendedAttributeComments(out: *std.ArrayList(u8), allocator: std.mem.All
     }
 }
 
+fn emitInlineExtendedAttributes(out: *std.ArrayList(u8), allocator: std.mem.Allocator, attributes: []const ast.ExtendedAttribute) Error!void {
+    for (attributes) |attribute| {
+        try emit(out, allocator, "// idl-attribute ");
+        try emitCommentToken(out, allocator, attribute.name);
+        if (attribute.value) |value| {
+            try emit(out, allocator, " = ");
+            try emitCommentToken(out, allocator, value);
+        }
+        if (attribute.arguments.len != 0) {
+            try emit(out, allocator, "(");
+            for (attribute.arguments, 0..) |argument, i| {
+                if (i != 0) try emit(out, allocator, ",");
+                try emitCommentToken(out, allocator, argument);
+            }
+            try emit(out, allocator, ")");
+        }
+        try emit(out, allocator, "\n");
+    }
+}
+
 fn isIdentifierSyntax(name: []const u8) bool {
     if (name.len == 0 or !(std.ascii.isAlphabetic(name[0]) or name[0] == '_')) return false;
     for (name[1..]) |ch| {
@@ -142,24 +162,31 @@ fn emitEnum(out: *std.ArrayList(u8), allocator: std.mem.Allocator, enumeration: 
     for (enumeration.values, 0..) |value, i| {
         if (i != 0) try emit(out, allocator, ", ");
         const name = if (value.len >= 2 and value[0] == '"' and value[value.len - 1] == '"') value[1 .. value.len - 1] else value;
-        if (isIdentifierSyntax(name) and !isZigKeyword(name)) try emit(out, allocator, name) else try emit(out, allocator, "value_");
-        if (!(isIdentifierSyntax(name) and !isZigKeyword(name))) {
-            var buffer: [20]u8 = undefined;
-            const suffix = std.fmt.bufPrint(&buffer, "{d}", .{i}) catch return error.OutOfMemory;
-            try emit(out, allocator, suffix);
-        }
+        // Quoted Zig identifiers preserve the source spelling, including
+        // keywords and punctuation, without making the generated enum invalid.
+        // The source semantic pass already rejects duplicate enum values.
+        try emitIdentifier(out, allocator, name);
     }
     try emit(out, allocator, " };\n");
 }
 
 fn emitDictionary(out: *std.ArrayList(u8), allocator: std.mem.Allocator, dictionary: ir.Dictionary) Error!void {
-    try emitExtendedAttributeComments(out, allocator, dictionary.extended_attributes);
+    const declaration_attributes = if (dictionary.effective_extended_attributes.len != 0)
+        dictionary.effective_extended_attributes
+    else
+        dictionary.extended_attributes;
+    try emitExtendedAttributeComments(out, allocator, declaration_attributes);
     try emit(out, allocator, "pub const ");
     try emitIdentifier(out, allocator, dictionary.name);
     try emit(out, allocator, " = struct {\n");
     for (dictionary.members) |member| {
         try emitExtendedAttributeComments(out, allocator, member.extended_attributes);
         try emit(out, allocator, "    ");
+        if (member.default_value) |default_value| {
+            try emit(out, allocator, "// idl-default=");
+            try emitCommentToken(out, allocator, default_value);
+            try emit(out, allocator, "\n");
+        }
         try emitIdentifier(out, allocator, member.name);
         try emit(out, allocator, ": ");
         if (!member.required) try emit(out, allocator, "?");
@@ -244,6 +271,91 @@ fn moduleDefinesName(module: ir.Module, name: []const u8) bool {
     return false;
 }
 
+fn primaryInterfaceIndex(module: ir.Module, name: []const u8) ?usize {
+    for (module.interfaces, 0..) |item, index| {
+        if (std.mem.eql(u8, item.name, name) and !item.partial) return index;
+    }
+    for (module.interfaces, 0..) |item, index| {
+        if (std.mem.eql(u8, item.name, name)) return index;
+    }
+    return null;
+}
+
+fn primaryDictionaryIndex(module: ir.Module, name: []const u8) ?usize {
+    for (module.dictionaries, 0..) |item, index| {
+        if (std.mem.eql(u8, item.name, name) and !item.partial) return index;
+    }
+    for (module.dictionaries, 0..) |item, index| {
+        if (std.mem.eql(u8, item.name, name)) return index;
+    }
+    return null;
+}
+
+fn visitInterfaceInheritance(module: ir.Module, index: usize, states: []u8) Error!void {
+    if (states[index] == 1) return error.InheritanceCycle;
+    if (states[index] == 2) return;
+    states[index] = 1;
+    const item = module.interfaces[index];
+    if (item.mixin and item.inheritance != null) return error.InvalidMixinInheritance;
+    if (item.inheritance) |parent_name| {
+        const parent = primaryInterfaceIndex(module, parent_name) orelse return error.UnknownInheritance;
+        if (module.interfaces[parent].mixin) return error.InvalidMixinInheritance;
+        try visitInterfaceInheritance(module, parent, states);
+    }
+    states[index] = 2;
+}
+
+fn visitDictionaryInheritance(module: ir.Module, index: usize, states: []u8) Error!void {
+    if (states[index] == 1) return error.InvalidDictionaryInheritanceCycle;
+    if (states[index] == 2) return;
+    states[index] = 1;
+    if (module.dictionaries[index].inheritance) |parent_name| {
+        const parent = primaryDictionaryIndex(module, parent_name) orelse return error.UnknownInheritance;
+        try visitDictionaryInheritance(module, parent, states);
+    }
+    states[index] = 2;
+}
+
+fn typedefIndex(module: ir.Module, name: []const u8) ?usize {
+    for (module.typedefs, 0..) |item, index| if (std.mem.eql(u8, item.name, name)) return index;
+    return null;
+}
+
+fn validateTypedefType(module: ir.Module, ty: ir.Type, states: []u8) Error!void {
+    if (ty.kind == .named) {
+        if (typedefIndex(module, ty.name)) |index| {
+            if (states[index] == 1) return error.TypedefCycle;
+            if (states[index] == 2) return;
+            states[index] = 1;
+            try validateTypedefType(module, module.typedefs[index].ty, states);
+            states[index] = 2;
+        }
+        return;
+    }
+    for (ty.arguments) |argument| try validateTypedefType(module, argument, states);
+}
+
+fn validateDefinitionGraphs(allocator: std.mem.Allocator, module: ir.Module) Error!void {
+    const interface_states = try allocator.alloc(u8, module.interfaces.len);
+    defer allocator.free(interface_states);
+    @memset(interface_states, 0);
+    for (module.interfaces, 0..) |item, index| {
+        if (!item.partial) try visitInterfaceInheritance(module, index, interface_states);
+    }
+
+    const dictionary_states = try allocator.alloc(u8, module.dictionaries.len);
+    defer allocator.free(dictionary_states);
+    @memset(dictionary_states, 0);
+    for (module.dictionaries, 0..) |item, index| {
+        if (!item.partial) try visitDictionaryInheritance(module, index, dictionary_states);
+    }
+
+    const typedef_states = try allocator.alloc(u8, module.typedefs.len);
+    defer allocator.free(typedef_states);
+    @memset(typedef_states, 0);
+    for (module.typedefs) |item| try validateTypedefType(module, item.ty, typedef_states);
+}
+
 fn validateDeclarationGraph(allocator: std.mem.Allocator, module: ir.Module) Error!void {
     var names = std.StringHashMap(u8).init(allocator);
     defer names.deinit();
@@ -266,6 +378,7 @@ fn validateDeclarationGraph(allocator: std.mem.Allocator, module: ir.Module) Err
     for (module.namespaces) |item| try add(&names, item.name, 6);
 
     for (module.interfaces) |item| if (item.inheritance) |parent| {
+        if (item.mixin) return error.InvalidMixinInheritance;
         var found = false;
         for (module.interfaces) |candidate| if (std.mem.eql(u8, candidate.name, parent)) {
             if (candidate.mixin) return error.InvalidMixinInheritance;
@@ -277,6 +390,7 @@ fn validateDeclarationGraph(allocator: std.mem.Allocator, module: ir.Module) Err
     for (module.dictionaries) |item| if (item.inheritance) |parent| {
         if (!moduleDefinesName(.{ .interfaces = &.{}, .dictionaries = module.dictionaries }, parent)) return error.UnknownInheritance;
     };
+    try validateDefinitionGraphs(allocator, module);
 }
 
 fn validateType(module: ir.Module, ty: ir.Type) Error!void {
@@ -397,6 +511,12 @@ fn emitParameterType(out: *std.ArrayList(u8), allocator: std.mem.Allocator, para
 }
 
 fn emitParameter(out: *std.ArrayList(u8), allocator: std.mem.Allocator, parameter: ir.Parameter) Error!void {
+    try emitInlineExtendedAttributes(out, allocator, parameter.extended_attributes);
+    if (parameter.default_value) |default_value| {
+        try emit(out, allocator, "// idl-default=");
+        try emitCommentToken(out, allocator, default_value);
+        try emit(out, allocator, "\n");
+    }
     try emitIdentifier(out, allocator, parameter.name);
     try emit(out, allocator, ": ");
     try emitParameterType(out, allocator, parameter);
@@ -559,7 +679,11 @@ fn collectionOrdinal(members: []const ir.Member, index: usize) usize {
 }
 
 fn emitNamespace(out: *std.ArrayList(u8), allocator: std.mem.Allocator, namespace: ir.Namespace) Error!void {
-    try emitExtendedAttributeComments(out, allocator, namespace.extended_attributes);
+    const declaration_attributes = if (namespace.effective_extended_attributes.len != 0)
+        namespace.effective_extended_attributes
+    else
+        namespace.extended_attributes;
+    try emitExtendedAttributeComments(out, allocator, declaration_attributes);
     try emit(out, allocator, "pub const ");
     try emitIdentifier(out, allocator, namespace.name);
     try emit(out, allocator, " = struct {\n");
@@ -668,7 +792,11 @@ fn emitInterfaceDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocato
         break :blk merged_members.items;
     };
     const qualify_collections = collectionCount(members) > 1;
-    try emitExtendedAttributeComments(out, allocator, iface.extended_attributes);
+    const declaration_attributes = if (iface.effective_extended_attributes.len != 0)
+        iface.effective_extended_attributes
+    else
+        iface.extended_attributes;
+    try emitExtendedAttributeComments(out, allocator, declaration_attributes);
     try emit(out, allocator, "pub const ");
     try emitIdentifier(out, allocator, iface.name);
     try emit(out, allocator, " = struct {\n");
@@ -731,7 +859,7 @@ fn emitInterfaceDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocato
 fn emitNamespaceDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, name: []const u8) Error!void {
     var selected: ?ir.Namespace = null;
     for (module.namespaces) |item| if (std.mem.eql(u8, item.name, name)) {
-        if (selected == null) selected = item;
+        if (selected == null or (selected.?.partial and !item.partial)) selected = item;
     };
     var namespace = selected orelse return error.UnknownType;
     var merged_members: std.ArrayList(ir.Member) = .empty;
@@ -846,12 +974,18 @@ pub fn generateIR(allocator: std.mem.Allocator, doc: ir.Module) Error![]u8 {
             break :blk merged_members.items;
         };
         const qualify_collections = collectionCount(interface_members) > 1;
+        const declaration_attributes = if (iface.effective_extended_attributes.len != 0)
+            iface.effective_extended_attributes
+        else
+            iface.extended_attributes;
+        try emitExtendedAttributeComments(&out, allocator, declaration_attributes);
         try emit(&out, allocator, "pub const ");
         try emitIdentifier(&out, allocator, iface.name);
         try emit(&out, allocator, " = struct {\n");
         for (interface_members, 0..) |member, member_index| {
             switch (member) {
                 .attribute => |attr| {
+                    try emitExtendedAttributeComments(&out, allocator, attr.extended_attributes);
                     try emit(&out, allocator, "    pub const ");
                     try emitAttributeIdentifier(&out, allocator, "get_", attr.name);
                     try emit(&out, allocator, " = *const fn () ");
@@ -866,6 +1000,7 @@ pub fn generateIR(allocator: std.mem.Allocator, doc: ir.Module) Error![]u8 {
                     }
                 },
                 .operation => |op| {
+                    try emitExtendedAttributeComments(&out, allocator, op.extended_attributes);
                     try emit(&out, allocator, "    pub const ");
                     try emitOperationIdentifier(&out, allocator, op.name, operationOrdinal(interface_members, member_index, op.name));
                     try emit(&out, allocator, " = *const fn (");
@@ -879,6 +1014,7 @@ pub fn generateIR(allocator: std.mem.Allocator, doc: ir.Module) Error![]u8 {
                     try emit(&out, allocator, ";\n");
                 },
                 .constant => |constant| {
+                    try emitExtendedAttributeComments(&out, allocator, constant.extended_attributes);
                     try emit(&out, allocator, "    pub const ");
                     try emitIdentifier(&out, allocator, constant.name);
                     try emit(&out, allocator, ": ");
@@ -888,38 +1024,39 @@ pub fn generateIR(allocator: std.mem.Allocator, doc: ir.Module) Error![]u8 {
                     try emit(&out, allocator, ";\n");
                 },
                 .constructor => |constructor| {
+                    try emitExtendedAttributeComments(&out, allocator, constructor.extended_attributes);
                     try emitConstructor(&out, allocator, constructor, constructorOrdinal(interface_members, member_index));
                 },
                 .iterable => |iterable| {
+                    try emitExtendedAttributeComments(&out, allocator, iterable.extended_attributes);
                     try emitIterable(&out, allocator, iterable, if (qualify_collections) "iterable" else "", collectionOrdinal(interface_members, member_index));
                 },
-                .maplike => |maplike| try emitMaplike(&out, allocator, maplike, if (qualify_collections) "maplike" else "", collectionOrdinal(interface_members, member_index)),
-                .setlike => |setlike| try emitSetlike(&out, allocator, setlike, if (qualify_collections) "setlike" else "", collectionOrdinal(interface_members, member_index)),
+                .maplike => |maplike| {
+                    try emitExtendedAttributeComments(&out, allocator, maplike.extended_attributes);
+                    try emitMaplike(&out, allocator, maplike, if (qualify_collections) "maplike" else "", collectionOrdinal(interface_members, member_index));
+                },
+                .setlike => |setlike| {
+                    try emitExtendedAttributeComments(&out, allocator, setlike.extended_attributes);
+                    try emitSetlike(&out, allocator, setlike, if (qualify_collections) "setlike" else "", collectionOrdinal(interface_members, member_index));
+                },
             }
         }
         try emit(&out, allocator, "};\n");
     }
     for (doc.typedefs) |item| {
-        try emit(&out, allocator, "pub const ");
-        try emitIdentifier(&out, allocator, item.name);
-        try emit(&out, allocator, " = ");
-        try emitType(&out, allocator, item.ty);
-        try emit(&out, allocator, ";\n");
+        try emitTypedefDeclaration(&out, allocator, item);
     }
     for (doc.callbacks) |callback| {
-        try emit(&out, allocator, "pub const ");
-        try emitIdentifier(&out, allocator, callback.name);
-        try emit(&out, allocator, " = *const fn (");
-        for (callback.parameters, 0..) |parameter, i| {
-            if (i != 0) try emit(&out, allocator, ", ");
-            try emitParameter(&out, allocator, parameter);
-        }
-        try emit(&out, allocator, ") ");
-        try emitType(&out, allocator, callback.result);
-        try emit(&out, allocator, ";\n");
+        try emitCallbackDeclaration(&out, allocator, callback);
     }
     for (doc.namespaces, 0..) |namespace, namespace_index| {
         var first = true;
+        if (namespace.partial) {
+            for (doc.namespaces) |other| if (std.mem.eql(u8, other.name, namespace.name) and !other.partial) {
+                first = false;
+                break;
+            };
+        }
         for (doc.namespaces[0..namespace_index]) |previous| {
             if (std.mem.eql(u8, previous.name, namespace.name)) {
                 first = false;
@@ -1160,6 +1297,26 @@ test "reject cross-kind declaration collisions in hand-built IR" {
         .interfaces = &interfaces,
         .dictionaries = &dictionaries,
     }));
+}
+
+test "reject cyclic hand-built inheritance and typedef graphs" {
+    const interfaces = [_]ir.Interface{
+        .{ .name = "A", .members = &.{}, .inheritance = "B" },
+        .{ .name = "B", .members = &.{}, .inheritance = "A" },
+    };
+    try std.testing.expectError(error.InheritanceCycle, generateIR(std.testing.allocator, .{ .interfaces = &interfaces }));
+
+    const dictionaries = [_]ir.Dictionary{
+        .{ .name = "Left", .members = &.{}, .inheritance = "Right" },
+        .{ .name = "Right", .members = &.{}, .inheritance = "Left" },
+    };
+    try std.testing.expectError(error.InvalidDictionaryInheritanceCycle, generateIR(std.testing.allocator, .{ .interfaces = &[_]ir.Interface{}, .dictionaries = &dictionaries }));
+
+    const typedefs = [_]ir.Typedef{
+        .{ .name = "First", .ty = .{ .kind = .named, .nullable = false, .name = "Second" } },
+        .{ .name = "Second", .ty = .{ .kind = .named, .nullable = false, .name = "First" } },
+    };
+    try std.testing.expectError(error.TypedefCycle, generateIR(std.testing.allocator, .{ .interfaces = &[_]ir.Interface{}, .typedefs = &typedefs }));
 }
 
 fn expectGeneratedZigCompiles(generated: []const u8) !void {

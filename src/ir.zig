@@ -117,6 +117,10 @@ pub const Dictionary = struct {
     /// Populated by `lower` for the primary declaration. It contains inherited
     /// members followed by all local partial declarations in source order.
     effective_members: []const DictionaryMember = &.{},
+    /// Metadata from every declaration part, retained in source order for
+    /// backends that emit one merged declaration.
+    effective_extended_attributes: []const ast.ExtendedAttribute = &.{},
+    source_spans: []const ast.Span = &.{},
     materialized: bool = false,
 };
 
@@ -169,6 +173,9 @@ pub const Namespace = struct {
     members: []const Member,
     partial: bool = false,
     extended_attributes: []const ast.ExtendedAttribute = &.{},
+    /// Metadata from all partial namespace declarations in source order.
+    effective_extended_attributes: []const ast.ExtendedAttribute = &.{},
+    source_spans: []const ast.Span = &.{},
 };
 
 pub const Interface = struct {
@@ -185,6 +192,10 @@ pub const Interface = struct {
     /// members, local partial members, and included mixin members in stable
     /// source order.
     effective_members: []const Member = &.{},
+    /// Metadata from every declaration part, retained in source order for
+    /// backends that emit one merged declaration.
+    effective_extended_attributes: []const ast.ExtendedAttribute = &.{},
+    source_spans: []const ast.Span = &.{},
     materialized: bool = false,
 };
 
@@ -548,6 +559,47 @@ fn materializeDictionaries(allocator: std.mem.Allocator, dictionaries: []Diction
     }
 }
 
+const DeclarationMetadata = struct {
+    extended_attributes: []const ast.ExtendedAttribute,
+    spans: []const ast.Span,
+};
+
+fn collectInterfaceMetadata(allocator: std.mem.Allocator, declarations: []const ast.Interface, name: []const u8) Error!DeclarationMetadata {
+    var attributes: std.ArrayList(ast.ExtendedAttribute) = .empty;
+    errdefer attributes.deinit(allocator);
+    var spans: std.ArrayList(ast.Span) = .empty;
+    errdefer spans.deinit(allocator);
+    for (declarations) |declaration| {
+        if (!std.mem.eql(u8, declaration.name, name)) continue;
+        try attributes.appendSlice(allocator, declaration.extended_attributes);
+        try spans.append(allocator, declaration.span);
+    }
+    const owned_attributes = try attributes.toOwnedSlice(allocator);
+    errdefer allocator.free(owned_attributes);
+    return .{
+        .extended_attributes = owned_attributes,
+        .spans = try spans.toOwnedSlice(allocator),
+    };
+}
+
+fn collectDictionaryMetadata(allocator: std.mem.Allocator, declarations: []const ast.Dictionary, name: []const u8) Error!DeclarationMetadata {
+    var attributes: std.ArrayList(ast.ExtendedAttribute) = .empty;
+    errdefer attributes.deinit(allocator);
+    for (declarations) |declaration| {
+        if (std.mem.eql(u8, declaration.name, name)) try attributes.appendSlice(allocator, declaration.extended_attributes);
+    }
+    return .{ .extended_attributes = try attributes.toOwnedSlice(allocator), .spans = &.{} };
+}
+
+fn collectNamespaceMetadata(allocator: std.mem.Allocator, declarations: []const ast.Namespace, name: []const u8) Error!DeclarationMetadata {
+    var attributes: std.ArrayList(ast.ExtendedAttribute) = .empty;
+    errdefer attributes.deinit(allocator);
+    for (declarations) |declaration| {
+        if (std.mem.eql(u8, declaration.name, name)) try attributes.appendSlice(allocator, declaration.extended_attributes);
+    }
+    return .{ .extended_attributes = try attributes.toOwnedSlice(allocator), .spans = &.{} };
+}
+
 /// Use an arena allocator and retain source bytes while this IR is live.
 /// The semantic analyzer runs before lowering; unsupported types are rejected.
 pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
@@ -590,6 +642,36 @@ pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
 
     try materializeInterfaces(allocator, interfaces, includes, doc.definitions);
     try materializeDictionaries(allocator, dictionaries);
+
+    // A backend emits one declaration for a group of partial declarations.
+    // Keep the complete metadata set attached to that primary IR node instead
+    // of silently dropping attributes from later parts.
+    for (interfaces) |*item| {
+        if (item.partial) continue;
+        const metadata = try collectInterfaceMetadata(allocator, doc.interfaces, item.name);
+        item.effective_extended_attributes = metadata.extended_attributes;
+        item.source_spans = metadata.spans;
+    }
+    for (dictionaries) |*item| {
+        if (item.partial) continue;
+        const metadata = try collectDictionaryMetadata(allocator, doc.dictionaries, item.name);
+        item.effective_extended_attributes = metadata.extended_attributes;
+        item.source_spans = metadata.spans;
+    }
+    for (namespaces, 0..) |*item, index| {
+        if (item.partial) continue;
+        var already_primary = false;
+        for (namespaces[0..index]) |previous| {
+            if (std.mem.eql(u8, previous.name, item.name) and !previous.partial) {
+                already_primary = true;
+                break;
+            }
+        }
+        if (already_primary) continue;
+        const metadata = try collectNamespaceMetadata(allocator, doc.namespaces, item.name);
+        item.effective_extended_attributes = metadata.extended_attributes;
+        item.source_spans = metadata.spans;
+    }
 
     const definition_count = if (doc.definitions.len != 0)
         doc.definitions.len
@@ -915,6 +997,17 @@ test "materialize includes and partials in top-level source order" {
     try std.testing.expectEqualStrings("first", members[0].operation.name);
     try std.testing.expectEqualStrings("from_mixin", members[1].operation.name);
     try std.testing.expectEqualStrings("last", members[2].operation.name);
+}
+
+test "materialize retains every interface declaration span" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const source = "interface X { long first(); }; partial interface X { long second(); };";
+    const module = try lower(arena.allocator(), try parser.parseDocument(arena.allocator(), source));
+    const primary = module.interfaces[0];
+    try std.testing.expectEqual(@as(usize, 2), primary.source_spans.len);
+    try std.testing.expectEqual(@as(usize, 2), primary.effective_members.len);
 }
 
 test "lower preserves callback constructor and typedef reference distinctions" {

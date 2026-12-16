@@ -43,6 +43,16 @@ pub const OwnPropertyKeys = struct {
     release: ?*const fn (userdata: *anyopaque, keys: []const OwnPropertyKey) void = null,
 };
 
+/// A property lookup result returned by the generic property capability. The
+/// value is opaque and may be borrowed, engine-managed, or backed by a host
+/// handle. A host release hook is invoked at most once by
+/// `releasePropertyResult`; this layer never retains the value implicitly.
+pub const PropertyResult = struct {
+    value: Value,
+    lifetime: Lifetime = .borrowed,
+    release: ?*const fn (userdata: *anyopaque, result: *const PropertyResult) void = null,
+};
+
 /// The two keyed collection declarations defined by Web IDL. The host owns
 /// the actual map/set and therefore remains responsible for Web IDL key/value
 /// conversion and ECMAScript equality semantics.
@@ -155,8 +165,22 @@ pub const Adapter = struct {
     typeOf: *const fn (userdata: *anyopaque, value: Value) Error!ValueKind,
     toNumber: *const fn (userdata: *anyopaque, value: Value) Error!f64,
     toStringUtf16: *const fn (userdata: *anyopaque, value: Value, allocator: std.mem.Allocator) Error![]u16,
+    /// Legacy string-only property access retained for existing hosts.
     get: *const fn (userdata: *anyopaque, object: Value, key: PropertyKey) Error!Value,
+    /// Generic property access accepts both string and opaque Symbol keys and
+    /// may return a host-owned value that requires one-shot cleanup.
+    getProperty: ?*const fn (userdata: *anyopaque, object: Value, key: OwnPropertyKey) Error!PropertyResult = null,
+    /// The host performs the actual [[HasProperty]] operation, including the
+    /// prototype chain and Symbol identity. No get/undefined emulation occurs.
+    hasProperty: ?*const fn (userdata: *anyopaque, object: Value, key: OwnPropertyKey) Error!bool = null,
     call: *const fn (userdata: *anyopaque, function: Value, this_value: Value, arguments: []const Value) Error!Value,
+    /// Optional host classification for callable values. Missing capability is
+    /// explicit Unsupported; callers must not infer callability from a failed
+    /// invocation.
+    isCallable: ?*const fn (userdata: *anyopaque, value: Value) Error!bool = null,
+    /// Construct a value through the host's [[Construct]] operation. The host
+    /// preserves constructor errors and the returned opaque value's lifetime.
+    construct: ?*const fn (userdata: *anyopaque, constructor: Value, arguments: []const Value) Error!Value = null,
     toBoolean: ?*const fn (userdata: *anyopaque, value: Value) Error!bool = null,
     getIterator: ?*const fn (userdata: *anyopaque, value: Value) Error!Value = null,
     iteratorNext: ?*const fn (userdata: *anyopaque, iterator: Value) Error!IteratorStep = null,
@@ -226,6 +250,57 @@ pub fn toNumber(adapter: *const Adapter, value: Value) Error!f64 {
 
 pub fn toStringUtf16(adapter: *const Adapter, value: Value, allocator: std.mem.Allocator) Error![]u16 {
     return adapter.toStringUtf16(adapter.userdata, value, allocator);
+}
+
+/// Perform generic property access. New hosts should provide `getProperty` so
+/// Symbol keys and host-owned result lifetimes are represented exactly. The
+/// legacy string-only `get` callback is a compatibility fallback for string
+/// keys; Symbol access remains explicitly Unsupported without the new hook.
+pub fn getProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey) Error!PropertyResult {
+    if (adapter.getProperty) |get| return get(adapter.userdata, object, key);
+    return switch (key) {
+        .string => |name| .{ .value = try adapter.get(adapter.userdata, object, name) },
+        .symbol => error.Unsupported,
+    };
+}
+
+/// Forward [[HasProperty]] to the host. This cannot be implemented by reading
+/// a property and comparing it with undefined, because presence and value are
+/// observably different and prototype/Symbol semantics belong to the host.
+pub fn hasProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey) Error!bool {
+    const has = adapter.hasProperty orelse return error.Unsupported;
+    return has(adapter.userdata, object, key);
+}
+
+/// Release a generic property result at most once. Clearing the release hook
+/// before invoking host cleanup makes a re-entrant or repeated defer path safe.
+pub fn releasePropertyResult(adapter: *const Adapter, result: *PropertyResult) void {
+    const release = result.release;
+    result.release = null;
+    if (release) |cleanup| cleanup(adapter.userdata, result);
+}
+
+/// Ask the host whether an opaque value is callable. This is deliberately a
+/// separate capability from `call`, since a host may need to apply proxy or
+/// cross-realm callability rules before invocation.
+pub fn isCallable(adapter: *const Adapter, value: Value) Error!bool {
+    const check = adapter.isCallable orelse return error.Unsupported;
+    return check(adapter.userdata, value);
+}
+
+/// Invoke an opaque callable with an explicit receiver. This named helper
+/// makes the operation cluster symmetric with `construct` while preserving the
+/// existing required `call` ABI.
+pub fn invoke(adapter: *const Adapter, function: Value, this_value: Value, arguments: []const Value) Error!Value {
+    return adapter.call(adapter.userdata, function, this_value, arguments);
+}
+
+/// Construct through the host's [[Construct]] operation. The runtime-neutral
+/// layer does not synthesize a prototype, allocate an object, or retry a host
+/// exception when the capability is absent or fails.
+pub fn construct(adapter: *const Adapter, constructor: Value, arguments: []const Value) Error!Value {
+    const create = adapter.construct orelse return error.Unsupported;
+    return create(adapter.userdata, constructor, arguments);
 }
 
 pub fn toBoolean(adapter: *const Adapter, value: Value) Error!bool {
@@ -561,6 +636,141 @@ test "adapter contract keeps object inspection runtime-neutral" {
     try std.testing.expectError(error.Unsupported, toBoolean(&adapter, .{ .handle = @ptrCast(&state) }));
     const borrowed: BorrowedValue = .{ .value = .{ .handle = @ptrCast(&state) }, .adapter = &adapter };
     try std.testing.expectEqual(Lifetime.borrowed, borrowed.lifetime);
+}
+
+test "generic property and callable cluster preserves keys, identity, Unsupported, and cleanup" {
+    const State = struct {
+        property_calls: usize = 0,
+        has_calls: usize = 0,
+        callable_calls: usize = 0,
+        call_calls: usize = 0,
+        construct_calls: usize = 0,
+        property_releases: usize = 0,
+        fail_construct: bool = false,
+        property_value: Value,
+        result_value: Value,
+        exception: Value,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn legacyGet(userdata: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return state.property_value;
+        }
+        fn property(userdata: *anyopaque, _: Value, key: OwnPropertyKey) Error!PropertyResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.property_calls += 1;
+            switch (key) {
+                .string => |name| if (!std.mem.eql(u8, name, "answer")) return error.TypeError,
+                .symbol => {},
+            }
+            return .{ .value = state.property_value, .lifetime = .owned, .release = releaseProperty };
+        }
+        fn has(userdata: *anyopaque, _: Value, key: OwnPropertyKey) Error!bool {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.has_calls += 1;
+            return switch (key) {
+                .string => |name| std.mem.eql(u8, name, "answer"),
+                .symbol => true,
+            };
+        }
+        fn callable(userdata: *anyopaque, _: Value) Error!bool {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.callable_calls += 1;
+            return true;
+        }
+        fn call(userdata: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.call_calls += 1;
+            return state.result_value;
+        }
+        fn construct(userdata: *anyopaque, _: Value, _: []const Value) Error!Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.construct_calls += 1;
+            if (state.fail_construct) return error.Exception;
+            return state.result_value;
+        }
+        fn releaseProperty(userdata: *anyopaque, _: *const PropertyResult) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.property_releases += 1;
+        }
+        fn exception(userdata: *anyopaque) ?Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return state.exception;
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var property_marker: u8 = 0;
+    var result_marker: u8 = 0;
+    var exception_marker: u8 = 0;
+    const object = Value{ .handle = @ptrCast(&object_marker) };
+    var state = State{
+        .property_value = .{ .handle = @ptrCast(&property_marker) },
+        .result_value = .{ .handle = @ptrCast(&result_marker) },
+        .exception = .{ .handle = @ptrCast(&exception_marker) },
+    };
+    const symbol = OwnPropertyKey{ .symbol = .{ .handle = @ptrCast(&property_marker) } };
+    const arguments = [_]Value{object};
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.legacyGet,
+        .getProperty = Mock.property,
+        .hasProperty = Mock.has,
+        .call = Mock.call,
+        .isCallable = Mock.callable,
+        .construct = Mock.construct,
+        .exceptionValue = Mock.exception,
+    };
+
+    var property = try getProperty(&adapter, object, .{ .symbol = symbol.symbol });
+    try std.testing.expectEqual(Lifetime.owned, property.lifetime);
+    try std.testing.expectEqual(@intFromPtr(state.property_value.handle), @intFromPtr(property.value.handle));
+    releasePropertyResult(&adapter, &property);
+    releasePropertyResult(&adapter, &property);
+    try std.testing.expectEqual(@as(usize, 1), state.property_releases);
+    try std.testing.expect(try hasProperty(&adapter, object, .{ .string = "answer" }));
+    try std.testing.expect(try hasProperty(&adapter, object, symbol));
+    try std.testing.expect(try isCallable(&adapter, object));
+    try std.testing.expectEqual(@intFromPtr(state.result_value.handle), @intFromPtr((try invoke(&adapter, object, object, &arguments)).handle));
+    try std.testing.expectEqual(@intFromPtr(state.result_value.handle), @intFromPtr((try construct(&adapter, object, &arguments)).handle));
+    try std.testing.expectEqual(@as(usize, 1), state.property_calls);
+    try std.testing.expectEqual(@as(usize, 2), state.has_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.callable_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.call_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.construct_calls);
+
+    state.fail_construct = true;
+    const failure = construct(&adapter, object, &.{});
+    try std.testing.expectError(error.Exception, failure);
+    const observation = observeException(&adapter, error.Exception);
+    try std.testing.expectEqual(@intFromPtr(state.exception.handle), @intFromPtr(observation.value.?.handle));
+
+    const legacy = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.legacyGet,
+        .call = Mock.call,
+    };
+    const legacy_result = try getProperty(&legacy, object, .{ .string = "legacy" });
+    try std.testing.expectEqual(@intFromPtr(state.property_value.handle), @intFromPtr(legacy_result.value.handle));
+    try std.testing.expectError(error.Unsupported, getProperty(&legacy, object, symbol));
+    try std.testing.expectError(error.Unsupported, hasProperty(&legacy, object, symbol));
+    try std.testing.expectError(error.Unsupported, isCallable(&legacy, object));
+    try std.testing.expectError(error.Unsupported, construct(&legacy, object, &.{}));
 }
 
 test "own property keys preserve ordered strings and opaque symbols" {

@@ -113,6 +113,9 @@ pub const Dictionary = struct {
     members: []const DictionaryMember,
     inheritance: ?[]const u8 = null,
     partial: bool = false,
+    /// Absolute position in the parser's top-level definition manifest.
+    /// Null is retained for hand-built IR that has no source manifest.
+    source_order: ?usize = null,
     extended_attributes: []const ast.ExtendedAttribute = &.{},
     /// Populated by `lower` for the primary declaration. It contains inherited
     /// members followed by all local partial declarations in source order.
@@ -127,12 +130,13 @@ pub const Dictionary = struct {
 pub const Enumeration = struct {
     name: []const u8,
     values: []const []const u8,
+    source_order: ?usize = null,
     extended_attributes: []const ast.ExtendedAttribute = &.{},
 };
 
-pub const Typedef = struct { name: []const u8, ty: Type, extended_attributes: []const ast.ExtendedAttribute = &.{} };
-pub const Callback = struct { name: []const u8, result: Type, parameters: []const Parameter, constructor: bool = false, extended_attributes: []const ast.ExtendedAttribute = &.{} };
-pub const Include = struct { target: []const u8, mixin: []const u8 };
+pub const Typedef = struct { name: []const u8, ty: Type, source_order: ?usize = null, extended_attributes: []const ast.ExtendedAttribute = &.{} };
+pub const Callback = struct { name: []const u8, result: Type, parameters: []const Parameter, constructor: bool = false, source_order: ?usize = null, extended_attributes: []const ast.ExtendedAttribute = &.{} };
+pub const Include = struct { target: []const u8, mixin: []const u8, source_order: ?usize = null };
 
 pub const Iterable = struct {
     key: ?Type = null,
@@ -172,6 +176,7 @@ pub const Namespace = struct {
     name: []const u8,
     members: []const Member,
     partial: bool = false,
+    source_order: ?usize = null,
     extended_attributes: []const ast.ExtendedAttribute = &.{},
     /// Metadata from all partial namespace declarations in source order.
     effective_extended_attributes: []const ast.ExtendedAttribute = &.{},
@@ -188,6 +193,10 @@ pub const Interface = struct {
     partial: bool = false,
     mixin: bool = false,
     callback: bool = false,
+    /// Absolute position in the parser's top-level definition manifest.
+    /// This survives kind-specific lowering arrays and makes source order
+    /// auditable by every backend.
+    source_order: ?usize = null,
     extended_attributes: []const ast.ExtendedAttribute = &.{},
     id: u64 = 0,
     span: ast.Span = .{},
@@ -875,6 +884,49 @@ pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
     const includes = try allocator.alloc(Include, doc.includes.len);
     for (doc.includes, 0..) |item, i| includes[i] = .{ .target = item.target, .mixin = item.mixin };
 
+    // The parser's top-level manifest is authoritative. Preserve its absolute
+    // positions on every lowered node so consumers cannot accidentally infer
+    // source order from the kind-specific storage arrays.
+    if (doc.definitions.len != 0) {
+        var interface_index: usize = 0;
+        var dictionary_index: usize = 0;
+        var enumeration_index: usize = 0;
+        var typedef_index: usize = 0;
+        var callback_index: usize = 0;
+        var namespace_index: usize = 0;
+        var include_index: usize = 0;
+        for (doc.definitions, 0..) |definition, source_order| switch (definition) {
+            .interface => {
+                interfaces[interface_index].source_order = source_order;
+                interface_index += 1;
+            },
+            .dictionary => {
+                dictionaries[dictionary_index].source_order = source_order;
+                dictionary_index += 1;
+            },
+            .enumeration => {
+                enumerations[enumeration_index].source_order = source_order;
+                enumeration_index += 1;
+            },
+            .typedef => {
+                typedefs[typedef_index].source_order = source_order;
+                typedef_index += 1;
+            },
+            .callback => {
+                callbacks[callback_index].source_order = source_order;
+                callback_index += 1;
+            },
+            .namespace => {
+                namespaces[namespace_index].source_order = source_order;
+                namespace_index += 1;
+            },
+            .include => {
+                includes[include_index].source_order = source_order;
+                include_index += 1;
+            },
+        };
+    }
+
     try materializeInterfaces(allocator, interfaces, includes, doc.definitions);
     try materializeDictionaries(allocator, dictionaries, doc.definitions);
     try materializeNamespaces(allocator, namespaces, doc.definitions);
@@ -1059,6 +1111,10 @@ test "lower preserves mixed declaration order, inheritance, and includes" {
     try std.testing.expectEqualStrings("Extras", module.definitions[4].include.mixin);
     try std.testing.expectEqualStrings("Base", module.definitions[6].dictionary.inheritance.?);
     try std.testing.expectEqualStrings("Util", module.definitions[9].namespace.name);
+    try std.testing.expectEqual(@as(?usize, 0), module.definitions[0].interface.source_order);
+    try std.testing.expectEqual(@as(?usize, 4), module.definitions[4].include.source_order);
+    try std.testing.expectEqual(@as(?usize, 9), module.definitions[9].namespace.source_order);
+    try std.testing.expectEqual(@as(?usize, 6), module.dictionaries[1].source_order);
 
     const json = try toJson(std.testing.allocator, module);
     defer std.testing.allocator.free(json);

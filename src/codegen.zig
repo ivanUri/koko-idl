@@ -770,33 +770,40 @@ fn validateDefinitionSequence(allocator: std.mem.Allocator, module: ir.Module) E
     var callback_index: usize = 0;
     var namespace_index: usize = 0;
     var include_index: usize = 0;
-    for (module.definitions) |definition| switch (definition) {
+    for (module.definitions, 0..) |definition, source_order| switch (definition) {
         .interface => |item| {
             if (interface_index >= module.interfaces.len or !std.meta.eql(item, module.interfaces[interface_index])) return error.InvalidDefinitionSequence;
+            if (item.source_order) |position| if (position != source_order) return error.InvalidDefinitionSequence;
             interface_index += 1;
         },
         .dictionary => |item| {
             if (dictionary_index >= module.dictionaries.len or !std.meta.eql(item, module.dictionaries[dictionary_index])) return error.InvalidDefinitionSequence;
+            if (item.source_order) |position| if (position != source_order) return error.InvalidDefinitionSequence;
             dictionary_index += 1;
         },
         .enumeration => |item| {
             if (enumeration_index >= module.enumerations.len or !std.meta.eql(item, module.enumerations[enumeration_index])) return error.InvalidDefinitionSequence;
+            if (item.source_order) |position| if (position != source_order) return error.InvalidDefinitionSequence;
             enumeration_index += 1;
         },
         .typedef => |item| {
             if (typedef_index >= module.typedefs.len or !std.meta.eql(item, module.typedefs[typedef_index])) return error.InvalidDefinitionSequence;
+            if (item.source_order) |position| if (position != source_order) return error.InvalidDefinitionSequence;
             typedef_index += 1;
         },
         .callback => |item| {
             if (callback_index >= module.callbacks.len or !std.meta.eql(item, module.callbacks[callback_index])) return error.InvalidDefinitionSequence;
+            if (item.source_order) |position| if (position != source_order) return error.InvalidDefinitionSequence;
             callback_index += 1;
         },
         .namespace => |item| {
             if (namespace_index >= module.namespaces.len or !std.meta.eql(item, module.namespaces[namespace_index])) return error.InvalidDefinitionSequence;
+            if (item.source_order) |position| if (position != source_order) return error.InvalidDefinitionSequence;
             namespace_index += 1;
         },
         .include => |item| {
             if (include_index >= module.includes.len or !std.meta.eql(item, module.includes[include_index])) return error.InvalidDefinitionSequence;
+            if (item.source_order) |position| if (position != source_order) return error.InvalidDefinitionSequence;
             include_index += 1;
         },
     };
@@ -1706,6 +1713,17 @@ test "reject reordered and stale same-kind declaration manifests" {
     try std.testing.expectError(error.InvalidDefinitionSequence, generateIR(std.testing.allocator, .{
         .interfaces = &current,
         .definitions = &stale,
+    }));
+}
+
+test "reject source-order metadata drift before emitting a contract" {
+    const first = ir.Interface{ .name = "First", .members = &.{}, .source_order = 2 };
+    const second = ir.Interface{ .name = "Second", .members = &.{}, .source_order = 0 };
+    const interfaces = [_]ir.Interface{ first, second };
+    const definitions = [_]ir.Definition{ .{ .interface = first }, .{ .interface = second } };
+    try std.testing.expectError(error.InvalidDefinitionSequence, generateIR(std.testing.allocator, .{
+        .interfaces = &interfaces,
+        .definitions = &definitions,
     }));
 }
 

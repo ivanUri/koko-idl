@@ -284,6 +284,25 @@ fn isIntegerType(name: []const u8) bool {
         equal(name, "long long") or equal(name, "unsigned long long");
 }
 
+fn isPrimitiveConstantType(doc: ast.Document, ty: ast.Type, depth: usize) bool {
+    if (depth > doc.typedefs.len + 1) return false;
+    const resolved = resolvedType(doc, ty, depth);
+    if (resolved.nullable or resolved.union_types.len != 0 or resolved.generic_args.len != 0) return false;
+    return equal(resolved.name, "bigint") or equal(resolved.name, "boolean") or
+        isIntegerType(resolved.name) or equal(resolved.name, "float") or
+        equal(resolved.name, "unrestricted float") or equal(resolved.name, "double") or
+        equal(resolved.name, "unrestricted double");
+}
+
+fn constantLiteral(value: []const u8) bool {
+    return equal(value, "true") or equal(value, "false") or isNumericLiteral(value) or isBigIntLiteral(value);
+}
+
+fn constantMatchesType(doc: ast.Document, ty: ast.Type, value: []const u8) bool {
+    return isPrimitiveConstantType(doc, ty, 0) and constantLiteral(value) and
+        defaultMatchesType(doc, ty, value, 0);
+}
+
 fn hasTypeExtendedAttribute(ty: ast.Type, name: []const u8) bool {
     for (ty.extended_attributes) |attribute| if (equal(attribute.name, name)) return true;
     for (ty.generic_args) |argument| if (hasTypeExtendedAttribute(argument, name)) return true;
@@ -1155,7 +1174,7 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member, allow_observa
                 try validateIdentifier(constant.name, false);
                 try validateType(doc, constant.ty);
                 try validateObservableArrayUse(doc, constant.ty, false);
-                if (!defaultMatchesType(doc, constant.ty, constant.value, 0)) return error.InvalidConstantValue;
+                if (!constantMatchesType(doc, constant.ty, constant.value)) return error.InvalidConstantValue;
             },
             .constructor => |constructor| try validateArguments(doc, constructor.arguments),
             .iterable => |item| {
@@ -1325,7 +1344,7 @@ fn validateNamespaceMembers(doc: ast.Document, members: []const ast.Member) Erro
                 try validateIdentifier(item.name, false);
                 try validateType(doc, item.ty);
                 try validateObservableArrayUse(doc, item.ty, false);
-                if (!defaultMatchesType(doc, item.ty, item.value, 0)) return error.InvalidConstantValue;
+                if (!constantMatchesType(doc, item.ty, item.value)) return error.InvalidConstantValue;
             },
             else => return error.InvalidNamespaceMember,
         }
@@ -1475,8 +1494,8 @@ fn defaultMatchesType(doc: ast.Document, ty: ast.Type, value: []const u8, depth:
         return false;
     }
     if (equal(ty.name, "boolean")) return equal(value, "true") or equal(value, "false");
-    if (equal(ty.name, "any")) return equal(value, "null") or equal(value, "true") or equal(value, "false") or
-        isNumericLiteral(value) or isStringLiteral(value);
+    if (equal(ty.name, "any")) return equal(value, "null") or equal(value, "undefined") or
+        equal(value, "true") or equal(value, "false") or isNumericLiteral(value) or isStringLiteral(value);
     if (equal(ty.name, "byte") or equal(ty.name, "octet") or equal(ty.name, "short") or
         equal(ty.name, "unsigned short") or equal(ty.name, "long") or equal(ty.name, "unsigned long") or
         equal(ty.name, "long long") or equal(ty.name, "unsigned long long") or equal(ty.name, "float") or

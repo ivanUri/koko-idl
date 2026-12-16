@@ -2,7 +2,7 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `0eb11a8`; metadata for this batch is recorded after direct evidence review.
+Latest implementation checkpoint: `96d1fbd`; metadata for this batch is recorded after direct evidence review.
 
 ## Verified state
 
@@ -111,11 +111,12 @@ Latest implementation checkpoint: `0eb11a8`; metadata for this batch is recorded
 - `9241035`: enforce the pinned legacy platform `[[PreventExtensions]]` false invariant and refresh the related section evidence; one algorithm row moved to PASS.
 - `376cbc4`: compose partial unified legacy-property dispatch with typed indexed/named hooks; two pinned algorithm rows moved to PASS.
 - `32e096a`, `0eb11a8`: enforce and normalize the observable-array `preventExtensions` false invariant, including direct trap dispatch, and refresh its algorithm/section evidence.
+- `9ef01a2`, `96d1fbd`: harden floating-point normalization and repair seven stale pinned integer/float source anchors; direct conversion evidence covers ties-to-even, signed zero, restricted/unrestricted non-finite policy and Number construction.
 
 ## Remaining blockers / next work
 
 - Semantic: remaining rows are the unverified WHATWG section/type/extended-attribute matrices; the tracked Gecko parser denominator is now complete.
-- Conversion: `5` rows remain UNTESTED. Scalar widths, floats, BigInt, reverse string ownership, async ownership, bounded BufferSource/materialization and selected Promise/nullable/record rules are covered; Promise examples and broader normative algorithm evidence remain open.
+- Conversion: no rows remain UNTESTED in the current ledger. Scalar widths, float normalization, BigInt, reverse string ownership, async ownership, bounded BufferSource/materialization and selected Promise/nullable/record rules are covered; broader normative algorithm evidence remains open.
 - IR/codegen: no inventory rows are currently assigned. Stable IDs, typedef/reference resolution, callbacks/namespaces, mixed declaration ordering, inheritance/includes materialization, source spans, typed collection contracts and generated compilation are covered; full engine binding emission remains open.
 - Runtime: `74` rows remain UNTESTED; JavaScript-engine behavior is intentionally not claimed by the runtime-neutral adapter, including full construct semantics, namespace/exception objects and async Promise settlement despite the stateful map/set, named-property and platform-boundary contracts now covered.
 - No PASS was added for these blocked or partially covered areas.

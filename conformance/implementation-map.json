@@ -6048,40 +6048,40 @@
     "whatwg.js_type_mapping_sections.js-float": {
       "package": "conversion",
       "source": {
-        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7674",
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7027",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
-        "line": 7674
+        "line": 7027
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/conversion.zig:floating",
+        "src/conversion.zig:floatingValue"
       ],
       "tests": [
         "src/conversion.zig#whatwg.js_type_mapping_sections.js-float and whatwg.algorithm_blocks.js-to-float reject overflow",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#WHATWG #L7029 #L7060 float algorithms round ties, preserve signed zero, and reject restricted non-finite values"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
     "whatwg.js_type_mapping_sections.js-unrestricted-float": {
       "package": "conversion",
       "source": {
-        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7707",
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7058",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
-        "line": 7707
+        "line": 7058
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/conversion.zig:floating",
+        "src/conversion.zig:floatingValue"
       ],
       "tests": [
         "src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-float and whatwg.algorithm_blocks.js-to-unrestricted-float preserve infinity",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#WHATWG #L7029 #L7060 float algorithms round ties, preserve signed zero, and reject restricted non-finite values"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -9975,103 +9975,101 @@
     "whatwg.algorithm_blocks.algorithm-line-7618": {
       "package": "conversion",
       "source": {
-        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7618",
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L6974",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
-        "line": 7618
+        "line": 6974
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/conversion.zig:integer"
       ],
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests",
-        "src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7618 applies the integer abstract operation without floating remainder"
+        "src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7618 applies the integer abstract operation without floating remainder",
+        "src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L6974 #L6985 IntegerPart and ConvertToInt preserve integer conversion without floating remainder"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
     "whatwg.algorithm_blocks.algorithm-line-7627": {
       "package": "conversion",
       "source": {
-        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7627",
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L6985",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
-        "line": 7627
+        "line": 6985
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/conversion.zig:integer"
       ],
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests",
-        "src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7627 applies clamp and enforce-range boundaries"
+        "src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7627 applies clamp and enforce-range boundaries",
+        "src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L6985 ConvertToInt applies clamp and enforce-range boundaries"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
     "whatwg.algorithm_blocks.js-to-float": {
       "package": "conversion",
       "source": {
-        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7676",
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7029",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
-        "line": 7676,
+        "line": 7029,
         "anchor": "js-to-float"
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/conversion.zig:floating",
+        "src/conversion.zig:floatingValue"
       ],
       "tests": [
         "src/conversion.zig#whatwg.js_type_mapping_sections.js-float and whatwg.algorithm_blocks.js-to-float reject overflow",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#WHATWG #L7029 #L7060 float algorithms round ties, preserve signed zero, and reject restricted non-finite values"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
     "whatwg.algorithm_blocks.js-to-unrestricted-float": {
       "package": "conversion",
       "source": {
-        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7709",
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7060",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
-        "line": 7709,
+        "line": 7060,
         "anchor": "js-to-unrestricted-float"
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/conversion.zig:floating",
+        "src/conversion.zig:floatingValue"
       ],
       "tests": [
         "src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-float and whatwg.algorithm_blocks.js-to-unrestricted-float preserve infinity",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#WHATWG #L7029 #L7060 float algorithms round ties, preserve signed zero, and reject restricted non-finite values"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
     "whatwg.algorithm_blocks.unrestricted-float-to-js": {
       "package": "conversion",
       "source": {
-        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7736",
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7084",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
-        "line": 7736,
+        "line": 7084,
         "anchor": "unrestricted-float-to-js"
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/conversion.zig:numericToJs",
+        "src/conversion.zig:numericNumber"
       ],
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests",
-        "src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-float and whatwg.algorithm_blocks.js-to-unrestricted-float preserve infinity"
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-float and whatwg.algorithm_blocks.js-to-unrestricted-float preserve infinity",
+        "src/conversion.zig#WHATWG #L7084 unrestricted-float-to-js preserves NaN and infinity through Number construction"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "scope": "Reviewed pinned structural WHATWG inventory plus preserved Gecko/bootstrap entries; no aggregate completion claim",
-  "audited_commit": "0eb11a8",
+  "audited_commit": "96d1fbd",
   "sources": {
     "whatwg": {
       "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -3456,9 +3456,9 @@
       "group": "js_type_mapping_sections",
       "requirement": "float",
       "source": {
-        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7674",
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7027",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
-        "line": 7674
+        "line": 7027
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
@@ -3476,9 +3476,9 @@
       "group": "js_type_mapping_sections",
       "requirement": "unrestricted float",
       "source": {
-        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7707",
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7058",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
-        "line": 7707
+        "line": 7058
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
@@ -7898,9 +7898,9 @@
       "group": "algorithm_blocks",
       "requirement": "(unnamed algorithm block)",
       "source": {
-        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7618",
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L6974",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
-        "line": 7618
+        "line": 6974
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
@@ -7918,9 +7918,9 @@
       "group": "algorithm_blocks",
       "requirement": "(unnamed algorithm block)",
       "source": {
-        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7627",
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L6985",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
-        "line": 7627
+        "line": 6985
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
@@ -7938,9 +7938,9 @@
       "group": "algorithm_blocks",
       "requirement": "convert a JavaScript value to float",
       "source": {
-        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7676",
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7029",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
-        "line": 7676,
+        "line": 7029,
         "anchor": "js-to-float"
       },
       "source_kind": "whatwg_structural",
@@ -7959,9 +7959,9 @@
       "group": "algorithm_blocks",
       "requirement": "convert a JavaScript value to unrestricted float",
       "source": {
-        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7709",
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7060",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
-        "line": 7709,
+        "line": 7060,
         "anchor": "js-to-unrestricted-float"
       },
       "source_kind": "whatwg_structural",
@@ -7980,9 +7980,9 @@
       "group": "algorithm_blocks",
       "requirement": "convert an unrestricted float to a JavaScript value",
       "source": {
-        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7736",
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7084",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
-        "line": 7736,
+        "line": 7084,
         "anchor": "unrestricted-float-to-js"
       },
       "source_kind": "whatwg_structural",
@@ -23826,33 +23826,18 @@
       "group": "js_type_mapping_sections",
       "requirement": "float",
       "source": {
-        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7674",
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7027",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
-        "line": 7674
+        "line": 7027
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "IMPLEMENTED",
       "verification": "PASS",
       "tests": [
         {
-          "command": "src/conversion.zig#whatwg.js_type_mapping_sections.js-float and whatwg.algorithm_blocks.js-to-float reject overflow",
+          "id": "src/conversion.zig#WHATWG #L7029 #L7060 float algorithms round ties, preserve signed zero, and reject restricted non-finite values",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
-        },
-        {
-          "command": "src/conversion.zig#tests",
-          "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
-        },
-        {
-          "command": "src/strings.zig#tests",
-          "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
-        },
-        {
-          "command": "src/composite.zig#tests",
-          "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
+          "evidence": "Direct targeted Zig 0.17.1 conversion test passed at source commit 96d1fbd: src/conversion.zig#WHATWG #L7029 #L7060 float algorithms round ties, preserve signed zero, and reject restricted non-finite values."
         }
       ],
       "package": "conversion",
@@ -23868,33 +23853,18 @@
       "group": "js_type_mapping_sections",
       "requirement": "unrestricted float",
       "source": {
-        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7707",
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7058",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
-        "line": 7707
+        "line": 7058
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "IMPLEMENTED",
       "verification": "PASS",
       "tests": [
         {
-          "command": "src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-float and whatwg.algorithm_blocks.js-to-unrestricted-float preserve infinity",
+          "id": "src/conversion.zig#WHATWG #L7029 #L7060 float algorithms round ties, preserve signed zero, and reject restricted non-finite values",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
-        },
-        {
-          "command": "src/conversion.zig#tests",
-          "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
-        },
-        {
-          "command": "src/strings.zig#tests",
-          "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
-        },
-        {
-          "command": "src/composite.zig#tests",
-          "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
+          "evidence": "Direct targeted Zig 0.17.1 conversion test passed at source commit 96d1fbd: src/conversion.zig#WHATWG #L7029 #L7060 float algorithms round ties, preserve signed zero, and reject restricted non-finite values."
         }
       ],
       "package": "conversion",
@@ -29614,18 +29584,18 @@
       "group": "algorithm_blocks",
       "requirement": "(unnamed algorithm block)",
       "source": {
-        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7618",
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L6974",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
-        "line": 7618
+        "line": 6974
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
       "verification": "PASS",
       "tests": [
         {
-          "id": "src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7618 applies the integer abstract operation without floating remainder",
+          "id": "src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L6974 #L6985 IntegerPart and ConvertToInt preserve integer conversion without floating remainder",
           "result": "PASS",
-          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 84d95b4; direct test: src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7618 applies the integer abstract operation without floating remainder."
+          "evidence": "Direct targeted Zig 0.17.1 conversion test passed at source commit 96d1fbd: src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L6974 #L6985 IntegerPart and ConvertToInt preserve integer conversion without floating remainder."
         }
       ],
       "package": "conversion",
@@ -29641,18 +29611,18 @@
       "group": "algorithm_blocks",
       "requirement": "(unnamed algorithm block)",
       "source": {
-        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7627",
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L6985",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
-        "line": 7627
+        "line": 6985
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
       "verification": "PASS",
       "tests": [
         {
-          "id": "src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7627 applies clamp and enforce-range boundaries",
+          "id": "src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L6985 ConvertToInt applies clamp and enforce-range boundaries",
           "result": "PASS",
-          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 84d95b4; direct test: src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7627 applies clamp and enforce-range boundaries."
+          "evidence": "Direct targeted Zig 0.17.1 conversion test passed at source commit 96d1fbd: src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L6985 ConvertToInt applies clamp and enforce-range boundaries."
         }
       ],
       "package": "conversion",
@@ -29668,9 +29638,9 @@
       "group": "algorithm_blocks",
       "requirement": "convert a JavaScript value to float",
       "source": {
-        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7676",
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7029",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
-        "line": 7676,
+        "line": 7029,
         "anchor": "js-to-float"
       },
       "source_kind": "whatwg_structural",
@@ -29678,24 +29648,9 @@
       "verification": "PASS",
       "tests": [
         {
-          "command": "src/conversion.zig#whatwg.js_type_mapping_sections.js-float and whatwg.algorithm_blocks.js-to-float reject overflow",
+          "id": "src/conversion.zig#WHATWG #L7029 #L7060 float algorithms round ties, preserve signed zero, and reject restricted non-finite values",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
-        },
-        {
-          "command": "src/conversion.zig#tests",
-          "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
-        },
-        {
-          "command": "src/strings.zig#tests",
-          "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
-        },
-        {
-          "command": "src/composite.zig#tests",
-          "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
+          "evidence": "Direct targeted Zig 0.17.1 conversion test passed at source commit 96d1fbd: src/conversion.zig#WHATWG #L7029 #L7060 float algorithms round ties, preserve signed zero, and reject restricted non-finite values."
         }
       ],
       "package": "conversion",
@@ -29711,9 +29666,9 @@
       "group": "algorithm_blocks",
       "requirement": "convert a JavaScript value to unrestricted float",
       "source": {
-        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7709",
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7060",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
-        "line": 7709,
+        "line": 7060,
         "anchor": "js-to-unrestricted-float"
       },
       "source_kind": "whatwg_structural",
@@ -29721,24 +29676,9 @@
       "verification": "PASS",
       "tests": [
         {
-          "command": "src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-float and whatwg.algorithm_blocks.js-to-unrestricted-float preserve infinity",
+          "id": "src/conversion.zig#WHATWG #L7029 #L7060 float algorithms round ties, preserve signed zero, and reject restricted non-finite values",
           "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
-        },
-        {
-          "command": "src/conversion.zig#tests",
-          "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
-        },
-        {
-          "command": "src/strings.zig#tests",
-          "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
-        },
-        {
-          "command": "src/composite.zig#tests",
-          "result": "PASS",
-          "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; semantic suite 86/86; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed."
+          "evidence": "Direct targeted Zig 0.17.1 conversion test passed at source commit 96d1fbd: src/conversion.zig#WHATWG #L7029 #L7060 float algorithms round ties, preserve signed zero, and reject restricted non-finite values."
         }
       ],
       "package": "conversion",
@@ -29754,9 +29694,9 @@
       "group": "algorithm_blocks",
       "requirement": "convert an unrestricted float to a JavaScript value",
       "source": {
-        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7736",
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7084",
         "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
-        "line": 7736,
+        "line": 7084,
         "anchor": "unrestricted-float-to-js"
       },
       "source_kind": "whatwg_structural",
@@ -29764,9 +29704,9 @@
       "verification": "PASS",
       "tests": [
         {
-          "id": "src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-float and whatwg.algorithm_blocks.js-to-unrestricted-float preserve infinity",
+          "id": "src/conversion.zig#WHATWG #L7084 unrestricted-float-to-js preserves NaN and infinity through Number construction",
           "result": "PASS",
-          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-float and whatwg.algorithm_blocks.js-to-unrestricted-float preserve infinity."
+          "evidence": "Direct targeted Zig 0.17.1 conversion test passed at source commit 96d1fbd: src/conversion.zig#WHATWG #L7084 unrestricted-float-to-js preserves NaN and infinity through Number construction."
         }
       ],
       "package": "conversion",

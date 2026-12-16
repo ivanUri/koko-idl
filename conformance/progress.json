@@ -23,8 +23,8 @@
     },
     "conversion": {
       "status": "IN_PROGRESS",
-      "checkpoint": "Large batch 04ed831: Promise example capability evidence mapped; conversion 137/137, strings 62/62, composite 86/86.",
-      "scope_review": "Conversion batch covers unified type mapping, BigInt canonicalization, string policies including USVString reverse conversion, Promise/BufferSource ownership, detached/shared/resizable policy, property-result cleanup, reverse rollback order, async close exception identity, union no-retry, record snapshot/key cleanup, bounded BufferSource arithmetic and FrozenArray/ObservableArray materialization. Conversion 137/137, strings 62/62, composite 86/86."
+      "checkpoint": "Large batch 96d1fbd: floating-point normalization, direct float/IntegerPart/ConvertToInt evidence and corrected pinned source anchors; conversion 137/137, strings 62/62, composite 86/86.",
+      "scope_review": "Conversion batch covers unified type mapping, integer and floating-point conversion with ties-to-even, signed zero, restricted/unrestricted NaN and infinity policy, BigInt canonicalization, string policies including USVString reverse conversion, Promise/BufferSource ownership, detached/shared/resizable policy, property-result cleanup, reverse rollback order, async close exception identity, union no-retry, record snapshot/key cleanup, bounded BufferSource arithmetic and FrozenArray/ObservableArray materialization. Conversion 137/137, strings 62/62, composite 86/86."
     },
     "ir": {
       "status": "IN_PROGRESS",
@@ -1985,15 +1985,15 @@
     },
     "whatwg.js_type_mapping_sections.js-float": {
       "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "9626b77",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed. Direct test: src/conversion.zig#whatwg.js_type_mapping_sections.js-float and whatwg.algorithm_blocks.js-to-float reject overflow."
+      "command": "zig test src/conversion.zig",
+      "commit": "96d1fbd",
+      "evidence": "Direct targeted Zig 0.17.1 conversion test passed at source commit 96d1fbd: src/conversion.zig#WHATWG #L7029 #L7060 float algorithms round ties, preserve signed zero, and reject restricted non-finite values."
     },
     "whatwg.js_type_mapping_sections.js-unrestricted-float": {
       "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "9626b77",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed. Direct test: src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-float and whatwg.algorithm_blocks.js-to-unrestricted-float preserve infinity."
+      "command": "zig test src/conversion.zig",
+      "commit": "96d1fbd",
+      "evidence": "Direct targeted Zig 0.17.1 conversion test passed at source commit 96d1fbd: src/conversion.zig#WHATWG #L7029 #L7060 float algorithms round ties, preserve signed zero, and reject restricted non-finite values."
     },
     "whatwg.js_type_mapping_sections.js-double": {
       "status": "PASS",
@@ -3161,33 +3161,33 @@
     },
     "whatwg.algorithm_blocks.algorithm-line-7618": {
       "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "84d95b4",
-      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 84d95b4; direct test: src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7618 applies the integer abstract operation without floating remainder."
+      "command": "zig test src/conversion.zig",
+      "commit": "96d1fbd",
+      "evidence": "Direct targeted Zig 0.17.1 conversion test passed at source commit 96d1fbd: src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L6974 #L6985 IntegerPart and ConvertToInt preserve integer conversion without floating remainder."
     },
     "whatwg.algorithm_blocks.algorithm-line-7627": {
       "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "84d95b4",
-      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 84d95b4; direct test: src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7627 applies clamp and enforce-range boundaries."
+      "command": "zig test src/conversion.zig",
+      "commit": "96d1fbd",
+      "evidence": "Direct targeted Zig 0.17.1 conversion test passed at source commit 96d1fbd: src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L6985 ConvertToInt applies clamp and enforce-range boundaries."
     },
     "whatwg.algorithm_blocks.js-to-float": {
       "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "9626b77",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed. Direct test: src/conversion.zig#whatwg.js_type_mapping_sections.js-float and whatwg.algorithm_blocks.js-to-float reject overflow."
+      "command": "zig test src/conversion.zig",
+      "commit": "96d1fbd",
+      "evidence": "Direct targeted Zig 0.17.1 conversion test passed at source commit 96d1fbd: src/conversion.zig#WHATWG #L7029 #L7060 float algorithms round ties, preserve signed zero, and reject restricted non-finite values."
     },
     "whatwg.algorithm_blocks.js-to-unrestricted-float": {
       "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "9626b77",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed. Direct test: src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-float and whatwg.algorithm_blocks.js-to-unrestricted-float preserve infinity."
+      "command": "zig test src/conversion.zig",
+      "commit": "96d1fbd",
+      "evidence": "Direct targeted Zig 0.17.1 conversion test passed at source commit 96d1fbd: src/conversion.zig#WHATWG #L7029 #L7060 float algorithms round ties, preserve signed zero, and reject restricted non-finite values."
     },
     "whatwg.algorithm_blocks.unrestricted-float-to-js": {
       "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "920f7d0",
-      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-float and whatwg.algorithm_blocks.js-to-unrestricted-float preserve infinity."
+      "command": "zig test src/conversion.zig",
+      "commit": "96d1fbd",
+      "evidence": "Direct targeted Zig 0.17.1 conversion test passed at source commit 96d1fbd: src/conversion.zig#WHATWG #L7084 unrestricted-float-to-js preserves NaN and infinity through Number construction."
     },
     "whatwg.algorithm_blocks.js-to-double": {
       "status": "PASS",

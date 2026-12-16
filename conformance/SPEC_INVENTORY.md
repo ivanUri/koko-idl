@@ -200,8 +200,8 @@ Structural index, not a complete normative requirements matrix. All entries unau
 | js-long-long | long long | [7563](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7563) | UNAUDITED |
 | js-unsigned-long-long | unsigned long long | [7590](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7590) | UNAUDITED |
 | js-integer-types-abstract-ops | Abstract operations | [7616](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7616) | UNAUDITED |
-| js-float | float | [7674](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7674) | UNAUDITED |
-| js-unrestricted-float | unrestricted float | [7707](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7707) | UNAUDITED |
+| js-float | float | [7027](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7027) | UNAUDITED |
+| js-unrestricted-float | unrestricted float | [7058](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7058) | UNAUDITED |
 | js-double | double | [7751](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7751) | UNAUDITED |
 | js-unrestricted-double | unrestricted double | [7775](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7775) | UNAUDITED |
 | js-bigint | bigint | [7810](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7810) | UNAUDITED |
@@ -424,11 +424,11 @@ Structural index, not a complete normative requirements matrix. All entries unau
 | js-to-unsigned-long | convert a JavaScript value to unsigned long | [7542](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7542) | UNAUDITED |
 | js-to-long-long | convert a JavaScript value to long long | [7565](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7565) | UNAUDITED |
 | js-to-unsigned-long-long | convert a JavaScript value to unsigned long long | [7592](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7592) | UNAUDITED |
-| algorithm-line-7618 | (unnamed algorithm block) | [7618](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7618) | UNAUDITED |
-| algorithm-line-7627 | (unnamed algorithm block) | [7627](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7627) | UNAUDITED |
-| js-to-float | convert a JavaScript value to float | [7676](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7676) | UNAUDITED |
-| js-to-unrestricted-float | convert a JavaScript value to unrestricted float | [7709](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7709) | UNAUDITED |
-| unrestricted-float-to-js | convert an unrestricted float to a JavaScript value | [7736](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7736) | UNAUDITED |
+| algorithm-line-7618 | (unnamed algorithm block) | [6974](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L6974) | UNAUDITED |
+| algorithm-line-7627 | (unnamed algorithm block) | [6985](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L6985) | UNAUDITED |
+| js-to-float | convert a JavaScript value to float | [7029](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7029) | UNAUDITED |
+| js-to-unrestricted-float | convert a JavaScript value to unrestricted float | [7060](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7060) | UNAUDITED |
+| unrestricted-float-to-js | convert an unrestricted float to a JavaScript value | [7084](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7084) | UNAUDITED |
 | js-to-double | convert a JavaScript value to double | [7753](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7753) | UNAUDITED |
 | js-to-unrestricted-double | convert a JavaScript value to unrestricted double | [7777](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7777) | UNAUDITED |
 | unrestricted-double-to-js | convert an unrestricted double to a JavaScript value | [7796](https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7796) | UNAUDITED |

@@ -974,31 +974,31 @@
       },
       {
         "id": "idl-nullable-type",
-        "name": "Nullable types — |T|?",
+        "name": "Nullable types \u2014 |T|?",
         "line": 6195,
         "status": "UNAUDITED"
       },
       {
         "id": "idl-sequence",
-        "name": "Sequence types — sequence<|T|>",
+        "name": "Sequence types \u2014 sequence<|T|>",
         "line": 6252,
         "status": "UNAUDITED"
       },
       {
         "id": "idl-async-iterable-type",
-        "name": "Async sequence types — async_sequence<|T|>",
+        "name": "Async sequence types \u2014 async_sequence<|T|>",
         "line": 6285,
         "status": "UNAUDITED"
       },
       {
         "id": "idl-record",
-        "name": "Record types — record<|K|, |V|>",
+        "name": "Record types \u2014 record<|K|, |V|>",
         "line": 6312,
         "status": "UNAUDITED"
       },
       {
         "id": "idl-promise",
-        "name": "Promise types — Promise<|T|>",
+        "name": "Promise types \u2014 Promise<|T|>",
         "line": 6337,
         "status": "UNAUDITED"
       },
@@ -1022,13 +1022,13 @@
       },
       {
         "id": "idl-frozen-array",
-        "name": "Frozen array types — FrozenArray<|T|>",
+        "name": "Frozen array types \u2014 FrozenArray<|T|>",
         "line": 6678,
         "status": "UNAUDITED"
       },
       {
         "id": "idl-observable-array",
-        "name": "Observable array types — ObservableArray<|T|>",
+        "name": "Observable array types \u2014 ObservableArray<|T|>",
         "line": 6728,
         "status": "UNAUDITED"
       }
@@ -1115,13 +1115,13 @@
       {
         "id": "js-float",
         "name": "float",
-        "line": 7674,
+        "line": 7027,
         "status": "UNAUDITED"
       },
       {
         "id": "js-unrestricted-float",
         "name": "unrestricted float",
-        "line": 7707,
+        "line": 7058,
         "status": "UNAUDITED"
       },
       {
@@ -1204,13 +1204,13 @@
       },
       {
         "id": "js-nullable-type",
-        "name": "Nullable types — |T|?",
+        "name": "Nullable types \u2014 |T|?",
         "line": 8141,
         "status": "UNAUDITED"
       },
       {
         "id": "js-sequence",
-        "name": "Sequences — sequence<|T|>",
+        "name": "Sequences \u2014 sequence<|T|>",
         "line": 8189,
         "status": "UNAUDITED"
       },
@@ -1222,7 +1222,7 @@
       },
       {
         "id": "js-async-iterable",
-        "name": "Async sequences — async_sequence<|T|>",
+        "name": "Async sequences \u2014 async_sequence<|T|>",
         "line": 8333,
         "status": "UNAUDITED"
       },
@@ -1234,13 +1234,13 @@
       },
       {
         "id": "js-record",
-        "name": "Records — record<|K|, |V|>",
+        "name": "Records \u2014 record<|K|, |V|>",
         "line": 8489,
         "status": "UNAUDITED"
       },
       {
         "id": "js-promise",
-        "name": "Promise types — Promise<|T|>",
+        "name": "Promise types \u2014 Promise<|T|>",
         "line": 8586,
         "status": "UNAUDITED"
       },
@@ -1270,7 +1270,7 @@
       },
       {
         "id": "js-frozen-array",
-        "name": "Frozen arrays — FrozenArray<|T|>",
+        "name": "Frozen arrays \u2014 FrozenArray<|T|>",
         "line": 9509,
         "status": "UNAUDITED"
       },
@@ -1282,7 +1282,7 @@
       },
       {
         "id": "js-observable-array",
-        "name": "Observable arrays — ObservableArray<|T|>",
+        "name": "Observable arrays \u2014 ObservableArray<|T|>",
         "line": 9558,
         "status": "UNAUDITED"
       }
@@ -2666,7 +2666,7 @@
       {
         "id": "algorithm-line-7618",
         "name": "(unnamed algorithm block)",
-        "line": 7618,
+        "line": 6974,
         "section": "js-integer-types-abstract-ops",
         "anchor": null,
         "classification": "REVIEW_NORMATIVITY",
@@ -2675,7 +2675,7 @@
       {
         "id": "algorithm-line-7627",
         "name": "(unnamed algorithm block)",
-        "line": 7627,
+        "line": 6985,
         "section": "js-integer-types-abstract-ops",
         "anchor": null,
         "classification": "REVIEW_NORMATIVITY",
@@ -2684,7 +2684,7 @@
       {
         "id": "js-to-float",
         "name": "convert a JavaScript value to float",
-        "line": 7676,
+        "line": 7029,
         "section": "js-float",
         "anchor": "js-to-float",
         "classification": "REVIEW_NORMATIVITY",
@@ -2693,7 +2693,7 @@
       {
         "id": "js-to-unrestricted-float",
         "name": "convert a JavaScript value to unrestricted float",
-        "line": 7709,
+        "line": 7060,
         "section": "js-unrestricted-float",
         "anchor": "js-to-unrestricted-float",
         "classification": "REVIEW_NORMATIVITY",
@@ -2702,7 +2702,7 @@
       {
         "id": "unrestricted-float-to-js",
         "name": "convert an unrestricted float to a JavaScript value",
-        "line": 7736,
+        "line": 7084,
         "section": "js-unrestricted-float",
         "anchor": "unrestricted-float-to-js",
         "classification": "REVIEW_NORMATIVITY",

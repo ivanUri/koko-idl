@@ -36,6 +36,10 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - Source checkpoint `0eb11a8` corrects and normalizes the observable-array `preventExtensions`
   invariant and refreshes its evidence; the ledger remains `597 PASS`,
   `127 UNTESTED`, `0 FAIL`.
+- Source checkpoint `96d1fbd` hardens floating-point normalization and corrects
+  seven stale pinned integer/float anchors; direct conversion evidence covers
+  ties-to-even, signed zero, restricted/unrestricted non-finite values and
+  Number construction.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a
   reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still

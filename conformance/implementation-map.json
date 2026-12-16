@@ -6069,14 +6069,12 @@
         "line": 8141
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/composite.zig:nullableValue",
+        "src/composite.zig:unionValueNullable"
       ],
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#nullable conversion maps nullish values without invoking the inner converter",
+        "src/composite.zig#nullable union handles nullish input before bounded branch selection"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -6088,14 +6086,12 @@
         "line": 8189
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/composite.zig:sequence",
+        "src/composite.zig:sequenceWithDestroy"
       ],
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#sequence conversion closes only on abrupt completion",
+        "src/composite.zig#sequence destroys converted elements on conversion failure"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -6107,9 +6103,8 @@
         "line": 8232
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/composite.zig:sequence",
+        "src/runtime.zig:iteratorClosePreserving"
       ],
       "tests": [
         "src/conversion.zig#tests",
@@ -6164,14 +6159,13 @@
         "line": 8489
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/composite.zig:RecordAdapter",
+        "src/composite.zig:enumerateRecordKeys",
+        "src/runtime.zig:ownPropertyKeys"
       ],
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#record key contract is ordered, bounded, and explicitly released",
+        "src/runtime.zig#own property keys preserve ordered strings and opaque symbols"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -6240,14 +6234,12 @@
         "line": 9010
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/composite.zig:unionValueBounded",
+        "src/composite.zig:unionValueNullable"
       ],
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#bounded union conversion selects one non-observable branch and preserves errors",
+        "src/composite.zig#nullable union handles nullish input before bounded branch selection"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -6259,14 +6251,13 @@
         "line": 9148
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/runtime.zig:toBufferSource",
+        "src/runtime.zig:validateBufferSource",
+        "src/runtime.zig:releaseBufferSource"
       ],
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#buffer source preserves view metadata, lifetime, sharing, and one-shot cleanup",
+        "src/runtime.zig#buffer source keeps detached state representable and cleans malformed results"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -10131,14 +10122,12 @@
         "anchor": "js-to-nullable"
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/composite.zig:nullableValue",
+        "src/composite.zig:unionValueNullable"
       ],
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#nullable conversion maps nullish values without invoking the inner converter",
+        "src/composite.zig#nullable union handles nullish input before bounded branch selection"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10151,14 +10140,11 @@
         "anchor": "nullable-to-js"
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/composite.zig:nullableValue",
+        "src/runtime.zig:Value"
       ],
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#nullable conversion maps nullish values without invoking the inner converter"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10171,14 +10157,13 @@
         "anchor": "js-to-sequence"
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/composite.zig:sequence",
+        "src/composite.zig:sequenceWithDestroy",
+        "src/runtime.zig:iteratorClosePreserving"
       ],
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#sequence conversion closes only on abrupt completion",
+        "src/composite.zig#sequence destroys converted elements on conversion failure"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10191,14 +10176,11 @@
         "anchor": "sequence-to-js"
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/composite.zig:sequence",
+        "src/runtime.zig:IteratorStep"
       ],
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#sequence conversion closes only on abrupt completion"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10340,14 +10322,13 @@
         "anchor": "js-to-record"
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/composite.zig:RecordAdapter",
+        "src/composite.zig:enumerateRecordKeys",
+        "src/runtime.zig:ownPropertyKeys"
       ],
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#record key contract is ordered, bounded, and explicitly released",
+        "src/runtime.zig#own property keys preserve ordered strings and opaque symbols"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10742,14 +10723,12 @@
         "anchor": "js-to-union"
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/composite.zig:unionValueBounded",
+        "src/composite.zig:unionValueNullable"
       ],
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#bounded union conversion selects one non-observable branch and preserves errors",
+        "src/composite.zig#nullable union handles nullish input before bounded branch selection"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10762,14 +10741,13 @@
         "anchor": "js-to-buffer-source"
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/runtime.zig:toBufferSource",
+        "src/runtime.zig:validateBufferSource",
+        "src/runtime.zig:releaseBufferSource"
       ],
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#buffer source preserves view metadata, lifetime, sharing, and one-shot cleanup",
+        "src/runtime.zig#buffer source keeps detached state representable and cleans malformed results"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

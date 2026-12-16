@@ -11,10 +11,10 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - Local verification uses Zig 0.17.1 on Windows x86_64; current CI is pinned to the same toolchain.
 - Debug, ReleaseSafe, ReleaseFast and ReleaseSmall unit tests pass locally; the direct Zig test suite passes and calculator/web-platform generated contracts compile locally.
 - Strict formatting passes locally after the parser/AST expansion.
-- Latest full pinned workflow at `ba2c6cd` passes grammar `312/312`, parser
+- Latest full pinned workflow at integration checkpoint `9a3426f` passes grammar `312/312`, parser
   `31 accepted / 6 rejected`, semantic corpus `21 accepted / 55 rejected`,
   conversion `151/151`, strings `73/73`, runtime/composite `98/98`, IR
-  `120/120` and codegen `161/161` on Zig `0.17.1`.
+  `121/121` and codegen `162/162` on Zig `0.17.1`.
 - The current ledger is `613 PASS`, `111 UNTESTED`, `0 FAIL` across 724
   progress requirements. The remaining rows are not converted to PASS merely
   because an adapter symbol exists; runtime-engine synthesis and unverified
@@ -90,7 +90,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   `56/56`.
 - Source checkpoint `1df6dc8` emits deterministic identifiers for unnamed and
   special operations and rejects generated-name collisions; IR/codegen coverage
-  is `120/120` and `161/161`.
+  is `121/121` and `162/162`.
 - Metadata checkpoint `ba2c6cd` records two direct runtime boundary rows; the
   ledger is now `610 PASS`, `114 UNTESTED`, `0 FAIL`.
 - Source checkpoint `46145db` extends primitive-receiver rejection to unified

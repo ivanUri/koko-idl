@@ -71,6 +71,14 @@ const CollectionInfo = struct {
     owner_name: []const u8 = "",
 };
 
+const CollectionDeclarations = struct {
+    count: usize = 0,
+    has_iterable: bool = false,
+    has_async_iterable: bool = false,
+    has_maplike: bool = false,
+    has_setlike: bool = false,
+};
+
 fn equal(a: []const u8, b: []const u8) bool {
     return std.mem.eql(u8, a, b);
 }
@@ -748,7 +756,7 @@ fn indexedPropertyGetterType(doc: ast.Document, members: []const ast.Member) ?as
 
 fn interfaceHasIndexedPropertyGetter(doc: ast.Document, name: []const u8, depth: usize) Error!?ast.Type {
     if (depth > doc.interfaces.len) return error.InheritanceCycle;
-    const index = interfaceIndex(doc, name) orelse return error.UnknownInheritance;
+    if (interfaceIndex(doc, name) == null) return error.UnknownInheritance;
     for (doc.interfaces) |fragment| {
         if (!equal(fragment.name, name)) continue;
         if (indexedPropertyGetterType(doc, fragment.members)) |result| return result;
@@ -759,7 +767,7 @@ fn interfaceHasIndexedPropertyGetter(doc: ast.Document, name: []const u8, depth:
             if (indexedPropertyGetterType(doc, mixin.members)) |result| return result;
         };
     }
-    const parent = doc.interfaces[index].inheritance orelse return null;
+    const parent = interfaceInheritance(doc, name) orelse return null;
     return interfaceHasIndexedPropertyGetter(doc, parent, depth + 1);
 }
 
@@ -771,12 +779,12 @@ fn interfaceDefinesNamedPropertyGetter(doc: ast.Document, name: []const u8) bool
 fn interfaceHasNamedPropertyGetter(doc: ast.Document, name: []const u8, depth: usize) Error!bool {
     if (depth > doc.interfaces.len) return error.InheritanceCycle;
     for (doc.interfaces) |fragment| if (equal(fragment.name, name) and hasNamedPropertyGetter(doc, fragment.members)) return true;
-    const index = interfaceIndex(doc, name) orelse return error.UnknownInheritance;
+    if (interfaceIndex(doc, name) == null) return error.UnknownInheritance;
     for (doc.includes) |include| {
         if (!equal(include.target, name)) continue;
         for (doc.interfaces) |mixin| if (mixin.mixin and equal(mixin.name, include.mixin) and hasNamedPropertyGetter(doc, mixin.members)) return true;
     }
-    const parent = doc.interfaces[index].inheritance orelse return false;
+    const parent = interfaceInheritance(doc, name) orelse return false;
     return interfaceHasNamedPropertyGetter(doc, parent, depth + 1);
 }
 
@@ -799,7 +807,7 @@ fn memberIsUnforgeableShadowCandidate(member: ast.Member, name: []const u8) bool
 
 fn interfaceHasUnforgeableMember(doc: ast.Document, name: []const u8, member_name: []const u8, depth: usize) Error!bool {
     if (depth > doc.interfaces.len) return error.InheritanceCycle;
-    const index = interfaceIndex(doc, name) orelse return error.UnknownInheritance;
+    if (interfaceIndex(doc, name) == null) return error.UnknownInheritance;
     for (doc.interfaces) |fragment| {
         if (!equal(fragment.name, name)) continue;
         for (fragment.members) |member| if (equal(member.name(), member_name) and memberHasLegacyUnforgeable(member)) return true;
@@ -810,7 +818,7 @@ fn interfaceHasUnforgeableMember(doc: ast.Document, name: []const u8, member_nam
             for (mixin.members) |member| if (equal(member.name(), member_name) and memberHasLegacyUnforgeable(member)) return true;
         };
     }
-    const parent = doc.interfaces[index].inheritance orelse return false;
+    const parent = interfaceInheritance(doc, name) orelse return false;
     return interfaceHasUnforgeableMember(doc, parent, member_name, depth + 1);
 }
 
@@ -843,7 +851,7 @@ fn interfaceHasExtendedAttribute(doc: ast.Document, name: []const u8, attribute_
 
 fn hasInterfaceAncestorExtendedAttribute(doc: ast.Document, start: usize, attribute_name: []const u8, depth: usize) Error!bool {
     if (depth > doc.interfaces.len) return error.InheritanceCycle;
-    const parent = doc.interfaces[start].inheritance orelse return false;
+    const parent = interfaceInheritance(doc, doc.interfaces[start].name) orelse return false;
     const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
     if (interfaceHasExtendedAttribute(doc, parent, attribute_name)) return true;
     return hasInterfaceAncestorExtendedAttribute(doc, parent_index, attribute_name, depth + 1);
@@ -995,7 +1003,7 @@ fn declaredInterface(doc: ast.Document, name: []const u8) bool {
 
 fn interfaceHasWritableAttribute(doc: ast.Document, name: []const u8, member_name: []const u8, depth: usize) Error!bool {
     if (depth > doc.interfaces.len) return error.InheritanceCycle;
-    const index = interfaceIndex(doc, name) orelse return error.UnknownType;
+    if (interfaceIndex(doc, name) == null) return error.UnknownType;
     for (doc.interfaces) |fragment| {
         if (!equal(fragment.name, name)) continue;
         for (fragment.members) |member| switch (member) {
@@ -1012,7 +1020,7 @@ fn interfaceHasWritableAttribute(doc: ast.Document, name: []const u8, member_nam
             };
         };
     }
-    if (doc.interfaces[index].inheritance) |parent| return interfaceHasWritableAttribute(doc, parent, member_name, depth + 1);
+    if (interfaceInheritance(doc, name)) |parent| return interfaceHasWritableAttribute(doc, parent, member_name, depth + 1);
     return false;
 }
 
@@ -1029,7 +1037,7 @@ fn isPromiseType(doc: ast.Document, ty: ast.Type) bool {
 
 fn interfaceAttribute(doc: ast.Document, name: []const u8, member_name: []const u8, depth: usize) Error!?ast.Attribute {
     if (depth > doc.interfaces.len) return error.InheritanceCycle;
-    const index = interfaceIndex(doc, name) orelse return error.UnknownType;
+    if (interfaceIndex(doc, name) == null) return error.UnknownType;
     // Partial interface declarations contribute members to the same exposed
     // interface. Searching only the first fragment makes PutForwards and
     // inherited attribute checks depend on source-file ordering.
@@ -1049,7 +1057,7 @@ fn interfaceAttribute(doc: ast.Document, name: []const u8, member_name: []const 
             };
         };
     }
-    if (doc.interfaces[index].inheritance) |parent| return interfaceAttribute(doc, parent, member_name, depth + 1);
+    if (interfaceInheritance(doc, name)) |parent| return interfaceAttribute(doc, parent, member_name, depth + 1);
     return null;
 }
 
@@ -1158,7 +1166,7 @@ fn validateAttributeExtendedAttributes(doc: ast.Document, attribute: ast.Attribu
 
 fn interfaceHasToJSON(doc: ast.Document, name: []const u8, depth: usize) bool {
     if (depth > doc.interfaces.len) return false;
-    const index = interfaceIndex(doc, name) orelse return false;
+    if (interfaceIndex(doc, name) == null) return false;
     for (doc.interfaces) |fragment| {
         if (!equal(fragment.name, name)) continue;
         for (fragment.members) |member| switch (member) {
@@ -1166,7 +1174,7 @@ fn interfaceHasToJSON(doc: ast.Document, name: []const u8, depth: usize) bool {
             else => {},
         };
     }
-    if (doc.interfaces[index].inheritance) |parent| return interfaceHasToJSON(doc, parent, depth + 1);
+    if (interfaceInheritance(doc, name)) |parent| return interfaceHasToJSON(doc, parent, depth + 1);
     return false;
 }
 
@@ -1849,6 +1857,11 @@ fn interfaceIndex(doc: ast.Document, name: []const u8) ?usize {
     return null;
 }
 
+fn interfaceInheritance(doc: ast.Document, name: []const u8) ?[]const u8 {
+    for (doc.interfaces) |item| if (equal(item.name, name)) if (item.inheritance) |parent| return parent;
+    return null;
+}
+
 fn dictionaryIndex(doc: ast.Document, name: []const u8) ?usize {
     for (doc.dictionaries, 0..) |item, i| if (equal(item.name, name)) return i;
     return null;
@@ -1930,7 +1943,7 @@ fn validatePartialGroups(doc: ast.Document) Error!void {
 
 fn hasAncestor(doc: ast.Document, start: usize, target: []const u8, depth: usize) Error!bool {
     if (depth > doc.interfaces.len) return error.InheritanceCycle;
-    const parent = doc.interfaces[start].inheritance orelse return false;
+    const parent = interfaceInheritance(doc, doc.interfaces[start].name) orelse return false;
     if (equal(parent, target)) return true;
     const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
     return hasAncestor(doc, parent_index, target, depth + 1);
@@ -1977,14 +1990,41 @@ fn directCollectionInfo(members: []const ast.Member) CollectionInfo {
     return .{ .kind = .none };
 }
 
+fn collectionDeclarations(doc: ast.Document, name: []const u8) CollectionDeclarations {
+    var declarations = CollectionDeclarations{};
+    for (doc.interfaces) |fragment| {
+        if (!equal(fragment.name, name)) continue;
+        for (fragment.members) |member| switch (member) {
+            .iterable => |item| {
+                declarations.count += 1;
+                if (item.async) declarations.has_async_iterable = true else declarations.has_iterable = true;
+            },
+            .maplike => {
+                declarations.count += 1;
+                declarations.has_maplike = true;
+            },
+            .setlike => {
+                declarations.count += 1;
+                declarations.has_setlike = true;
+            },
+            else => {},
+        };
+    }
+    return declarations;
+}
+
 fn collectionInfo(doc: ast.Document, start: usize, depth: usize) Error!CollectionInfo {
     if (depth > doc.interfaces.len) return error.InheritanceCycle;
-    var direct = directCollectionInfo(doc.interfaces[start].members);
-    if (direct.kind != .none) {
-        direct.owner_name = doc.interfaces[start].name;
-        return direct;
+    const name = doc.interfaces[start].name;
+    for (doc.interfaces) |fragment| {
+        if (!equal(fragment.name, name)) continue;
+        var direct = directCollectionInfo(fragment.members);
+        if (direct.kind != .none) {
+            direct.owner_name = name;
+            return direct;
+        }
     }
-    const parent = doc.interfaces[start].inheritance orelse return .{ .kind = .none };
+    const parent = interfaceInheritance(doc, name) orelse return .{ .kind = .none };
     const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
     return collectionInfo(doc, parent_index, depth + 1);
 }
@@ -2094,10 +2134,13 @@ fn validateCollectionMemberNames(doc: ast.Document, start: usize) Error!void {
     var depth: usize = 0;
     while (true) {
         if (depth > doc.interfaces.len) return error.InheritanceCycle;
-        for (doc.interfaces[current].members) |member| if (collectionMemberConflicts(doc, info, member)) return error.InvalidCollectionMember;
+        const current_name = doc.interfaces[current].name;
+        for (doc.interfaces) |fragment| if (equal(fragment.name, current_name)) {
+            for (fragment.members) |member| if (collectionMemberConflicts(doc, info, member)) return error.InvalidCollectionMember;
+        };
 
         for (doc.includes) |include| {
-            if (!equal(include.target, doc.interfaces[current].name)) continue;
+            if (!equal(include.target, current_name)) continue;
             for (doc.interfaces) |mixin| {
                 if (mixin.mixin and equal(mixin.name, include.mixin)) {
                     for (mixin.members) |member| if (collectionMemberConflicts(doc, info, member)) return error.InvalidCollectionMember;
@@ -2105,7 +2148,7 @@ fn validateCollectionMemberNames(doc: ast.Document, start: usize) Error!void {
             }
         }
 
-        const parent = doc.interfaces[current].inheritance orelse break;
+        const parent = interfaceInheritance(doc, current_name) orelse break;
         current = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
         depth += 1;
     }
@@ -2119,12 +2162,15 @@ fn validateCollectionOperations(doc: ast.Document, start: usize) Error!void {
     var depth: usize = 0;
     while (true) {
         if (depth > doc.interfaces.len) return error.InheritanceCycle;
-        for (doc.interfaces[current].members) |member| switch (member) {
-            .operation => |operation| try validateCollectionOperation(doc, info, operation),
-            else => {},
+        const current_name = doc.interfaces[current].name;
+        for (doc.interfaces) |fragment| if (equal(fragment.name, current_name)) {
+            for (fragment.members) |member| switch (member) {
+                .operation => |operation| try validateCollectionOperation(doc, info, operation),
+                else => {},
+            };
         };
         for (doc.includes) |include| {
-            if (!equal(include.target, doc.interfaces[current].name)) continue;
+            if (!equal(include.target, current_name)) continue;
             for (doc.interfaces) |mixin| if (mixin.mixin and equal(mixin.name, include.mixin)) {
                 for (mixin.members) |member| switch (member) {
                     .operation => |operation| try validateCollectionOperation(doc, info, operation),
@@ -2132,7 +2178,7 @@ fn validateCollectionOperations(doc: ast.Document, start: usize) Error!void {
                 };
             };
         }
-        const parent = doc.interfaces[current].inheritance orelse break;
+        const parent = interfaceInheritance(doc, current_name) orelse break;
         current = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
         depth += 1;
     }
@@ -2160,7 +2206,7 @@ fn stringifierCount(doc: ast.Document, name: []const u8) usize {
 fn inheritedStringifier(doc: ast.Document, start: usize, depth: usize) Error!bool {
     if (depth > doc.interfaces.len) return error.InheritanceCycle;
     if (stringifierCount(doc, doc.interfaces[start].name) != 0) return true;
-    const parent = doc.interfaces[start].inheritance orelse return false;
+    const parent = interfaceInheritance(doc, doc.interfaces[start].name) orelse return false;
     const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
     return inheritedStringifier(doc, parent_index, depth + 1);
 }
@@ -2258,25 +2304,18 @@ pub fn analyze(doc: ast.Document) Error!void {
         try validateMemberExposureSubset(iface.extended_attributes, iface.members, iface.mixin);
         try validateGlobalInterface(doc, i, iface);
         try validateSpecialOperationSet(doc, iface.members);
-        var collections: usize = 0;
-        var has_iterable = false;
-        var has_async_iterable = false;
-        var has_maplike = false;
-        var has_setlike = false;
+        const declarations = collectionDeclarations(doc, iface.name);
+        const collections = declarations.count;
+        const has_iterable = declarations.has_iterable;
+        const has_async_iterable = declarations.has_async_iterable;
+        const has_maplike = declarations.has_maplike;
+        const has_setlike = declarations.has_setlike;
         for (iface.members) |member| switch (member) {
-            .iterable => |item| {
-                collections += 1;
-                if (item.async) has_async_iterable = true else has_iterable = true;
-                if (iface.mixin) return error.InvalidMixinMember;
-            },
+            .iterable => if (iface.mixin) return error.InvalidMixinMember,
             .maplike => {
-                collections += 1;
-                has_maplike = true;
                 if (iface.mixin) return error.InvalidMixinMember;
             },
             .setlike => {
-                collections += 1;
-                has_setlike = true;
                 if (iface.mixin) return error.InvalidMixinMember;
             },
             .attribute => |item| if (iface.mixin and item.static) return error.InvalidMixinMember,
@@ -2299,7 +2338,7 @@ pub fn analyze(doc: ast.Document) Error!void {
         if (collections > 1) return error.MultipleCollectionDeclarations;
         if ((has_iterable or has_async_iterable) and (has_maplike or has_setlike)) return error.ConflictingCollectionDeclarations;
         if (has_maplike and has_setlike) return error.ConflictingCollectionDeclarations;
-        if (collections != 0) if (iface.inheritance) |parent| {
+        if (collections != 0) if (interfaceInheritance(doc, iface.name)) |parent| {
             const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
             if (try collectionKind(doc, parent_index, 0) != .none) return error.ConflictingCollectionDeclarations;
         };
@@ -2310,7 +2349,7 @@ pub fn analyze(doc: ast.Document) Error!void {
             else => {},
         };
         if (stringifierCount(doc, iface.name) > 1) return error.InvalidStringifier;
-        if (iface.inheritance) |parent| {
+        if (interfaceInheritance(doc, iface.name)) |parent| {
             const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
             if (doc.interfaces[parent_index].mixin) return error.InvalidMixinInheritance;
             if (iface.callback or doc.interfaces[parent_index].callback) return error.InvalidCallbackInterface;
@@ -2602,6 +2641,18 @@ test "validate generated collection member surfaces" {
 
     const inherited_mixin_member = try parser.parseDocument(arena.allocator(), "interface Parent { maplike<DOMString, long>; }; interface mixin M { undefined entries(); }; interface Child : Parent {}; Child includes M; ");
     try std.testing.expectError(error.InvalidCollectionMember, analyze(inherited_mixin_member));
+
+    const partial_collision = try parser.parseDocument(arena.allocator(), "interface Split { maplike<DOMString, long>; }; partial interface Split { attribute long entries; }; ");
+    try std.testing.expectError(error.InvalidCollectionMember, analyze(partial_collision));
+
+    const partial_operation = try parser.parseDocument(arena.allocator(), "interface Split { maplike<DOMString, long>; }; partial interface Split { Split set(DOMString key, long value); }; ");
+    try analyze(partial_operation);
+
+    const invalid_partial_operation = try parser.parseDocument(arena.allocator(), "interface Split { maplike<DOMString, long>; }; partial interface Split { undefined set(DOMString key, long value); }; ");
+    try std.testing.expectError(error.InvalidCollectionOperation, analyze(invalid_partial_operation));
+
+    const partial_collections = try parser.parseDocument(arena.allocator(), "interface Split { maplike<DOMString, long>; }; partial interface Split { setlike<long>; }; ");
+    try std.testing.expectError(error.MultipleCollectionDeclarations, analyze(partial_collections));
 }
 
 test "validate global interface structural restrictions" {

@@ -73,22 +73,51 @@ fn emitSourceMetadata(
     source_orders: []const usize,
     spans: []const ast.Span,
 ) Error!void {
+    const emitOrder = struct {
+        fn run(output: *std.ArrayList(u8), alloc: std.mem.Allocator, order: usize) Error!void {
+            const text = try std.fmt.allocPrint(alloc, "// idl-source-order={d}\n", .{order});
+            defer alloc.free(text);
+            try emit(output, alloc, text);
+        }
+    }.run;
+    const emitSpan = struct {
+        fn run(output: *std.ArrayList(u8), alloc: std.mem.Allocator, span: ast.Span) Error!void {
+            // `end == 0` is the compatibility sentinel used by hand-built
+            // nodes. Do not manufacture source locations for such nodes.
+            if (span.start == 0 and span.end == 0) return;
+            const text = try std.fmt.allocPrint(alloc, "// idl-span={d}:{d}:{d}:{d}\n", .{ span.start, span.end, span.line, span.column });
+            defer alloc.free(text);
+            try emit(output, alloc, text);
+        }
+    }.run;
+
     if (source_orders.len != 0) {
-        for (source_orders) |order| {
-            const text = try std.fmt.allocPrint(allocator, "// idl-source-order={d}\n", .{order});
-            defer allocator.free(text);
-            try emit(out, allocator, text);
+        // Interface declaration metadata stores parallel arrays. Keep each
+        // declaration's order adjacent to its span so consumers can recover
+        // the original part pairing instead of receiving two unrelated runs.
+        if (source_orders.len == spans.len) {
+            for (source_orders, 0..) |order, index| {
+                try emitOrder(out, allocator, order);
+                try emitSpan(out, allocator, spans[index]);
+            }
+        } else {
+            // Older hand-built IR may provide only one side of the pair.
+            // Preserve all information deterministically without inventing a
+            // relationship that the IR did not provide.
+            for (source_orders) |order| try emitOrder(out, allocator, order);
+            for (spans) |span| try emitSpan(out, allocator, span);
         }
     } else if (source_order) |order| {
-        const text = try std.fmt.allocPrint(allocator, "// idl-source-order={d}\n", .{order});
-        defer allocator.free(text);
-        try emit(out, allocator, text);
+        try emitOrder(out, allocator, order);
+        for (spans) |span| try emitSpan(out, allocator, span);
+    } else {
+        for (spans) |span| try emitSpan(out, allocator, span);
     }
-    for (spans) |span| {
-        const text = try std.fmt.allocPrint(allocator, "// idl-span={d}:{d}:{d}:{d}\n", .{ span.start, span.end, span.line, span.column });
-        defer allocator.free(text);
-        try emit(out, allocator, text);
-    }
+}
+
+fn emitMemberSourceMetadata(out: *std.ArrayList(u8), allocator: std.mem.Allocator, span: ast.Span) Error!void {
+    if (span.start == 0 and span.end == 0) return;
+    try emitSourceMetadata(out, allocator, null, &.{}, &[_]ast.Span{span});
 }
 
 fn emitAttributeFlags(out: *std.ArrayList(u8), allocator: std.mem.Allocator, attribute: ir.Attribute) Error!void {
@@ -251,6 +280,7 @@ fn emitDictionary(out: *std.ArrayList(u8), allocator: std.mem.Allocator, diction
     try emitIdentifier(out, allocator, dictionary.name);
     try emit(out, allocator, " = struct {\n");
     for (dictionary.members) |member| {
+        try emitMemberSourceMetadata(out, allocator, member.span);
         try emitExtendedAttributeComments(out, allocator, member.extended_attributes);
         try emit(out, allocator, "    ");
         if (member.default_value) |default_value| {
@@ -895,6 +925,7 @@ fn emitParameterType(out: *std.ArrayList(u8), allocator: std.mem.Allocator, para
 }
 
 fn emitParameter(out: *std.ArrayList(u8), allocator: std.mem.Allocator, parameter: ir.Parameter) Error!void {
+    try emitMemberSourceMetadata(out, allocator, parameter.span);
     try emitInlineExtendedAttributes(out, allocator, parameter.extended_attributes);
     if (parameter.default_value) |default_value| {
         try emit(out, allocator, "// idl-default=");
@@ -1037,6 +1068,7 @@ fn constructorOrdinal(members: []const ir.Member, index: usize) usize {
 }
 
 fn emitConstructor(out: *std.ArrayList(u8), allocator: std.mem.Allocator, constructor: ir.Constructor, ordinal: usize) Error!void {
+    try emitMemberSourceMetadata(out, allocator, constructor.span);
     try emit(out, allocator, "    pub const ");
     try emitOperationIdentifier(out, allocator, "init", ordinal);
     try emit(out, allocator, " = *const fn (");
@@ -1075,6 +1107,7 @@ fn emitNamespace(out: *std.ArrayList(u8), allocator: std.mem.Allocator, namespac
     const qualify_collections = collectionCount(namespace.members) > 1;
     for (namespace.members, 0..) |member, index| switch (member) {
         .attribute => |attr| {
+            try emitMemberSourceMetadata(out, allocator, attr.span);
             try emitAttributeFlags(out, allocator, attr);
             try emitExtendedAttributeComments(out, allocator, attr.extended_attributes);
             try emit(out, allocator, "    pub const get_");
@@ -1091,6 +1124,7 @@ fn emitNamespace(out: *std.ArrayList(u8), allocator: std.mem.Allocator, namespac
             }
         },
         .operation => |op| {
+            try emitMemberSourceMetadata(out, allocator, op.span);
             try emitOperationFlags(out, allocator, op);
             try emitExtendedAttributeComments(out, allocator, op.extended_attributes);
             try emit(out, allocator, "    pub const ");
@@ -1105,6 +1139,7 @@ fn emitNamespace(out: *std.ArrayList(u8), allocator: std.mem.Allocator, namespac
             try emit(out, allocator, ";\n");
         },
         .constant => |constant| {
+            try emitMemberSourceMetadata(out, allocator, constant.span);
             try emitExtendedAttributeComments(out, allocator, constant.extended_attributes);
             try emit(out, allocator, "    pub const ");
             try emitIdentifier(out, allocator, constant.name);
@@ -1116,14 +1151,17 @@ fn emitNamespace(out: *std.ArrayList(u8), allocator: std.mem.Allocator, namespac
         },
         .constructor => return error.UnsupportedType,
         .iterable => |item| {
+            try emitMemberSourceMetadata(out, allocator, item.span);
             try emitExtendedAttributeComments(out, allocator, item.extended_attributes);
             try emitIterable(out, allocator, item, if (qualify_collections) "iterable" else "", collectionOrdinal(namespace.members, index));
         },
         .maplike => |item| {
+            try emitMemberSourceMetadata(out, allocator, item.span);
             try emitExtendedAttributeComments(out, allocator, item.extended_attributes);
             try emitMaplike(out, allocator, item, if (qualify_collections) "maplike" else "", collectionOrdinal(namespace.members, index));
         },
         .setlike => |item| {
+            try emitMemberSourceMetadata(out, allocator, item.span);
             try emitExtendedAttributeComments(out, allocator, item.extended_attributes);
             try emitSetlike(out, allocator, item, if (qualify_collections) "setlike" else "", collectionOrdinal(namespace.members, index));
         },
@@ -1202,6 +1240,7 @@ fn emitInterfaceDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocato
     try emit(out, allocator, " = struct {\n");
     for (members, 0..) |member, member_index| switch (member) {
         .attribute => |attr| {
+            try emitMemberSourceMetadata(out, allocator, attr.span);
             try emitAttributeFlags(out, allocator, attr);
             try emitExtendedAttributeComments(out, allocator, attr.extended_attributes);
             try emit(out, allocator, "    pub const ");
@@ -1218,6 +1257,7 @@ fn emitInterfaceDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocato
             }
         },
         .operation => |op| {
+            try emitMemberSourceMetadata(out, allocator, op.span);
             try emitOperationFlags(out, allocator, op);
             try emitExtendedAttributeComments(out, allocator, op.extended_attributes);
             try emit(out, allocator, "    pub const ");
@@ -1229,6 +1269,7 @@ fn emitInterfaceDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocato
             try emit(out, allocator, ";\n");
         },
         .constant => |constant| {
+            try emitMemberSourceMetadata(out, allocator, constant.span);
             try emitExtendedAttributeComments(out, allocator, constant.extended_attributes);
             try emit(out, allocator, "    pub const ");
             try emitIdentifier(out, allocator, constant.name);
@@ -1239,18 +1280,22 @@ fn emitInterfaceDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocato
             try emit(out, allocator, ";\n");
         },
         .constructor => |constructor| {
+            try emitMemberSourceMetadata(out, allocator, constructor.span);
             try emitExtendedAttributeComments(out, allocator, constructor.extended_attributes);
             try emitConstructor(out, allocator, constructor, constructorOrdinal(members, member_index));
         },
         .iterable => |item| {
+            try emitMemberSourceMetadata(out, allocator, item.span);
             try emitExtendedAttributeComments(out, allocator, item.extended_attributes);
             try emitIterable(out, allocator, item, if (qualify_collections) "iterable" else "", collectionOrdinal(members, member_index));
         },
         .maplike => |item| {
+            try emitMemberSourceMetadata(out, allocator, item.span);
             try emitExtendedAttributeComments(out, allocator, item.extended_attributes);
             try emitMaplike(out, allocator, item, if (qualify_collections) "maplike" else "", collectionOrdinal(members, member_index));
         },
         .setlike => |item| {
+            try emitMemberSourceMetadata(out, allocator, item.span);
             try emitExtendedAttributeComments(out, allocator, item.extended_attributes);
             try emitSetlike(out, allocator, item, if (qualify_collections) "setlike" else "", collectionOrdinal(members, member_index));
         },
@@ -2068,4 +2113,102 @@ test "reject ambiguous hand-built source order metadata" {
         .{ .name = "Second", .members = &.{}, .source_order = 7 },
     };
     try std.testing.expectError(error.InvalidDefinitionSequence, generateIR(std.testing.allocator, .{ .interfaces = &interfaces }));
+}
+
+test "pair declaration metadata and retain member and collection spans" {
+    const long_type = ir.Type{ .kind = .long, .nullable = false, .name = "long" };
+    const operation_parameters = [_]ir.Parameter{.{
+        .name = "value",
+        .ty = long_type,
+        .span = .{ .start = 35, .end = 39, .line = 3, .column = 5 },
+    }};
+    const members = [_]ir.Member{
+        .{ .operation = .{
+            .name = "call",
+            .result = long_type,
+            .parameters = &operation_parameters,
+            .span = .{ .start = 30, .end = 45, .line = 3, .column = 1 },
+        } },
+        .{ .maplike = .{
+            .key = long_type,
+            .value = long_type,
+            .span = .{ .start = 50, .end = 70, .line = 4, .column = 1 },
+        } },
+    };
+    const interfaces = [_]ir.Interface{.{
+        .name = "Registry",
+        .members = &members,
+        .source_orders = &[_]usize{ 4, 9 },
+        .source_spans = &[_]ast.Span{
+            .{ .start = 10, .end = 20, .line = 1, .column = 1 },
+            .{ .start = 80, .end = 90, .line = 6, .column = 1 },
+        },
+    }};
+    const generated = try generateIR(std.testing.allocator, .{ .interfaces = &interfaces });
+    defer std.testing.allocator.free(generated);
+
+    const first_order = std.mem.indexOf(u8, generated, "// idl-source-order=4") orelse unreachable;
+    const first_span = std.mem.indexOf(u8, generated, "// idl-span=10:20:1:1") orelse unreachable;
+    const second_order = std.mem.indexOf(u8, generated, "// idl-source-order=9") orelse unreachable;
+    const second_span = std.mem.indexOf(u8, generated, "// idl-span=80:90:6:1") orelse unreachable;
+    try std.testing.expect(first_order < first_span);
+    try std.testing.expect(first_span < second_order);
+    try std.testing.expect(second_order < second_span);
+
+    const operation_span = std.mem.indexOf(u8, generated, "// idl-span=30:45:3:1") orelse unreachable;
+    const parameter_span = std.mem.indexOf(u8, generated, "// idl-span=35:39:3:5") orelse unreachable;
+    const collection_span = std.mem.indexOf(u8, generated, "// idl-span=50:70:4:1") orelse unreachable;
+    const call_name = std.mem.indexOf(u8, generated, "pub const call =") orelse unreachable;
+    const collection_name = std.mem.indexOf(u8, generated, "pub const key_type =") orelse unreachable;
+    try std.testing.expect(operation_span < call_name);
+    try std.testing.expect(call_name < parameter_span);
+    try std.testing.expect(collection_span < collection_name);
+    try expectGeneratedZigCompiles(generated);
+}
+
+test "retain callback and namespace member metadata in compilable output" {
+    const long_type = ir.Type{ .kind = .long, .nullable = false, .name = "long" };
+    const callback_parameters = [_]ir.Parameter{.{
+        .name = "value",
+        .ty = long_type,
+        .span = .{ .start = 12, .end = 17, .line = 1, .column = 20 },
+    }};
+    const namespace_parameters = [_]ir.Parameter{.{
+        .name = "count",
+        .ty = long_type,
+        .span = .{ .start = 45, .end = 50, .line = 2, .column = 22 },
+    }};
+    const namespace_members = [_]ir.Member{.{ .operation = .{
+        .name = "ping",
+        .result = .{ .kind = .undefined, .nullable = false, .name = "undefined" },
+        .parameters = &namespace_parameters,
+        .span = .{ .start = 40, .end = 55, .line = 2, .column = 1 },
+    } }};
+    const callbacks = [_]ir.Callback{.{
+        .name = "Handler",
+        .result = long_type,
+        .parameters = &callback_parameters,
+        .source_order = 0,
+    }};
+    const namespaces = [_]ir.Namespace{.{
+        .name = "Tools",
+        .members = &namespace_members,
+        .source_order = 1,
+    }};
+    const generated = try generateIR(std.testing.allocator, .{ .interfaces = &.{}, .callbacks = &callbacks, .namespaces = &namespaces });
+    defer std.testing.allocator.free(generated);
+
+    const callback_parameter_span = std.mem.indexOf(u8, generated, "// idl-span=12:17:1:20") orelse unreachable;
+    const handler = std.mem.indexOf(u8, generated, "pub const Handler =") orelse unreachable;
+    const namespace_member_span = std.mem.indexOf(u8, generated, "// idl-span=40:55:2:1") orelse unreachable;
+    const tools = std.mem.indexOf(u8, generated, "pub const Tools =") orelse unreachable;
+    const namespace_parameter_span = std.mem.indexOf(u8, generated, "// idl-span=45:50:2:22") orelse unreachable;
+    const ping = std.mem.indexOf(u8, generated, "pub const ping =") orelse unreachable;
+    const callback_parameter_name = std.mem.indexOf(u8, generated, "value: i32") orelse unreachable;
+    try std.testing.expect(handler < callback_parameter_span);
+    try std.testing.expect(callback_parameter_span < callback_parameter_name);
+    try std.testing.expect(namespace_member_span < ping);
+    try std.testing.expect(ping < namespace_parameter_span);
+    try std.testing.expect(tools < ping);
+    try expectGeneratedZigCompiles(generated);
 }

@@ -9,8 +9,9 @@ pub const Error = runtime.Error;
 
 /// The integer targets covered by the Web IDL numeric conversion matrix.
 /// The adapter exposes ECMAScript Numbers, so arbitrary-precision BigInt is
-/// rejected explicitly, while binary64 integers representable at the 64-bit
-/// boundaries are still converted by the Web IDL algorithms.
+/// rejected explicitly. Modulo conversion uses the full target width, while
+/// Clamp and EnforceRange use Web IDL's 2^53-1 safe-integer domain for 64-bit
+/// targets because the host value is an ECMAScript Number.
 pub const IntegerTarget = enum {
     byte,
     octet,
@@ -90,23 +91,22 @@ pub fn integer(comptime T: type, x: f64, mode: Mode) Error!T {
         const low: U = @intCast(magnitude & @as(u64, std.math.maxInt(U)));
         return @bitCast(if (raw >> 63 != 0) @as(U, 0) -% low else low);
     }
-    // The adapter exposes ECMAScript Number values, but every binary64
-    // integer up to 2^64 is still exactly representable.  Do not restrict
-    // 64-bit conversion to the unrelated 2^53 safe-integer limit: that would
-    // reject values which Web IDL can convert exactly (for example 2^63).
-    // The exclusive upper boundary is used for the 64-bit types because
-    // maxInt(i64) and maxInt(u64) round to 2^63 and 2^64 respectively.
+    // Web IDL deliberately narrows the bounded Number domain for 64-bit IDL
+    // integers.  A JavaScript Number cannot distinguish adjacent integers
+    // above 2^53-1, so Clamp and EnforceRange use the safe-integer bounds even
+    // though modulo conversion still uses the complete 64-bit width below.
     const is_signed = info.signedness == .signed;
     const is_wide = info.bits == 64;
-    const hi: f64 = if (is_wide) (if (is_signed) 0x1p63 else 0x1p64) else @floatFromInt(std.math.maxInt(T));
-    const lo: f64 = if (!is_signed) 0 else @floatFromInt(std.math.minInt(T));
+    const safe_integer: f64 = 9007199254740991.0; // 2^53 - 1
+    const hi: f64 = if (is_wide) safe_integer else @floatFromInt(std.math.maxInt(T));
+    const lo: f64 = if (is_wide) (if (is_signed) -safe_integer else 0) else if (is_signed) @floatFromInt(std.math.minInt(T)) else 0;
     if (mode == .enforce_range) {
         if (!std.math.isFinite(x)) return error.TypeError;
-        if (x < lo or (if (is_wide) x >= hi else x > hi)) return error.TypeError;
-        return @intFromFloat(@trunc(x));
+        const integral = @trunc(x);
+        if (integral < lo or integral > hi) return error.TypeError;
+        return @intFromFloat(integral);
     }
     if (std.math.isNan(x)) return 0;
-    if (is_wide and x >= hi) return std.math.maxInt(T);
     const bounded = @max(lo, @min(hi, x));
     const base = @floor(bounded);
     const delta = bounded - base;
@@ -176,19 +176,26 @@ test "clamp ties and enforce range" {
     try std.testing.expectEqual(@as(i16, -2), try integer(i16, -2.5, .clamp));
     try std.testing.expectEqual(@as(i16, 4), try integer(i16, 3.5, .clamp));
     try std.testing.expectEqual(@as(u8, 255), try integer(u8, 999, .clamp));
-    try std.testing.expectEqual(@as(u64, 0x1p53), try integer(u64, 0x1p53, .enforce_range));
+    try std.testing.expectEqual(@as(u64, 9007199254740991), try integer(u64, 0x1p53, .clamp));
+    try std.testing.expectError(error.TypeError, integer(u64, 0x1p53, .enforce_range));
     try std.testing.expectError(error.TypeError, integer(i8, 128, .enforce_range));
-    try std.testing.expectError(error.TypeError, integer(i8, 127.5, .enforce_range));
-    try std.testing.expectError(error.TypeError, integer(u8, -0.5, .enforce_range));
+    try std.testing.expectEqual(@as(i8, 127), try integer(i8, 127.5, .enforce_range));
+    try std.testing.expectEqual(@as(u8, 0), try integer(u8, -0.5, .enforce_range));
+    try std.testing.expectError(error.TypeError, integer(i8, 128.5, .enforce_range));
 }
 
-test "64-bit integer conversion uses the representable Number boundary" {
-    try std.testing.expectEqual(std.math.maxInt(i64), try integer(i64, 0x1p63, .clamp));
+test "64-bit bounded conversion uses the ECMAScript safe-integer boundary" {
+    const safe = 9007199254740991.0;
+    try std.testing.expectEqual(std.math.minInt(i64), try integer(i64, 0x1p63, .modulo));
+    try std.testing.expectEqual(@as(i64, 9007199254740991), try integer(i64, 0x1p63, .clamp));
     try std.testing.expectError(error.TypeError, integer(i64, 0x1p63, .enforce_range));
-    try std.testing.expectEqual(std.math.minInt(i64), try integer(i64, -0x1p63, .enforce_range));
-    try std.testing.expectEqual(std.math.maxInt(u64), try integer(u64, 0x1p64, .clamp));
+    try std.testing.expectEqual(@as(i64, -9007199254740991), try integer(i64, -0x1p63, .clamp));
+    try std.testing.expectError(error.TypeError, integer(i64, -0x1p63, .enforce_range));
+    try std.testing.expectEqual(@as(u64, 0), try integer(u64, 0x1p64, .modulo));
+    try std.testing.expectEqual(@as(u64, 9007199254740991), try integer(u64, 0x1p64, .clamp));
     try std.testing.expectError(error.TypeError, integer(u64, 0x1p64, .enforce_range));
-    try std.testing.expectEqual(@as(u64, 0x1p64 - 0x1p11), try integer(u64, 0x1p64 - 0x1p11, .enforce_range));
+    try std.testing.expectEqual(@as(u64, safe), try integer(u64, safe, .enforce_range));
+    try std.testing.expectError(error.TypeError, integer(u64, safe + 1.0, .enforce_range));
 }
 
 test "integer modes cover every WebIDL width" {
@@ -225,6 +232,15 @@ test "restricted floats reject overflow and preserve negative zero" {
     try std.testing.expectError(error.TypeError, floating(f64, std.math.nan(f64), true));
     try std.testing.expect(std.math.isInf(try floating(f32, 1e100, false)));
     try std.testing.expectEqual(@as(u32, 0x80000000), @as(u32, @bitCast(try floating(f32, -0.0, true))));
+}
+
+test "floating conversion covers finite limits, overflow sentinels, and signed zero" {
+    const max_f32: f64 = @floatCast(std.math.floatMax(f32));
+    try std.testing.expectEqual(@as(u32, @bitCast(std.math.floatMax(f32))), @as(u32, @bitCast(try floating(f32, max_f32, true))));
+    try std.testing.expectError(error.TypeError, floating(f32, 0x1p128, true));
+    try std.testing.expect(std.math.isInf(try floating(f32, 0x1p128, false)));
+    const negative_tiny: f64 = -0x1p-150;
+    try std.testing.expectEqual(@as(u32, 0x80000000), @as(u32, @bitCast(try floating(f32, negative_tiny, true))));
 }
 
 test "unrestricted floats canonicalize NaN payloads" {

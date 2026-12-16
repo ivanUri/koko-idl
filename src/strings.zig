@@ -290,3 +290,39 @@ test "StringValue cleanup is idempotent for owned UTF-16 and byte results" {
         else => return error.TestUnexpectedResult,
     }
 }
+
+test "USVString conversion releases the adapter buffer on allocation failure" {
+    const Scenario = struct {
+        fn run(allocator: std.mem.Allocator) !void {
+            const Mock = struct {
+                fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+                    return .string;
+                }
+                fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+                    return 0;
+                }
+                fn string(_: *anyopaque, _: runtime.Value, value_allocator: std.mem.Allocator) runtime.Error![]u16 {
+                    return value_allocator.dupe(u16, &.{ 0xd800, 0x41, 0xdc00 });
+                }
+                fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+                    return error.Unsupported;
+                }
+                fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+                    return error.Unsupported;
+                }
+            };
+            const adapter = runtime.Adapter{
+                .userdata = undefined,
+                .typeOf = Mock.typeOf,
+                .toNumber = Mock.number,
+                .toStringUtf16 = Mock.string,
+                .get = Mock.get,
+                .call = Mock.call,
+            };
+            const result = try usvStringValue(&adapter, .{ .handle = undefined }, allocator);
+            defer allocator.free(result);
+        }
+    };
+
+    try std.testing.checkAllAllocationFailures(std.testing.allocator, Scenario.run, .{});
+}

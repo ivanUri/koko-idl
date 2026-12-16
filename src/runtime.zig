@@ -193,6 +193,16 @@ pub const AsyncIteratorCloseResult = struct {
     resolution: ?PromiseResolution = null,
 };
 
+/// The result of starting an asynchronous IteratorClose observation. The
+/// close promise is observed through the same one-shot PromiseObserver used by
+/// ordinary Web IDL Promise operations; this layer never waits synchronously
+/// or invents a microtask queue. `registration == null` is the successful
+/// no-return case.
+pub const AsyncIteratorCloseObservation = struct {
+    status: IteratorCloseResult,
+    registration: ?PromiseObservationRegistration = null,
+};
+
 pub const PromiseState = enum { fulfilled, rejected };
 
 /// A host-owned result delivered by the Promise reaction capability. The
@@ -875,6 +885,66 @@ pub fn keyedCollectionItems(adapter: *const Adapter, kind: KeyedCollectionKind, 
     return result;
 }
 
+/// Typed helpers for the methods synthesized by Web IDL maplike/setlike
+/// declarations. Keeping these wrappers separate from the host callback makes
+/// generated bindings unable to accidentally request the wrong iteration
+/// shape while retaining host-owned ordering and lifetime.
+pub fn keyedCollectionKeys(adapter: *const Adapter, kind: KeyedCollectionKind, object: Value) Error!KeyedCollectionItems {
+    return keyedCollectionItemsMethod(adapter, kind, object, .keys, .keys);
+}
+
+pub fn keyedCollectionValues(adapter: *const Adapter, kind: KeyedCollectionKind, object: Value) Error!KeyedCollectionItems {
+    return keyedCollectionItemsMethod(adapter, kind, object, .values, .values);
+}
+
+pub fn keyedCollectionEntries(adapter: *const Adapter, kind: KeyedCollectionKind, object: Value) Error!KeyedCollectionItems {
+    return keyedCollectionItemsMethod(adapter, kind, object, .entries, .entries);
+}
+
+fn keyedCollectionItemsMethod(
+    adapter: *const Adapter,
+    kind: KeyedCollectionKind,
+    object: Value,
+    method: KeyedCollectionMethod,
+    iteration: KeyedCollectionIteration,
+) Error!KeyedCollectionItems {
+    if (adapter.keyedCollectionItems != null) return keyedCollectionItems(adapter, kind, object, iteration);
+
+    var result = try keyedCollectionDispatch(adapter, kind, object, method, .{});
+    switch (result) {
+        .items => |items| {
+            if (items.kind != kind or items.iteration != iteration or !validCollectionItems(items.kind, items.iteration, items.entries)) {
+                releaseKeyedCollectionMethodResult(adapter, &result);
+                return error.TypeError;
+            }
+            result = .undefined;
+            return items;
+        },
+        else => {
+            releaseKeyedCollectionMethodResult(adapter, &result);
+            return error.TypeError;
+        },
+    }
+}
+
+/// Invoke the host-owned maplike/setlike `forEach` algorithm with its exact
+/// callback and this-value. Callback invocation, mutation visibility and
+/// exception propagation remain host semantics; only the declared undefined
+/// result shape is accepted here.
+pub fn keyedCollectionForEach(
+    adapter: *const Adapter,
+    kind: KeyedCollectionKind,
+    object: Value,
+    callback: Value,
+    this_value: ?Value,
+) Error!void {
+    var result = try keyedCollectionDispatch(adapter, kind, object, .for_each, .{
+        .callback = callback,
+        .this_value = this_value,
+    });
+    defer releaseKeyedCollectionMethodResult(adapter, &result);
+}
+
 fn sameValue(left: Value, right: Value) bool {
     return @intFromPtr(left.handle) == @intFromPtr(right.handle);
 }
@@ -1195,6 +1265,35 @@ pub fn asyncIteratorClose(adapter: *const Adapter, iterator: Value, completion: 
     if ((result.status == .no_return) != (result.resolution == null)) return error.TypeError;
     if (result.resolution) |resolution| try validatePromiseResolution(adapter, resolution);
     return result;
+}
+
+/// Close an async iterator and register a one-shot observer for the returned
+/// close promise. The close capability is released immediately after the host
+/// accepts the observer, while the observer registration keeps the reaction
+/// alive until delivery or explicit cancellation. A no-return iterator is a
+/// successful close with no registration.
+pub fn observeAsyncIteratorClose(
+    adapter: *const Adapter,
+    iterator: Value,
+    completion: IteratorCompletion,
+    observer: *PromiseObserver,
+) Error!AsyncIteratorCloseObservation {
+    var close = try asyncIteratorClose(adapter, iterator, completion);
+    defer releaseAsyncIteratorClose(adapter, &close);
+
+    if (close.resolution) |resolution| {
+        const registration = try observePromise(adapter, resolution.promise, observer);
+        return .{ .status = close.status, .registration = registration };
+    }
+    return .{ .status = close.status };
+}
+
+/// Release an async-close observation registration without touching a
+/// no-return close. This is idempotent and closes the observer before the host
+/// token is released, preventing late settlement from reaching user code.
+pub fn releaseAsyncIteratorCloseObservation(adapter: *const Adapter, observation: *AsyncIteratorCloseObservation) void {
+    if (observation.registration) |*registration| releasePromiseObservation(adapter, registration);
+    observation.* = .{ .status = .no_return };
 }
 
 /// Release the optional async-close promise at most once and clear the
@@ -3566,4 +3665,225 @@ test "runtime whatwg.sections.js-maplike whatwg.sections.js-setlike whatwg.secti
         .detached = true,
         .shared = true,
     }));
+}
+
+test "runtime whatwg.sections.js-maplike and whatwg.sections.js-setlike expose the full method surface" {
+    const State = struct {
+        object: Value,
+        callback: Value,
+        map_entries: []const KeyedCollectionEntry,
+        set_entries: []const KeyedCollectionEntry,
+        dispatches: usize = 0,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn callable(userdata: *anyopaque, value: Value) Error!bool {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return sameValue(value, state.callback);
+        }
+        fn dispatch(userdata: *anyopaque, kind: KeyedCollectionKind, object: Value, method: KeyedCollectionMethod, arguments: KeyedCollectionMethodArguments) Error!KeyedCollectionMethodResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.dispatches += 1;
+            const entries = if (kind == .maplike) state.map_entries else state.set_entries;
+            return switch (method) {
+                .size => .{ .size = if (kind == .maplike) 2 else 1 },
+                .get => .{ .lookup = .{ .found = true, .value = arguments.key } },
+                .has => .{ .boolean = true },
+                .set, .add => .{ .receiver = object },
+                .delete => .{ .boolean = true },
+                .clear, .for_each => .undefined,
+                .keys => .{ .items = .{ .kind = kind, .iteration = .keys, .entries = entries } },
+                .values => .{ .items = .{ .kind = kind, .iteration = .values, .entries = entries } },
+                .entries => .{ .items = .{ .kind = kind, .iteration = .entries, .entries = entries } },
+            };
+        }
+    };
+    var object_marker: u8 = 0;
+    var callback_marker: u8 = 0;
+    var key_marker: u8 = 0;
+    var value_marker: u8 = 0;
+    const object = Value{ .handle = @ptrCast(&object_marker) };
+    const callback = Value{ .handle = @ptrCast(&callback_marker) };
+    const key = Value{ .handle = @ptrCast(&key_marker) };
+    const value = Value{ .handle = @ptrCast(&value_marker) };
+    const map_entries = [_]KeyedCollectionEntry{.{ .key = key, .value = value }};
+    const set_entries = [_]KeyedCollectionEntry{.{ .key = value, .value = value }};
+    var state = State{ .object = object, .callback = callback, .map_entries = &map_entries, .set_entries = &set_entries };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .isCallable = Mock.callable,
+        .keyedCollectionDispatch = Mock.dispatch,
+    };
+    _ = try keyedCollectionDispatch(&adapter, .maplike, object, .size, .{});
+    _ = try keyedCollectionDispatch(&adapter, .maplike, object, .get, .{ .key = key });
+    _ = try keyedCollectionDispatch(&adapter, .maplike, object, .has, .{ .key = key });
+    _ = try keyedCollectionDispatch(&adapter, .maplike, object, .set, .{ .key = key, .value = value });
+    _ = try keyedCollectionDispatch(&adapter, .maplike, object, .delete, .{ .key = key });
+    _ = try keyedCollectionDispatch(&adapter, .maplike, object, .clear, .{});
+    var map_keys = try keyedCollectionKeys(&adapter, .maplike, object);
+    defer releaseKeyedCollectionItems(&adapter, &map_keys);
+    var map_values = try keyedCollectionValues(&adapter, .maplike, object);
+    defer releaseKeyedCollectionItems(&adapter, &map_values);
+    var map_entries_result = try keyedCollectionEntries(&adapter, .maplike, object);
+    defer releaseKeyedCollectionItems(&adapter, &map_entries_result);
+    try keyedCollectionForEach(&adapter, .maplike, object, callback, null);
+    _ = try keyedCollectionDispatch(&adapter, .setlike, object, .size, .{});
+    _ = try keyedCollectionDispatch(&adapter, .setlike, object, .has, .{ .key = value });
+    _ = try keyedCollectionDispatch(&adapter, .setlike, object, .add, .{ .value = value });
+    _ = try keyedCollectionDispatch(&adapter, .setlike, object, .delete, .{ .key = value });
+    _ = try keyedCollectionDispatch(&adapter, .setlike, object, .clear, .{});
+    var set_keys = try keyedCollectionKeys(&adapter, .setlike, object);
+    defer releaseKeyedCollectionItems(&adapter, &set_keys);
+    var set_values = try keyedCollectionValues(&adapter, .setlike, object);
+    defer releaseKeyedCollectionItems(&adapter, &set_values);
+    var set_entries_result = try keyedCollectionEntries(&adapter, .setlike, object);
+    defer releaseKeyedCollectionItems(&adapter, &set_entries_result);
+    try keyedCollectionForEach(&adapter, .setlike, object, callback, object);
+    try std.testing.expectEqual(@as(usize, 19), state.dispatches);
+    try std.testing.expectError(error.Unsupported, keyedCollectionGet(&adapter, .setlike, object, value));
+    try std.testing.expectError(error.Unsupported, keyedCollectionSet(&adapter, .setlike, object, value, value));
+    try std.testing.expectError(error.Unsupported, keyedCollectionAdd(&adapter, .maplike, object, value));
+}
+
+test "runtime whatwg.sections.js-asynchronous-iterable and whatwg.js_type_mapping_sections.js-promise observe close settlement exactly once" {
+    const State = struct {
+        promise: Value,
+        reason: Value,
+        token: Value,
+        close_calls: usize = 0,
+        observe_calls: usize = 0,
+        resolution_releases: usize = 0,
+        settlement_releases: usize = 0,
+        registration_releases: usize = 0,
+        settlements: usize = 0,
+        last_state: ?PromiseState = null,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn close(userdata: *anyopaque, _: Value, _: IteratorCompletion) Error!AsyncIteratorCloseResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.close_calls += 1;
+            return .{ .status = .closed, .resolution = .{ .promise = state.promise, .release = releaseResolution } };
+        }
+        fn observe(userdata: *anyopaque, _: Value, observer: *PromiseObserver) Error!PromiseObservationRegistration {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.observe_calls += 1;
+            try observer.deliver(.{ .state = .rejected, .value = state.reason, .release = releaseSettlement });
+            return .{ .observer = observer, .token = state.token, .release = releaseRegistration };
+        }
+        fn releaseResolution(userdata: *anyopaque, _: *const PromiseResolution) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).resolution_releases += 1;
+        }
+        fn releaseSettlement(userdata: *anyopaque, _: *const PromiseSettlement) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).settlement_releases += 1;
+        }
+        fn releaseRegistration(userdata: *anyopaque, _: ?Value) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).registration_releases += 1;
+        }
+        fn settlement(userdata: *anyopaque, value: PromiseSettlement) Error!void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.settlements += 1;
+            state.last_state = value.state;
+        }
+    };
+    var iterator_marker: u8 = 0;
+    var promise_marker: u8 = 0;
+    var reason_marker: u8 = 0;
+    var token_marker: u8 = 0;
+    var state = State{ .promise = .{ .handle = @ptrCast(&promise_marker) }, .reason = .{ .handle = @ptrCast(&reason_marker) }, .token = .{ .handle = @ptrCast(&token_marker) } };
+    var adapter: Adapter = undefined;
+    adapter = .{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call, .asyncIteratorClose = Mock.close, .promiseObserve = Mock.observe };
+    var observer = PromiseObserver{ .adapter = &adapter, .userdata = @ptrCast(&state), .onSettlement = Mock.settlement };
+    var observation = try observeAsyncIteratorClose(&adapter, .{ .handle = @ptrCast(&iterator_marker) }, .abrupt, &observer);
+    try std.testing.expectEqual(IteratorCloseResult.closed, observation.status);
+    try std.testing.expect(observation.registration != null);
+    try std.testing.expectEqual(PromiseState.rejected, state.last_state.?);
+    try std.testing.expectEqual(@as(usize, 1), state.close_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.observe_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.settlements);
+    try std.testing.expectEqual(@as(usize, 1), state.settlement_releases);
+    try std.testing.expectEqual(@as(usize, 1), state.resolution_releases);
+    releaseAsyncIteratorCloseObservation(&adapter, &observation);
+    releaseAsyncIteratorCloseObservation(&adapter, &observation);
+    try std.testing.expectEqual(@as(usize, 1), state.registration_releases);
+    try std.testing.expectError(error.TypeError, observer.deliver(.{ .state = .fulfilled, .value = state.promise }));
+}
+
+test "runtime whatwg.sections.interface-object whatwg.sections.platform-object-setprototypeof and legacy-platform-object boundaries remain explicitly Unsupported" {
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn settlement(_: *anyopaque, _: PromiseSettlement) Error!void {
+            return error.Unsupported;
+        }
+    };
+    var marker: u8 = 0;
+    var state: u8 = 0;
+    const object = Value{ .handle = @ptrCast(&marker) };
+    const adapter = Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call };
+    var observer = PromiseObserver{ .adapter = &adapter, .userdata = @ptrCast(&state), .onSettlement = Mock.settlement };
+    try std.testing.expectError(error.Unsupported, keyedCollectionKeys(&adapter, .maplike, object));
+    try std.testing.expectError(error.Unsupported, keyedCollectionValues(&adapter, .setlike, object));
+    try std.testing.expectError(error.Unsupported, keyedCollectionEntries(&adapter, .maplike, object));
+    try std.testing.expectError(error.Unsupported, keyedCollectionForEach(&adapter, .maplike, object, object, null));
+    try std.testing.expectError(error.Unsupported, asyncIteratorNext(&adapter, object));
+    try std.testing.expectError(error.Unsupported, asyncIteratorClose(&adapter, object, .normal));
+    try std.testing.expectError(error.Unsupported, observeAsyncIteratorClose(&adapter, object, .normal, &observer));
+    try std.testing.expectError(error.Unsupported, getOwnProperty(&adapter, object, .{ .string = "x" }));
+    try std.testing.expectError(error.Unsupported, getOwnPropertyDescriptor(&adapter, object, .{ .string = "x" }));
+    try std.testing.expectError(error.Unsupported, defineOwnProperty(&adapter, object, .{ .string = "x" }, .{ .value = object }));
+    try std.testing.expectError(error.Unsupported, getPrototypeOf(&adapter, object));
+    try std.testing.expectError(error.Unsupported, setPrototypeOf(&adapter, object, null));
+    try std.testing.expectError(error.Unsupported, isExtensible(&adapter, object));
+    try std.testing.expectError(error.Unsupported, preventExtensions(&adapter, object));
+    try std.testing.expectError(error.Unsupported, legacyGetOwnProperty(&adapter, object, .{ .string = "x" }));
+    try std.testing.expectError(error.Unsupported, legacyDefineOwnProperty(&adapter, object, .{ .string = "x" }, .{ .value = object }));
+    try std.testing.expectError(error.Unsupported, legacyPreventExtensions(&adapter, object));
+    try std.testing.expectError(error.Unsupported, legacyOwnPropertyKeys(&adapter, object));
 }

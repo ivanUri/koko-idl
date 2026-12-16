@@ -1438,9 +1438,9 @@ test "retain absolute source orders for every merged declaration part" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const source =
-        "[Before] partial interface X { long before(); }; " ++
+        "[Exposed=Window] partial interface X { long before(); }; " ++
         "enum E { \"value\" }; " ++
-        "[Primary] interface X { long after(); }; " ++
+        "[SecureContext] interface X { long after(); }; " ++
         "partial dictionary Options { long first; }; " ++
         "dictionary Options { long second; }; " ++
         "partial namespace Tools { undefined one(); }; " ++
@@ -1450,8 +1450,8 @@ test "retain absolute source orders for every merged declaration part" {
     const primary_interface = module.interfaces[1];
     try std.testing.expectEqualSlices(usize, &[_]usize{ 0, 2 }, primary_interface.source_orders);
     try std.testing.expectEqual(@as(usize, 2), primary_interface.source_order.?);
-    try std.testing.expectEqualStrings("Before", primary_interface.effective_extended_attributes[0].name);
-    try std.testing.expectEqualStrings("Primary", primary_interface.effective_extended_attributes[1].name);
+    try std.testing.expectEqualStrings("Exposed", primary_interface.effective_extended_attributes[0].name);
+    try std.testing.expectEqualStrings("SecureContext", primary_interface.effective_extended_attributes[1].name);
 
     try std.testing.expectEqualSlices(usize, &[_]usize{ 3, 4 }, module.dictionaries[1].source_orders);
     try std.testing.expectEqualSlices(usize, &[_]usize{ 5, 6 }, module.namespaces[1].source_orders);

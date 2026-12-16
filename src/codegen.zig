@@ -1712,7 +1712,7 @@ test "emit special numeric constants and extended attribute metadata as valid Zi
     const doc = try parser.parseDocument(
         arena.allocator(),
         "[Exposed=Window] interface Constants { " ++
-            "[Clamp] attribute long value; " ++
+            "[Reflect] attribute DOMString value; " ++
             "const unrestricted double nan = NaN; " ++
             "const unrestricted double positive = Infinity; " ++
             "const unrestricted double negative = -Infinity; " ++
@@ -1721,7 +1721,7 @@ test "emit special numeric constants and extended attribute metadata as valid Zi
     const generated = try generate(std.testing.allocator, doc);
     defer std.testing.allocator.free(generated);
     try std.testing.expect(std.mem.indexOf(u8, generated, "// idl-attribute Exposed = Window") != null);
-    try std.testing.expect(std.mem.indexOf(u8, generated, "// idl-attribute Clamp") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "// idl-attribute Reflect") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, "@import(\"std\").math.nan(f64)") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, "@import(\"std\").math.inf(f64)") != null);
     try expectGeneratedZigCompiles(generated);

@@ -6177,14 +6177,13 @@
         "line": 8586
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/runtime.zig:resolvePromise",
+        "src/runtime.zig:releasePromiseResolution",
+        "src/runtime.zig:observePromise"
       ],
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#promise resolution delegates thenable adoption and releases once",
+        "src/runtime.zig#promise observation preserves rejection identity and is one-shot"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -6196,14 +6195,12 @@
         "line": 8628
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/runtime.zig:observePromise",
+        "src/runtime.zig:releasePromiseObservation",
+        "src/runtime.zig:releasePromiseSettlement"
       ],
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#promise observation preserves rejection identity and is one-shot"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -10361,14 +10358,11 @@
         "anchor": "js-to-promise"
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/runtime.zig:resolvePromise",
+        "src/runtime.zig:PromiseResolution"
       ],
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#promise resolution delegates thenable adoption and releases once"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10380,14 +10374,11 @@
         "line": 8630
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/runtime.zig:observePromise",
+        "src/runtime.zig:releasePromiseObservation"
       ],
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#promise observation preserves rejection identity and is one-shot"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

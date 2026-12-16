@@ -3455,6 +3455,7 @@
         "src/runtime.zig:invoke"
       ],
       "tests": [
+        "src/runtime.zig#runtime whatwg.sections.interface-object whatwg.sections.platform-object-setprototypeof and legacy-platform-object boundaries remain explicitly Unsupported",
         "src/runtime.zig#generic property and callable cluster preserves keys, identity, Unsupported, and cleanup"
       ],
       "review": "SCOPE_ANCHOR"
@@ -4229,6 +4230,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/runtime.zig#runtime whatwg.sections.interface-object whatwg.sections.platform-object-setprototypeof and legacy-platform-object boundaries remain explicitly Unsupported",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -6202,6 +6204,7 @@
         "src/runtime.zig:asyncIteratorNext"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-async-iterable and whatwg.js_type_mapping_sections.js-async-sequence-iteration transfer promise ownership",
         "src/composite.zig#async sequence normal completion returns ordered values without close",
         "src/composite.zig#async sequence abrupt completion closes and preserves conversion error"
       ],
@@ -6219,6 +6222,7 @@
         "src/runtime.zig:iteratorCloseResult"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-async-iterable and whatwg.js_type_mapping_sections.js-async-sequence-iteration transfer promise ownership",
         "src/composite.zig#async sequence abrupt completion closes and preserves conversion error",
         "src/composite.zig#sequence allocation failures release converted owned elements"
       ],
@@ -9995,6 +9999,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/strings.zig#whatwg.algorithm_blocks.js-to-DOMString and whatwg.algorithm_blocks.js-to-USVString preserve exception identity under policy checks",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"
@@ -10015,6 +10020,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/strings.zig#whatwg.algorithm_blocks.js-to-ByteString releases ToString storage before rejecting non-byte code units",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"
@@ -10338,6 +10344,7 @@
         "src/runtime.zig:releaseAsyncIteratorClose"
       ],
       "tests": [
+        "src/composite.zig#async sequence abrupt completion closes and preserves conversion error",
         "src/runtime.zig#async iterator forwards opaque promises and closes with one-shot cleanup",
         "src/composite.zig#async sequence normal completion returns ordered values without close"
       ],
@@ -10929,6 +10936,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.algorithm_blocks.js-to-buffer-source and whatwg.algorithm_blocks.buffer-source-to-js reject malformed capability results",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"

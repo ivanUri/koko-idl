@@ -15,8 +15,8 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   full WebIDL2.js/WPT differential coverage and V8 execution are not yet claimed.
   The pinned Linux parser fuzz smoke passed in GitHub Actions run 44.
 - The pinned conformance workflow passes grammar 312/312, semantic 82/82,
-  conversion 61/61, strings 37/37, runtime 25/25, composite 50/50,
-  IR 99/99 and codegen 125/125 at checkpoint `325e25f`.
+  conversion 68/68, strings 42/42, runtime 28/28, composite 53/53,
+  IR 99/99 and codegen 125/125 at checkpoint `cb93a18`.
 
 ## Feature matrix
 
@@ -31,7 +31,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 | Code generation CLI | VERIFIED | check/validate/parse/inspect/dump-ir/generate/version/help |
 | Numeric conversions | PARTIALLY_VERIFIED | all integer/float widths, restricted/unrestricted float handling, adapter-backed ToNumber and exact ToNumeric/ToBigInt limb storage, negative-zero/NaN/error preservation; capability-based any/undefined/boolean/object/symbol/interface/dictionary/enumeration/callback mappings and Promise/BufferSource boundaries are covered; JS-engine differential vectors remain |
 | String conversions | PARTIALLY_VERIFIED | distinct DOMString/USVString/ByteString UTF-16 matrix, ownership and failure cleanup; UTF-8 transcoding adapter is pending |
-| Runtime adapter | PARTIALLY_VERIFIED | engine-neutral own-property/prototype/extensibility, duplicate-key validation, member/legacy dispatch, separated legacy internal-method capabilities, Symbol-aware property/has/call/construct, overload selection, coercion, lifetime, iterator, Promise and collection contracts; no V8 implementation |
+| Runtime adapter | PARTIALLY_VERIFIED | engine-neutral own-property/prototype/extensibility, duplicate-key validation, typed maplike/setlike methods, member/legacy dispatch, separated legacy internal-method capabilities, Symbol-aware property/has/call/construct, overload selection, coercion, lifetime, iterator, Promise and collection contracts; no V8 implementation |
 | Diagnostics | PARTIALLY_VERIFIED | source-token locations, machine-readable JSON, and conservative top-level multi-error recovery; member-level recovery and source maps pending |
 | Multi-file compiler | VERIFIED for dependency graph slice | cross-file references, stable sorted symbol IDs and deterministic inheritance/include/type-reference metadata; module loading remains caller-owned |
 | WebIDL conformance | NOT_IMPLEMENTED | no pinned WebIDL2.js/WPT differential suite yet |

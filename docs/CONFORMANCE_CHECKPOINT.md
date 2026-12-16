@@ -2,17 +2,17 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `325e25f`; checkpoint report commit: `325e25f`.
+Latest implementation checkpoint: `cb93a18`; checkpoint report commit: `cb93a18`.
 
 ## Verified state
 
 - Inventory keys: `724/724` preserved.
-- Status: `301 PASS`, `423 UNTESTED`, `0 FAIL` (`296` inventory rows verified; five inventory metadata requirements are included only in progress).
+- Status: `332 PASS`, `392 UNTESTED`, `0 FAIL` (`327` inventory rows verified; five inventory metadata requirements are included only in progress).
 - Grammar alternatives: `312/312` across `117` pinned WHATWG productions.
 - Parser reference corpus: `31 accepted / 6 rejected`.
 - Semantic reference corpus: `21 accepted / 55 rejected`; semantic suite `82/82`.
-- Conversion runners: `conversion.zig 61/61`, `strings.zig 37/37`, `composite.zig 50/50` (including all integer widths, restricted/unrestricted floats, BigInt, DOMString policies, capability-based Promise/BufferSource boundaries, transactional cleanup, async sequence ownership, Frozen/ObservableArray materialization and keyed-collection contracts).
-- Runtime runner: `runtime.zig 25/25`, including duplicate-key rejection, object-only iterator acquisition, async-close consistency, descriptor/prototype validation, separated legacy internal-method capabilities, Promise and maplike/setlike contracts.
+- Conversion runners: `conversion.zig 68/68`, `strings.zig 42/42`, `composite.zig 53/53` (including all integer widths, restricted/unrestricted floats, BigInt, DOMString policies, capability-based Promise/BufferSource boundaries, transactional cleanup, async sequence ownership, Frozen/ObservableArray materialization and keyed-collection contracts).
+- Runtime runner: `runtime.zig 28/28`, including duplicate-key rejection, object-only iterator acquisition, typed maplike/setlike methods, idempotent async-close observation, descriptor/prototype validation, separated legacy internal-method capabilities and explicit Unsupported boundaries.
 - IR/codegen runners: `ir.zig 99/99`, `codegen.zig 125/125`, including source-span validation, typedef/reference resolution, callbacks/namespaces, aggregate manifests, inheritance/includes materialization, graph-cycle validation, parameter/include invariants, source-span, generated-Zig and bounded opaque coverage.
 - Full workflow: `validate` and `test` pass with the pinned Zig `0.17.1` toolchain.
 - `koko-core` was not built.
@@ -86,13 +86,16 @@ Latest implementation checkpoint: `325e25f`; checkpoint report commit: `325e25f`
 - `b16d0b1`: harden Promise attribute rules, typedef defaults and inherited collection conflicts.
 - `e920d4c`: validate IR source metadata and Codegen parameter/include/identifier invariants.
 - `325e25f`: finalize formatted scalar and host-boundary conversion batch.
+- `0dd5a3f`: enforce primitive constant types and literal/default compatibility.
+- `61b85d8`: harden async ownership, nullable cleanup and string exception boundaries.
+- `cb93a18`: complete neutral collection methods, async settlement and platform boundaries.
 
 ## Remaining blockers / next work
 
-- Semantic: `161` rows remain UNTESTED; next high-value clusters are the remaining Gecko parser catalog, legacy exposure/security attributes and full default/union/collection matrices.
-- Conversion: `80` rows remain UNTESTED. Scalar widths, floats, BigInt, strings and selected Promise/BufferSource/nullable rules are covered; async scheduling, broader Promise algorithms and differential evidence remain open.
+- Semantic: `153` rows remain UNTESTED; next high-value clusters are the remaining Gecko parser catalog, legacy exposure/security attributes and full default/union/collection matrices.
+- Conversion: `64` rows remain UNTESTED. Scalar widths, floats, BigInt, strings, async ownership and selected Promise/BufferSource/nullable rules are covered; broader Promise algorithms and differential evidence remain open.
 - IR/codegen: no inventory rows are currently assigned. Stable IDs, typedef/reference resolution, callbacks/namespaces, mixed declaration ordering, inheritance/includes materialization, source spans, typed collection contracts and generated compilation are covered; full engine binding emission remains open.
-- Runtime: `182` rows remain UNTESTED; JavaScript-engine behavior is intentionally not claimed by the runtime-neutral adapter, including prototype/Symbol semantics, synthesized collection methods, construct semantics and async Promise settlement.
+- Runtime: `175` rows remain UNTESTED; JavaScript-engine behavior is intentionally not claimed by the runtime-neutral adapter, including prototype/Symbol semantics, synthesized collection methods, construct semantics and async Promise settlement.
 - No PASS was added for these blocked or partially covered areas.
 
 ## Reproduction

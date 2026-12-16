@@ -44,7 +44,7 @@
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime preserves adapter exception identity, distinguishes missing iterator return from adapter failure, applies IteratorClose abrupt/normal completion rules, exposes ordered own String/Symbol key enumeration with explicit cleanup, and validates bounded BufferSource metadata/lifetime. Independent runtime suite: 9/9; composite compatibility suite: 19/19. The 206 runtime inventory rows remain UNTESTED.",
+      "scope_review": "Runtime preserves adapter exception identity, distinguishes missing iterator return from adapter failure, applies IteratorClose abrupt/normal completion rules, exposes ordered own String/Symbol key enumeration with explicit cleanup, and validates bounded BufferSource metadata/lifetime. Independent runtime suite: 9/9; composite module suite: 27/27. The 206 runtime inventory rows remain UNTESTED.",
       "checkpoint": "b1cbcf3"
     },
     "stability": {

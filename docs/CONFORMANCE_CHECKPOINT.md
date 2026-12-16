@@ -2,7 +2,7 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `2b0ebf9`; checkpoint report commit: `73c9f35`.
+Latest implementation checkpoint: `2b0ebf9`; checkpoint report commit: `f5a8300`.
 
 ## Verified state
 
@@ -47,8 +47,8 @@ Latest implementation checkpoint: `2b0ebf9`; checkpoint report commit: `73c9f35`
 ## Remaining blockers / next work
 
 - Semantic: `197` rows remain UNTESTED; next high-value clusters are union/callback/dictionary matrices, legacy extended-attribute catalog and remaining Gecko parser cases.
-- Conversion: `140` rows remain UNTESTED. Numeric/string and cleanup slices have focused tests, but all widths and independent vectors still need coverage; nullable/union, record, buffer-source and Promise algorithms need adapter contracts.
-- IR/codegen: no inventory rows are currently assigned. Stable-ID and generated-compilation slices are covered, while spans, declaration ordering, inheritance resolution and broader type emission remain open.
+- Conversion: `140` rows remain UNTESTED. Numeric/string, cleanup, nullable/union and bounded BufferSource slices have focused tests; record value, async-iterable, Promise algorithms and broader host/differential evidence remain open.
+- IR/codegen: no inventory rows are currently assigned. Stable IDs, mixed declaration ordering, inheritance/includes placement and generated compilation are covered; source-span fidelity, full inheritance resolution and broader type emission remain open.
 - Runtime: `206` rows remain UNTESTED; JavaScript-engine behavior is intentionally not claimed by the runtime-neutral adapter.
 - No PASS was added for these blocked or partially covered areas.
 

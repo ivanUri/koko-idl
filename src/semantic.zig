@@ -294,6 +294,11 @@ fn isPrimitiveConstantType(doc: ast.Document, ty: ast.Type, depth: usize) bool {
         equal(resolved.name, "unrestricted double");
 }
 
+fn validateConstantIdentifier(name: []const u8) Error!void {
+    try validateIdentifier(name, false);
+    if (equal(name, "length") or equal(name, "name") or equal(name, "prototype")) return error.InvalidIdentifier;
+}
+
 fn constantLiteral(value: []const u8) bool {
     return equal(value, "true") or equal(value, "false") or isNumericLiteral(value) or isBigIntLiteral(value);
 }
@@ -622,6 +627,68 @@ fn interfaceDefinesNamedPropertyGetter(doc: ast.Document, name: []const u8) bool
     return false;
 }
 
+fn interfaceHasNamedPropertyGetter(doc: ast.Document, name: []const u8, depth: usize) Error!bool {
+    if (depth > doc.interfaces.len) return error.InheritanceCycle;
+    for (doc.interfaces) |fragment| if (equal(fragment.name, name) and hasNamedPropertyGetter(doc, fragment.members)) return true;
+    const index = interfaceIndex(doc, name) orelse return error.UnknownInheritance;
+    for (doc.includes) |include| {
+        if (!equal(include.target, name)) continue;
+        for (doc.interfaces) |mixin| if (mixin.mixin and equal(mixin.name, include.mixin) and hasNamedPropertyGetter(doc, mixin.members)) return true;
+    }
+    const parent = doc.interfaces[index].inheritance orelse return false;
+    return interfaceHasNamedPropertyGetter(doc, parent, depth + 1);
+}
+
+fn memberHasLegacyUnforgeable(member: ast.Member) bool {
+    return switch (member) {
+        .attribute => |attribute| extendedAttribute(attribute.extended_attributes, "LegacyUnforgeable") != null,
+        .operation => |operation| operation.special == null and !operation.static and
+            extendedAttribute(operation.extended_attributes, "LegacyUnforgeable") != null,
+        else => false,
+    };
+}
+
+fn memberIsUnforgeableShadowCandidate(member: ast.Member, name: []const u8) bool {
+    return switch (member) {
+        .attribute => |attribute| equal(attribute.name, name),
+        .operation => |operation| equal(operation.name, name) and operation.special == null and !operation.static,
+        else => false,
+    };
+}
+
+fn interfaceHasUnforgeableMember(doc: ast.Document, name: []const u8, member_name: []const u8, depth: usize) Error!bool {
+    if (depth > doc.interfaces.len) return error.InheritanceCycle;
+    const index = interfaceIndex(doc, name) orelse return error.UnknownInheritance;
+    for (doc.interfaces[index].members) |member| if (equal(member.name(), member_name) and memberHasLegacyUnforgeable(member)) return true;
+    for (doc.includes) |include| {
+        if (!equal(include.target, name)) continue;
+        for (doc.interfaces) |mixin| if (mixin.mixin and equal(mixin.name, include.mixin)) {
+            for (mixin.members) |member| if (equal(member.name(), member_name) and memberHasLegacyUnforgeable(member)) return true;
+        };
+    }
+    const parent = doc.interfaces[index].inheritance orelse return false;
+    return interfaceHasUnforgeableMember(doc, parent, member_name, depth + 1);
+}
+
+fn validateLegacyUnforgeableRules(doc: ast.Document, iface: ast.Interface) Error!void {
+    for (iface.members, 0..) |member, i| {
+        if (!memberHasLegacyUnforgeable(member)) continue;
+        const name = member.name();
+        for (iface.members[0..i]) |previous| {
+            if (memberIsUnforgeableShadowCandidate(previous, name) and !memberHasLegacyUnforgeable(previous)) return error.InvalidExtendedAttribute;
+        }
+        for (iface.members[i + 1 ..]) |next| {
+            if (memberIsUnforgeableShadowCandidate(next, name) and !memberHasLegacyUnforgeable(next)) return error.InvalidExtendedAttribute;
+        }
+    }
+
+    const parent = iface.inheritance orelse return;
+    for (iface.members) |member| {
+        if (memberIsUnforgeableShadowCandidate(member, member.name()) and
+            try interfaceHasUnforgeableMember(doc, parent, member.name(), 0)) return error.InvalidExtendedAttribute;
+    }
+}
+
 fn interfaceHasExtendedAttribute(doc: ast.Document, name: []const u8, attribute_name: []const u8) bool {
     for (doc.interfaces) |iface| {
         if (!equal(iface.name, name)) continue;
@@ -646,7 +713,7 @@ fn validateInterfaceLegacyExtendedAttributes(doc: ast.Document, iface: ast.Inter
     if (extendedAttribute(iface.extended_attributes, "LegacyOverrideBuiltIns")) |override_built_ins| {
         if (iface.mixin or override_built_ins.value != null or override_built_ins.arguments.len != 0 or
             extendedAttribute(iface.extended_attributes, "Global") != null or
-            !interfaceDefinesNamedPropertyGetter(doc, iface.name) or
+            !(try interfaceHasNamedPropertyGetter(doc, iface.name, 0)) or
             (iface.partial and !hasNamedPropertyGetter(doc, iface.members))) return error.InvalidExtendedAttribute;
     }
 
@@ -861,7 +928,10 @@ fn validateOperationExtendedAttributes(doc: ast.Document, operation: ast.Operati
             !equal(resolvedType(doc, operation.result, 0).name, "object")) return error.InvalidExtendedAttribute;
     }
     if (extendedAttribute(operation.extended_attributes, "LegacyUnforgeable")) |unforgeable| {
-        if (operation.static or unforgeable.value != null or unforgeable.arguments.len != 0) return error.InvalidExtendedAttribute;
+        if (operation.static or operation.special != null or unforgeable.value != null or unforgeable.arguments.len != 0) return error.InvalidExtendedAttribute;
+    }
+    if (extendedAttribute(operation.extended_attributes, "Unscopable")) |unscopable| {
+        if (operation.static or operation.special != null or unscopable.value != null or unscopable.arguments.len != 0) return error.InvalidExtendedAttribute;
     }
 }
 
@@ -898,7 +968,7 @@ fn validateAttributeExtendedAttributes(doc: ast.Document, attribute: ast.Attribu
         if (attribute.static or namespace or lenient_this.value != null or lenient_this.arguments.len != 0) return error.InvalidExtendedAttribute;
     }
     if (extendedAttribute(attribute.extended_attributes, "Unscopable")) |unscopable| {
-        if (namespace or unscopable.value != null or unscopable.arguments.len != 0) return error.InvalidExtendedAttribute;
+        if (attribute.static or namespace or unscopable.value != null or unscopable.arguments.len != 0) return error.InvalidExtendedAttribute;
     }
     if (extendedAttribute(attribute.extended_attributes, "LegacyUnforgeable")) |unforgeable| {
         if (attribute.static or namespace or unforgeable.value != null or unforgeable.arguments.len != 0) return error.InvalidExtendedAttribute;
@@ -1171,7 +1241,7 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member, allow_observa
                     (op.static or op.arguments.len != 0 or (!equal(op.result.name, "DOMString") and !equal(op.result.name, "USVString")))) return error.InvalidStringifier;
             },
             .constant => |constant| {
-                try validateIdentifier(constant.name, false);
+                try validateConstantIdentifier(constant.name);
                 try validateType(doc, constant.ty);
                 try validateObservableArrayUse(doc, constant.ty, false);
                 if (!constantMatchesType(doc, constant.ty, constant.value)) return error.InvalidConstantValue;
@@ -1341,7 +1411,7 @@ fn validateNamespaceMembers(doc: ast.Document, members: []const ast.Member) Erro
                 try validateOperationExtendedAttributes(doc, item);
             },
             .constant => |item| {
-                try validateIdentifier(item.name, false);
+                try validateConstantIdentifier(item.name);
                 try validateType(doc, item.ty);
                 try validateObservableArrayUse(doc, item.ty, false);
                 if (!constantMatchesType(doc, item.ty, item.value)) return error.InvalidConstantValue;
@@ -1910,6 +1980,7 @@ pub fn analyze(doc: ast.Document) Error!void {
             if (equal(iface.name, previous.name) and !iface.partial and !previous.partial) return error.DuplicateInterface;
         }
         try validateMembers(doc, iface.members, !iface.mixin);
+        try validateLegacyUnforgeableRules(doc, iface);
         try validateConditionalMemberConflicts(iface.extended_attributes, iface.members);
         try validateMemberExposureSubset(iface.extended_attributes, iface.members, iface.mixin);
         try validateGlobalInterface(doc, i, iface);
@@ -3000,4 +3071,70 @@ test "whatwg.sections.js-attributes rejects mutable Promise attributes" {
 
     const mutable_promise = try parser.parseDocument(arena.allocator(), "interface X { attribute Promise<long> value; }; ");
     try std.testing.expectError(error.InvalidExtendedAttribute, analyze(mutable_promise));
+}
+
+test "whatwg.sections.idl-constants, whatwg.sections.js-constants and gecko.parser.test_const.py" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const valid = try parser.parseDocument(arena.allocator(), "interface Constants { const long answer = 42; const double fraction = .5; const bigint large = 0x12345678901234567890; }; ");
+    try analyze(valid);
+
+    const reserved_length = try parser.parseDocument(arena.allocator(), "interface Constants { const long length = 1; }; ");
+    try std.testing.expectError(error.InvalidIdentifier, analyze(reserved_length));
+    const reserved_name = try parser.parseDocument(arena.allocator(), "interface Constants { const long name = 1; }; ");
+    try std.testing.expectError(error.InvalidIdentifier, analyze(reserved_name));
+    const reserved_prototype = try parser.parseDocument(arena.allocator(), "interface Constants { const long prototype = 1; }; ");
+    try std.testing.expectError(error.InvalidIdentifier, analyze(reserved_prototype));
+
+    try std.testing.expectError(error.UnexpectedToken, parser.parseDocument(arena.allocator(), "interface Constants { const double value = 1e+; }; "));
+}
+
+test "whatwg.extended_attributes.LegacyUnforgeable, whatwg.extended_attributes.Unscopable and gecko.parser.test_unenumerable_own_properties.py" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const inherited_getter = try parser.parseDocument(arena.allocator(), "[LegacyOverrideBuiltIns] interface Child { getter any(DOMString name); }; ");
+    try analyze(inherited_getter);
+
+    const inconsistent_overload = try parser.parseDocument(arena.allocator(), "interface X { [LegacyUnforgeable] undefined call(); undefined call(long value); }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(inconsistent_overload));
+    const static_unforgeable = try parser.parseDocument(arena.allocator(), "interface X { [LegacyUnforgeable] static undefined call(); }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(static_unforgeable));
+    const static_unscopable = try parser.parseDocument(arena.allocator(), "interface X { [Unscopable] static undefined call(); }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(static_unscopable));
+    const shadowed_unforgeable = try parser.parseDocument(arena.allocator(), "interface Base { [LegacyUnforgeable] readonly attribute DOMString value; }; interface Child : Base { undefined value(); }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(shadowed_unforgeable));
+}
+
+test "whatwg.types.idl-callback-function, whatwg.types.idl-union and whatwg.types.idl-nullable-type matrices" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const distinguishable_union = try parser.parseDocument(arena.allocator(), "callback Handler = undefined(); interface X { undefined use((Handler or DOMString) value); }; ");
+    try analyze(distinguishable_union);
+
+    const treated_as_null = try parser.parseDocument(arena.allocator(), "[LegacyTreatNonObjectAsNull] callback Handler = undefined(); dictionary Options { required long value; }; interface X { undefined use((Handler or Options) value); }; ");
+    try std.testing.expectError(error.InvalidUnion, analyze(treated_as_null));
+
+    const nullable_dictionary = try parser.parseDocument(arena.allocator(), "dictionary Options { long value; }; interface X { undefined use(Options? value); }; ");
+    try std.testing.expectError(error.InvalidNullableDictionary, analyze(nullable_dictionary));
+
+    const nullable_union_dictionary = try parser.parseDocument(arena.allocator(), "dictionary Options { required long value; }; interface X { undefined use((Options or DOMString)? value); }; ");
+    try std.testing.expectError(error.InvalidNullableType, analyze(nullable_union_dictionary));
+}
+
+test "whatwg.sections.idl-maplike, whatwg.sections.idl-setlike and gecko.parser.test_interface_maplikesetlikeiterable.py" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const valid = try parser.parseDocument(arena.allocator(), "interface Map { maplike<DOMString, long>; undefined set(DOMString key, long value); undefined delete(DOMString key); undefined clear(); }; interface Set { setlike<DOMString>; undefined add(DOMString value); undefined delete(DOMString value); undefined clear(); }; ");
+    try analyze(valid);
+
+    const conflicting_collection = try parser.parseDocument(arena.allocator(), "interface X { maplike<DOMString, long>; iterable<DOMString>; }; ");
+    try std.testing.expectError(error.MultipleCollectionDeclarations, analyze(conflicting_collection));
 }

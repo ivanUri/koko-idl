@@ -3442,7 +3442,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7250-L7276 #L14845-L14872 initial objects stay realm-local and namespace objects remain opaque"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3479,7 +3480,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9581-L9612 #L10805-L10815 extended and legacy extended attributes stay explicit host policy"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3496,7 +3498,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9581-L9612 #L10805-L10815 extended and legacy extended attributes stay explicit host policy"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3513,7 +3516,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11527-L11548 #L11560-L11585 #L12024-L12064 security, overload, and legacy factory contracts preserve host policy"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3530,7 +3534,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11527-L11548 #L11560-L11585 #L12024-L12064 security, overload, and legacy factory contracts preserve host policy"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3584,7 +3589,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11527-L11548 #L11560-L11585 #L12024-L12064 security, overload, and legacy factory contracts preserve host policy"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3852,7 +3858,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12906-L12974 #L14705-L14735 default iterators and legacy callback interface objects preserve boundaries"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3869,7 +3876,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12906-L12974 #L14705-L14735 default iterators and legacy callback interface objects preserve boundaries"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4731,7 +4739,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12906-L12974 #L14705-L14735 default iterators and legacy callback interface objects preserve boundaries"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4765,7 +4774,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7250-L7276 #L14845-L14872 initial objects stay realm-local and namespace objects remain opaque"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4782,7 +4792,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7250-L7276 #L14845-L14872 initial objects stay realm-local and namespace objects remain opaque"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4834,7 +4845,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14891-L14938 #L15008-L15018 exception creation and propagation preserve opaque identity"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4851,7 +4863,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14891-L14938 #L15008-L15018 exception creation and propagation preserve opaque identity"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4868,7 +4881,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14891-L14938 #L15008-L15018 exception creation and propagation preserve opaque identity"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -6936,7 +6950,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate legacy type and named property applicability"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -6970,7 +6985,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate legacy type and named property applicability"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -7005,7 +7021,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#validate residual callback and legacy interface attribute matrices"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -10702,7 +10719,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8640 maps detached BufferSource state before conversion"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10721,7 +10739,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8655 unwraps a view to its shared backing policy"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10740,7 +10759,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8668 refuses detached transfer input without retaining it"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10759,7 +10779,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8680 releases a malformed transfer range before reporting failure"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10778,7 +10799,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8688 preserves a valid transfer range and one-shot cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10797,7 +10819,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/composite.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8727 creates FrozenArray from one ordered iterable snapshot"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10816,7 +10839,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/composite.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8738 routes ObservableArray through its host exotic object"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10835,7 +10859,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/composite.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8749 passes the ObservableArray backing list in source order"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10854,7 +10879,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8780 rejects resizable backing unless the type opts in"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10873,7 +10899,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8803 models AllowShared and AllowResizable as independent capabilities"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10892,7 +10919,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8829 accepts a shared resizable view only with both permissions"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10911,7 +10939,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8857 applies Clamp to the complete octet range"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10930,7 +10959,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8884 keeps modulo and Clamp behavior distinct"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -11365,7 +11395,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9475 keeps BufferSource view identity and byte ownership explicit"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

@@ -6,6 +6,7 @@ const runtime = @import("runtime.zig");
 pub const Error = runtime.Error;
 
 pub const StringTarget = enum { dom_string, usv_string, byte_string };
+pub const DomStringPolicy = enum { normal, legacy_null_to_empty };
 
 /// All scalar Web IDL string results returned by `stringValue` own their
 /// storage. UTF-16 results preserve code units; byte results are the
@@ -19,6 +20,21 @@ pub const StringValue = union(enum) {
 /// given. The conversion wrappers either return that buffer or release it
 /// after producing the requested string representation.
 pub fn domStringValue(adapter: *const runtime.Adapter, value: runtime.Value, allocator: std.mem.Allocator) Error![]u16 {
+    return domStringValueWithPolicy(adapter, value, allocator, .normal);
+}
+
+/// Apply the Web IDL LegacyNullToEmptyString rule before ToString. The normal
+/// path remains a direct adapter ToString call; the special path never invokes
+/// user-observable conversion for null, matching the specification algorithm.
+pub fn domStringValueWithPolicy(
+    adapter: *const runtime.Adapter,
+    value: runtime.Value,
+    allocator: std.mem.Allocator,
+    policy: DomStringPolicy,
+) Error![]u16 {
+    if (policy == .legacy_null_to_empty and try adapter.typeOf(adapter.userdata, value) == .null) {
+        return allocator.dupe(u16, &.{});
+    }
     return runtime.toStringUtf16(adapter, value, allocator);
 }
 
@@ -75,7 +91,21 @@ pub fn byteStringValue(adapter: *const runtime.Adapter, value: runtime.Value, al
 /// USVString and ByteString replace/copy into caller-owned storage and release
 /// the temporary UTF-16 buffer before returning.
 pub fn stringValue(adapter: *const runtime.Adapter, value: runtime.Value, allocator: std.mem.Allocator, target: StringTarget) Error!StringValue {
-    const input = try runtime.toStringUtf16(adapter, value, allocator);
+    return stringValueWithPolicy(adapter, value, allocator, target, .normal);
+}
+
+/// Convert one adapter value through the scalar string matrix with the
+/// optional LegacyNullToEmptyString behavior. Intermediate UTF-16 storage is
+/// always released on non-DOMString paths, including conversion and allocation
+/// failures.
+pub fn stringValueWithPolicy(
+    adapter: *const runtime.Adapter,
+    value: runtime.Value,
+    allocator: std.mem.Allocator,
+    target: StringTarget,
+    policy: DomStringPolicy,
+) Error!StringValue {
+    const input = try domStringValueWithPolicy(adapter, value, allocator, policy);
     switch (target) {
         .dom_string => return .{ .utf16 = input },
         .usv_string => {
@@ -325,4 +355,87 @@ test "USVString conversion releases the adapter buffer on allocation failure" {
     };
 
     try std.testing.checkAllAllocationFailures(std.testing.allocator, Scenario.run, .{});
+}
+
+test "LegacyNullToEmptyString bypasses ToString only for null" {
+    const State = struct { string_calls: usize = 0 };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .null;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(userdata: *anyopaque, _: runtime.Value, allocator: std.mem.Allocator) runtime.Error![]u16 {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.string_calls += 1;
+            return allocator.dupe(u16, &.{0x41});
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    var value = try stringValueWithPolicy(
+        &adapter,
+        .{ .handle = @ptrCast(&state) },
+        std.testing.allocator,
+        .usv_string,
+        .legacy_null_to_empty,
+    );
+    defer releaseStringValue(std.testing.allocator, &value);
+    switch (value) {
+        .utf16 => |result| try std.testing.expectEqual(@as(usize, 0), result.len),
+        else => return error.TestUnexpectedResult,
+    }
+    try std.testing.expectEqual(@as(usize, 0), state.string_calls);
+}
+
+test "normal DOMString conversion still delegates null to adapter ToString" {
+    const State = struct { string_calls: usize = 0 };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .null;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(userdata: *anyopaque, _: runtime.Value, allocator: std.mem.Allocator) runtime.Error![]u16 {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.string_calls += 1;
+            return allocator.dupe(u16, &.{ 0x6e, 0x75, 0x6c, 0x6c });
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    const value = try domStringValue(&adapter, .{ .handle = @ptrCast(&state) }, std.testing.allocator);
+    defer std.testing.allocator.free(value);
+    try std.testing.expectEqualSlices(u16, &.{ 0x6e, 0x75, 0x6c, 0x6c }, value);
+    try std.testing.expectEqual(@as(usize, 1), state.string_calls);
 }

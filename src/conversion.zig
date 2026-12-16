@@ -33,6 +33,51 @@ pub const FloatingTarget = enum {
 pub const NumericTarget = union(enum) {
     integer: struct { target: IntegerTarget, mode: Mode },
     floating: FloatingTarget,
+    bigint,
+};
+
+/// A borrowed arbitrary-precision integer supplied by a host ToNumeric or
+/// ToBigInt capability. Limbs are little-endian magnitude limbs; an empty
+/// slice is the canonical zero. The conversion layer copies the limbs before
+/// returning, so a host may release this view as soon as the callback returns.
+pub const BigIntView = struct {
+    negative: bool = false,
+    limbs: []const u64 = &.{},
+    release_context: ?*anyopaque = null,
+    release: ?*const fn (context: *anyopaque, view: *const BigIntView) void = null,
+};
+
+/// An owned, engine-neutral arbitrary-precision integer. This is deliberately
+/// a magnitude representation rather than f64: no precision is lost and no
+/// engine handle is retained after conversion.
+pub const BigInt = struct {
+    negative: bool,
+    limbs: []u64,
+    allocator: std.mem.Allocator,
+
+    pub fn deinit(self: *BigInt) void {
+        self.allocator.free(self.limbs);
+        self.limbs = &.{};
+        self.negative = false;
+    }
+};
+
+/// The result of ECMAScript ToNumeric. A Number remains a scalar f64; a
+/// BigInt remains arbitrary precision and is never routed through ToNumber.
+pub const NumericInput = union(enum) {
+    number: f64,
+    bigint: BigIntView,
+};
+
+/// Optional numeric capabilities layered on top of the backwards-compatible
+/// runtime.Adapter. Hosts that only implement ToNumber leave both callbacks
+/// null. ToNumeric is used for numeric IDL targets; ToBigInt is intentionally a
+/// separate capability because Web IDL bigint conversion must not accept a
+/// Number merely because ToNumeric is available.
+pub const NumericCapabilities = struct {
+    adapter: *const runtime.Adapter,
+    toNumeric: ?*const fn (userdata: *anyopaque, value: runtime.Value) Error!NumericInput = null,
+    toBigInt: ?*const fn (userdata: *anyopaque, value: runtime.Value) Error!BigIntView = null,
 };
 
 /// A runtime-neutral result for the complete scalar Number conversion matrix.
@@ -52,7 +97,34 @@ pub const NumericValue = union(enum) {
     unrestricted_float: f32,
     double: f64,
     unrestricted_double: f64,
+    bigint: BigInt,
 };
+
+fn releaseBigIntView(view: *const BigIntView) void {
+    if (view.release) |release| {
+        if (view.release_context) |context| release(context, view);
+    }
+}
+
+fn copyBigInt(allocator: std.mem.Allocator, view: BigIntView) Error!BigInt {
+    defer releaseBigIntView(&view);
+    if (view.limbs.len != 0 and view.limbs[view.limbs.len - 1] == 0) return error.TypeError;
+    const limbs = try allocator.dupe(u64, view.limbs);
+    return .{
+        .negative = view.negative and limbs.len != 0,
+        .limbs = limbs,
+        .allocator = allocator,
+    };
+}
+
+/// Release an owned NumericValue. Calling this twice is safe for BigInt
+/// results, which makes defer-based cleanup robust across union dispatch.
+pub fn releaseNumericValue(value: *NumericValue) void {
+    switch (value.*) {
+        .bigint => |*bigint| bigint.deinit(),
+        else => {},
+    }
+}
 
 /// The current adapter exposes `ToNumber` but no `ToBigInt`/`ToNumeric`
 /// capability.  Refuse BigInt before asking the host for a Number so a host
@@ -139,8 +211,13 @@ pub fn floatingValue(comptime T: type, adapter: *const runtime.Adapter, value: r
 /// `ToNumber` is sampled exactly once, then the selected Web IDL algorithm is
 /// applied without consulting or retaining any engine-specific state.
 pub fn numericValue(adapter: *const runtime.Adapter, value: runtime.Value, target: NumericTarget) Error!NumericValue {
+    if (target == .bigint) return error.Unsupported;
     try rejectUnsupportedNumericKind(adapter, value);
     const x = try runtime.toNumber(adapter, value);
+    return numberValue(x, target);
+}
+
+fn numberValue(x: f64, target: NumericTarget) Error!NumericValue {
     return switch (target) {
         .integer => |config| switch (config.target) {
             .byte => .{ .byte = try integer(i8, x, config.mode) },
@@ -158,6 +235,34 @@ pub fn numericValue(adapter: *const runtime.Adapter, value: runtime.Value, targe
             .double => .{ .double = try floating(f64, x, true) },
             .unrestricted_double => .{ .unrestricted_double = try floating(f64, x, false) },
         },
+        .bigint => unreachable,
+    };
+}
+
+fn toNumericInput(capabilities: *const NumericCapabilities, value: runtime.Value) Error!NumericInput {
+    if (capabilities.toNumeric) |to_numeric| return to_numeric(capabilities.adapter.userdata, value);
+    try rejectUnsupportedNumericKind(capabilities.adapter, value);
+    return .{ .number = try runtime.toNumber(capabilities.adapter, value) };
+}
+
+/// Convert through a host ToNumeric/ToBigInt extension without changing the
+/// legacy Adapter contract. For scalar targets, a BigInt result is preserved
+/// as an owned BigInt exactly as required by Web IDL's numeric-or-bigint
+/// conversion algorithm. A direct bigint target uses ToBigInt only.
+pub fn numericValueWithCapabilities(
+    capabilities: *const NumericCapabilities,
+    value: runtime.Value,
+    allocator: std.mem.Allocator,
+    target: NumericTarget,
+) Error!NumericValue {
+    if (target == .bigint) {
+        const to_bigint = capabilities.toBigInt orelse return error.Unsupported;
+        return .{ .bigint = try copyBigInt(allocator, try to_bigint(capabilities.adapter.userdata, value)) };
+    }
+
+    return switch (try toNumericInput(capabilities, value)) {
+        .number => |x| numberValue(x, target),
+        .bigint => |view| .{ .bigint = try copyBigInt(allocator, view) },
     };
 }
 
@@ -471,4 +576,184 @@ test "numeric matrix propagates ToNumber exceptions without retry" {
     };
     try std.testing.expectError(error.Exception, numericValue(&adapter, .{ .handle = undefined }, .{ .floating = .double }));
     try std.testing.expectEqual(@as(u32, 1), calls);
+}
+
+test "ToNumeric preserves arbitrary precision BigInt and releases the host view" {
+    const State = struct {
+        limbs: [3]u64 = .{ 0xffffffffffffffff, 0x0123456789abcdef, 0x7 },
+        releases: usize = 0,
+        number_calls: usize = 0,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .bigint;
+        }
+        fn number(userdata: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.number_calls += 1;
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn release(context: *anyopaque, _: *const BigIntView) void {
+            const state: *State = @ptrCast(@alignCast(context));
+            state.releases += 1;
+        }
+        fn toNumeric(userdata: *anyopaque, _: runtime.Value) runtime.Error!NumericInput {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{ .bigint = .{
+                .negative = true,
+                .limbs = state.limbs[0..],
+                .release_context = userdata,
+                .release = release,
+            } };
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    const capabilities = NumericCapabilities{ .adapter = &adapter, .toNumeric = Mock.toNumeric };
+    var result = try numericValueWithCapabilities(
+        &capabilities,
+        .{ .handle = @ptrCast(&state) },
+        std.testing.allocator,
+        .{ .integer = .{ .target = .long, .mode = .modulo } },
+    );
+    defer releaseNumericValue(&result);
+
+    switch (result) {
+        .bigint => |bigint| {
+            try std.testing.expect(bigint.negative);
+            try std.testing.expectEqualSlices(u64, state.limbs[0..], bigint.limbs);
+        },
+        else => return error.TestUnexpectedResult,
+    }
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+    try std.testing.expectEqual(@as(usize, 0), state.number_calls);
+}
+
+test "direct ToBigInt is separate from ToNumeric and preserves zero sign policy" {
+    const State = struct { releases: usize = 0 };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .number;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 4;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn release(context: *anyopaque, _: *const BigIntView) void {
+            const state: *State = @ptrCast(@alignCast(context));
+            state.releases += 1;
+        }
+        fn toBigInt(userdata: *anyopaque, _: runtime.Value) runtime.Error!BigIntView {
+            return .{ .negative = true, .limbs = &.{}, .release_context = userdata, .release = release };
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    const capabilities = NumericCapabilities{ .adapter = &adapter, .toBigInt = Mock.toBigInt };
+    var result = try numericValueWithCapabilities(
+        &capabilities,
+        .{ .handle = @ptrCast(&state) },
+        std.testing.allocator,
+        .bigint,
+    );
+    defer releaseNumericValue(&result);
+
+    switch (result) {
+        .bigint => |bigint| {
+            try std.testing.expect(!bigint.negative);
+            try std.testing.expectEqual(@as(usize, 0), bigint.limbs.len);
+        },
+        else => return error.TestUnexpectedResult,
+    }
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+    try std.testing.expectError(
+        error.Unsupported,
+        numericValue(&adapter, .{ .handle = @ptrCast(&state) }, .bigint),
+    );
+}
+
+test "BigInt host view is released when owned-copy allocation fails" {
+    const Scenario = struct {
+        fn run(allocator: std.mem.Allocator) !void {
+            const State = struct { releases: usize = 0, limbs: [2]u64 = .{ 1, 2 } };
+            const Mock = struct {
+                fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+                    return .bigint;
+                }
+                fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+                    return error.Unsupported;
+                }
+                fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+                    return &.{};
+                }
+                fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+                    return error.Unsupported;
+                }
+                fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+                    return error.Unsupported;
+                }
+                fn release(context: *anyopaque, _: *const BigIntView) void {
+                    const state: *State = @ptrCast(@alignCast(context));
+                    state.releases += 1;
+                }
+                fn toNumeric(userdata: *anyopaque, _: runtime.Value) runtime.Error!NumericInput {
+                    const state: *State = @ptrCast(@alignCast(userdata));
+                    return .{ .bigint = .{ .limbs = state.limbs[0..], .release_context = userdata, .release = release } };
+                }
+            };
+
+            var state = State{};
+            const adapter = runtime.Adapter{
+                .userdata = @ptrCast(&state),
+                .typeOf = Mock.typeOf,
+                .toNumber = Mock.number,
+                .toStringUtf16 = Mock.string,
+                .get = Mock.get,
+                .call = Mock.call,
+            };
+            const capabilities = NumericCapabilities{ .adapter = &adapter, .toNumeric = Mock.toNumeric };
+            var result = try numericValueWithCapabilities(
+                &capabilities,
+                .{ .handle = @ptrCast(&state) },
+                allocator,
+                .{ .floating = .double },
+            );
+            defer releaseNumericValue(&result);
+        }
+    };
+
+    try std.testing.checkAllAllocationFailures(std.testing.allocator, Scenario.run, .{});
 }

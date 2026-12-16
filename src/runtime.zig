@@ -1530,12 +1530,10 @@ pub fn legacyIsExtensible(adapter: *const Adapter, object: Value) Error!bool {
 }
 
 /// Run a legacy platform object's [[PreventExtensions]] algorithm. WHATWG
-/// requires this operation to fail unconditionally so the object stays
-/// extensible; the host hook is retained only to observe the internal-method
-/// call and its boolean result can never override that invariant.
-pub fn legacyPreventExtensions(adapter: *const Adapter, object: Value) Error!bool {
-    const prevent = adapter.legacyPreventExtensions orelse return error.Unsupported;
-    _ = try prevent(adapter.userdata, object);
+/// requires this operation to return false without consulting host state, so
+/// legacy platform objects remain extensible and a missing or failing legacy
+/// hook cannot leak an engine-specific exception through this boundary.
+pub fn legacyPreventExtensions(_: *const Adapter, _: Value) Error!bool {
     return false;
 }
 
@@ -5058,7 +5056,7 @@ test "runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible 
         fn prevent(userdata: *anyopaque, _: Value) Error!bool {
             const state: *State = @ptrCast(@alignCast(userdata));
             state.prevent_calls += 1;
-            return true;
+            return error.Unsupported;
         }
         fn keys(userdata: *anyopaque, _: Value) Error!OwnPropertyKeys {
             const state: *State = @ptrCast(@alignCast(userdata));
@@ -5116,7 +5114,7 @@ test "runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible 
     try std.testing.expect(try legacyDefineOwnProperty(&adapter, state.object, .{ .string = "indexed" }, .{ .value = state.object }));
     try std.testing.expect(!(try legacyPreventExtensions(&adapter, state.object)));
     try std.testing.expectEqual(@as(usize, 1), state.define_calls);
-    try std.testing.expectEqual(@as(usize, 1), state.prevent_calls);
+    try std.testing.expectEqual(@as(usize, 0), state.prevent_calls);
 
     var keys = try legacyOwnPropertyKeys(&adapter, state.object);
     try std.testing.expectEqual(@as(usize, 2), keys.keys.len);
@@ -5141,7 +5139,7 @@ test "runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible 
     };
     try std.testing.expectError(error.Unsupported, legacyGetOwnProperty(&ordinary_only, state.object, .{ .string = "x" }));
     try std.testing.expectError(error.Unsupported, legacyDefineOwnProperty(&ordinary_only, state.object, .{ .string = "x" }, .{}));
-    try std.testing.expectError(error.Unsupported, legacyPreventExtensions(&ordinary_only, state.object));
+    try std.testing.expect(!(try legacyPreventExtensions(&ordinary_only, state.object)));
     try std.testing.expectError(error.Unsupported, legacyOwnPropertyKeys(&ordinary_only, state.object));
 }
 
@@ -5440,7 +5438,7 @@ test "runtime whatwg.sections.interface-object whatwg.sections.platform-object-s
     try std.testing.expectError(error.Unsupported, preventExtensions(&adapter, object));
     try std.testing.expectError(error.Unsupported, legacyGetOwnProperty(&adapter, object, .{ .string = "x" }));
     try std.testing.expectError(error.Unsupported, legacyDefineOwnProperty(&adapter, object, .{ .string = "x" }, .{ .value = object }));
-    try std.testing.expectError(error.Unsupported, legacyPreventExtensions(&adapter, object));
+    try std.testing.expect(!(try legacyPreventExtensions(&adapter, object)));
     try std.testing.expectError(error.Unsupported, legacyOwnPropertyKeys(&adapter, object));
 }
 
@@ -6638,7 +6636,7 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d named property int
     try std.testing.expectEqual(@as(usize, 1), state.own_calls);
     try std.testing.expectEqual(@as(usize, 1), state.define_calls);
     try std.testing.expectEqual(@as(usize, 1), state.delete_calls);
-    try std.testing.expectEqual(@as(usize, 1), state.prevent_calls);
+    try std.testing.expectEqual(@as(usize, 0), state.prevent_calls);
     try std.testing.expect(std.mem.eql(u8, state.last_name, "name"));
 }
 

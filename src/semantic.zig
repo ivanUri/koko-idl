@@ -749,7 +749,10 @@ fn indexedPropertyGetterType(doc: ast.Document, members: []const ast.Member) ?as
 fn interfaceHasIndexedPropertyGetter(doc: ast.Document, name: []const u8, depth: usize) Error!?ast.Type {
     if (depth > doc.interfaces.len) return error.InheritanceCycle;
     const index = interfaceIndex(doc, name) orelse return error.UnknownInheritance;
-    if (indexedPropertyGetterType(doc, doc.interfaces[index].members)) |result| return result;
+    for (doc.interfaces) |fragment| {
+        if (!equal(fragment.name, name)) continue;
+        if (indexedPropertyGetterType(doc, fragment.members)) |result| return result;
+    }
     for (doc.includes) |include| {
         if (!equal(include.target, name)) continue;
         for (doc.interfaces) |mixin| if (mixin.mixin and equal(mixin.name, include.mixin)) {
@@ -797,7 +800,10 @@ fn memberIsUnforgeableShadowCandidate(member: ast.Member, name: []const u8) bool
 fn interfaceHasUnforgeableMember(doc: ast.Document, name: []const u8, member_name: []const u8, depth: usize) Error!bool {
     if (depth > doc.interfaces.len) return error.InheritanceCycle;
     const index = interfaceIndex(doc, name) orelse return error.UnknownInheritance;
-    for (doc.interfaces[index].members) |member| if (equal(member.name(), member_name) and memberHasLegacyUnforgeable(member)) return true;
+    for (doc.interfaces) |fragment| {
+        if (!equal(fragment.name, name)) continue;
+        for (fragment.members) |member| if (equal(member.name(), member_name) and memberHasLegacyUnforgeable(member)) return true;
+    }
     for (doc.includes) |include| {
         if (!equal(include.target, name)) continue;
         for (doc.interfaces) |mixin| if (mixin.mixin and equal(mixin.name, include.mixin)) {
@@ -990,10 +996,13 @@ fn declaredInterface(doc: ast.Document, name: []const u8) bool {
 fn interfaceHasWritableAttribute(doc: ast.Document, name: []const u8, member_name: []const u8, depth: usize) Error!bool {
     if (depth > doc.interfaces.len) return error.InheritanceCycle;
     const index = interfaceIndex(doc, name) orelse return error.UnknownType;
-    for (doc.interfaces[index].members) |member| switch (member) {
-        .attribute => |attribute| if (equal(attribute.name, member_name) and !attribute.readonly) return true,
-        else => {},
-    };
+    for (doc.interfaces) |fragment| {
+        if (!equal(fragment.name, name)) continue;
+        for (fragment.members) |member| switch (member) {
+            .attribute => |attribute| if (equal(attribute.name, member_name) and !attribute.readonly) return true,
+            else => {},
+        };
+    }
     for (doc.includes) |include| {
         if (!equal(include.target, name)) continue;
         for (doc.interfaces) |mixin| if (mixin.mixin and equal(mixin.name, include.mixin)) {
@@ -1150,10 +1159,13 @@ fn validateAttributeExtendedAttributes(doc: ast.Document, attribute: ast.Attribu
 fn interfaceHasToJSON(doc: ast.Document, name: []const u8, depth: usize) bool {
     if (depth > doc.interfaces.len) return false;
     const index = interfaceIndex(doc, name) orelse return false;
-    for (doc.interfaces[index].members) |member| switch (member) {
-        .operation => |operation| if (equal(operation.name, "toJSON")) return true,
-        else => {},
-    };
+    for (doc.interfaces) |fragment| {
+        if (!equal(fragment.name, name)) continue;
+        for (fragment.members) |member| switch (member) {
+            .operation => |operation| if (equal(operation.name, "toJSON")) return true,
+            else => {},
+        };
+    }
     if (doc.interfaces[index].inheritance) |parent| return interfaceHasToJSON(doc, parent, depth + 1);
     return false;
 }
@@ -3091,6 +3103,9 @@ test "validate operation defaults and PutForwards target surfaces" {
 
     const partial_target = try parser.parseDocument(arena.allocator(), "interface Target {}; partial interface Target { attribute DOMString value; }; interface X { [PutForwards=value] readonly attribute Target target; }; ");
     try analyze(partial_target);
+
+    const partial_json = try parser.parseDocument(arena.allocator(), "interface Json {}; partial interface Json { object toJSON(); }; interface X { Json toJSON(); }; ");
+    try analyze(partial_json);
 
     const missing_target = try parser.parseDocument(arena.allocator(), "interface Target { attribute DOMString value; }; interface X { [PutForwards=missing] readonly attribute Target target; }; ");
     try std.testing.expectError(error.InvalidExtendedAttribute, analyze(missing_target));

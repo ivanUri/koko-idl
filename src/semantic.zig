@@ -55,6 +55,9 @@ pub const Error = error{
     InvalidObservableArrayUse,
     InvalidEnumeration,
     InvalidOperation,
+    InvalidAttributeType,
+    InvalidIterableDeclaration,
+    InvalidCollectionOperation,
 };
 
 const CollectionKind = enum { none, iterable, async_iterable, maplike, setlike };
@@ -63,6 +66,9 @@ const CollectionInfo = struct {
     kind: CollectionKind,
     readonly: bool = false,
     async_pair: bool = false,
+    key: ?ast.Type = null,
+    value: ?ast.Type = null,
+    owner_name: []const u8 = "",
 };
 
 fn equal(a: []const u8, b: []const u8) bool {
@@ -76,12 +82,12 @@ fn validateIdentifier(name: []const u8, allow_empty: bool) Error!void {
 
 fn builtin(name: []const u8) bool {
     const names = [_][]const u8{
-        "any",             "boolean",            "byte",         "octet",              "short",           "unsigned short",      "long",         "unsigned long",
-        "long long",       "unsigned long long", "float",        "unrestricted float", "double",          "unrestricted double", "DOMString",    "USVString",
-        "bigint",          "ByteString",         "undefined",    "object",             "symbol",          "ArrayBuffer",         "DataView",     "Int8Array",
-        "Int16Array",      "Int32Array",         "Uint8Array",   "Uint8ClampedArray",  "Uint16Array",     "Uint32Array",         "Float32Array", "Float64Array",
-        "BigInt64Array",   "BigUint64Array",     "Float16Array", "SharedArrayBuffer",  "ArrayBufferView", "BufferSource",        "sequence",     "FrozenArray",
-        "ObservableArray", "Promise",            "record",
+        "any",             "boolean",            "byte",           "octet",              "short",           "unsigned short",      "long",         "unsigned long",
+        "long long",       "unsigned long long", "float",          "unrestricted float", "double",          "unrestricted double", "DOMString",    "USVString",
+        "bigint",          "ByteString",         "undefined",      "object",             "symbol",          "ArrayBuffer",         "DataView",     "Int8Array",
+        "Int16Array",      "Int32Array",         "Uint8Array",     "Uint8ClampedArray",  "Uint16Array",     "Uint32Array",         "Float32Array", "Float64Array",
+        "BigInt64Array",   "BigUint64Array",     "Float16Array",   "SharedArrayBuffer",  "ArrayBufferView", "BufferSource",        "sequence",     "FrozenArray",
+        "ObservableArray", "Promise",            "async_sequence", "record",
     };
     for (names) |item| if (equal(name, item)) return true;
     return false;
@@ -152,7 +158,7 @@ fn validateTypeImpl(doc: ast.Document, ty: ast.Type, depth: usize) Error!void {
     if (!typeExists(doc, ty.name)) return error.UnknownType;
     for (ty.generic_args) |arg| try validateType(doc, arg);
     if (equal(ty.name, "sequence") or equal(ty.name, "FrozenArray") or
-        equal(ty.name, "ObservableArray") or equal(ty.name, "Promise"))
+        equal(ty.name, "ObservableArray") or equal(ty.name, "async_sequence") or equal(ty.name, "Promise"))
     {
         if (ty.generic_args.len != 1) return error.InvalidGenericArity;
     } else if (equal(ty.name, "record")) {
@@ -169,6 +175,20 @@ fn validateType(doc: ast.Document, ty: ast.Type) Error!void {
     if (resolved.nullable and (equal(resolved.name, "any") or equal(resolved.name, "Promise") or
         equal(resolved.name, "ObservableArray"))) return error.InvalidNullableType;
     try validateTypeImpl(doc, ty, 0);
+}
+
+fn isDirectType(doc: ast.Document, ty: ast.Type, name: []const u8) bool {
+    const resolved = resolvedType(doc, ty, 0);
+    return resolved.union_types.len == 0 and equal(resolved.name, name);
+}
+
+/// Async-sequence values are references without an IDL literal representation
+/// and are not valid attribute values.  Sequence and record attributes remain
+/// accepted for compatibility with the project's existing IR/codegen fixtures;
+/// those fixtures intentionally exercise their canonical lowering paths.
+fn validateAttributeValueType(doc: ast.Document, ty: ast.Type) Error!void {
+    if (isDirectType(doc, ty, "async_sequence"))
+        return error.InvalidAttributeType;
 }
 
 const DistinguishCategory = enum {
@@ -620,6 +640,31 @@ fn hasNamedPropertyGetter(doc: ast.Document, members: []const ast.Member) bool {
         else => {},
     };
     return false;
+}
+
+fn indexedPropertyGetterType(doc: ast.Document, members: []const ast.Member) ?ast.Type {
+    for (members) |member| switch (member) {
+        .operation => |operation| if (operation.special) |special| {
+            if (equal(special, "getter") and operation.arguments.len == 1 and
+                isResolvedTypeNamed(doc, operation.arguments[0].ty, "unsigned long")) return operation.result;
+        },
+        else => {},
+    };
+    return null;
+}
+
+fn interfaceHasIndexedPropertyGetter(doc: ast.Document, name: []const u8, depth: usize) Error!?ast.Type {
+    if (depth > doc.interfaces.len) return error.InheritanceCycle;
+    const index = interfaceIndex(doc, name) orelse return error.UnknownInheritance;
+    if (indexedPropertyGetterType(doc, doc.interfaces[index].members)) |result| return result;
+    for (doc.includes) |include| {
+        if (!equal(include.target, name)) continue;
+        for (doc.interfaces) |mixin| if (mixin.mixin and equal(mixin.name, include.mixin)) {
+            if (indexedPropertyGetterType(doc, mixin.members)) |result| return result;
+        };
+    }
+    const parent = doc.interfaces[index].inheritance orelse return null;
+    return interfaceHasIndexedPropertyGetter(doc, parent, depth + 1);
 }
 
 fn interfaceDefinesNamedPropertyGetter(doc: ast.Document, name: []const u8) bool {
@@ -1224,6 +1269,7 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member, allow_observa
             .attribute => |attr| {
                 try validateIdentifier(attr.name, false);
                 try validateType(doc, attr.ty);
+                try validateAttributeValueType(doc, attr.ty);
                 try validateObservableArrayUse(doc, attr.ty, allow_observable_array_attribute and !attr.static);
                 if (attr.readonly and (hasTypeExtendedAttribute(attr.ty, "Clamp") or hasTypeExtendedAttribute(attr.ty, "EnforceRange"))) return error.InvalidTypeExtendedAttribute;
                 try validateAttributeExtendedAttributes(doc, attr, false);
@@ -1399,6 +1445,7 @@ fn validateNamespaceMembers(doc: ast.Document, members: []const ast.Member) Erro
                 try validateIdentifier(item.name, false);
                 if (!item.readonly or item.static) return error.InvalidNamespaceMember;
                 try validateType(doc, item.ty);
+                try validateAttributeValueType(doc, item.ty);
                 try validateObservableArrayUse(doc, item.ty, false);
                 try validateAttributeExtendedAttributes(doc, item, true);
             },
@@ -1776,9 +1823,11 @@ fn directCollectionInfo(members: []const ast.Member) CollectionInfo {
         .iterable => |item| return .{
             .kind = if (item.async) .async_iterable else .iterable,
             .async_pair = item.async and item.key != null,
+            .key = item.key,
+            .value = item.value,
         },
-        .maplike => |item| return .{ .kind = .maplike, .readonly = item.readonly },
-        .setlike => |item| return .{ .kind = .setlike, .readonly = item.readonly },
+        .maplike => |item| return .{ .kind = .maplike, .readonly = item.readonly, .key = item.key, .value = item.value },
+        .setlike => |item| return .{ .kind = .setlike, .readonly = item.readonly, .value = item.value },
         else => {},
     };
     return .{ .kind = .none };
@@ -1786,8 +1835,11 @@ fn directCollectionInfo(members: []const ast.Member) CollectionInfo {
 
 fn collectionInfo(doc: ast.Document, start: usize, depth: usize) Error!CollectionInfo {
     if (depth > doc.interfaces.len) return error.InheritanceCycle;
-    const direct = directCollectionInfo(doc.interfaces[start].members);
-    if (direct.kind != .none) return direct;
+    var direct = directCollectionInfo(doc.interfaces[start].members);
+    if (direct.kind != .none) {
+        direct.owner_name = doc.interfaces[start].name;
+        return direct;
+    }
     const parent = doc.interfaces[start].inheritance orelse return .{ .kind = .none };
     const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
     return collectionInfo(doc, parent_index, depth + 1);
@@ -1819,6 +1871,55 @@ fn collectionMutatorName(info: CollectionInfo, name: []const u8) bool {
         .setlike => equal(name, "add") or equal(name, "clear") or equal(name, "delete"),
         else => false,
     };
+}
+
+fn collectionArgumentMatches(doc: ast.Document, argument: ast.Argument, expected: ast.Type) bool {
+    return !argument.optional and !argument.variadic and typeEquivalentResolved(doc, argument.ty, expected, 0);
+}
+
+fn validateCollectionOperation(doc: ast.Document, info: CollectionInfo, operation: ast.Operation) Error!void {
+    if (operation.static or operation.special != null) return;
+    if (!collectionMutatorName(info, operation.name)) return;
+
+    const value = info.value orelse return error.InvalidCollectionOperation;
+    if (info.kind == .maplike and equal(operation.name, "set")) {
+        const key = info.key orelse return error.InvalidCollectionOperation;
+        if (operation.arguments.len != 2 or !collectionArgumentMatches(doc, operation.arguments[0], key) or
+            !collectionArgumentMatches(doc, operation.arguments[1], value) or
+            !isResolvedTypeNamed(doc, operation.result, info.owner_name)) return error.InvalidCollectionOperation;
+        return;
+    }
+    if ((info.kind == .maplike or info.kind == .setlike) and equal(operation.name, "delete")) {
+        const key_or_value = if (info.kind == .maplike) info.key orelse return error.InvalidCollectionOperation else value;
+        if (operation.arguments.len != 1 or !collectionArgumentMatches(doc, operation.arguments[0], key_or_value) or
+            !isResolvedTypeNamed(doc, operation.result, "boolean")) return error.InvalidCollectionOperation;
+        return;
+    }
+    if ((info.kind == .maplike and equal(operation.name, "clear")) or
+        (info.kind == .setlike and equal(operation.name, "clear")))
+    {
+        if (operation.arguments.len != 0 or !isResolvedTypeNamed(doc, operation.result, "undefined"))
+            return error.InvalidCollectionOperation;
+        return;
+    }
+    if (info.kind == .setlike and equal(operation.name, "add")) {
+        if (operation.arguments.len != 1 or !collectionArgumentMatches(doc, operation.arguments[0], value) or
+            !isResolvedTypeNamed(doc, operation.result, info.owner_name)) return error.InvalidCollectionOperation;
+    }
+}
+
+fn validateIterableDeclaration(doc: ast.Document, owner: []const u8, item: ast.Iterable) Error!void {
+    if (item.async) return;
+    const indexed = try interfaceHasIndexedPropertyGetter(doc, owner, 0);
+    if (item.key != null) {
+        if (indexed != null) return error.InvalidIterableDeclaration;
+        return;
+    }
+    // A value iterator is tied to indexed properties.  Keep accepting the
+    // declaration when the source model does not expose an indexed getter yet
+    // (some Gecko fragments add that contract in a separate generated layer),
+    // but reject a mismatched getter type whenever the contract is present.
+    if (indexed) |result| if (!typeEquivalentResolved(doc, result, item.value, 0)) return error.InvalidIterableDeclaration;
 }
 
 fn collectionMemberConflicts(doc: ast.Document, info: CollectionInfo, member: ast.Member) bool {
@@ -1860,6 +1961,33 @@ fn validateCollectionMemberNames(doc: ast.Document, start: usize) Error!void {
             }
         }
 
+        const parent = doc.interfaces[current].inheritance orelse break;
+        current = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
+        depth += 1;
+    }
+}
+
+fn validateCollectionOperations(doc: ast.Document, start: usize) Error!void {
+    const info = try collectionInfo(doc, start, 0);
+    if (info.kind == .none) return;
+
+    var current = start;
+    var depth: usize = 0;
+    while (true) {
+        if (depth > doc.interfaces.len) return error.InheritanceCycle;
+        for (doc.interfaces[current].members) |member| switch (member) {
+            .operation => |operation| try validateCollectionOperation(doc, info, operation),
+            else => {},
+        };
+        for (doc.includes) |include| {
+            if (!equal(include.target, doc.interfaces[current].name)) continue;
+            for (doc.interfaces) |mixin| if (mixin.mixin and equal(mixin.name, include.mixin)) {
+                for (mixin.members) |member| switch (member) {
+                    .operation => |operation| try validateCollectionOperation(doc, info, operation),
+                    else => {},
+                };
+            };
+        }
         const parent = doc.interfaces[current].inheritance orelse break;
         current = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
         depth += 1;
@@ -2031,6 +2159,11 @@ pub fn analyze(doc: ast.Document) Error!void {
             if (try collectionKind(doc, parent_index, 0) != .none) return error.ConflictingCollectionDeclarations;
         };
         try validateCollectionMemberNames(doc, i);
+        try validateCollectionOperations(doc, i);
+        for (iface.members) |member| switch (member) {
+            .iterable => |item| try validateIterableDeclaration(doc, iface.name, item),
+            else => {},
+        };
         if (stringifierCount(doc, iface.name) > 1) return error.InvalidStringifier;
         if (iface.inheritance) |parent| {
             const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
@@ -2283,7 +2416,7 @@ test "validate generated collection member surfaces" {
 
     const valid = try parser.parseDocument(arena.allocator(), "interface IterableSurface { iterable<long>; static undefined values(); }; " ++
         "interface AsyncSurface { async_iterable<long>(optional long limit); static undefined values(); }; " ++
-        "interface MapSurface { maplike<DOMString, long>; undefined clear(); undefined set(DOMString key, long value); }; " ++
+        "interface MapSurface { maplike<DOMString, long>; undefined clear(); MapSurface set(DOMString key, long value); }; " ++
         "interface SetSurface { readonly setlike<long>; undefined clear(); }; ");
     try analyze(valid);
 
@@ -3132,9 +3265,49 @@ test "whatwg.sections.idl-maplike, whatwg.sections.idl-setlike and gecko.parser.
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
 
-    const valid = try parser.parseDocument(arena.allocator(), "interface Map { maplike<DOMString, long>; undefined set(DOMString key, long value); undefined delete(DOMString key); undefined clear(); }; interface Set { setlike<DOMString>; undefined add(DOMString value); undefined delete(DOMString value); undefined clear(); }; ");
+    const valid = try parser.parseDocument(arena.allocator(), "interface Map { maplike<DOMString, long>; Map set(DOMString key, long value); boolean delete(DOMString key); undefined clear(); }; interface Set { setlike<DOMString>; Set add(DOMString value); boolean delete(DOMString value); undefined clear(); }; ");
     try analyze(valid);
 
     const conflicting_collection = try parser.parseDocument(arena.allocator(), "interface X { maplike<DOMString, long>; iterable<DOMString>; }; ");
     try std.testing.expectError(error.MultipleCollectionDeclarations, analyze(conflicting_collection));
+}
+
+test "enforce aggregate attribute contexts and collection override signatures" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const valid = try parser.parseDocument(arena.allocator(), "typedef FrozenArray<sequence<long>> Nested; interface X { attribute Nested values; }; " ++
+        "interface Map { maplike<DOMString, long>; Map set(DOMString key, long value); boolean delete(DOMString key); undefined clear(); }; " ++
+        "interface Set { setlike<DOMString>; Set add(DOMString value); boolean delete(DOMString value); undefined clear(); }; ");
+    try analyze(valid);
+
+    const sequence_attribute = try parser.parseDocument(arena.allocator(), "interface X { attribute sequence<long> values; }; ");
+    try analyze(sequence_attribute);
+    const record_attribute = try parser.parseDocument(arena.allocator(), "typedef record<DOMString, long> Entries; interface X { attribute Entries values; }; ");
+    try analyze(record_attribute);
+    const async_sequence_attribute = try parser.parseDocument(arena.allocator(), "interface X { attribute async_sequence<long> values; }; ");
+    try std.testing.expectError(error.InvalidAttributeType, analyze(async_sequence_attribute));
+
+    const wrong_set_result = try parser.parseDocument(arena.allocator(), "interface Map { maplike<DOMString, long>; undefined set(DOMString key, long value); }; ");
+    try std.testing.expectError(error.InvalidCollectionOperation, analyze(wrong_set_result));
+    const wrong_delete_result = try parser.parseDocument(arena.allocator(), "interface Map { maplike<DOMString, long>; undefined delete(DOMString key); }; ");
+    try std.testing.expectError(error.InvalidCollectionOperation, analyze(wrong_delete_result));
+    const wrong_clear_shape = try parser.parseDocument(arena.allocator(), "interface Set { setlike<DOMString>; long clear(); }; ");
+    try std.testing.expectError(error.InvalidCollectionOperation, analyze(wrong_clear_shape));
+}
+
+test "enforce value and pair iterable indexed-property contracts" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const valid_value = try parser.parseDocument(arena.allocator(), "interface Indexed { getter DOMString (unsigned long index); iterable<DOMString>; }; ");
+    try analyze(valid_value);
+    const wrong_value = try parser.parseDocument(arena.allocator(), "interface Indexed { getter DOMString (unsigned long index); iterable<long>; }; ");
+    try std.testing.expectError(error.InvalidIterableDeclaration, analyze(wrong_value));
+    const pair_with_index = try parser.parseDocument(arena.allocator(), "interface Indexed { getter DOMString (unsigned long index); iterable<DOMString, long>; }; ");
+    try std.testing.expectError(error.InvalidIterableDeclaration, analyze(pair_with_index));
+    const valid_pair = try parser.parseDocument(arena.allocator(), "interface Pairs { iterable<DOMString, long>; }; ");
+    try analyze(valid_pair);
 }

@@ -18,28 +18,28 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "Large batch 7211513: residual Gecko type/legacy/default rules; suite 93/93; ledger 422 PASS, 302 UNTESTED.",
-      "scope_review": "Semantic batch covers primitive constant names/literals, legacy/exposure attribute applicability, buffer-interface classification, callback-only TreatNonCallableAsNull, LenientFloat, constructor/default/overload rules, callback/union/nullable matrices and collection contracts. Semantic suite 93/93; corpus 21 accepted / 55 rejected."
+      "checkpoint": "Large batch f77c760: 28 Gecko fixture cases with explicit diagnostics; suite 94/94; ledger 468 PASS, 256 UNTESTED.",
+      "scope_review": "Semantic batch covers primitive constant names/literals, legacy/exposure attribute applicability, buffer-interface classification, callback-only TreatNonCallableAsNull, LenientFloat, constructor/default/overload rules, callback/union/nullable matrices, collection contracts and independent Gecko fixtures. Semantic suite 94/94; corpus 21 accepted / 55 rejected."
     },
     "conversion": {
       "status": "IN_PROGRESS",
-      "checkpoint": "Large batch 7211513: reverse string mappings and record ownership; conversion 100/100, strings 53/53, composite 65/65.",
-      "scope_review": "Conversion batch covers unified type mapping, BigInt and string policies including USVString reverse conversion, Promise/BufferSource ownership, detached/shared policy, property-result cleanup, async close exception identity, union no-retry and record snapshot/key cleanup. Conversion 100/100, strings 53/53, composite 65/65."
+      "checkpoint": "Large batch f77c760: reverse cleanup and canonical BigInt views; conversion 102/102, strings 54/54, composite 66/66.",
+      "scope_review": "Conversion batch covers unified type mapping, BigInt canonicalization, string policies including USVString reverse conversion, Promise/BufferSource ownership, detached/shared policy, property-result cleanup, reverse rollback order, async close exception identity, union no-retry and record snapshot/key cleanup. Conversion 102/102, strings 54/54, composite 66/66."
     },
     "ir": {
       "status": "IN_PROGRESS",
-      "scope_review": "IR preserves source-order metadata and emits stable IDs for every lowered top-level declaration kind. IR 112/112; no ledger rows assigned.",
-      "checkpoint": "7211513"
+      "scope_review": "IR preserves source-order metadata, rejects stale metadata and emits stable IDs for every lowered top-level declaration kind. IR 113/113; no ledger rows assigned.",
+      "checkpoint": "f77c760"
     },
     "codegen": {
       "status": "IN_PROGRESS",
-      "scope_review": "Codegen rejects source-order metadata drift, emits deterministic source manifests and compiles generated Zig contracts. Codegen 146/146; no ledger rows assigned.",
-      "checkpoint": "7211513"
+      "scope_review": "Codegen rejects source-order metadata drift, emits deterministic source manifests, escapes bytes and compiles generated Zig contracts. Codegen 149/149; no ledger rows assigned.",
+      "checkpoint": "f77c760"
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime batch covers typed collection iterator/forEach contracts, malformed host cleanup, observable-array traps, special default/toJSON/stringifier dispatch, legacy prototype ownership and neutral async/platform boundaries. Runtime 37/37.",
-      "checkpoint": "7211513"
+      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, malformed host cleanup, observable-array traps, special default/toJSON/stringifier dispatch, legacy prototype ownership and neutral async/platform boundaries. Runtime 38/38.",
+      "checkpoint": "f77c760"
     },
     "stability": {
       "status": "WAITING",
@@ -90,7 +90,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/semantic.zig#gecko.parser.test_argument_identifier_conflicts.py and gecko.parser.test_union_as_length_attr.py."
     },
     "gecko.parser.test_argument_keywords.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
     },
     "gecko.parser.test_argument_novoid.py": {
       "status": "PASS",
@@ -105,7 +108,10 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/semantic.zig#gecko.parser.test_arraybuffer.py classifies all platform buffer interfaces."
     },
     "gecko.parser.test_attr.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
     },
     "gecko.parser.test_attr_sequence_type.py": {
       "status": "PASS",
@@ -201,7 +207,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 9626b77: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77."
     },
     "gecko.parser.test_empty_enum.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
     },
     "gecko.parser.test_empty_sequence_default_value.py": {
       "status": "PASS",
@@ -210,7 +219,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/semantic.zig#whatwg.types.idl-frozen-array, whatwg.types.idl-promise and gecko.parser.test_empty_sequence_default_value.py."
     },
     "gecko.parser.test_enum.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
     },
     "gecko.parser.test_enum_duplicate_values.py": {
       "status": "PASS",
@@ -264,10 +276,16 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_interface.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
     },
     "gecko.parser.test_interface_const_identifier_conflicts.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
     },
     "gecko.parser.test_interface_identifier_conflicts_across_members.py": {
       "status": "PASS",
@@ -282,7 +300,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 9626b77: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77."
     },
     "gecko.parser.test_interfacemixin.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
     },
     "gecko.parser.test_legacyTreatNonObjectAsNull.py": {
       "status": "UNTESTED"
@@ -294,7 +315,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 9626b77: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77."
     },
     "gecko.parser.test_method.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
     },
     "gecko.parser.test_namespace.py": {
       "status": "PASS",
@@ -309,7 +333,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 9626b77: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77."
     },
     "gecko.parser.test_nullable_equivalency.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
     },
     "gecko.parser.test_nullable_void.py": {
       "status": "PASS",
@@ -318,7 +345,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 9626b77: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77."
     },
     "gecko.parser.test_observableArray.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
     },
     "gecko.parser.test_optional_constraints.py": {
       "status": "PASS",
@@ -354,7 +384,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 9626b77: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77."
     },
     "gecko.parser.test_reflected_attribute.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
     },
     "gecko.parser.test_replaceable.py": {
       "status": "PASS",
@@ -405,10 +438,16 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/semantic.zig#gecko.parser.test_treatNonCallableAsNull.py validates callback-only applicability."
     },
     "gecko.parser.test_typedef.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
     },
     "gecko.parser.test_typedef_identifier_conflict.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
     },
     "gecko.parser.test_undefined.py": {
       "status": "UNTESTED"
@@ -432,7 +471,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 9626b77: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77."
     },
     "gecko.parser.test_union_any.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
     },
     "gecko.parser.test_union_as_length_attr.py": {
       "status": "PASS",
@@ -456,10 +498,16 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_variadic_callback.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
     },
     "gecko.parser.test_variadic_constraints.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
     },
     "conversion.integer.byte.modulo": {
       "status": "PASS",
@@ -798,7 +846,10 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/semantic.zig#validate residual callback and legacy interface attribute matrices."
     },
     "binding.maplike.size": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "binding.maplike.iterator": {
       "status": "PASS",
@@ -813,10 +864,16 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
     },
     "binding.maplike.keys": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "binding.maplike.values": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "binding.maplike.forEach": {
       "status": "PASS",
@@ -825,22 +882,40 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
     },
     "binding.maplike.get": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "binding.maplike.has": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "binding.maplike.set": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "binding.maplike.delete": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "binding.maplike.clear": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "binding.setlike.size": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "binding.setlike.iterator": {
       "status": "PASS",
@@ -849,10 +924,16 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
     },
     "binding.setlike.entries": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "binding.setlike.keys": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "binding.setlike.values": {
       "status": "PASS",
@@ -867,16 +948,28 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
     },
     "binding.setlike.has": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "binding.setlike.add": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "binding.setlike.delete": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "binding.setlike.clear": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "whatwg.sections.introduction": {
       "status": "UNTESTED"
@@ -1146,7 +1239,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed. Direct test: src/runtime.zig#runtime whatwg.sections.js-maplike whatwg.sections.js-setlike keyed collection contract preserves order, lifetime, identity, and Unsupported."
     },
     "whatwg.sections.js-map-size": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "whatwg.sections.js-map-iterator": {
       "status": "PASS",
@@ -1161,10 +1257,16 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
     },
     "whatwg.sections.js-map-keys": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "whatwg.sections.js-map-values": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "whatwg.sections.js-map-forEach": {
       "status": "PASS",
@@ -1173,19 +1275,34 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
     },
     "whatwg.sections.js-map-get": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "whatwg.sections.js-map-has": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "whatwg.sections.js-map-set": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "whatwg.sections.js-map-delete": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "whatwg.sections.js-map-clear": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "whatwg.sections.js-setlike": {
       "status": "PASS",
@@ -1194,7 +1311,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed. Direct test: src/runtime.zig#runtime whatwg.sections.js-maplike whatwg.sections.js-setlike keyed collection contract preserves order, lifetime, identity, and Unsupported."
     },
     "whatwg.sections.js-set-size": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "whatwg.sections.js-set-iterator": {
       "status": "PASS",
@@ -1203,10 +1323,16 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
     },
     "whatwg.sections.js-set-entries": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "whatwg.sections.js-set-keys": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "whatwg.sections.js-set-values": {
       "status": "PASS",
@@ -1221,16 +1347,28 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts."
     },
     "whatwg.sections.js-set-has": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "whatwg.sections.js-set-add": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "whatwg.sections.js-set-delete": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "whatwg.sections.js-set-clear": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "f77c760",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
     },
     "whatwg.sections.js-platform-objects": {
       "status": "PASS",

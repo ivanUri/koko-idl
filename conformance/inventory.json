@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "scope": "Reviewed pinned structural WHATWG inventory plus preserved Gecko/bootstrap entries; no aggregate completion claim",
-  "audited_commit": "7211513",
+  "audited_commit": "f77c760",
   "sources": {
     "whatwg": {
       "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -14858,9 +14858,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -14929,9 +14933,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -15437,9 +15445,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -15488,9 +15500,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -15769,9 +15785,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -15790,9 +15810,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -15866,9 +15890,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -15933,9 +15961,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -16009,9 +16041,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -16055,9 +16091,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -16232,9 +16272,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -16470,9 +16514,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -16491,9 +16539,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -16618,9 +16670,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -16745,9 +16801,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -16766,9 +16826,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18333,16 +18397,21 @@
       "group": "binding.maplike",
       "requirement": "size",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13313",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13313
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/runtime.zig:keyedCollectionSize"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18401,16 +18470,21 @@
       "group": "binding.maplike",
       "requirement": "keys",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13313",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13313
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/runtime.zig:keyedCollectionIterator"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18421,16 +18495,21 @@
       "group": "binding.maplike",
       "requirement": "values",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13313",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13313
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/runtime.zig:keyedCollectionIterator"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18465,16 +18544,21 @@
       "group": "binding.maplike",
       "requirement": "get",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13313",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13313
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/runtime.zig:keyedCollectionGet"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18485,16 +18569,21 @@
       "group": "binding.maplike",
       "requirement": "has",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13313",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13313
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/runtime.zig:keyedCollectionHas"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18505,16 +18594,21 @@
       "group": "binding.maplike",
       "requirement": "set",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13313",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13313
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/runtime.zig:keyedCollectionSet"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18525,16 +18619,21 @@
       "group": "binding.maplike",
       "requirement": "delete",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13313",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13313
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/runtime.zig:keyedCollectionDelete"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18545,16 +18644,21 @@
       "group": "binding.maplike",
       "requirement": "clear",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13313",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13313
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/runtime.zig:keyedCollectionClear"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18565,16 +18669,21 @@
       "group": "binding.setlike",
       "requirement": "size",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13588",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13588
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/runtime.zig:keyedCollectionSize"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18609,16 +18718,21 @@
       "group": "binding.setlike",
       "requirement": "entries",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13588",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13588
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/runtime.zig:keyedCollectionIterator"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18629,16 +18743,21 @@
       "group": "binding.setlike",
       "requirement": "keys",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13588",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13588
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/runtime.zig:keyedCollectionIterator"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18697,16 +18816,21 @@
       "group": "binding.setlike",
       "requirement": "has",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13588",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13588
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/runtime.zig:keyedCollectionHas"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18717,16 +18841,21 @@
       "group": "binding.setlike",
       "requirement": "add",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13588",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13588
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/runtime.zig:keyedCollectionAdd"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18737,16 +18866,21 @@
       "group": "binding.setlike",
       "requirement": "delete",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13588",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13588
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/runtime.zig:keyedCollectionDelete"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -18757,16 +18891,21 @@
       "group": "binding.setlike",
       "requirement": "clear",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13588",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13588
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/runtime.zig:keyedCollectionClear"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -20402,10 +20541,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20477,10 +20619,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20500,10 +20645,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20549,10 +20697,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20572,10 +20723,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20595,10 +20749,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20618,10 +20775,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20641,10 +20801,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20695,10 +20858,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20744,10 +20910,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20767,10 +20936,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20842,10 +21014,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20865,10 +21040,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20888,10 +21066,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20911,10 +21092,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit f77c760; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",

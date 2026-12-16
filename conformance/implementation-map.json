@@ -139,7 +139,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -188,7 +189,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -518,7 +520,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -551,7 +554,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -747,7 +751,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -763,7 +768,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -812,7 +818,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -862,7 +869,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -912,7 +920,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -944,7 +953,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -1059,7 +1069,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -1223,7 +1234,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -1239,7 +1251,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -1322,7 +1335,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -1404,7 +1418,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -1420,7 +1435,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#gecko parser fixture matrix keeps independent diagnostics"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2386,7 +2402,9 @@
     "binding.maplike.size": {
       "package": "semantic",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13313",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13313
       },
       "implementation": [
         "src/semantic.zig:analyze",
@@ -2397,7 +2415,8 @@
         "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts",
         "src/runtime.zig#runtime whatwg.sections.js-maplike and whatwg.sections.js-setlike expose the full method surface",
         "src/runtime.zig#runtime whatwg.sections.js-maplike whatwg.sections.js-setlike typed capabilities satisfy unified dispatch",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2438,7 +2457,9 @@
     "binding.maplike.keys": {
       "package": "semantic",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13313",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13313
       },
       "implementation": [
         "src/semantic.zig:analyze",
@@ -2446,14 +2467,17 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
     "binding.maplike.values": {
       "package": "semantic",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13313",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13313
       },
       "implementation": [
         "src/semantic.zig:analyze",
@@ -2461,7 +2485,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2484,7 +2509,9 @@
     "binding.maplike.get": {
       "package": "semantic",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13313",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13313
       },
       "implementation": [
         "src/semantic.zig:analyze",
@@ -2493,14 +2520,17 @@
       ],
       "tests": [
         "src/runtime.zig#keyed collection contract preserves order, lifetime, identity, and Unsupported",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
     "binding.maplike.has": {
       "package": "semantic",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13313",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13313
       },
       "implementation": [
         "src/semantic.zig:analyze",
@@ -2508,14 +2538,17 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
     "binding.maplike.set": {
       "package": "semantic",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13313",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13313
       },
       "implementation": [
         "src/semantic.zig:analyze",
@@ -2523,14 +2556,17 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
     "binding.maplike.delete": {
       "package": "semantic",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13313",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13313
       },
       "implementation": [
         "src/semantic.zig:analyze",
@@ -2538,14 +2574,17 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
     "binding.maplike.clear": {
       "package": "semantic",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-maplike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13313",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13313
       },
       "implementation": [
         "src/semantic.zig:analyze",
@@ -2553,14 +2592,17 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
     "binding.setlike.size": {
       "package": "semantic",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13588",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13588
       },
       "implementation": [
         "src/semantic.zig:analyze",
@@ -2570,7 +2612,8 @@
         "src/runtime.zig#runtime large batch typed keyed collections preserve iterator and forEach contracts",
         "src/runtime.zig#runtime whatwg.sections.js-maplike and whatwg.sections.js-setlike expose the full method surface",
         "src/runtime.zig#runtime whatwg.sections.js-maplike whatwg.sections.js-setlike typed capabilities satisfy unified dispatch",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2594,7 +2637,9 @@
     "binding.setlike.entries": {
       "package": "semantic",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13588",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13588
       },
       "implementation": [
         "src/semantic.zig:analyze",
@@ -2602,14 +2647,17 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
     "binding.setlike.keys": {
       "package": "semantic",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13588",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13588
       },
       "implementation": [
         "src/semantic.zig:analyze",
@@ -2617,7 +2665,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2656,7 +2705,9 @@
     "binding.setlike.has": {
       "package": "semantic",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13588",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13588
       },
       "implementation": [
         "src/semantic.zig:analyze",
@@ -2664,14 +2715,17 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
     "binding.setlike.add": {
       "package": "semantic",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13588",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13588
       },
       "implementation": [
         "src/semantic.zig:analyze",
@@ -2680,14 +2734,17 @@
       ],
       "tests": [
         "src/runtime.zig#keyed collection contract preserves order, lifetime, identity, and Unsupported",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
     "binding.setlike.delete": {
       "package": "semantic",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13588",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13588
       },
       "implementation": [
         "src/semantic.zig:analyze",
@@ -2695,14 +2752,17 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
     "binding.setlike.clear": {
       "package": "semantic",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#idl-setlike"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L13588",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 13588
       },
       "implementation": [
         "src/semantic.zig:analyze",
@@ -2710,7 +2770,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -3875,7 +3936,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3928,7 +3990,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3945,7 +4008,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3980,7 +4044,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3997,7 +4062,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4014,7 +4080,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4031,7 +4098,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4048,7 +4116,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4085,7 +4154,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4120,7 +4190,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4137,7 +4208,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4190,7 +4262,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4207,7 +4280,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4224,7 +4298,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -4241,7 +4316,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "SCOPE_ANCHOR"
     },

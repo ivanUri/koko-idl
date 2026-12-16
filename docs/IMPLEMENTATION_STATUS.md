@@ -14,10 +14,10 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - A pinned WebIDL2.js parser smoke corpus is verified (31 accepted, 6 rejected);
   full WebIDL2.js/WPT differential coverage and V8 execution are not yet claimed.
   The pinned Linux parser fuzz smoke passed in GitHub Actions run 44.
-- The pinned conformance workflow passes grammar 312/312, semantic 93/93,
-  conversion 100/100, strings 53/53, runtime 37/37, composite 65/65,
-  IR 112/112 and codegen 146/146 at source checkpoint `7211513`.
-- The large-batch stability checks pass fuzz 252/252, deterministic malformed
+- The pinned conformance workflow passes grammar 312/312, semantic 94/94,
+  conversion 102/102, strings 54/54, runtime 38/38, composite 66/66,
+  IR 113/113 and codegen 149/149 at source checkpoint `f77c760`.
+- The large-batch stability checks pass fuzz 259/259, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a
   reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still
   unavailable on the Windows host.

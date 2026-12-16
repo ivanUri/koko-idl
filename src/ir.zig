@@ -226,7 +226,7 @@ pub const Module = struct {
     definitions: []const Definition = &.{},
 };
 
-pub const Error = semantic.Error || error{ OutOfMemory, UnsupportedType };
+pub const Error = semantic.Error || error{ OutOfMemory, UnsupportedType, InvalidDefinitionSequence };
 
 /// A small, deterministic content hash used for IR identities.
 ///
@@ -678,10 +678,61 @@ fn collectNamespaceMetadata(allocator: std.mem.Allocator, declarations: []const 
     return .{ .extended_attributes = try attributes.toOwnedSlice(allocator), .spans = &.{} };
 }
 
+/// The parser keeps both typed declaration arrays and a source-order manifest.
+/// Lowering by kind counters is only sound when those two views are exact
+/// copies. Validate the relationship before allocating the canonical graph so
+/// a hand-built or stale AST cannot silently attach one declaration's source
+/// metadata to another declaration.
+fn validateDefinitionSequence(doc: ast.Document) Error!void {
+    if (doc.definitions.len == 0) return;
+    const expected = doc.interfaces.len + doc.dictionaries.len + doc.enumerations.len +
+        doc.typedefs.len + doc.callbacks.len + doc.namespaces.len + doc.includes.len;
+    if (doc.definitions.len != expected) return error.InvalidDefinitionSequence;
+
+    var interface_index: usize = 0;
+    var dictionary_index: usize = 0;
+    var enumeration_index: usize = 0;
+    var typedef_index: usize = 0;
+    var callback_index: usize = 0;
+    var namespace_index: usize = 0;
+    var include_index: usize = 0;
+    for (doc.definitions) |definition| switch (definition) {
+        .interface => |item| {
+            if (interface_index >= doc.interfaces.len or !std.meta.eql(item, doc.interfaces[interface_index])) return error.InvalidDefinitionSequence;
+            interface_index += 1;
+        },
+        .dictionary => |item| {
+            if (dictionary_index >= doc.dictionaries.len or !std.meta.eql(item, doc.dictionaries[dictionary_index])) return error.InvalidDefinitionSequence;
+            dictionary_index += 1;
+        },
+        .enumeration => |item| {
+            if (enumeration_index >= doc.enumerations.len or !std.meta.eql(item, doc.enumerations[enumeration_index])) return error.InvalidDefinitionSequence;
+            enumeration_index += 1;
+        },
+        .typedef => |item| {
+            if (typedef_index >= doc.typedefs.len or !std.meta.eql(item, doc.typedefs[typedef_index])) return error.InvalidDefinitionSequence;
+            typedef_index += 1;
+        },
+        .callback => |item| {
+            if (callback_index >= doc.callbacks.len or !std.meta.eql(item, doc.callbacks[callback_index])) return error.InvalidDefinitionSequence;
+            callback_index += 1;
+        },
+        .namespace => |item| {
+            if (namespace_index >= doc.namespaces.len or !std.meta.eql(item, doc.namespaces[namespace_index])) return error.InvalidDefinitionSequence;
+            namespace_index += 1;
+        },
+        .include => |item| {
+            if (include_index >= doc.includes.len or !std.meta.eql(item, doc.includes[include_index])) return error.InvalidDefinitionSequence;
+            include_index += 1;
+        },
+    };
+}
+
 /// Use an arena allocator and retain source bytes while this IR is live.
 /// The semantic analyzer runs before lowering; unsupported types are rejected.
 pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
     try semantic.analyze(doc);
+    try validateDefinitionSequence(doc);
     const interfaces = try allocator.alloc(Interface, doc.interfaces.len);
     for (doc.interfaces, 0..) |iface, i| {
         const members = try allocator.alloc(Member, iface.members.len);
@@ -951,6 +1002,16 @@ test "lower propagates colliding declaration names" {
 
     const doc = try parser.parseDocument(arena.allocator(), "interface Same {}; dictionary Same {}; ");
     try std.testing.expectError(error.DuplicateDefinition, lower(arena.allocator(), doc));
+}
+
+test "lower rejects a stale source definition manifest before graph materialization" {
+    const interfaces = [_]ast.Interface{.{ .name = "Actual", .members = &.{} }};
+    const definitions = [_]ast.Definition{.{ .interface = .{ .name = "Stale", .members = &.{} } }};
+    const doc = ast.Document{
+        .interfaces = &interfaces,
+        .definitions = &definitions,
+    };
+    try std.testing.expectError(error.InvalidDefinitionSequence, lower(std.testing.allocator, doc));
 }
 
 test "lower dictionary defaults into IR" {

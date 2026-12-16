@@ -94,19 +94,37 @@ fn emitIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: 
     if (isIdentifierSyntax(value) and !isZigKeyword(value)) {
         try emit(out, allocator, value);
     } else {
-        // Names are scanner-validated and cannot contain quote characters.
-        try emit(out, allocator, "@\"");
-        try emit(out, allocator, value);
-        try emit(out, allocator, "\"");
+        try emitQuotedIdentifier(out, allocator, value);
     }
+}
+
+/// Emit an escaped Zig identifier. Enum values and hand-built IR may contain
+/// punctuation or quote characters even though declaration names are checked
+/// earlier. Keep that source spelling inside a valid Zig identifier token.
+fn emitQuotedIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: []const u8) error{OutOfMemory}!void {
+    try emit(out, allocator, "@\"");
+    for (value) |byte| switch (byte) {
+        '\\' => try emit(out, allocator, "\\\\"),
+        '"' => try emit(out, allocator, "\\\""),
+        '\n' => try emit(out, allocator, "\\n"),
+        '\r' => try emit(out, allocator, "\\r"),
+        '\t' => try emit(out, allocator, "\\t"),
+        else => try out.append(allocator, byte),
+    };
+    try emit(out, allocator, "\"");
 }
 
 fn emitAttributeIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator, prefix: []const u8, name: []const u8) error{OutOfMemory}!void {
     const quoted = !isIdentifierSyntax(name);
-    if (quoted) try emit(out, allocator, "@\"");
+    if (quoted) {
+        var full_name: std.ArrayList(u8) = .empty;
+        defer full_name.deinit(allocator);
+        try full_name.appendSlice(allocator, prefix);
+        try full_name.appendSlice(allocator, name);
+        return emitQuotedIdentifier(out, allocator, full_name.items);
+    }
     try emit(out, allocator, prefix);
     try emit(out, allocator, name);
-    if (quoted) try emit(out, allocator, "\"");
 }
 
 fn isFloatingKind(kind: ir.Kind) bool {
@@ -159,12 +177,15 @@ fn emitEnum(out: *std.ArrayList(u8), allocator: std.mem.Allocator, enumeration: 
     try emit(out, allocator, "pub const ");
     try emitIdentifier(out, allocator, enumeration.name);
     try emit(out, allocator, " = enum { ");
+    var emitted_names = GeneratedNames{ .allocator = allocator };
+    defer emitted_names.deinit();
     for (enumeration.values, 0..) |value, i| {
         if (i != 0) try emit(out, allocator, ", ");
         const name = if (value.len >= 2 and value[0] == '"' and value[value.len - 1] == '"') value[1 .. value.len - 1] else value;
-        // Quoted Zig identifiers preserve the source spelling, including
-        // keywords and punctuation, without making the generated enum invalid.
-        // The source semantic pass already rejects duplicate enum values.
+        if (name.len == 0) return error.InvalidIdentifier;
+        // Validate the generated field set too. This protects hand-built IR
+        // and keeps the backend invariant independent of semantic analysis.
+        try emitted_names.add(name);
         try emitIdentifier(out, allocator, name);
     }
     try emit(out, allocator, " };\n");
@@ -535,6 +556,20 @@ fn validateDeclarationGraph(allocator: std.mem.Allocator, module: ir.Module) Err
         }
         const members = if (item.materialized) item.effective_members else item.members;
         for (members) |member| try validateSourceIdentifier(member.name);
+        if (!item.partial) {
+            var merged_members: std.ArrayList(ir.DictionaryMember) = .empty;
+            defer merged_members.deinit(allocator);
+            if (item.materialized) {
+                try merged_members.appendSlice(allocator, item.effective_members);
+            } else {
+                for (module.dictionaries) |part| {
+                    if (std.mem.eql(u8, part.name, item.name)) try merged_members.appendSlice(allocator, part.members);
+                }
+            }
+            var generated_names = GeneratedNames{ .allocator = allocator };
+            defer generated_names.deinit();
+            for (merged_members.items) |member| try generated_names.add(member.name);
+        }
     }
     for (module.enumerations, 0..) |item, index| {
         try validateSourceIdentifier(item.name);
@@ -693,53 +728,54 @@ fn validateModuleReferences(module: ir.Module) Error!void {
     }
 }
 
-fn definitionMatches(definition: ir.Definition, kind: std.meta.Tag(ir.Definition), name: []const u8, mixin: ?[]const u8) bool {
-    return switch (definition) {
-        .interface => |item| kind == .interface and std.mem.eql(u8, item.name, name),
-        .dictionary => |item| kind == .dictionary and std.mem.eql(u8, item.name, name),
-        .enumeration => |item| kind == .enumeration and std.mem.eql(u8, item.name, name),
-        .typedef => |item| kind == .typedef and std.mem.eql(u8, item.name, name),
-        .callback => |item| kind == .callback and std.mem.eql(u8, item.name, name),
-        .namespace => |item| kind == .namespace and std.mem.eql(u8, item.name, name),
-        .include => |item| kind == .include and std.mem.eql(u8, item.target, name) and mixin != null and std.mem.eql(u8, item.mixin, mixin.?),
-    };
-}
-
-fn consumeDefinitionOccurrence(
-    module: ir.Module,
-    used: []bool,
-    kind: std.meta.Tag(ir.Definition),
-    name: []const u8,
-    mixin: ?[]const u8,
-) Error!void {
-    for (module.definitions, 0..) |definition, index| {
-        if (!used[index] and definitionMatches(definition, kind, name, mixin)) {
-            used[index] = true;
-            return;
-        }
-    }
-    return error.InvalidDefinitionSequence;
-}
-
 /// `definitions` is the source-order manifest. If it is supplied, silently
 /// emitting only the subset present in that manifest would lose declarations
-/// from an otherwise valid module. Validate the manifest before allocating any
-/// output so stale hand-built IR fails deterministically.
+/// from an otherwise valid module. Validate the manifest as an ordered,
+/// source-backed copy of the typed arrays, not merely as a name multiset: a
+/// stale member surface or a same-kind reorder must fail before output exists.
 fn validateDefinitionSequence(allocator: std.mem.Allocator, module: ir.Module) Error!void {
     if (module.definitions.len == 0) return;
     const expected = module.interfaces.len + module.dictionaries.len + module.enumerations.len +
         module.typedefs.len + module.callbacks.len + module.namespaces.len + module.includes.len;
     if (module.definitions.len != expected) return error.InvalidDefinitionSequence;
-    const used = try allocator.alloc(bool, module.definitions.len);
-    defer allocator.free(used);
-    @memset(used, false);
-    for (module.interfaces) |item| try consumeDefinitionOccurrence(module, used, .interface, item.name, null);
-    for (module.dictionaries) |item| try consumeDefinitionOccurrence(module, used, .dictionary, item.name, null);
-    for (module.enumerations) |item| try consumeDefinitionOccurrence(module, used, .enumeration, item.name, null);
-    for (module.typedefs) |item| try consumeDefinitionOccurrence(module, used, .typedef, item.name, null);
-    for (module.callbacks) |item| try consumeDefinitionOccurrence(module, used, .callback, item.name, null);
-    for (module.namespaces) |item| try consumeDefinitionOccurrence(module, used, .namespace, item.name, null);
-    for (module.includes) |item| try consumeDefinitionOccurrence(module, used, .include, item.target, item.mixin);
+    _ = allocator;
+    var interface_index: usize = 0;
+    var dictionary_index: usize = 0;
+    var enumeration_index: usize = 0;
+    var typedef_index: usize = 0;
+    var callback_index: usize = 0;
+    var namespace_index: usize = 0;
+    var include_index: usize = 0;
+    for (module.definitions) |definition| switch (definition) {
+        .interface => |item| {
+            if (interface_index >= module.interfaces.len or !std.meta.eql(item, module.interfaces[interface_index])) return error.InvalidDefinitionSequence;
+            interface_index += 1;
+        },
+        .dictionary => |item| {
+            if (dictionary_index >= module.dictionaries.len or !std.meta.eql(item, module.dictionaries[dictionary_index])) return error.InvalidDefinitionSequence;
+            dictionary_index += 1;
+        },
+        .enumeration => |item| {
+            if (enumeration_index >= module.enumerations.len or !std.meta.eql(item, module.enumerations[enumeration_index])) return error.InvalidDefinitionSequence;
+            enumeration_index += 1;
+        },
+        .typedef => |item| {
+            if (typedef_index >= module.typedefs.len or !std.meta.eql(item, module.typedefs[typedef_index])) return error.InvalidDefinitionSequence;
+            typedef_index += 1;
+        },
+        .callback => |item| {
+            if (callback_index >= module.callbacks.len or !std.meta.eql(item, module.callbacks[callback_index])) return error.InvalidDefinitionSequence;
+            callback_index += 1;
+        },
+        .namespace => |item| {
+            if (namespace_index >= module.namespaces.len or !std.meta.eql(item, module.namespaces[namespace_index])) return error.InvalidDefinitionSequence;
+            namespace_index += 1;
+        },
+        .include => |item| {
+            if (include_index >= module.includes.len or !std.meta.eql(item, module.includes[include_index])) return error.InvalidDefinitionSequence;
+            include_index += 1;
+        },
+    };
 }
 
 fn operationOrdinal(members: []const ir.Member, index: usize, name: []const u8) usize {
@@ -1621,6 +1657,34 @@ test "reject stale declaration manifests before emitting partial output" {
     }));
 }
 
+test "reject reordered and stale same-kind declaration manifests" {
+    const first = ir.Interface{ .name = "First", .members = &.{} };
+    const second = ir.Interface{ .name = "Second", .members = &.{} };
+    const interfaces = [_]ir.Interface{ first, second };
+    const reordered = [_]ir.Definition{ .{ .interface = second }, .{ .interface = first } };
+    try std.testing.expectError(error.InvalidDefinitionSequence, generateIR(std.testing.allocator, .{
+        .interfaces = &interfaces,
+        .definitions = &reordered,
+    }));
+
+    const first_member = [_]ir.Member{.{ .operation = .{
+        .name = "one",
+        .result = .{ .kind = .undefined, .nullable = false, .name = "undefined" },
+        .parameters = &.{},
+    } }};
+    const stale_member = [_]ir.Member{.{ .operation = .{
+        .name = "two",
+        .result = .{ .kind = .undefined, .nullable = false, .name = "undefined" },
+        .parameters = &.{},
+    } }};
+    const current = [_]ir.Interface{.{ .name = "Stable", .members = &first_member }};
+    const stale = [_]ir.Definition{.{ .interface = .{ .name = "Stable", .members = &stale_member } }};
+    try std.testing.expectError(error.InvalidDefinitionSequence, generateIR(std.testing.allocator, .{
+        .interfaces = &current,
+        .definitions = &stale,
+    }));
+}
+
 test "reject generated member collisions and malformed source identifiers" {
     const long_type = ir.Type{ .kind = .long, .nullable = false, .name = "long" };
     const members = [_]ir.Member{
@@ -1632,6 +1696,31 @@ test "reject generated member collisions and malformed source identifiers" {
 
     const malformed = [_]ir.Interface{.{ .name = "not-valid", .members = &.{} }};
     try std.testing.expectError(error.InvalidIdentifier, generateIR(std.testing.allocator, .{ .interfaces = &malformed }));
+}
+
+test "reject duplicate dictionary fields before emitting a contract" {
+    const long_type = ir.Type{ .kind = .long, .nullable = false, .name = "long" };
+    const members = [_]ir.DictionaryMember{
+        .{ .name = "value", .ty = long_type, .required = false },
+        .{ .name = "value", .ty = long_type, .required = true },
+    };
+    const dictionaries = [_]ir.Dictionary{.{ .name = "Options", .members = &members }};
+    try std.testing.expectError(error.DuplicateDefinition, generateIR(std.testing.allocator, .{
+        .interfaces = &.{},
+        .dictionaries = &dictionaries,
+    }));
+}
+
+test "escape enum values into valid deterministic Zig identifiers" {
+    const values = [_][]const u8{ "\"a\\\"b\"", "\"line-break\"" };
+    const enumerations = [_]ir.Enumeration{.{ .name = "Labels", .values = &values }};
+    const generated = try generateIR(std.testing.allocator, .{
+        .interfaces = &.{},
+        .enumerations = &enumerations,
+    });
+    defer std.testing.allocator.free(generated);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "@\"a\\\\\\\"b\"") != null);
+    try expectGeneratedZigCompiles(generated);
 }
 
 test "merge namespace metadata in manifest and array-only generation paths" {

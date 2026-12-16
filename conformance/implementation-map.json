@@ -171,7 +171,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#gecko.parser.test_arraybuffer.py classifies all platform buffer interfaces"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -648,7 +649,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#gecko.parser.test_float_types.py validates the generalized LenientFloat rule"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -1204,7 +1206,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#gecko.parser.test_treatNonCallableAsNull.py validates callback-only applicability"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2929,7 +2932,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3031,7 +3035,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3048,7 +3053,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3288,7 +3294,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3707,7 +3714,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12621 #L12646 #L12778 and #L14653 special operation dispatch preserves receiver and cleanup"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3724,7 +3732,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12621 #L12646 #L12778 and #L14653 special operation dispatch preserves receiver and cleanup"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -5031,7 +5040,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -10128,7 +10138,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/strings.zig#whatwg.algorithm_blocks.USVString-to-js normalizes native isolated surrogates before host creation"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12835,7 +12846,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12621 #L12646 #L12778 and #L14653 special operation dispatch preserves receiver and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

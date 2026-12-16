@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "scope": "Reviewed pinned structural WHATWG inventory plus preserved Gecko/bootstrap entries; no aggregate completion claim",
-  "audited_commit": "920f7d0",
+  "audited_commit": "7211513",
   "sources": {
     "whatwg": {
       "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -14904,9 +14904,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#gecko.parser.test_arraybuffer.py classifies all platform buffer interfaces",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/semantic.zig#gecko.parser.test_arraybuffer.py classifies all platform buffer interfaces."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -15627,9 +15631,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#gecko.parser.test_float_types.py validates the generalized LenientFloat rule",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/semantic.zig#gecko.parser.test_float_types.py validates the generalized LenientFloat rule."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -16437,9 +16445,13 @@
         "src/semantic.zig:validateMembers"
       ],
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#gecko.parser.test_treatNonCallableAsNull.py validates callback-only applicability",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/semantic.zig#gecko.parser.test_treatNonCallableAsNull.py validates callback-only applicability."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -19044,9 +19056,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects."
+        }
       ],
       "package": "semantic",
       "review": "SCOPE_ANCHOR",
@@ -19176,9 +19192,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects."
+        }
       ],
       "package": "semantic",
       "review": "SCOPE_ANCHOR",
@@ -19198,9 +19218,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects."
+        }
       ],
       "package": "semantic",
       "review": "SCOPE_ANCHOR",
@@ -19528,9 +19552,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects."
+        }
       ],
       "package": "semantic",
       "review": "SCOPE_ANCHOR",
@@ -20129,10 +20157,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12621 #L12646 #L12778 and #L14653 special operation dispatch preserves receiver and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/runtime.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12621 #L12646 #L12778 and #L14653 special operation dispatch preserves receiver and cleanup."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -20152,10 +20183,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12621 #L12646 #L12778 and #L14653 special operation dispatch preserves receiver and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/runtime.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12621 #L12646 #L12778 and #L14653 special operation dispatch preserves receiver and cleanup."
+        }
       ],
       "package": "runtime",
       "review": "SCOPE_ANCHOR",
@@ -22050,9 +22084,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -29704,11 +29742,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/strings.zig#whatwg.algorithm_blocks.USVString-to-js normalizes native isolated surrogates before host creation",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/strings.zig#whatwg.algorithm_blocks.USVString-to-js normalizes native isolated surrogates before host creation."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -33565,10 +33605,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12621 #L12646 #L12778 and #L14653 special operation dispatch preserves receiver and cleanup",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/runtime.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12621 #L12646 #L12778 and #L14653 special operation dispatch preserves receiver and cleanup."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",

@@ -18,28 +18,28 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "Large batch 920f7d0: semantic residual attribute matrix; suite 95/95; ledger 410 PASS, 314 UNTESTED.",
-      "scope_review": "Semantic batch covers primitive constant names/literals, legacy/exposure attribute applicability, callback/union/nullable matrices, collection declaration conflicts, aggregate attribute contexts, collection override signatures and value/pair iterable indexed-property contracts. Semantic suite 95/95; corpus 21 accepted / 55 rejected."
+      "checkpoint": "Large batch 7211513: residual Gecko type/legacy/default rules; suite 93/93; ledger 422 PASS, 302 UNTESTED.",
+      "scope_review": "Semantic batch covers primitive constant names/literals, legacy/exposure attribute applicability, buffer-interface classification, callback-only TreatNonCallableAsNull, LenientFloat, constructor/default/overload rules, callback/union/nullable matrices and collection contracts. Semantic suite 93/93; corpus 21 accepted / 55 rejected."
     },
     "conversion": {
       "status": "IN_PROGRESS",
-      "checkpoint": "Large batch 920f7d0: general mappings, BigInt, string policy and sequence cleanup evidence; conversion 50/50, strings 48/48, composite 64/64.",
-      "scope_review": "Conversion batch covers unified type mapping, BigInt and string policies, Promise/BufferSource ownership, detached/shared policy, property-result cleanup, async close exception identity, union no-retry and record snapshot/key cleanup. Conversion 50/50, strings 48/48, composite 64/64."
+      "checkpoint": "Large batch 7211513: reverse string mappings and record ownership; conversion 100/100, strings 53/53, composite 65/65.",
+      "scope_review": "Conversion batch covers unified type mapping, BigInt and string policies including USVString reverse conversion, Promise/BufferSource ownership, detached/shared policy, property-result cleanup, async close exception identity, union no-retry and record snapshot/key cleanup. Conversion 100/100, strings 53/53, composite 65/65."
     },
     "ir": {
       "status": "IN_PROGRESS",
-      "scope_review": "IR preserves source-order metadata for every declaration/include and validates order drift. IR 107/107; no ledger rows assigned.",
-      "checkpoint": "920f7d0"
+      "scope_review": "IR preserves source-order metadata and emits stable IDs for every lowered top-level declaration kind. IR 112/112; no ledger rows assigned.",
+      "checkpoint": "7211513"
     },
     "codegen": {
       "status": "IN_PROGRESS",
-      "scope_review": "Codegen rejects source-order metadata drift and emits deterministic generated Zig contracts. Codegen 139/139; no ledger rows assigned.",
-      "checkpoint": "920f7d0"
+      "scope_review": "Codegen rejects source-order metadata drift, emits deterministic source manifests and compiles generated Zig contracts. Codegen 146/146; no ledger rows assigned.",
+      "checkpoint": "7211513"
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime batch covers typed collection iterator/forEach contracts, malformed host cleanup, observable-array traps, legacy prototype ownership and neutral async/platform boundaries. Runtime 36/36.",
-      "checkpoint": "920f7d0"
+      "scope_review": "Runtime batch covers typed collection iterator/forEach contracts, malformed host cleanup, observable-array traps, special default/toJSON/stringifier dispatch, legacy prototype ownership and neutral async/platform boundaries. Runtime 37/37.",
+      "checkpoint": "7211513"
     },
     "stability": {
       "status": "WAITING",
@@ -99,7 +99,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 9626b77: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77."
     },
     "gecko.parser.test_arraybuffer.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "7211513",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/semantic.zig#gecko.parser.test_arraybuffer.py classifies all platform buffer interfaces."
     },
     "gecko.parser.test_attr.py": {
       "status": "UNTESTED"
@@ -234,7 +237,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 9626b77: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77."
     },
     "gecko.parser.test_float_types.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "7211513",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/semantic.zig#gecko.parser.test_float_types.py validates the generalized LenientFloat rule."
     },
     "gecko.parser.test_forward_decl.py": {
       "status": "UNTESTED"
@@ -393,7 +399,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 9626b77: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77."
     },
     "gecko.parser.test_treatNonCallableAsNull.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "7211513",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/semantic.zig#gecko.parser.test_treatNonCallableAsNull.py validates callback-only applicability."
     },
     "gecko.parser.test_typedef.py": {
       "status": "UNTESTED"
@@ -909,7 +918,10 @@
       "status": "UNTESTED"
     },
     "whatwg.sections.idl-constructors": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "7211513",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects."
     },
     "whatwg.sections.idl-stringifiers": {
       "status": "UNTESTED"
@@ -927,10 +939,16 @@
       "status": "UNTESTED"
     },
     "whatwg.sections.idl-overloading": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "7211513",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects."
     },
     "whatwg.sections.idl-overloading-vs-union": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "7211513",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects."
     },
     "whatwg.sections.idl-iterable": {
       "status": "PASS",
@@ -981,7 +999,10 @@
       "status": "UNTESTED"
     },
     "whatwg.sections.idl-objects": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "7211513",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects."
     },
     "whatwg.sections.idl-types": {
       "status": "UNTESTED"
@@ -1080,10 +1101,16 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch callback and operation dispatch preserve exception identity."
     },
     "whatwg.sections.js-default-tojson": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "7211513",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/runtime.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12621 #L12646 #L12778 and #L14653 special operation dispatch preserves receiver and cleanup."
     },
     "whatwg.sections.js-stringifier": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "7211513",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/runtime.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12621 #L12646 #L12778 and #L14653 special operation dispatch preserves receiver and cleanup."
     },
     "whatwg.sections.js-iterable": {
       "status": "UNTESTED"
@@ -1410,7 +1437,10 @@
       "status": "UNTESTED"
     },
     "whatwg.types.idl-any": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "7211513",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects."
     },
     "whatwg.types.idl-undefined": {
       "status": "UNTESTED"
@@ -2883,7 +2913,10 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/strings.zig#whatwg.algorithm_blocks.js-to-USVString and js-to-ByteString apply LegacyNullToEmptyString at the scalar entry points."
     },
     "whatwg.algorithm_blocks.USVString-to-js": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "7211513",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/strings.zig#whatwg.algorithm_blocks.USVString-to-js normalizes native isolated surrogates before host creation."
     },
     "whatwg.algorithm_blocks.js-to-object": {
       "status": "PASS",
@@ -3423,7 +3456,10 @@
       "status": "UNTESTED"
     },
     "whatwg.algorithm_blocks.algorithm-line-14653": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test",
+      "commit": "7211513",
+      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/runtime.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12621 #L12646 #L12778 and #L14653 special operation dispatch preserves receiver and cleanup."
     },
     "whatwg.algorithm_blocks.algorithm-line-14724": {
       "status": "UNTESTED"

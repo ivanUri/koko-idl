@@ -2623,3 +2623,191 @@ test "whatwg.algorithm_blocks.record-to-js releases snapshot and converted keys 
     try std.testing.expectEqual(@as(usize, 1), state.releases);
     try std.testing.expectEqual(@as(usize, 2), state.destroyed_keys);
 }
+
+const NormativeConversionFixture = struct {
+    number_value: f64 = 0,
+    kind: runtime.ValueKind = .object,
+    source: runtime.BufferSource = .{ .kind = .array_buffer, .bytes = &.{}, .byte_length = 0 },
+    source_releases: usize = 0,
+
+    fn typeOf(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+        return (@as(*NormativeConversionFixture, @ptrCast(@alignCast(userdata)))).kind;
+    }
+
+    fn number(userdata: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+        return (@as(*NormativeConversionFixture, @ptrCast(@alignCast(userdata)))).number_value;
+    }
+
+    fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+        return &.{};
+    }
+
+    fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+        return error.Unsupported;
+    }
+
+    fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+        return error.Unsupported;
+    }
+
+    fn bufferSource(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.BufferSource {
+        return (@as(*NormativeConversionFixture, @ptrCast(@alignCast(userdata)))).source;
+    }
+
+    fn releaseSource(userdata: *anyopaque, _: *const runtime.BufferSource) void {
+        (@as(*NormativeConversionFixture, @ptrCast(@alignCast(userdata)))).source_releases += 1;
+    }
+
+    fn adapter(state: *NormativeConversionFixture) runtime.Adapter {
+        return .{
+            .userdata = @ptrCast(state),
+            .typeOf = typeOf,
+            .toNumber = number,
+            .toStringUtf16 = string,
+            .get = get,
+            .call = call,
+            .bufferSource = bufferSource,
+        };
+    }
+};
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7618 applies the integer abstract operation without floating remainder" {
+    try std.testing.expectEqual(@as(i16, -32768), integer(i16, 32768, .modulo));
+    try std.testing.expectEqual(@as(u16, 65535), integer(u16, -1, .modulo));
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7627 applies clamp and enforce-range boundaries" {
+    try std.testing.expectEqual(@as(i8, 127), integer(i8, 127.5, .clamp));
+    try std.testing.expectEqual(@as(i8, -128), integer(i8, -127.5, .clamp));
+    try std.testing.expectError(error.TypeError, integer(i8, 128, .enforce_range));
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9211 validates SharedArrayBuffer policy before ownership transfer" {
+    var state = NormativeConversionFixture{};
+    var bytes = [_]u8{ 1, 2, 3 };
+    state.source = .{ .kind = .array_buffer, .bytes = bytes[0..], .byte_length = bytes.len, .shared = true, .release = NormativeConversionFixture.releaseSource };
+    const adapter = NormativeConversionFixture.adapter(&state);
+    try std.testing.expectError(error.TypeError, bufferSourceValueWithPolicy(&adapter, .{ .handle = @ptrCast(&state) }, .{}));
+    var allowed = try bufferSourceValueWithPolicy(&adapter, .{ .handle = @ptrCast(&state) }, .{ .allow_shared = true });
+    allowed.deinit();
+    try std.testing.expectEqual(@as(usize, 2), state.source_releases);
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9229 accepts a bounded DataView byte range" {
+    var state = NormativeConversionFixture{};
+    var bytes = [_]u8{ 0, 1, 2, 3, 4, 5 };
+    state.source = .{ .kind = .array_buffer_view, .bytes = bytes[1..4], .byte_offset = 1, .byte_length = 3, .release = NormativeConversionFixture.releaseSource };
+    const adapter = NormativeConversionFixture.adapter(&state);
+    var result = try bufferSourceValue(&adapter, .{ .handle = @ptrCast(&state) });
+    try std.testing.expectEqual(@as(usize, 1), result.source.byte_offset);
+    try std.testing.expectEqual(@as(usize, 3), result.source.byte_length);
+    result.deinit();
+    try std.testing.expectEqual(@as(usize, 1), state.source_releases);
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9249 accepts typed-array views through the host range contract" {
+    var state = NormativeConversionFixture{};
+    var bytes = [_]u8{ 8, 9, 10, 11 };
+    state.source = .{ .kind = .array_buffer_view, .bytes = bytes[0..], .byte_length = bytes.len, .lifetime = .engine_managed, .release = NormativeConversionFixture.releaseSource };
+    const adapter = NormativeConversionFixture.adapter(&state);
+    var result = try bufferSourceValue(&adapter, .{ .handle = @ptrCast(&state) });
+    result.deinit();
+    try std.testing.expectEqual(@as(usize, 1), state.source_releases);
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9293 rejects detached storage even when detached policy is requested" {
+    var state = NormativeConversionFixture{};
+    state.source = .{ .kind = .array_buffer, .bytes = &.{}, .byte_length = 0, .detached = true, .release = NormativeConversionFixture.releaseSource };
+    const adapter = NormativeConversionFixture.adapter(&state);
+    try std.testing.expectError(error.TypeError, bufferSourceValueWithPolicy(&adapter, .{ .handle = @ptrCast(&state) }, .{ .allow_detached = true }));
+    try std.testing.expectEqual(@as(usize, 1), state.source_releases);
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9306 releases malformed byte-length results" {
+    var state = NormativeConversionFixture{};
+    var bytes = [_]u8{ 1, 2 };
+    state.source = .{ .kind = .array_buffer_view, .bytes = bytes[0..], .byte_length = 1, .release = NormativeConversionFixture.releaseSource };
+    const adapter = NormativeConversionFixture.adapter(&state);
+    try std.testing.expectError(error.TypeError, bufferSourceValue(&adapter, .{ .handle = @ptrCast(&state) }));
+    try std.testing.expectEqual(@as(usize, 1), state.source_releases);
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9319 rejects an ArrayBuffer with a view offset" {
+    var state = NormativeConversionFixture{};
+    var bytes = [_]u8{ 1, 2 };
+    state.source = .{ .kind = .array_buffer, .bytes = bytes[0..], .byte_offset = 1, .byte_length = 2, .release = NormativeConversionFixture.releaseSource };
+    const adapter = NormativeConversionFixture.adapter(&state);
+    try std.testing.expectError(error.TypeError, bufferSourceValue(&adapter, .{ .handle = @ptrCast(&state) }));
+    try std.testing.expectEqual(@as(usize, 1), state.source_releases);
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9335 rejects byte-range arithmetic overflow" {
+    const source = runtime.BufferSource{ .kind = .array_buffer_view, .bytes = &.{}, .byte_offset = std.math.maxInt(usize), .byte_length = 1 };
+    try std.testing.expectError(error.TypeError, runtime.validateBufferSource(source));
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9361 keeps detached sources byte-empty" {
+    const valid = runtime.BufferSource{ .kind = .array_buffer_view, .bytes = &.{}, .byte_length = 0, .detached = true };
+    try runtime.validateBufferSource(valid);
+    var invalid_bytes = [_]u8{1};
+    const invalid = runtime.BufferSource{ .kind = .array_buffer_view, .bytes = invalid_bytes[0..], .byte_length = 1, .detached = true };
+    try std.testing.expectError(error.TypeError, runtime.validateBufferSource(invalid));
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9373 releases a BufferSource exactly once" {
+    var state = NormativeConversionFixture{};
+    var bytes = [_]u8{1};
+    state.source = .{ .kind = .array_buffer, .bytes = bytes[0..], .byte_length = 1, .release = NormativeConversionFixture.releaseSource };
+    const adapter = NormativeConversionFixture.adapter(&state);
+    var result = try bufferSourceValue(&adapter, .{ .handle = @ptrCast(&state) });
+    result.deinit();
+    result.deinit();
+    try std.testing.expectEqual(@as(usize, 1), state.source_releases);
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9387 accepts an ArrayBuffer with an exact byte range" {
+    var state = NormativeConversionFixture{};
+    var bytes = [_]u8{ 3, 4, 5 };
+    state.source = .{ .kind = .array_buffer, .bytes = bytes[0..], .byte_length = 3, .release = NormativeConversionFixture.releaseSource };
+    const adapter = NormativeConversionFixture.adapter(&state);
+    var result = try bufferSourceValue(&adapter, .{ .handle = @ptrCast(&state) });
+    try std.testing.expectEqualSlices(u8, bytes[0..], result.source.bytes);
+    result.deinit();
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9403 preserves an ArrayBufferView offset and length" {
+    var state = NormativeConversionFixture{};
+    var bytes = [_]u8{ 0, 1, 2, 3, 4 };
+    state.source = .{ .kind = .array_buffer_view, .bytes = bytes[2..4], .byte_offset = 2, .byte_length = 2, .release = NormativeConversionFixture.releaseSource };
+    const adapter = NormativeConversionFixture.adapter(&state);
+    var result = try bufferSourceValue(&adapter, .{ .handle = @ptrCast(&state) });
+    try std.testing.expectEqualSlices(u8, bytes[2..4], result.source.bytes);
+    result.deinit();
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9434 routes a valid BufferSource through the unified type mapping" {
+    var state = NormativeConversionFixture{};
+    var bytes = [_]u8{ 6, 7 };
+    state.source = .{ .kind = .array_buffer, .bytes = bytes[0..], .byte_length = 2, .release = NormativeConversionFixture.releaseSource };
+    const adapter = NormativeConversionFixture.adapter(&state);
+    var mapped = try mapValue(&adapter, .{ .handle = @ptrCast(&state) }, std.testing.allocator, .{ .buffer_source = .{} }, &.{});
+    defer mapped.deinit(std.testing.allocator, &adapter);
+    switch (mapped) {
+        .buffer_source => |source| try std.testing.expectEqual(@as(usize, 2), source.source.byte_length),
+        else => return error.TestUnexpectedResult,
+    }
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9449 rejects detached BufferSource values in unified mapping" {
+    var state = NormativeConversionFixture{};
+    state.source = .{ .kind = .array_buffer, .bytes = &.{}, .byte_length = 0, .detached = true, .release = NormativeConversionFixture.releaseSource };
+    const adapter = NormativeConversionFixture.adapter(&state);
+    try std.testing.expectError(error.TypeError, mapValue(&adapter, .{ .handle = @ptrCast(&state) }, std.testing.allocator, .{ .buffer_source = .{} }, &.{}));
+    try std.testing.expectEqual(@as(usize, 1), state.source_releases);
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9460 reports an unavailable BufferSource host capability explicitly" {
+    var state = NormativeConversionFixture{};
+    const adapter = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = NormativeConversionFixture.typeOf, .toNumber = NormativeConversionFixture.number, .toStringUtf16 = NormativeConversionFixture.string, .get = NormativeConversionFixture.get, .call = NormativeConversionFixture.call };
+    try std.testing.expectError(error.Unsupported, bufferSourceValue(&adapter, .{ .handle = @ptrCast(&state) }));
+}

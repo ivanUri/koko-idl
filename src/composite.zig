@@ -603,6 +603,31 @@ pub fn sequence(
     return sequenceWithDestroy(T, allocator, adapter, input, convert, max_items, null);
 }
 
+/// Concatenate a bounded list of already-converted sequences in source order.
+/// This is the engine-neutral part of WHATWG's `concatN` algorithm: the
+/// caller owns the input slices, the result is a fresh native allocation, and
+/// overflow/resource-limit checks happen before allocation or copying.
+pub fn concatN(
+    comptime T: type,
+    allocator: std.mem.Allocator,
+    sequences: []const []const T,
+    max_items: usize,
+) Error![]T {
+    var total: usize = 0;
+    for (sequences) |sequence_items| {
+        if (sequence_items.len > max_items -| total) return error.ResourceLimit;
+        total += sequence_items.len;
+    }
+
+    const result = try allocator.alloc(T, total);
+    var offset: usize = 0;
+    for (sequences) |sequence_items| {
+        @memcpy(result[offset .. offset + sequence_items.len], sequence_items);
+        offset += sequence_items.len;
+    }
+    return result;
+}
+
 /// Host boundary for an async iterable. The host performs async iterator
 /// operations (including Promise adoption and settlement) before returning to
 /// this synchronous native boundary. Async scheduling is therefore explicit at
@@ -2612,4 +2637,175 @@ test "dictionary and record conversion keep host property results alive through 
     try std.testing.expect(state.record_saw_live);
     try std.testing.expect(!state.live);
     try std.testing.expectEqual(@as(usize, 2), state.releases);
+}
+
+const NormativeSequenceFixture = struct {
+    position: usize = 0,
+    item_count: usize = 3,
+    fail_at: ?usize = null,
+    close_count: usize = 0,
+    destroyed: usize = 0,
+    host_calls: usize = 0,
+    host_error: bool = false,
+    kind: runtime.ValueKind = .object,
+    seen: [8]u8 = undefined,
+    seen_len: usize = 0,
+
+    fn typeOf(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+        return (@as(*NormativeSequenceFixture, @ptrCast(@alignCast(userdata)))).kind;
+    }
+
+    fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+        return 0;
+    }
+
+    fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+        return &.{};
+    }
+
+    fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+        return error.Unsupported;
+    }
+
+    fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+        return error.Unsupported;
+    }
+
+    fn getIterator(_: *anyopaque, value: runtime.Value) runtime.Error!runtime.Value {
+        return value;
+    }
+
+    fn next(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.IteratorStep {
+        const state: *NormativeSequenceFixture = @ptrCast(@alignCast(userdata));
+        if (state.position == state.item_count) return .{ .value = .{ .handle = userdata }, .done = true };
+        state.position += 1;
+        return .{ .value = .{ .handle = userdata }, .done = false };
+    }
+
+    fn close(userdata: *anyopaque, _: runtime.Value) runtime.Error!void {
+        (@as(*NormativeSequenceFixture, @ptrCast(@alignCast(userdata)))).close_count += 1;
+    }
+
+    fn convert(adapter: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) Error!u8 {
+        const state: *NormativeSequenceFixture = @ptrCast(@alignCast(adapter.userdata));
+        if (state.fail_at) |fail_at| if (state.position == fail_at) return error.Exception;
+        return @intCast(state.position);
+    }
+
+    fn destroy(adapter: *const runtime.Adapter, _: *u8, _: std.mem.Allocator) void {
+        (@as(*NormativeSequenceFixture, @ptrCast(@alignCast(adapter.userdata)))).destroyed += 1;
+    }
+
+    fn create(userdata: *anyopaque, values: []const u8, _: std.mem.Allocator) runtime.Error!runtime.Value {
+        const state: *NormativeSequenceFixture = @ptrCast(@alignCast(userdata));
+        state.host_calls += 1;
+        if (state.host_error) return error.Exception;
+        state.seen_len = values.len;
+        @memcpy(state.seen[0..values.len], values);
+        return .{ .handle = userdata };
+    }
+
+    fn makeAdapter(state: *NormativeSequenceFixture) runtime.Adapter {
+        return .{
+            .userdata = @ptrCast(state),
+            .typeOf = typeOf,
+            .toNumber = number,
+            .toStringUtf16 = string,
+            .get = get,
+            .call = call,
+            .getIterator = getIterator,
+            .iteratorNext = next,
+            .iteratorClose = close,
+        };
+    }
+};
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8234 creates a sequence from an iterable in order" {
+    var state = NormativeSequenceFixture{};
+    const adapter = NormativeSequenceFixture.makeAdapter(&state);
+    const values = try sequence(u8, std.testing.allocator, &adapter, .{ .handle = @ptrCast(&state) }, NormativeSequenceFixture.convert, 8);
+    defer std.testing.allocator.free(values);
+    try std.testing.expectEqualSlices(u8, &.{ 1, 2, 3 }, values);
+    try std.testing.expectEqual(@as(usize, 0), state.close_count);
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8377 closes an iterator after an element conversion abrupt completion" {
+    var state = NormativeSequenceFixture{ .fail_at = 2 };
+    const adapter = NormativeSequenceFixture.makeAdapter(&state);
+    try std.testing.expectError(
+        error.Exception,
+        sequenceWithDestroy(u8, std.testing.allocator, &adapter, .{ .handle = @ptrCast(&state) }, NormativeSequenceFixture.convert, 8, NormativeSequenceFixture.destroy),
+    );
+    try std.testing.expectEqual(@as(usize, 1), state.close_count);
+    try std.testing.expectEqual(@as(usize, 1), state.destroyed);
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8393 rejects a non-object iterator result" {
+    var state = NormativeSequenceFixture{ .kind = .number };
+    const adapter = NormativeSequenceFixture.makeAdapter(&state);
+    try std.testing.expectError(
+        error.TypeError,
+        sequence(u8, std.testing.allocator, &adapter, .{ .handle = @ptrCast(&state) }, NormativeSequenceFixture.convert, 8),
+    );
+    try std.testing.expectEqual(@as(usize, 0), state.close_count);
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8418 applies a sequence resource bound and closes once" {
+    var state = NormativeSequenceFixture{ .item_count = 4 };
+    const adapter = NormativeSequenceFixture.makeAdapter(&state);
+    try std.testing.expectError(
+        error.ResourceLimit,
+        sequenceWithDestroy(u8, std.testing.allocator, &adapter, .{ .handle = @ptrCast(&state) }, NormativeSequenceFixture.convert, 2, NormativeSequenceFixture.destroy),
+    );
+    try std.testing.expectEqual(@as(usize, 1), state.close_count);
+    try std.testing.expectEqual(@as(usize, 2), state.destroyed);
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8456 concatN preserves source order and rejects bounded overflow" {
+    const parts = [_][]const u8{ &.{ 1, 2 }, &.{3}, &.{ 4, 5 } };
+    const joined = try concatN(u8, std.testing.allocator, &parts, 5);
+    defer std.testing.allocator.free(joined);
+    try std.testing.expectEqualSlices(u8, &.{ 1, 2, 3, 4, 5 }, joined);
+    try std.testing.expectError(error.ResourceLimit, concatN(u8, std.testing.allocator, &parts, 4));
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9514 materializes a frozen array from the converted snapshot" {
+    var state = NormativeSequenceFixture{};
+    const adapter = NormativeSequenceFixture.makeAdapter(&state);
+    const host = FrozenArrayHost(u8){ .userdata = @ptrCast(&state), .create = NormativeSequenceFixture.create };
+    _ = try frozenArray(u8, std.testing.allocator, &adapter, .{ .handle = @ptrCast(&state) }, NormativeSequenceFixture.convert, 8, &host);
+    try std.testing.expectEqual(@as(usize, 1), state.host_calls);
+    try std.testing.expectEqualSlices(u8, &.{ 1, 2, 3 }, state.seen[0..state.seen_len]);
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9528 propagates frozen-array host failure after conversion" {
+    var state = NormativeSequenceFixture{ .host_error = true };
+    const adapter = NormativeSequenceFixture.makeAdapter(&state);
+    const host = FrozenArrayHost(u8){ .userdata = @ptrCast(&state), .create = NormativeSequenceFixture.create };
+    try std.testing.expectError(
+        error.Exception,
+        frozenArray(u8, std.testing.allocator, &adapter, .{ .handle = @ptrCast(&state) }, NormativeSequenceFixture.convert, 8, &host),
+    );
+    try std.testing.expectEqual(@as(usize, 1), state.host_calls);
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9548 concatN allocation failure leaves input snapshots untouched" {
+    const Scenario = struct {
+        fn run(allocator: std.mem.Allocator) !void {
+            const parts = [_][]const u8{ &.{ 1, 2, 3 }, &.{ 4, 5, 6 } };
+            const joined = try concatN(u8, allocator, &parts, 8);
+            defer allocator.free(joined);
+            try std.testing.expectEqualSlices(u8, &.{ 1, 2, 3, 4, 5, 6 }, joined);
+        }
+    };
+    try std.testing.checkAllAllocationFailures(std.testing.allocator, Scenario.run, .{});
+}
+
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9570 materializes an observable-array snapshot without retaining iterator storage" {
+    var state = NormativeSequenceFixture{};
+    const adapter = NormativeSequenceFixture.makeAdapter(&state);
+    const host = ObservableArrayHost(u8){ .userdata = @ptrCast(&state), .create = NormativeSequenceFixture.create };
+    _ = try observableArray(u8, std.testing.allocator, &adapter, .{ .handle = @ptrCast(&state) }, NormativeSequenceFixture.convert, 8, &host);
+    try std.testing.expectEqual(@as(usize, 1), state.host_calls);
+    try std.testing.expectEqualSlices(u8, &.{ 1, 2, 3 }, state.seen[0..state.seen_len]);
 }

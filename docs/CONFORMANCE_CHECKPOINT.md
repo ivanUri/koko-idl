@@ -2,19 +2,19 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `f77c760`; metadata is recorded in the current large-batch commit.
+Latest implementation checkpoint: `84d95b4`; metadata for this batch is recorded after direct evidence review.
 
 ## Verified state
 
 - Inventory keys: `724/724` preserved.
-- Status: `468 PASS`, `256 UNTESTED`, `0 FAIL` (`463` inventory rows verified; five inventory metadata requirements are included only in progress).
+- Status: `517 PASS`, `207 UNTESTED`, `0 FAIL` (`512` inventory rows verified; five inventory metadata requirements are included only in progress).
 - Grammar alternatives: `312/312` across `117` pinned WHATWG productions.
 - Parser reference corpus: `31 accepted / 6 rejected`.
-- Semantic reference corpus: `21 accepted / 55 rejected`; semantic suite `94/94`, including 28 fixture-level Gecko cases with explicit diagnostics.
-- Conversion runners: `conversion.zig 102/102`, `strings.zig 54/54`, `composite.zig 66/66` (including reverse string mappings, canonical BigInt views, rollback ownership, unified mappings, detached/shared BufferSource policy, property-result lifetime, transactional cleanup, async sequence ownership and keyed-collection contracts).
-- Runtime runner: `runtime.zig 38/38`, including stateful maplike/setlike method contracts for observable results, order, receiver identity, callbacks and cleanup, plus legacy indexed/named operations, observable-array traps, callback/operation dispatch and special default/toJSON/stringifier dispatch.
-- IR/codegen runners: `ir.zig 113/113`, `codegen.zig 149/149`, including stable IDs for all top-level declaration kinds, deterministic source manifests, byte escaping, source-span/order validation, typedef/reference resolution, callbacks/namespaces, inheritance/includes materialization, graph-cycle validation and generated-Zig compilation.
-- Stability: `fuzz.zig 259/259`; deterministic stress covered 2,000 malformed inputs and 256 mutations, with allocation-failure cleanup, independent differential matrix and reproducible ReleaseFast benchmark checksums. Native coverage-guided fuzzing remains unsupported by Zig on Windows.
+- Semantic reference corpus: `21 accepted / 55 rejected`; semantic suite `97/97`, with all 81 tracked Gecko fixture rows covered by explicit diagnostics.
+- Conversion runners: `conversion.zig 121/121`, `strings.zig 57/57`, `composite.zig 78/78` (including bounded integer/BufferSource algorithms, reverse string mappings, canonical BigInt views, rollback ownership, unified mappings, detached/shared policy, property-result lifetime, transactional cleanup, async sequence ownership and FrozenArray/ObservableArray materialization).
+- Runtime runner: `runtime.zig 41/41`, including stateful maplike/setlike method contracts, named-property internal methods, async iterator close, callback/operation dispatch, receiver identity and cleanup.
+- IR/codegen runners: `ir.zig 116/116`, `codegen.zig 153/153`, including stable IDs for all top-level declaration kinds, deterministic source manifests, byte escaping, source-span/order validation, typedef/reference resolution, callbacks/namespaces, inheritance/includes materialization, graph-cycle validation and generated-Zig compilation.
+- Stability: `fuzz.zig 260/260`; deterministic stress covered 2,000 malformed inputs and 256 mutations, with allocation-failure cleanup, independent differential matrix and reproducible ReleaseFast benchmark checksums. Native coverage-guided fuzzing remains unsupported by Zig on Windows.
 - Full workflow: `validate` and `test` pass with the pinned Zig `0.17.1` toolchain.
 - `koko-core` was not built.
 
@@ -101,13 +101,14 @@ Latest implementation checkpoint: `f77c760`; metadata is recorded in the current
 - `38f8930`, `af81b64`, `9bf1116`, `335371c`, `2ddf35f`, `920f7d0`: large Semantic, Conversion, Runtime, Stability and IR/Codegen batch; integration fixtures aligned with the stricter semantic rules.
 - `86e4437`, `bc62641`, `978888e`, `e52da2f`, `7211513`: generalized special-operation runtime dispatch, reverse conversion ownership, residual semantic rules, deterministic IR/Codegen manifests and stability hardening.
 - `9e67aa0`, `2accda3`, `590f00e`, `8a33376`, `f77c760`: differential stability coverage, Gecko fixture diagnostics, BigInt/rollback normalization, stateful map/set method contracts and IR/Codegen byte/source validation.
+- `35d0c7f`, `a21b53e`, `d813b6d`, `20e6247`, `84d95b4`: remaining Gecko diagnostics, bounded Conversion/Composite algorithms, named-property and async Runtime contracts, IR/Codegen metadata validation, and Stability differential/benchmark coverage.
 
 ## Remaining blockers / next work
 
-- Semantic: `94` rows remain UNTESTED; remaining Gecko parser cases still require fixture-level evidence, along with default/union/collection matrices and unverified type rows.
-- Conversion: `41` rows remain UNTESTED. Scalar widths, floats, BigInt, reverse string ownership, async ownership and selected Promise/BufferSource/nullable/record rules are covered; broader normative algorithm and differential evidence remain open.
+- Semantic: remaining rows are the unverified WHATWG section/type/extended-attribute matrices; the tracked Gecko parser denominator is now complete.
+- Conversion: `20` rows remain UNTESTED. Scalar widths, floats, BigInt, reverse string ownership, async ownership, bounded BufferSource/materialization and selected Promise/nullable/record rules are covered; broader normative algorithm and differential evidence remain open.
 - IR/codegen: no inventory rows are currently assigned. Stable IDs, typedef/reference resolution, callbacks/namespaces, mixed declaration ordering, inheritance/includes materialization, source spans, typed collection contracts and generated compilation are covered; full engine binding emission remains open.
-- Runtime: `121` rows remain UNTESTED; JavaScript-engine behavior is intentionally not claimed by the runtime-neutral adapter, including construct semantics, namespace/exception objects and async Promise settlement despite the stateful map/set contracts now covered.
+- Runtime: `121` rows remain UNTESTED; JavaScript-engine behavior is intentionally not claimed by the runtime-neutral adapter, including construct semantics, namespace/exception objects and async Promise settlement despite the stateful map/set and named-property contracts now covered.
 - No PASS was added for these blocked or partially covered areas.
 
 ## Reproduction

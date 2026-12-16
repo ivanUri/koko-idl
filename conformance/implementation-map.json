@@ -2287,6 +2287,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
+        "src/strings.zig#whatwg.extended_attributes.LegacyNullToEmptyString and whatwg.algorithm_blocks.js-to-DOMString bypass ToString only for null",
         "src/semantic.zig#validate legacy type and named property applicability",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
@@ -3623,6 +3624,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/semantic.zig#whatwg.sections.js-attributes rejects mutable Promise attributes",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -3761,6 +3763,7 @@
         "src/runtime.zig:asyncIteratorClose"
       ],
       "tests": [
+        "src/runtime.zig#runtime whatwg.sections.js-asynchronous-iterable forwards opaque promises and closes with one-shot cleanup",
         "src/runtime.zig#async iterator forwards opaque promises and closes with one-shot cleanup",
         "src/runtime.zig#async iterator close preserves abrupt completion identity and Unsupported"
       ],
@@ -3814,6 +3817,8 @@
         "src/runtime.zig:releaseKeyedCollectionItems"
       ],
       "tests": [
+        "src/runtime.zig#runtime whatwg.sections.js-maplike whatwg.sections.js-setlike keyed collection contract preserves order, lifetime, identity, and Unsupported",
+        "src/semantic.zig#whatwg.sections.js-maplike rejects inherited generated-name conflicts",
         "src/runtime.zig#keyed collection contract preserves order, lifetime, identity, and Unsupported"
       ],
       "review": "SCOPE_ANCHOR"
@@ -4020,6 +4025,7 @@
         "src/runtime.zig:releaseKeyedCollectionItems"
       ],
       "tests": [
+        "src/runtime.zig#runtime whatwg.sections.js-maplike whatwg.sections.js-setlike keyed collection contract preserves order, lifetime, identity, and Unsupported",
         "src/runtime.zig#keyed collection contract preserves order, lifetime, identity, and Unsupported"
       ],
       "review": "SCOPE_ANCHOR"
@@ -4363,6 +4369,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/runtime.zig#runtime whatwg.sections.legacy-platform-object-abstract-ops preserves boundaries, descriptor cleanup, key order, and promise object checks",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -5230,6 +5237,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.types.idl-bigint and whatwg.algorithm_blocks.bigint-to-js retain arbitrary precision",
         "src/semantic.zig#tests",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
@@ -5673,6 +5681,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-byte and whatwg.algorithm_blocks.js-to-byte use modulo width",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"
@@ -5692,6 +5701,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-octet and whatwg.algorithm_blocks.js-to-octet use unsigned modulo",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"
@@ -5711,6 +5721,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-short and whatwg.algorithm_blocks.js-to-short preserve signed 16-bit bounds",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"
@@ -5730,6 +5741,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-unsigned-short and whatwg.algorithm_blocks.js-to-unsigned-short preserve 16-bit modulo",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"
@@ -5749,6 +5761,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-long and whatwg.algorithm_blocks.js-to-long preserve signed 32-bit bounds",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"
@@ -5768,6 +5781,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-unsigned-long and whatwg.algorithm_blocks.js-to-unsigned-long preserve 32-bit modulo",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"
@@ -5787,6 +5801,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-long-long and whatwg.algorithm_blocks.js-to-long-long use safe bounded modes",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"
@@ -5806,6 +5821,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-unsigned-long-long and whatwg.algorithm_blocks.js-to-unsigned-long-long use safe unsigned bounds",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"
@@ -5844,6 +5860,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-float and whatwg.algorithm_blocks.js-to-float reject overflow",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"
@@ -5863,6 +5880,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-float and whatwg.algorithm_blocks.js-to-unrestricted-float preserve infinity",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"
@@ -5882,6 +5900,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-double and whatwg.algorithm_blocks.js-to-double reject NaN",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"
@@ -5901,6 +5920,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-double and whatwg.algorithm_blocks.js-to-unrestricted-double canonicalize NaN",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"
@@ -6128,6 +6148,7 @@
         "src/composite.zig:unionValueNullable"
       ],
       "tests": [
+        "src/semantic.zig#whatwg.js_type_mapping_sections.js-nullable-type resolves typedef defaults",
         "src/composite.zig#nullable conversion maps nullish values without invoking the inner converter",
         "src/composite.zig#nullable union handles nullish input before bounded branch selection"
       ],
@@ -6237,6 +6258,7 @@
         "src/runtime.zig:observePromise"
       ],
       "tests": [
+        "src/runtime.zig#runtime whatwg.js_type_mapping_sections.js-promise delegates thenable adoption and releases once",
         "src/runtime.zig#promise resolution delegates thenable adoption and releases once",
         "src/runtime.zig#promise observation preserves rejection identity and is one-shot"
       ],
@@ -6629,6 +6651,7 @@
         "src/semantic.zig:validateLegacyInterfaceIdentifierCollisions"
       ],
       "tests": [
+        "src/semantic.zig#whatwg.extended_attributes.LegacyFactoryFunction allows multiple declarations",
         "src/semantic.zig#validate residual callback and legacy interface attribute matrices",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
@@ -6718,6 +6741,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
+        "src/strings.zig#whatwg.extended_attributes.LegacyNullToEmptyString and whatwg.algorithm_blocks.js-to-DOMString bypass ToString only for null",
         "src/semantic.zig#tests",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
@@ -9593,6 +9617,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-byte and whatwg.algorithm_blocks.js-to-byte use modulo width",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -9611,6 +9636,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-octet and whatwg.algorithm_blocks.js-to-octet use unsigned modulo",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -9629,6 +9655,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-short and whatwg.algorithm_blocks.js-to-short preserve signed 16-bit bounds",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -9647,6 +9674,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-unsigned-short and whatwg.algorithm_blocks.js-to-unsigned-short preserve 16-bit modulo",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -9665,6 +9693,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-long and whatwg.algorithm_blocks.js-to-long preserve signed 32-bit bounds",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -9683,6 +9712,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-unsigned-long and whatwg.algorithm_blocks.js-to-unsigned-long preserve 32-bit modulo",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -9701,6 +9731,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-long-long and whatwg.algorithm_blocks.js-to-long-long use safe bounded modes",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -9719,6 +9750,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-unsigned-long-long and whatwg.algorithm_blocks.js-to-unsigned-long-long use safe unsigned bounds",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -9776,6 +9808,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-float and whatwg.algorithm_blocks.js-to-float reject overflow",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"
@@ -9796,6 +9829,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-float and whatwg.algorithm_blocks.js-to-unrestricted-float preserve infinity",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"
@@ -9836,6 +9870,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-double and whatwg.algorithm_blocks.js-to-double reject NaN",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"
@@ -9856,6 +9891,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.js_type_mapping_sections.js-unrestricted-double and whatwg.algorithm_blocks.js-to-unrestricted-double canonicalize NaN",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"
@@ -9917,6 +9953,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.types.idl-bigint and whatwg.algorithm_blocks.bigint-to-js retain arbitrary precision",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"
@@ -10438,6 +10475,7 @@
         "src/runtime.zig:PromiseResolution"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.algorithm_blocks.js-to-promise preserves host adoption and one-shot cleanup",
         "src/runtime.zig#promise resolution delegates thenable adoption and releases once"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
@@ -10814,6 +10852,7 @@
         "src/runtime.zig:releaseBufferSource"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.algorithm_blocks.js-to-buffer-source preserves capability state and one-shot cleanup",
         "src/runtime.zig#buffer source preserves view metadata, lifetime, sharing, and one-shot cleanup",
         "src/runtime.zig#buffer source keeps detached state representable and cleans malformed results"
       ],

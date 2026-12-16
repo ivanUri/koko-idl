@@ -14,9 +14,9 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - A pinned WebIDL2.js parser smoke corpus is verified (31 accepted, 6 rejected);
   full WebIDL2.js/WPT differential coverage and V8 execution are not yet claimed.
   The pinned Linux parser fuzz smoke passed in GitHub Actions run 44.
-- The pinned conformance workflow passes grammar 312/312, semantic 78/78,
-  conversion 45/45, strings 35/35, runtime 24/24, composite 49/49,
-  IR 94/94 and codegen 117/117 at checkpoint `3f65260`.
+- The pinned conformance workflow passes grammar 312/312, semantic 82/82,
+  conversion 61/61, strings 37/37, runtime 25/25, composite 50/50,
+  IR 99/99 and codegen 125/125 at checkpoint `325e25f`.
 
 ## Feature matrix
 
@@ -29,9 +29,9 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 | Canonical IR | PARTIALLY_VERIFIED | parsed definition/member metadata including dictionary defaults, callback/namespace declarations, typedef/reference resolution, stable IDs, inheritance/includes and deterministic JSON inspection; engine type interning remains |
 | Zig contract generator | PARTIALLY_VERIFIED | deterministic declarations compile for calculator and web-platform corpus, including typedef/reference resolution, callbacks/namespaces, stable overload names and typed collection contracts; executable runtime wrappers are not generated yet |
 | Code generation CLI | VERIFIED | check/validate/parse/inspect/dump-ir/generate/version/help |
-| Numeric conversions | PARTIALLY_VERIFIED | all integer/float widths, 64-bit boundary handling, adapter-backed ToNumber and exact ToNumeric/ToBigInt limb storage, negative-zero/NaN/error preservation; capability-based any/undefined/boolean/object/symbol/interface/dictionary/enumeration/callback mappings are covered; JS-engine differential vectors remain |
+| Numeric conversions | PARTIALLY_VERIFIED | all integer/float widths, restricted/unrestricted float handling, adapter-backed ToNumber and exact ToNumeric/ToBigInt limb storage, negative-zero/NaN/error preservation; capability-based any/undefined/boolean/object/symbol/interface/dictionary/enumeration/callback mappings and Promise/BufferSource boundaries are covered; JS-engine differential vectors remain |
 | String conversions | PARTIALLY_VERIFIED | distinct DOMString/USVString/ByteString UTF-16 matrix, ownership and failure cleanup; UTF-8 transcoding adapter is pending |
-| Runtime adapter | PARTIALLY_VERIFIED | engine-neutral own-property/prototype/extensibility, member/legacy dispatch, separated legacy internal-method capabilities, Symbol-aware property/has/call/construct, overload selection, coercion, lifetime, iterator, Promise and collection contracts; no V8 implementation |
+| Runtime adapter | PARTIALLY_VERIFIED | engine-neutral own-property/prototype/extensibility, duplicate-key validation, member/legacy dispatch, separated legacy internal-method capabilities, Symbol-aware property/has/call/construct, overload selection, coercion, lifetime, iterator, Promise and collection contracts; no V8 implementation |
 | Diagnostics | PARTIALLY_VERIFIED | source-token locations, machine-readable JSON, and conservative top-level multi-error recovery; member-level recovery and source maps pending |
 | Multi-file compiler | VERIFIED for dependency graph slice | cross-file references, stable sorted symbol IDs and deterministic inheritance/include/type-reference metadata; module loading remains caller-owned |
 | WebIDL conformance | NOT_IMPLEMENTED | no pinned WebIDL2.js/WPT differential suite yet |

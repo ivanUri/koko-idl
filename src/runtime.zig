@@ -2137,7 +2137,21 @@ pub fn observableArrayOwnPropertyKeys(adapter: *const Adapter, object: Value) Er
 }
 
 pub fn observableArrayPreventExtensions(adapter: *const Adapter, object: Value) Error!bool {
-    return observableArrayBooleanTrap(adapter, object, .prevent_extensions, .{});
+    // WHATWG's observable-array exotic object deliberately remains
+    // extensible: the preventExtensions trap must fail unconditionally.
+    // Keep the host call for trap observation/exception propagation, but do
+    // not let its boolean result violate that invariant.
+    var result = try observableArrayDispatch(adapter, object, .prevent_extensions, .{});
+    switch (result) {
+        .boolean => {
+            result = .{ .boolean = false };
+            return false;
+        },
+        else => {
+            releaseObservableArrayTrapResult(adapter, &result);
+            return error.TypeError;
+        },
+    }
 }
 
 /// Check the bounded invariants of a host-provided byte range. Detached
@@ -5723,7 +5737,7 @@ test "runtime WHATWG #L14065 #L14126 partial legacy property dispatch falls back
     try std.testing.expectEqual(@as(usize, 4), state.typed_calls);
 }
 
-test "runtime large batch observable array traps validate shapes and clean malformed keys" {
+test "runtime WHATWG #L14549 observable array preventExtensions stays extensible while validating trap shapes" {
     const State = struct {
         object: Value,
         value: Value,
@@ -5794,7 +5808,7 @@ test "runtime large batch observable array traps validate shapes and clean malfo
     defer releasePropertyDescriptorResult(&adapter, &descriptor);
     var keys = try observableArrayOwnPropertyKeys(&adapter, object);
     defer releaseOwnPropertyKeys(&adapter, &keys);
-    try std.testing.expect(try observableArrayPreventExtensions(&adapter, object));
+    try std.testing.expect(!(try observableArrayPreventExtensions(&adapter, object)));
 
     state.duplicate = true;
     try std.testing.expectError(error.TypeError, observableArrayOwnPropertyKeys(&adapter, object));

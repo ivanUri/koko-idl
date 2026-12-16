@@ -489,3 +489,64 @@ test "whatwg.algorithm_blocks.js-to-USVString and js-to-ByteString apply LegacyN
     try std.testing.expectEqual(@as(usize, 0), bytes.len);
     try std.testing.expectEqual(@as(usize, 0), state.string_calls);
 }
+
+test "whatwg.algorithm_blocks.js-to-DOMString and whatwg.algorithm_blocks.js-to-USVString preserve exception identity under policy checks" {
+    const State = struct { type_calls: usize = 0, string_calls: usize = 0 };
+    const Mock = struct {
+        fn typeOf(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.type_calls += 1;
+            return error.Exception;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(userdata: *anyopaque, _: runtime.Value, allocator: std.mem.Allocator) runtime.Error![]u16 {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).string_calls += 1;
+            return allocator.dupe(u16, &.{'x'});
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+    };
+    var state = State{};
+    const adapter = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call };
+    try std.testing.expectError(error.Exception, domStringValueWithPolicy(&adapter, .{ .handle = @ptrCast(&state) }, std.testing.allocator, .legacy_null_to_empty));
+    try std.testing.expectError(error.Exception, usvStringValueWithPolicy(&adapter, .{ .handle = @ptrCast(&state) }, std.testing.allocator, .legacy_null_to_empty));
+    try std.testing.expectEqual(@as(usize, 2), state.type_calls);
+    try std.testing.expectEqual(@as(usize, 0), state.string_calls);
+}
+
+test "whatwg.algorithm_blocks.js-to-ByteString releases ToString storage before rejecting non-byte code units" {
+    const Scenario = struct {
+        fn run(allocator: std.mem.Allocator) anyerror!void {
+            const Mock = struct {
+                fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+                    return .string;
+                }
+                fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+                    return 0;
+                }
+                fn string(_: *anyopaque, _: runtime.Value, value_allocator: std.mem.Allocator) runtime.Error![]u16 {
+                    return value_allocator.dupe(u16, &.{ 0x41, 0x100 });
+                }
+                fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+                    return error.Unsupported;
+                }
+                fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+                    return error.Unsupported;
+                }
+            };
+            const adapter = runtime.Adapter{ .userdata = undefined, .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call };
+            _ = byteStringValueWithPolicy(&adapter, .{ .handle = undefined }, allocator, .normal) catch |err| {
+                if (err == error.TypeError) return;
+                return err;
+            };
+            return error.TestUnexpectedResult;
+        }
+    };
+    try std.testing.checkAllAllocationFailures(std.testing.allocator, Scenario.run, .{});
+}

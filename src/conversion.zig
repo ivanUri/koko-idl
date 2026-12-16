@@ -264,6 +264,47 @@ pub fn promiseValue(adapter: *const runtime.Adapter, value: runtime.Value) Error
     return .{ .adapter = adapter, .resolution = try runtime.resolvePromise(adapter, value) };
 }
 
+/// An owned async-iterable request stream.  Async iterator methods return
+/// promises, so conversion cannot synchronously inspect or convert their
+/// results.  This wrapper owns only the iterator protocol boundary: every
+/// requested promise is owned by its caller, while `close`/`deinit` guarantee
+/// that the iterator is closed at most once and that an unobserved close
+/// promise is released.
+pub const AsyncSequence = struct {
+    adapter: *const runtime.Adapter,
+    iterator: runtime.Value,
+    closed: bool = false,
+
+    pub fn init(adapter: *const runtime.Adapter, input: runtime.Value) ConversionError!AsyncSequence {
+        return .{ .adapter = adapter, .iterator = try runtime.getAsyncIterator(adapter, input) };
+    }
+
+    /// Request one async iterator result.  The returned PromiseResolution is
+    /// transferred to the caller and must be released after observation.
+    pub fn next(self: *AsyncSequence) ConversionError!runtime.PromiseResolution {
+        if (self.closed) return error.TypeError;
+        return runtime.asyncIteratorNext(self.adapter, self.iterator);
+    }
+
+    /// Close the iterator exactly once.  The returned close promise, when
+    /// present, is transferred to the caller just like `next`'s result.
+    pub fn close(self: *AsyncSequence, completion: runtime.IteratorCompletion) ConversionError!runtime.AsyncIteratorCloseResult {
+        if (self.closed) return .{ .status = .no_return };
+        self.closed = true;
+        return runtime.asyncIteratorClose(self.adapter, self.iterator, completion);
+    }
+
+    /// Abruptly close an unclosed iterator and release any close promise.  A
+    /// host close failure cannot be reported from a destructor, but the
+    /// iterator is still marked closed so cleanup is never retried.
+    pub fn deinit(self: *AsyncSequence) void {
+        if (self.closed) return;
+        self.closed = true;
+        var result = runtime.asyncIteratorClose(self.adapter, self.iterator, .abrupt) catch return;
+        runtime.releaseAsyncIteratorClose(self.adapter, &result);
+    }
+};
+
 /// A small reverse-order cleanup ledger for conversion algorithms.  It is
 /// intentionally independent of an engine handle: callers register native
 /// ownership only after acquisition, and rollback clears the ledger before
@@ -1686,4 +1727,200 @@ test "whatwg.algorithm_blocks.js-to-promise preserves host adoption and one-shot
     result.deinit();
     result.deinit();
     try std.testing.expectEqual(@as(usize, 1), state.releases);
+}
+
+test "whatwg.js_type_mapping_sections.js-async-iterable and whatwg.js_type_mapping_sections.js-async-sequence-iteration transfer promise ownership" {
+    const State = struct { releases: usize = 0, closes: usize = 0, nexts: usize = 0, marker: u8 = 0 };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn getAsyncIterator(_: *anyopaque, value: runtime.Value) runtime.Error!runtime.Value {
+            return value;
+        }
+        fn next(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.PromiseResolution {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.nexts += 1;
+            return .{ .promise = .{ .handle = @ptrCast(&state.marker) }, .release = release };
+        }
+        fn close(userdata: *anyopaque, _: runtime.Value, _: runtime.IteratorCompletion) runtime.Error!runtime.AsyncIteratorCloseResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.closes += 1;
+            return .{ .status = .closed, .resolution = .{ .promise = .{ .handle = @ptrCast(&state.marker) }, .release = release } };
+        }
+        fn release(userdata: *anyopaque, _: *const runtime.PromiseResolution) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).releases += 1;
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .getAsyncIterator = Mock.getAsyncIterator,
+        .asyncIteratorNext = Mock.next,
+        .asyncIteratorClose = Mock.close,
+    };
+    const input = runtime.Value{ .handle = @ptrCast(&state.marker) };
+    var sequence = try AsyncSequence.init(&adapter, input);
+    var next_result = try sequence.next();
+    runtime.releasePromiseResolution(&adapter, &next_result);
+    var close_result = try sequence.close(.normal);
+    runtime.releaseAsyncIteratorClose(&adapter, &close_result);
+    const repeated = try sequence.close(.abrupt);
+    try std.testing.expectEqual(runtime.IteratorCloseResult.no_return, repeated.status);
+    try std.testing.expectError(error.TypeError, sequence.next());
+    sequence.deinit();
+    try std.testing.expectEqual(@as(usize, 1), state.nexts);
+    try std.testing.expectEqual(@as(usize, 1), state.closes);
+    try std.testing.expectEqual(@as(usize, 2), state.releases);
+
+    var abandoned = try AsyncSequence.init(&adapter, input);
+    abandoned.deinit();
+    abandoned.deinit();
+    try std.testing.expectEqual(@as(usize, 2), state.closes);
+    try std.testing.expectEqual(@as(usize, 3), state.releases);
+}
+
+test "whatwg.algorithm_blocks.async-sequence-to-js closes an abandoned async sequence exactly once" {
+    const State = struct { closes: usize = 0, releases: usize = 0, marker: u8 = 0 };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn getAsyncIterator(_: *anyopaque, value: runtime.Value) runtime.Error!runtime.Value {
+            return value;
+        }
+        fn close(userdata: *anyopaque, _: runtime.Value, _: runtime.IteratorCompletion) runtime.Error!runtime.AsyncIteratorCloseResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.closes += 1;
+            return .{ .status = .closed, .resolution = .{ .promise = .{ .handle = @ptrCast(&state.marker) }, .release = release } };
+        }
+        fn release(userdata: *anyopaque, _: *const runtime.PromiseResolution) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).releases += 1;
+        }
+    };
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .getAsyncIterator = Mock.getAsyncIterator,
+        .asyncIteratorClose = Mock.close,
+    };
+    var sequence = try AsyncSequence.init(&adapter, .{ .handle = @ptrCast(&state.marker) });
+    sequence.deinit();
+    try std.testing.expectEqual(@as(usize, 1), state.closes);
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+}
+
+test "whatwg.algorithm_blocks.nullable-to-js and whatwg.js_type_mapping_sections.js-nullable-type destroy owned values once" {
+    const State = struct { destroyed: usize = 0, kind: runtime.ValueKind = .number };
+    const Mock = struct {
+        fn typeOf(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return (@as(*State, @ptrCast(@alignCast(userdata)))).kind;
+        }
+        fn destroy(userdata: *const runtime.Adapter, _: *i32, _: std.mem.Allocator) void {
+            (@as(*State, @ptrCast(@alignCast(userdata.userdata)))).destroyed += 1;
+        }
+    };
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = struct {
+            fn call(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+                return 0;
+            }
+        }.call,
+        .toStringUtf16 = struct {
+            fn call(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+                return &.{};
+            }
+        }.call,
+        .get = struct {
+            fn call(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+                return error.Unsupported;
+            }
+        }.call,
+        .call = struct {
+            fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+                return error.Unsupported;
+            }
+        }.call,
+    };
+    const convert = struct {
+        fn call(_: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) ConversionError!i32 {
+            return 9;
+        }
+    }.call;
+    var result = try nullableValue(i32, &adapter, .{ .handle = @ptrCast(&state) }, std.testing.allocator, convert);
+    destroyNullable(i32, &adapter, &result, std.testing.allocator, Mock.destroy);
+    destroyNullable(i32, &adapter, &result, std.testing.allocator, Mock.destroy);
+    try std.testing.expectEqual(@as(usize, 1), state.destroyed);
+}
+
+test "whatwg.algorithm_blocks.js-to-buffer-source and whatwg.algorithm_blocks.buffer-source-to-js reject malformed capability results" {
+    const State = struct { releases: usize = 0, bytes: [1]u8 = .{1} };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn buffer(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.BufferSource {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{ .kind = .array_buffer_view, .bytes = state.bytes[0..], .byte_length = 2, .release = release };
+        }
+        fn release(userdata: *anyopaque, _: *const runtime.BufferSource) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).releases += 1;
+        }
+    };
+    var state = State{};
+    const adapter = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call, .bufferSource = Mock.buffer };
+    try std.testing.expectError(error.TypeError, bufferSourceValue(&adapter, .{ .handle = @ptrCast(&state) }));
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+    const unsupported = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call };
+    try std.testing.expectError(error.Unsupported, bufferSourceValue(&unsupported, .{ .handle = @ptrCast(&state) }));
 }

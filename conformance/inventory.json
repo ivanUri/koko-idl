@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "scope": "Reviewed pinned structural WHATWG inventory plus preserved Gecko/bootstrap entries; no aggregate completion claim",
-  "audited_commit": "d096daf",
+  "audited_commit": "e23396c",
   "sources": {
     "whatwg": {
       "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -34191,10 +34191,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG #L14809 callback constructor validates constructor and result boundaries",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit e23396c: src/runtime.zig#runtime WHATWG #L14809 callback constructor validates constructor and result boundaries. The boundary rejects primitive constructors, rejects a host-reported non-constructor, accepts an object result from a valid constructor, and rejects malformed primitive results."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",

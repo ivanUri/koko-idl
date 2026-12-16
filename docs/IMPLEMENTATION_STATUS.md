@@ -66,6 +66,10 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   `[[Set]]` with a canonical String key. Targeted runtime coverage is `54/54`;
   existing `#L14065` evidence was refreshed and the ledger remains `607 PASS`,
   `117 UNTESTED`, `0 FAIL`.
+- Source checkpoint `e23396c` adds `isConstructor`-aware callback construction
+  validation and rejects malformed primitive construction results. Targeted
+  runtime coverage is `55/55`; one callback-constructor algorithm row moved to
+  PASS and the ledger is `608 PASS`, `116 UNTESTED`, `0 FAIL`.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a
   reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still

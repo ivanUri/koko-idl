@@ -38,8 +38,8 @@
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, partial unified legacy-property dispatch fallback to typed indexed/named capabilities, legacy platform and observable-array PreventExtensions false invariants, malformed host cleanup, observable-array traps, canonical legacy array-index recognition, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 53/53; composite 88/88. Visibility-aware legacy GetOwnProperty dispatch now covers both ordinary and ignoreNamedProps branches with descriptor validation and cleanup. Legacy [[Set]] now preserves Receiver identity, prioritizes typed setters, and falls back to generic [[Set]] only for the exact receiver.",
-      "checkpoint": "d096daf"
+      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, partial unified legacy-property dispatch fallback to typed indexed/named capabilities, legacy platform and observable-array PreventExtensions false invariants, malformed host cleanup, observable-array traps, canonical legacy array-index recognition, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 53/53; composite 88/88. Visibility-aware legacy GetOwnProperty dispatch now covers both ordinary and ignoreNamedProps branches with descriptor validation and cleanup. Legacy [[Set]] now preserves Receiver identity, prioritizes typed setters, and falls back to generic [[Set]] only for the exact receiver. Callback constructor boundaries now validate object/constructor status and reject malformed primitive construction results.",
+      "checkpoint": "e23396c"
     },
     "stability": {
       "status": "IN_PROGRESS",
@@ -4012,7 +4012,10 @@
       "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit dcfce99: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7991-L8005 #L14653-L14701 #L14746 callback interface conversion defers lookup and callable objects bypass operation. The callback path preserves object conversion, direct callable dispatch with canonical undefined receiver, legacy callback TypeError, and realm-qualified simple/DOM/derived exception construction."
     },
     "whatwg.algorithm_blocks.algorithm-line-14809": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "e23396c",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit e23396c: src/runtime.zig#runtime WHATWG #L14809 callback constructor validates constructor and result boundaries. The boundary rejects primitive constructors, rejects a host-reported non-constructor, accepts an object result from a valid constructor, and rejects malformed primitive results."
     },
     "whatwg.algorithm_blocks.algorithm-line-14857": {
       "status": "UNTESTED"

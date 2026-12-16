@@ -13100,12 +13100,13 @@
         "line": 14809
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:construct",
+        "src/runtime.zig:constructInEnvironment"
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG #L14809 callback constructor validates constructor and result boundaries"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

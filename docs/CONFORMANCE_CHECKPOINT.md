@@ -2,7 +2,7 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `e359b6b`; checkpoint report commit: `d8d562e`.
+Latest implementation checkpoint: `222a266`; checkpoint report commit: `d187222`.
 
 ## Verified state
 
@@ -10,9 +10,9 @@ Latest implementation checkpoint: `e359b6b`; checkpoint report commit: `d8d562e`
 - Status: `181 PASS`, `543 UNTESTED`, `0 FAIL`.
 - Grammar alternatives: `312/312` across `117` pinned WHATWG productions.
 - Parser reference corpus: `31 accepted / 6 rejected`.
-- Semantic reference corpus: `21 accepted / 55 rejected`; semantic suite `61/61`.
+- Semantic reference corpus: `21 accepted / 55 rejected`; semantic suite `62/62`.
 - Conversion runners: `conversion.zig 13/13`, `strings.zig 8/8`, `composite.zig 32/32` (including nullable, union and bounded record key/value contracts).
-- Runtime runner: `runtime.zig 11/11`, including iterator-close, exception identity, own-key, BufferSource and Promise contracts.
+- Runtime runner: `runtime.zig 12/12`, including iterator-close, exception identity, own-key, BufferSource, Promise and keyed-collection contracts.
 - IR/codegen runners: `ir.zig 69/69`, `codegen.zig 75/75`, including source-span, generated-Zig and bounded opaque contract coverage.
 - Full workflow: `validate` and `test` pass with the pinned Zig `0.17.1` toolchain.
 - `koko-core` was not built.
@@ -50,6 +50,8 @@ Latest implementation checkpoint: `e359b6b`; checkpoint report commit: `d8d562e`
 - `e3b38ca`: add one-shot Promise resolution and observation contracts with rejection identity preservation.
 - `4cecd85`: add bounded record key/value conversion with cleanup and collision semantics.
 - `e359b6b`: preserve source spans through IR lowering and deterministic serialization.
+- `a19b500`: validate ObservableArray element and applicability restrictions.
+- `222a266`: add bounded maplike/setlike runtime contracts with ordered cleanup.
 
 ## Remaining blockers / next work
 

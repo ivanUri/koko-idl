@@ -20,8 +20,8 @@
       "status": "IN_PROGRESS",
       "checkpoint": {
         "status": "IN_PROGRESS",
-        "scope_review": "Dictionary trailing/default argument rules, typedef resolution, union any/overlap rejection, callback-vs-dictionary distinguishability, namespace overload/constant validation, non-nullable object defaults, legacy extended-attribute applicability and collection member-surface/async overload rules are implemented and tested. Corpus: 21 accepted / 55 rejected; semantic suite: 61/61. Remaining semantic inventory stays UNTESTED.",
-        "checkpoint": "28689fd"
+        "scope_review": "Dictionary trailing/default argument rules, typedef resolution, union any/overlap rejection, callback-vs-dictionary distinguishability, namespace overload/constant validation, non-nullable object defaults, legacy extended-attribute applicability, collection member-surface/async overload rules and ObservableArray element/applicability restrictions are implemented and tested. Corpus: 21 accepted / 55 rejected; semantic suite: 62/62. Remaining semantic inventory stays UNTESTED.",
+        "checkpoint": "a19b500"
       }
     },
     "conversion": {
@@ -44,8 +44,8 @@
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime preserves adapter exception identity, distinguishes missing iterator return from adapter failure, applies IteratorClose abrupt/normal completion rules, exposes ordered own String/Symbol key enumeration, validates bounded BufferSource metadata/lifetime, and provides one-shot Promise resolution/observation contracts. Independent runtime suite: 11/11; composite module suite: 27/27. The 206 runtime inventory rows remain UNTESTED.",
-      "checkpoint": "e3b38ca"
+      "scope_review": "Runtime preserves adapter exception identity, distinguishes missing iterator return from adapter failure, applies IteratorClose abrupt/normal completion rules, exposes ordered own String/Symbol key enumeration, validates bounded BufferSource metadata/lifetime, provides one-shot Promise resolution/observation contracts, and exposes bounded maplike/setlike operations with ordered cleanup. Independent runtime suite: 12/12; composite module suite: 32/32. The 206 runtime inventory rows remain UNTESTED.",
+      "checkpoint": "222a266"
     },
     "stability": {
       "status": "WAITING",

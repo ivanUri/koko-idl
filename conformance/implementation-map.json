@@ -2344,10 +2344,11 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/runtime.zig:keyedCollectionSize"
       ],
       "tests": [
-        "src/semantic.zig#tests",
+        "src/runtime.zig#keyed collection contract preserves order, lifetime, identity, and Unsupported",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "BOOTSTRAP_PRESERVED"
@@ -2359,10 +2360,11 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/runtime.zig:keyedCollectionItems"
       ],
       "tests": [
-        "src/semantic.zig#tests",
+        "src/runtime.zig#keyed collection contract preserves order, lifetime, identity, and Unsupported",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "BOOTSTRAP_PRESERVED"
@@ -2434,10 +2436,11 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/runtime.zig:keyedCollectionGet"
       ],
       "tests": [
-        "src/semantic.zig#tests",
+        "src/runtime.zig#keyed collection contract preserves order, lifetime, identity, and Unsupported",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "BOOTSTRAP_PRESERVED"
@@ -2524,10 +2527,11 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/runtime.zig:keyedCollectionItems"
       ],
       "tests": [
-        "src/semantic.zig#tests",
+        "src/runtime.zig#keyed collection contract preserves order, lifetime, identity, and Unsupported",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "BOOTSTRAP_PRESERVED"
@@ -2614,10 +2618,11 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/runtime.zig:keyedCollectionAdd"
       ],
       "tests": [
-        "src/semantic.zig#tests",
+        "src/runtime.zig#keyed collection contract preserves order, lifetime, identity, and Unsupported",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "BOOTSTRAP_PRESERVED"
@@ -5524,7 +5529,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
-        "src/semantic.zig#tests",
+        "src/semantic.zig#enforce ObservableArray element and applicability restrictions",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "NORMATIVE_REQUIREMENT"

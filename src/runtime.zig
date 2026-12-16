@@ -5003,3 +5003,297 @@ test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12621 #L12646 #L12778 and
     try std.testing.expectEqual(@as(usize, 3), state.releases);
     try std.testing.expectEqual(@intFromPtr(object.handle), @intFromPtr(state.last_receiver.?.handle));
 }
+
+// Pinned WHATWG method anchors:
+// maplike: #L13321 size, #L13373 entries, #L13391 keys, #L13410 values,
+//          #L13452 get, #L13475 has, #L13498 set, #L13528 delete, #L13559 clear.
+// setlike: #L13594 size, #L13644 entries, #L13663 keys, #L13672 values,
+//          #L13714 has, #L13737 add, #L13766 delete, #L13795 clear.
+test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup" {
+    const State = struct {
+        object: Value,
+        callback: Value,
+        map_entries: []KeyedCollectionEntry,
+        map_len: usize,
+        set_entries: []KeyedCollectionEntry,
+        set_len: usize,
+        item_releases: usize = 0,
+        lookup_releases: usize = 0,
+        observed_kind: ?KeyedCollectionKind = null,
+        observed_object: ?Value = null,
+        observed_callback: ?Value = null,
+        observed_this: ?Value = null,
+    };
+    const Host = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+
+        fn callable(userdata: *anyopaque, value: Value) Error!bool {
+            return sameValue(value, state(userdata).callback);
+        }
+
+        fn requireObject(state_value: *State, object: Value) Error!void {
+            if (!sameValue(object, state_value.object)) return error.TypeError;
+        }
+
+        fn find(entries: []const KeyedCollectionEntry, length: usize, value: Value) ?usize {
+            for (entries[0..length], 0..) |entry, index| {
+                if (sameValue(entry.key, value)) return index;
+            }
+            return null;
+        }
+
+        fn remove(entries: []KeyedCollectionEntry, length: *usize, value: Value) bool {
+            const index = find(entries, length.*, value) orelse return false;
+            var cursor = index;
+            while (cursor + 1 < length.*) : (cursor += 1) entries[cursor] = entries[cursor + 1];
+            length.* -= 1;
+            return true;
+        }
+
+        fn releaseLookup(userdata: *anyopaque, _: *const KeyedCollectionLookup) void {
+            state(userdata).lookup_releases += 1;
+        }
+
+        fn releaseItems(userdata: *anyopaque, _: []const KeyedCollectionEntry) void {
+            state(userdata).item_releases += 1;
+        }
+
+        fn size(userdata: *anyopaque, kind: KeyedCollectionKind, object: Value) Error!usize {
+            const state_value = state(userdata);
+            try requireObject(state_value, object);
+            return if (kind == .maplike) state_value.map_len else state_value.set_len;
+        }
+
+        fn getValue(userdata: *anyopaque, object: Value, key: Value) Error!KeyedCollectionLookup {
+            const state_value = state(userdata);
+            try requireObject(state_value, object);
+            const index = find(state_value.map_entries, state_value.map_len, key) orelse return .{ .found = false };
+            return .{
+                .found = true,
+                .value = state_value.map_entries[index].value,
+                .lifetime = .owned,
+                .release = releaseLookup,
+            };
+        }
+
+        fn has(userdata: *anyopaque, kind: KeyedCollectionKind, object: Value, key: Value) Error!bool {
+            const state_value = state(userdata);
+            try requireObject(state_value, object);
+            if (kind == .maplike) return find(state_value.map_entries, state_value.map_len, key) != null;
+            return find(state_value.set_entries, state_value.set_len, key) != null;
+        }
+
+        fn setValue(userdata: *anyopaque, object: Value, key: Value, value: Value) Error!void {
+            const state_value = state(userdata);
+            try requireObject(state_value, object);
+            if (find(state_value.map_entries, state_value.map_len, key)) |index| {
+                state_value.map_entries[index].value = value;
+                return;
+            }
+            if (state_value.map_len == state_value.map_entries.len) return error.Exception;
+            state_value.map_entries[state_value.map_len] = .{ .key = key, .value = value };
+            state_value.map_len += 1;
+        }
+
+        fn addValue(userdata: *anyopaque, object: Value, value: Value) Error!void {
+            const state_value = state(userdata);
+            try requireObject(state_value, object);
+            if (find(state_value.set_entries, state_value.set_len, value) != null) return;
+            if (state_value.set_len == state_value.set_entries.len) return error.Exception;
+            state_value.set_entries[state_value.set_len] = .{ .key = value, .value = value };
+            state_value.set_len += 1;
+        }
+
+        fn deleteValue(userdata: *anyopaque, kind: KeyedCollectionKind, object: Value, key: Value) Error!bool {
+            const state_value = state(userdata);
+            try requireObject(state_value, object);
+            if (kind == .maplike) return remove(state_value.map_entries, &state_value.map_len, key);
+            return remove(state_value.set_entries, &state_value.set_len, key);
+        }
+
+        fn clear(userdata: *anyopaque, kind: KeyedCollectionKind, object: Value) Error!void {
+            const state_value = state(userdata);
+            try requireObject(state_value, object);
+            if (kind == .maplike) state_value.map_len = 0 else state_value.set_len = 0;
+        }
+
+        fn items(userdata: *anyopaque, kind: KeyedCollectionKind, object: Value, iteration: KeyedCollectionIteration) Error!KeyedCollectionItems {
+            const state_value = state(userdata);
+            try requireObject(state_value, object);
+            const entries = if (kind == .maplike)
+                state_value.map_entries[0..state_value.map_len]
+            else
+                state_value.set_entries[0..state_value.set_len];
+            return .{
+                .kind = kind,
+                .iteration = iteration,
+                .entries = entries,
+                .lifetime = .owned,
+                .release = releaseItems,
+            };
+        }
+
+        fn forEach(userdata: *anyopaque, kind: KeyedCollectionKind, object: Value, callback: Value, this_value: ?Value) Error!void {
+            const state_value = state(userdata);
+            try requireObject(state_value, object);
+            state_value.observed_kind = kind;
+            state_value.observed_object = object;
+            state_value.observed_callback = callback;
+            state_value.observed_this = this_value;
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var callback_marker: u8 = 0;
+    var key_a_marker: u8 = 0;
+    var key_b_marker: u8 = 0;
+    var key_c_marker: u8 = 0;
+    var value_a_marker: u8 = 0;
+    var value_b_marker: u8 = 0;
+    var value_c_marker: u8 = 0;
+    const object = Value{ .handle = @ptrCast(&object_marker) };
+    const callback = Value{ .handle = @ptrCast(&callback_marker) };
+    const key_a = Value{ .handle = @ptrCast(&key_a_marker) };
+    const key_b = Value{ .handle = @ptrCast(&key_b_marker) };
+    const key_c = Value{ .handle = @ptrCast(&key_c_marker) };
+    const value_a = Value{ .handle = @ptrCast(&value_a_marker) };
+    const value_b = Value{ .handle = @ptrCast(&value_b_marker) };
+    const value_c = Value{ .handle = @ptrCast(&value_c_marker) };
+
+    var map_entries: [4]KeyedCollectionEntry = undefined;
+    map_entries[0] = .{ .key = key_a, .value = value_a };
+    map_entries[1] = .{ .key = key_b, .value = value_b };
+    var set_entries: [4]KeyedCollectionEntry = undefined;
+    set_entries[0] = .{ .key = value_a, .value = value_a };
+    set_entries[1] = .{ .key = value_b, .value = value_b };
+    var state = State{
+        .object = object,
+        .callback = callback,
+        .map_entries = &map_entries,
+        .map_len = 2,
+        .set_entries = &set_entries,
+        .set_len = 2,
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .call = Host.call,
+        .isCallable = Host.callable,
+        .keyedCollectionSize = Host.size,
+        .keyedCollectionGet = Host.getValue,
+        .keyedCollectionHas = Host.has,
+        .keyedCollectionSet = Host.setValue,
+        .keyedCollectionAdd = Host.addValue,
+        .keyedCollectionDelete = Host.deleteValue,
+        .keyedCollectionClear = Host.clear,
+        .keyedCollectionItems = Host.items,
+        .keyedCollectionForEach = Host.forEach,
+    };
+
+    try std.testing.expectEqual(@as(usize, 2), try keyedCollectionSize(&adapter, .maplike, object));
+    var map_keys = try keyedCollectionKeys(&adapter, .maplike, object);
+    try std.testing.expectEqual(KeyedCollectionIteration.keys, map_keys.iteration);
+    try std.testing.expectEqual(@as(usize, 2), map_keys.entries.len);
+    try std.testing.expect(sameValue(key_a, map_keys.entries[0].key));
+    try std.testing.expect(sameValue(key_b, map_keys.entries[1].key));
+    releaseKeyedCollectionItems(&adapter, &map_keys);
+
+    var map_values = try keyedCollectionValues(&adapter, .maplike, object);
+    try std.testing.expect(sameValue(value_a, map_values.entries[0].value));
+    try std.testing.expect(sameValue(value_b, map_values.entries[1].value));
+    releaseKeyedCollectionItems(&adapter, &map_values);
+
+    var map_entries_result = try keyedCollectionEntries(&adapter, .maplike, object);
+    try std.testing.expectEqual(KeyedCollectionIteration.entries, map_entries_result.iteration);
+    try std.testing.expect(sameValue(key_a, map_entries_result.entries[0].key));
+    try std.testing.expect(sameValue(value_a, map_entries_result.entries[0].value));
+    releaseKeyedCollectionItems(&adapter, &map_entries_result);
+
+    var map_iterator = try keyedCollectionIterator(&adapter, .maplike, object);
+    try std.testing.expectEqual(KeyedCollectionIteration.entries, map_iterator.iteration);
+    try std.testing.expect(sameValue(key_b, map_iterator.entries[1].key));
+    releaseKeyedCollectionItems(&adapter, &map_iterator);
+
+    var lookup = try keyedCollectionGet(&adapter, .maplike, object, key_b);
+    try std.testing.expect(lookup.found);
+    try std.testing.expect(sameValue(value_b, lookup.value.?));
+    releaseKeyedCollectionLookup(&adapter, &lookup);
+    var missing = try keyedCollectionGet(&adapter, .maplike, object, key_c);
+    try std.testing.expect(!missing.found);
+    try std.testing.expect(missing.value == null);
+    releaseKeyedCollectionLookup(&adapter, &missing);
+    try std.testing.expect(try keyedCollectionHas(&adapter, .maplike, object, key_a));
+    try std.testing.expect(!(try keyedCollectionHas(&adapter, .maplike, object, key_c)));
+
+    const set_receiver = try keyedCollectionSet(&adapter, .maplike, object, key_b, value_c);
+    try std.testing.expect(sameValue(object, set_receiver));
+    try std.testing.expect(sameValue(value_c, map_entries[1].value));
+    _ = try keyedCollectionSet(&adapter, .maplike, object, key_c, value_c);
+    try std.testing.expectEqual(@as(usize, 3), state.map_len);
+    try std.testing.expect(try keyedCollectionDelete(&adapter, .maplike, object, key_a));
+    try std.testing.expect(sameValue(key_b, map_entries[0].key));
+    try std.testing.expect(sameValue(key_c, map_entries[1].key));
+    try std.testing.expect(!(try keyedCollectionDelete(&adapter, .maplike, object, key_a)));
+    try keyedCollectionClear(&adapter, .maplike, object);
+    try std.testing.expectEqual(@as(usize, 0), try keyedCollectionSize(&adapter, .maplike, object));
+
+    try std.testing.expectEqual(@as(usize, 2), try keyedCollectionSize(&adapter, .setlike, object));
+    var set_entries_result = try keyedCollectionEntries(&adapter, .setlike, object);
+    try std.testing.expectEqual(KeyedCollectionIteration.entries, set_entries_result.iteration);
+    try std.testing.expect(sameValue(set_entries_result.entries[0].key, set_entries_result.entries[0].value));
+    try std.testing.expect(sameValue(value_a, set_entries_result.entries[0].key));
+    releaseKeyedCollectionItems(&adapter, &set_entries_result);
+    var set_keys = try keyedCollectionKeys(&adapter, .setlike, object);
+    try std.testing.expect(sameValue(value_b, set_keys.entries[1].key));
+    releaseKeyedCollectionItems(&adapter, &set_keys);
+    var set_values = try keyedCollectionValues(&adapter, .setlike, object);
+    try std.testing.expect(sameValue(value_a, set_values.entries[0].value));
+    releaseKeyedCollectionItems(&adapter, &set_values);
+    var set_iterator = try keyedCollectionIterator(&adapter, .setlike, object);
+    try std.testing.expectEqual(KeyedCollectionIteration.values, set_iterator.iteration);
+    releaseKeyedCollectionItems(&adapter, &set_iterator);
+
+    try std.testing.expect(try keyedCollectionHas(&adapter, .setlike, object, value_a));
+    const add_receiver = try keyedCollectionAdd(&adapter, .setlike, object, value_c);
+    try std.testing.expect(sameValue(object, add_receiver));
+    try std.testing.expectEqual(@as(usize, 3), state.set_len);
+    _ = try keyedCollectionAdd(&adapter, .setlike, object, value_c);
+    try std.testing.expectEqual(@as(usize, 3), state.set_len);
+    try std.testing.expect(try keyedCollectionDelete(&adapter, .setlike, object, value_a));
+    try std.testing.expect(sameValue(value_b, set_entries[0].key));
+    try keyedCollectionClear(&adapter, .setlike, object);
+    try std.testing.expectEqual(@as(usize, 0), try keyedCollectionSize(&adapter, .setlike, object));
+
+    try keyedCollectionForEach(&adapter, .setlike, object, callback, object);
+    try std.testing.expectEqual(KeyedCollectionKind.setlike, state.observed_kind.?);
+    try std.testing.expect(sameValue(object, state.observed_object.?));
+    try std.testing.expect(sameValue(callback, state.observed_callback.?));
+    try std.testing.expect(sameValue(object, state.observed_this.?));
+    try std.testing.expectEqual(@as(usize, 8), state.item_releases);
+    try std.testing.expectEqual(@as(usize, 1), state.lookup_releases);
+}

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "scope": "Reviewed pinned structural WHATWG inventory plus preserved Gecko/bootstrap entries; no aggregate completion claim",
-  "audited_commit": "1df6dc8",
+  "audited_commit": "2110322",
   "sources": {
     "whatwg": {
       "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -29105,13 +29105,17 @@
         "line": 6382
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg semantic token and algorithm matrix",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 2110322: src/semantic.zig#whatwg semantic token and algorithm matrix. The test directly exercises flattened nested-union members, the one-nullable-member constraint, and type extended-attribute association. It does not claim JavaScript conversion or runtime method-step behavior."
+        }
       ],
       "package": "semantic",
-      "review": "NORMATIVE_REVIEW_REQUIRED",
+      "review": "NORMATIVE_REQUIREMENT",
       "implementation": [
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
@@ -29127,13 +29131,17 @@
         "line": 6411
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg semantic token and algorithm matrix",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 2110322: src/semantic.zig#whatwg semantic token and algorithm matrix. The test directly exercises flattened nested-union members, the one-nullable-member constraint, and type extended-attribute association. It does not claim JavaScript conversion or runtime method-step behavior."
+        }
       ],
       "package": "semantic",
-      "review": "NORMATIVE_REVIEW_REQUIRED",
+      "review": "NORMATIVE_REQUIREMENT",
       "implementation": [
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
@@ -29149,13 +29157,17 @@
         "line": 6501
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg semantic token and algorithm matrix",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG WebIDL commit 99ebca57cfef5f0e751c4171e46bff011b52278d; targeted Zig 0.17.1 test passed at source commit 2110322: src/semantic.zig#whatwg semantic token and algorithm matrix. The test directly exercises flattened nested-union members, the one-nullable-member constraint, and type extended-attribute association. It does not claim JavaScript conversion or runtime method-step behavior."
+        }
       ],
       "package": "semantic",
-      "review": "NORMATIVE_REVIEW_REQUIRED",
+      "review": "NORMATIVE_REQUIREMENT",
       "implementation": [
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"

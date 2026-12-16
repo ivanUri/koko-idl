@@ -9725,14 +9725,16 @@
         "line": 6382
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:flattenedUnionMemberCount",
+        "src/semantic.zig:flattenedUnionMemberAt",
+        "src/semantic.zig:validateTypeImpl"
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg semantic token and algorithm matrix"
       ],
-      "review": "NORMATIVE_REVIEW_REQUIRED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "whatwg.algorithm_blocks.algorithm-line-6411": {
       "package": "semantic",
@@ -9742,14 +9744,15 @@
         "line": 6411
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:nullableUnionMemberCountResolved",
+        "src/semantic.zig:validateTypeImpl"
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg semantic token and algorithm matrix"
       ],
-      "review": "NORMATIVE_REVIEW_REQUIRED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "whatwg.algorithm_blocks.algorithm-line-6501": {
       "package": "semantic",
@@ -9759,14 +9762,15 @@
         "line": 6501
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateTypeExtendedAttributesWithExtra",
+        "src/semantic.zig:validateType"
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg semantic token and algorithm matrix"
       ],
-      "review": "NORMATIVE_REVIEW_REQUIRED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "whatwg.algorithm_blocks.algorithm-line-7232": {
       "package": "runtime",

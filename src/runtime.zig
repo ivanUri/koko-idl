@@ -1261,6 +1261,13 @@ pub fn legacySet(adapter: *const Adapter, object: Value, key: LegacyPropertyKey,
     };
 }
 
+fn legacyPropertyKeyAsOwnPropertyKey(key: LegacyPropertyKey, buffer: *[10]u8) OwnPropertyKey {
+    return switch (key) {
+        .indexed => |index| .{ .string = std.fmt.bufPrint(buffer, "{d}", .{index}) catch unreachable },
+        .named => |name| .{ .string = name },
+    };
+}
+
 /// WHATWG Web IDL #L14065 legacy [[Set]] with its observable Receiver. The
 /// typed compatibility callbacks are used only for the exact-object case;
 /// different receivers require a host implementation of the full algorithm.
@@ -1275,8 +1282,89 @@ pub fn legacySetWithReceiver(
         return set(adapter.userdata, object, receiver, key, value);
     }
     if (!sameValue(object, receiver)) return error.Unsupported;
-    try legacySet(adapter, object, key, value);
+    const typed_set_available = switch (key) {
+        .indexed => adapter.legacyIndexedSet != null,
+        .named => adapter.legacyNamedSet != null,
+    };
+    if (typed_set_available) {
+        try legacySet(adapter, object, key, value);
+        return true;
+    }
+    var key_buffer: [10]u8 = undefined;
+    try setProperty(adapter, object, legacyPropertyKeyAsOwnPropertyKey(key, &key_buffer), value);
     return true;
+}
+
+test "runtime WHATWG #L14065 legacy Set preserves Receiver and canonical generic fallback" {
+    const State = struct {
+        object: Value,
+        value: Value,
+        generic_sets: usize = 0,
+        typed_sets: usize = 0,
+        key_bytes: [10]u8 = undefined,
+        key_len: usize = 0,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn setProperty(userdata: *anyopaque, _: Value, key: OwnPropertyKey, _: Value) Error!void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.generic_sets += 1;
+            switch (key) {
+                .string => |name| {
+                    state.key_len = name.len;
+                    std.mem.copyForwards(u8, state.key_bytes[0..name.len], name);
+                },
+                .symbol => return error.TypeError,
+            }
+        }
+        fn namedSet(userdata: *anyopaque, _: Value, name: PropertyKey, _: Value) Error!void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            if (!std.mem.eql(u8, name, "title")) return error.TypeError;
+            state.typed_sets += 1;
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var other_marker: u8 = 0;
+    var value_marker: u8 = 0;
+    const object = Value{ .handle = @ptrCast(&object_marker) };
+    const other = Value{ .handle = @ptrCast(&other_marker) };
+    const value = Value{ .handle = @ptrCast(&value_marker) };
+    var state = State{ .object = object, .value = value };
+    var adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .setProperty = Mock.setProperty,
+    };
+
+    try std.testing.expect(try legacySetWithReceiver(&adapter, object, object, .{ .indexed = 7 }, value));
+    try std.testing.expectEqualStrings("7", state.key_bytes[0..state.key_len]);
+    try std.testing.expect(try legacySetWithReceiver(&adapter, object, object, .{ .named = "title" }, value));
+    try std.testing.expectEqual(@as(usize, 2), state.generic_sets);
+    try std.testing.expectError(error.Unsupported, legacySetWithReceiver(&adapter, object, other, .{ .named = "title" }, value));
+
+    adapter.legacyNamedSet = Mock.namedSet;
+    try std.testing.expect(try legacySetWithReceiver(&adapter, object, object, .{ .named = "title" }, value));
+    try std.testing.expectEqual(@as(usize, 1), state.typed_sets);
+    try std.testing.expectEqual(@as(usize, 2), state.generic_sets);
 }
 
 pub fn legacyDelete(adapter: *const Adapter, object: Value, key: LegacyPropertyKey) Error!bool {

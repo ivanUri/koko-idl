@@ -378,13 +378,13 @@ fn isSingletonExtendedAttribute(name: []const u8) bool {
     // Constructor is deliberately absent: repeated [Constructor(...)]
     // attributes form a constructor overload set.
     const names = [_][]const u8{
-        "Exposed",                "Global",                     "SecureContext",                     "CrossOriginIsolated",
-        "AllowShared",            "AllowResizable",             "Clamp",                             "EnforceRange",
-        "Default",                "NewObject",                  "PutForwards",                       "Replaceable",
-        "SameObject",             "Unscopable",                 "LegacyFactoryFunction",             "LegacyLenientSetter",
-        "LegacyLenientThis",      "LegacyNamespace",            "LegacyNoInterfaceObject",           "LegacyNullToEmptyString",
-        "LegacyOverrideBuiltIns", "LegacyTreatNonObjectAsNull", "LegacyUnenumerableNamedProperties", "LegacyUnforgeable",
-        "LegacyWindowAlias",      "Reflect",                    "TreatNullAs",
+        "Exposed",                    "Global",                            "SecureContext",           "CrossOriginIsolated",
+        "AllowShared",                "AllowResizable",                    "Clamp",                   "EnforceRange",
+        "Default",                    "NewObject",                         "PutForwards",             "Replaceable",
+        "SameObject",                 "Unscopable",                        "LegacyLenientSetter",     "LegacyLenientThis",
+        "LegacyNamespace",            "LegacyNoInterfaceObject",           "LegacyNullToEmptyString", "LegacyOverrideBuiltIns",
+        "LegacyTreatNonObjectAsNull", "LegacyUnenumerableNamedProperties", "LegacyUnforgeable",       "LegacyWindowAlias",
+        "Reflect",                    "TreatNullAs",
     };
     for (names) |candidate| if (equal(candidate, name)) return true;
     return false;
@@ -848,6 +848,14 @@ fn validateOperationExtendedAttributes(doc: ast.Document, operation: ast.Operati
 
 fn validateAttributeExtendedAttributes(doc: ast.Document, attribute: ast.Attribute, namespace: bool) Error!void {
     const resolved = resolvedType(doc, attribute.ty, 0);
+    if (isPromiseType(doc, attribute.ty)) {
+        if (!attribute.readonly or
+            extendedAttribute(attribute.extended_attributes, "LegacyLenientSetter") != null or
+            extendedAttribute(attribute.extended_attributes, "PutForwards") != null or
+            extendedAttribute(attribute.extended_attributes, "Replaceable") != null or
+            extendedAttribute(attribute.extended_attributes, "SameObject") != null)
+            return error.InvalidExtendedAttribute;
+    }
     if (attribute.static and equal(attribute.name, "prototype")) return error.InvalidIdentifier;
     if (extendedAttribute(attribute.extended_attributes, "PutForwards")) |put_forwards| {
         if (!attribute.readonly or attribute.static or namespace or put_forwards.value == null or put_forwards.arguments.len != 0 or
@@ -1451,8 +1459,12 @@ fn dictionaryNamed(doc: ast.Document, name: []const u8) bool {
 
 fn defaultMatchesType(doc: ast.Document, ty: ast.Type, value: []const u8, depth: usize) bool {
     if (depth > doc.typedefs.len + 1) return false;
+    if (typedefIndex(doc, ty.name)) |index| {
+        var resolved = doc.typedefs[index].ty;
+        resolved.nullable = resolved.nullable or ty.nullable;
+        return defaultMatchesType(doc, resolved, value, depth + 1);
+    }
     if (equal(value, "null")) return ty.nullable or equal(ty.name, "any");
-    if (typedefIndex(doc, ty.name)) |index| return defaultMatchesType(doc, doc.typedefs[index].ty, value, depth + 1);
     if (ty.union_types.len != 0) {
         for (ty.union_types) |member| if (defaultMatchesType(doc, member, value, depth + 1)) return true;
         return false;
@@ -1720,14 +1732,14 @@ fn collectionMutatorName(info: CollectionInfo, name: []const u8) bool {
     };
 }
 
-fn collectionMemberConflicts(info: CollectionInfo, member: ast.Member) bool {
+fn collectionMemberConflicts(doc: ast.Document, info: CollectionInfo, member: ast.Member) bool {
     switch (member) {
         .attribute, .constant => return collectionBaseName(info, member.name()) or collectionMutatorName(info, member.name()),
         .operation => |operation| {
             if (operation.static) return false;
             if (info.kind == .maplike or info.kind == .setlike) {
                 if (operation.special) |special| if (equal(special, "getter") and operation.arguments.len == 1 and
-                    equal(operation.arguments[0].ty.name, "unsigned long")) return true;
+                    isResolvedTypeNamed(doc, operation.arguments[0].ty, "unsigned long")) return true;
             }
             if (collectionBaseName(info, member.name())) return true;
             // Read-write collection mutators may be overridden by regular operations.
@@ -1738,21 +1750,23 @@ fn collectionMemberConflicts(info: CollectionInfo, member: ast.Member) bool {
 }
 
 fn validateCollectionMemberNames(doc: ast.Document, start: usize) Error!void {
-    const direct = directCollectionInfo(doc.interfaces[start].members);
-    if (direct.kind == .none) return;
-    const info = direct;
+    // A collection declaration affects all descendants. Starting only when
+    // the current interface declares the collection misses a conflicting
+    // member introduced by a derived interface.
+    const info = try collectionInfo(doc, start, 0);
+    if (info.kind == .none) return;
 
     var current = start;
     var depth: usize = 0;
     while (true) {
         if (depth > doc.interfaces.len) return error.InheritanceCycle;
-        for (doc.interfaces[current].members) |member| if (collectionMemberConflicts(info, member)) return error.InvalidCollectionMember;
+        for (doc.interfaces[current].members) |member| if (collectionMemberConflicts(doc, info, member)) return error.InvalidCollectionMember;
 
         for (doc.includes) |include| {
             if (!equal(include.target, doc.interfaces[current].name)) continue;
             for (doc.interfaces) |mixin| {
                 if (mixin.mixin and equal(mixin.name, include.mixin)) {
-                    for (mixin.members) |member| if (collectionMemberConflicts(info, member)) return error.InvalidCollectionMember;
+                    for (mixin.members) |member| if (collectionMemberConflicts(doc, info, member)) return error.InvalidCollectionMember;
                 }
             }
         }
@@ -2202,10 +2216,10 @@ test "validate generated collection member surfaces" {
     try std.testing.expectError(error.InvalidCollectionMember, analyze(indexed_collision));
 
     const inherited_member = try parser.parseDocument(arena.allocator(), "interface Parent { maplike<DOMString, long>; }; interface Child : Parent { undefined entries(); }; ");
-    try analyze(inherited_member);
+    try std.testing.expectError(error.InvalidCollectionMember, analyze(inherited_member));
 
     const inherited_mixin_member = try parser.parseDocument(arena.allocator(), "interface Parent { maplike<DOMString, long>; }; interface mixin M { undefined entries(); }; interface Child : Parent {}; Child includes M; ");
-    try analyze(inherited_mixin_member);
+    try std.testing.expectError(error.InvalidCollectionMember, analyze(inherited_mixin_member));
 }
 
 test "validate global interface structural restrictions" {
@@ -2791,7 +2805,7 @@ test "run pinned overload and target applicability matrix" {
         .{ .source = "interface X {}; partial interface X { constructor(); };", .accepted = false },
         .{ .source = "interface A { [PutForwards=b] readonly attribute B b; }; interface B { [PutForwards=a] readonly attribute A a; };", .accepted = false },
         .{ .source = "interface X { attribute (long or DOMString) value; };", .accepted = true },
-        .{ .source = "interface X { attribute Promise<DOMString> pending; };", .accepted = true },
+        .{ .source = "interface X { attribute Promise<DOMString> pending; };", .accepted = false },
         .{ .source = "interface X { [SameObject] undefined call(); };", .accepted = false },
         .{ .source = "interface X { [NewObject] const long value = 1; };", .accepted = false },
         .{ .source = "interface X { static attribute long prototype; };", .accepted = false },
@@ -2928,4 +2942,43 @@ test "whatwg.types.idl-frozen-array, whatwg.types.idl-promise and gecko.parser.t
     try std.testing.expectError(error.InvalidDictionaryDefault, analyze(invalid_default));
     const nullable_promise = try parser.parseDocument(arena.allocator(), "interface X { attribute Promise<long>? pending; }; ");
     try std.testing.expectError(error.InvalidNullableType, analyze(nullable_promise));
+}
+
+test "whatwg.extended_attributes.LegacyFactoryFunction allows multiple declarations" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const document = try parser.parseDocument(arena.allocator(), "[Exposed=Window, LegacyFactoryFunction=Audio(DOMString src), LegacyFactoryFunction=AudioWithFlags(DOMString src, long flags)] interface X {}; ");
+    try analyze(document);
+}
+
+test "whatwg.js_type_mapping_sections.js-nullable-type resolves typedef defaults" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const document = try parser.parseDocument(arena.allocator(), "typedef DOMString? MaybeString; dictionary Options { MaybeString value = null; }; ");
+    try analyze(document);
+}
+
+test "whatwg.sections.js-maplike rejects inherited generated-name conflicts" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const attribute_conflict = try parser.parseDocument(arena.allocator(), "interface Parent { maplike<DOMString, long>; }; interface Child : Parent { attribute long get; }; ");
+    try std.testing.expectError(error.InvalidCollectionMember, analyze(attribute_conflict));
+
+    const typedef_index_conflict = try parser.parseDocument(arena.allocator(), "typedef unsigned long Index; interface Parent { setlike<DOMString>; }; interface Child : Parent { getter DOMString (Index index); }; ");
+    try std.testing.expectError(error.InvalidCollectionMember, analyze(typedef_index_conflict));
+}
+
+test "whatwg.sections.js-attributes rejects mutable Promise attributes" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const mutable_promise = try parser.parseDocument(arena.allocator(), "interface X { attribute Promise<long> value; }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(mutable_promise));
 }

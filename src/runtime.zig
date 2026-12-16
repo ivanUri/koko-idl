@@ -126,6 +126,14 @@ pub const OperationDescriptor = struct {
     kind: OperationKind = .ordinary,
 };
 
+/// A callback interface is an object whose declared operation is callable.
+/// The object itself remains the callback-interface value and is used as the
+/// receiver when the operation is invoked. Property lookup, callability, and
+/// cross-realm identity stay host-defined.
+pub const CallbackInterfaceDescriptor = struct {
+    operation: OwnPropertyKey,
+};
+
 /// A legacy platform object keeps indexed and named property algorithms
 /// separate from ordinary [[Get]]/[[Set]]. This matters for named property
 /// visibility, indexed bounds, and legacy override behavior; a host can expose
@@ -241,6 +249,20 @@ pub const LegacyPropertyResult = union(enum) {
     property: PropertyResult,
     boolean: bool,
     undefined,
+};
+
+/// Named-property internal methods are kept separate from ordinary property
+/// operations. In particular, legacy named getters may expose a property that
+/// is not an ordinary own property, while delete and prevent-extensions still
+/// have to observe the legacy platform object's invariants.
+pub const NamedPropertyOperation = enum { get_own, define_own, delete, prevent_extensions };
+pub const NamedPropertyArguments = struct {
+    name: PropertyKey,
+    descriptor: ?PropertyDescriptor = null,
+};
+pub const NamedPropertyResult = union(enum) {
+    descriptor: PropertyDescriptorResult,
+    boolean: bool,
 };
 
 pub const IteratorStep = struct { value: Value, done: bool };
@@ -378,6 +400,14 @@ pub const Adapter = struct {
     /// Construct a value through the host's [[Construct]] operation. The host
     /// preserves constructor errors and the returned opaque value's lifetime.
     construct: ?*const fn (userdata: *anyopaque, constructor: Value, arguments: []const Value) Error!Value = null,
+    /// Construct with an explicit newTarget/environment boundary. This is
+    /// separate from `construct` because dropping newTarget would change
+    /// prototype selection and cross-realm constructor observability.
+    constructWithNewTarget: ?*const fn (userdata: *anyopaque, constructor: Value, new_target: Value, arguments: []const Value) Error!Value = null,
+    /// Return the host's global object for this binding environment.
+    getGlobalObject: ?*const fn (userdata: *anyopaque) Error!Value = null,
+    /// Return the host realm/environment associated with an object.
+    getRealm: ?*const fn (userdata: *anyopaque, value: Value) Error!Value = null,
     toBoolean: ?*const fn (userdata: *anyopaque, value: Value) Error!bool = null,
     getIterator: ?*const fn (userdata: *anyopaque, value: Value) Error!Value = null,
     iteratorNext: ?*const fn (userdata: *anyopaque, iterator: Value) Error!IteratorStep = null,
@@ -732,6 +762,37 @@ pub fn invokeCallback(
     return invoke(adapter, callback, this_value, arguments);
 }
 
+/// Convert a value to a callback interface by checking the declared operation
+/// without losing the original interface object. The operation property is
+/// released before returning, including when it is non-callable.
+pub fn convertCallbackInterface(
+    adapter: *const Adapter,
+    value: Value,
+    descriptor: CallbackInterfaceDescriptor,
+) Error!Value {
+    if (!(try isObject(adapter, value))) return error.TypeError;
+    var operation = try getProperty(adapter, value, descriptor.operation);
+    defer releasePropertyResult(adapter, &operation);
+    if (!(try isCallable(adapter, operation.value))) return error.TypeError;
+    return value;
+}
+
+/// Invoke a callback-interface operation with the interface object as the
+/// receiver. This deliberately performs a fresh lookup so replacement and
+/// proxy semantics remain observable at call time.
+pub fn invokeCallbackInterface(
+    adapter: *const Adapter,
+    callback_interface: Value,
+    descriptor: CallbackInterfaceDescriptor,
+    arguments: []const Value,
+) Error!Value {
+    if (!(try isObject(adapter, callback_interface))) return error.TypeError;
+    var operation = try getProperty(adapter, callback_interface, descriptor.operation);
+    defer releasePropertyResult(adapter, &operation);
+    if (!(try isCallable(adapter, operation.value))) return error.TypeError;
+    return invoke(adapter, operation.value, callback_interface, arguments);
+}
+
 /// Forward [[HasProperty]] to the host. This cannot be implemented by reading
 /// a property and comparing it with undefined, because presence and value are
 /// observably different and prototype/Symbol semantics belong to the host.
@@ -897,6 +958,43 @@ pub fn legacyDefineOwnProperty(adapter: *const Adapter, object: Value, key: OwnP
     return define(adapter.userdata, object, key, descriptor);
 }
 
+fn namedPropertyArgumentsValid(operation: NamedPropertyOperation, arguments: NamedPropertyArguments) bool {
+    return switch (operation) {
+        .get_own, .delete, .prevent_extensions => arguments.descriptor == null,
+        .define_own => arguments.descriptor != null,
+    };
+}
+
+/// Dispatch the named-property internal-method cluster through the legacy
+/// platform-object hooks. This preserves string-name identity and keeps
+/// descriptor cleanup in the same validated path as the individual methods.
+pub fn namedPropertyDispatch(
+    adapter: *const Adapter,
+    object: Value,
+    operation: NamedPropertyOperation,
+    arguments: NamedPropertyArguments,
+) Error!NamedPropertyResult {
+    if (!namedPropertyArgumentsValid(operation, arguments)) return error.TypeError;
+    var result: NamedPropertyResult = switch (operation) {
+        .get_own => .{ .descriptor = try legacyGetOwnProperty(adapter, object, .{ .string = arguments.name }) },
+        .define_own => .{ .boolean = try legacyDefineOwnProperty(adapter, object, .{ .string = arguments.name }, arguments.descriptor.?) },
+        .delete => .{ .boolean = try legacyNamedDelete(adapter, object, arguments.name) },
+        .prevent_extensions => .{ .boolean = try legacyPreventExtensions(adapter, object) },
+    };
+    errdefer releaseNamedPropertyResult(adapter, &result);
+    return result;
+}
+
+/// Release a named-property dispatch result at most once. Descriptor results
+/// may own temporary accessor/value handles; boolean results have no cleanup.
+pub fn releaseNamedPropertyResult(adapter: *const Adapter, result: *NamedPropertyResult) void {
+    switch (result.*) {
+        .descriptor => |*descriptor| releasePropertyDescriptorResult(adapter, descriptor),
+        .boolean => {},
+    }
+    result.* = .{ .boolean = false };
+}
+
 /// Forward a legacy platform object's [[GetPrototypeOf]] algorithm. The
 /// result is validated with the same object/null rule as ordinary prototype
 /// access and is released on malformed host data.
@@ -974,6 +1072,43 @@ pub fn invoke(adapter: *const Adapter, function: Value, this_value: Value, argum
 pub fn construct(adapter: *const Adapter, constructor: Value, arguments: []const Value) Error!Value {
     const create = adapter.construct orelse return error.Unsupported;
     return create(adapter.userdata, constructor, arguments);
+}
+
+/// Construct through an explicit environment/newTarget boundary. The host is
+/// responsible for constructor semantics and realm allocation; this layer
+/// validates only the object-shaped handles and the returned constructed
+/// object, never retrying or substituting a different constructor.
+pub fn constructInEnvironment(
+    adapter: *const Adapter,
+    constructor: Value,
+    new_target: Value,
+    arguments: []const Value,
+) Error!Value {
+    if (!(try isObject(adapter, constructor))) return error.TypeError;
+    if (!(try isObject(adapter, new_target))) return error.TypeError;
+    const create = adapter.constructWithNewTarget orelse return error.Unsupported;
+    const result = try create(adapter.userdata, constructor, new_target, arguments);
+    if (!(try isObject(adapter, result))) return error.TypeError;
+    return result;
+}
+
+/// Read the global object of the active binding environment. A primitive
+/// result is malformed host data, not an implicit boxed global.
+pub fn globalObject(adapter: *const Adapter) Error!Value {
+    const get = adapter.getGlobalObject orelse return error.Unsupported;
+    const global = try get(adapter.userdata);
+    if (!(try isObject(adapter, global))) return error.TypeError;
+    return global;
+}
+
+/// Read the realm/environment associated with an object while keeping realm
+/// identity opaque to the compiler runtime.
+pub fn realmOf(adapter: *const Adapter, value: Value) Error!Value {
+    const get = adapter.getRealm orelse return error.Unsupported;
+    if (!(try isObject(adapter, value))) return error.TypeError;
+    const realm = try get(adapter.userdata, value);
+    if (!(try isObject(adapter, realm))) return error.TypeError;
+    return realm;
 }
 
 pub fn toBoolean(adapter: *const Adapter, value: Value) Error!bool {
@@ -1668,7 +1803,10 @@ pub fn asyncIteratorClose(adapter: *const Adapter, iterator: Value, completion: 
     const close = adapter.asyncIteratorClose orelse return error.Unsupported;
     var result = try close(adapter.userdata, iterator, completion);
     errdefer releaseAsyncIteratorClose(adapter, &result);
-    if ((result.status == .no_return) != (result.resolution == null)) return error.TypeError;
+    // A host may report no callable `return()` and still expose an explicit
+    // asynchronous completion capability. A reported close, however, must
+    // carry the Promise produced by the callable return operation.
+    if (result.status == .closed and result.resolution == null) return error.TypeError;
     if (result.resolution) |resolution| try validatePromiseResolution(adapter, resolution);
     return result;
 }
@@ -1722,6 +1860,17 @@ pub fn exceptionValue(adapter: *const Adapter) ?Value {
 /// failed, so callers can preserve identity without re-running the operation.
 pub fn observeException(adapter: *const Adapter, code: Error) ExceptionObservation {
     return .{ .code = code, .value = exceptionValue(adapter) };
+}
+
+/// Return the host's thrown object after an operation failure. This helper is
+/// intentionally stricter than `observeException`: exception identity may be
+/// absent or primitive at a generic host boundary, but a Web IDL exception
+/// object boundary must not silently box either case.
+pub fn exceptionObject(adapter: *const Adapter, code: Error) Error!Value {
+    const observed = observeException(adapter, code);
+    const value = observed.value orelse return code;
+    if (!(try isObject(adapter, value))) return error.TypeError;
+    return value;
 }
 
 test "adapter contract keeps object inspection runtime-neutral" {
@@ -5296,4 +5445,269 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L
     try std.testing.expect(sameValue(object, state.observed_this.?));
     try std.testing.expectEqual(@as(usize, 8), state.item_releases);
     try std.testing.expectEqual(@as(usize, 1), state.lookup_releases);
+}
+
+test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d named property internal methods #L12621 #L12646 #L12778 preserve names, descriptors, deletion, and extensibility" {
+    const State = struct {
+        object: Value,
+        property: Value,
+        own_calls: usize = 0,
+        define_calls: usize = 0,
+        delete_calls: usize = 0,
+        prevent_calls: usize = 0,
+        releases: usize = 0,
+        last_name: PropertyKey = "",
+    };
+    const Host = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn own(userdata: *anyopaque, _: Value, key: OwnPropertyKey) Error!PropertyDescriptorResult {
+            const value = state(userdata);
+            const name = switch (key) {
+                .string => |text| text,
+                .symbol => return error.TypeError,
+            };
+            value.own_calls += 1;
+            value.last_name = name;
+            return .{ .found = true, .descriptor = .{ .value = value.property }, .release = release };
+        }
+        fn release(userdata: *anyopaque, _: *const PropertyDescriptorResult) void {
+            state(userdata).releases += 1;
+        }
+        fn define(userdata: *anyopaque, _: Value, key: OwnPropertyKey, descriptor: PropertyDescriptor) Error!bool {
+            const value = state(userdata);
+            const name = switch (key) {
+                .string => |text| text,
+                .symbol => return error.TypeError,
+            };
+            if (descriptor.value == null or !std.mem.eql(u8, name, "name")) return error.TypeError;
+            value.define_calls += 1;
+            value.last_name = name;
+            return true;
+        }
+        fn delete(userdata: *anyopaque, _: Value, name: PropertyKey) Error!bool {
+            state(userdata).delete_calls += 1;
+            state(userdata).last_name = name;
+            return true;
+        }
+        fn prevent(userdata: *anyopaque, _: Value) Error!bool {
+            state(userdata).prevent_calls += 1;
+            return true;
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var property_marker: u8 = 0;
+    var state = State{
+        .object = .{ .handle = @ptrCast(&object_marker) },
+        .property = .{ .handle = @ptrCast(&property_marker) },
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .call = Host.call,
+        .legacyGetOwnProperty = Host.own,
+        .legacyDefineOwnProperty = Host.define,
+        .legacyNamedDelete = Host.delete,
+        .legacyPreventExtensions = Host.prevent,
+    };
+
+    var own = try namedPropertyDispatch(&adapter, state.object, .get_own, .{ .name = "name" });
+    switch (own) {
+        .descriptor => |descriptor| {
+            try std.testing.expect(descriptor.found);
+            try std.testing.expect(sameValue(descriptor.descriptor.?.value.?, state.property));
+        },
+        .boolean => return error.TestUnexpectedResult,
+    }
+    releaseNamedPropertyResult(&adapter, &own);
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+
+    var defined = try namedPropertyDispatch(&adapter, state.object, .define_own, .{ .name = "name", .descriptor = .{ .value = state.property } });
+    try std.testing.expect(defined.boolean);
+    releaseNamedPropertyResult(&adapter, &defined);
+    var deleted = try namedPropertyDispatch(&adapter, state.object, .delete, .{ .name = "name" });
+    try std.testing.expect(deleted.boolean);
+    releaseNamedPropertyResult(&adapter, &deleted);
+    var prevented = try namedPropertyDispatch(&adapter, state.object, .prevent_extensions, .{ .name = "name" });
+    try std.testing.expect(prevented.boolean);
+    releaseNamedPropertyResult(&adapter, &prevented);
+    try std.testing.expectError(error.TypeError, namedPropertyDispatch(&adapter, state.object, .define_own, .{ .name = "name" }));
+    try std.testing.expectEqual(@as(usize, 1), state.own_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.define_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.delete_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.prevent_calls);
+    try std.testing.expect(std.mem.eql(u8, state.last_name, "name"));
+}
+
+test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d asynchronous iterable close #L14653 accepts host resolution and releases it once" {
+    const State = struct { promise: Value, releases: usize = 0, closes: usize = 0 };
+    const Host = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn close(userdata: *anyopaque, _: Value, _: IteratorCompletion) Error!AsyncIteratorCloseResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.closes += 1;
+            return .{ .status = .no_return, .resolution = .{ .promise = state.promise, .release = release } };
+        }
+        fn release(userdata: *anyopaque, _: *const PromiseResolution) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).releases += 1;
+        }
+    };
+    var promise_marker: u8 = 0;
+    var iterator_marker: u8 = 0;
+    var state = State{ .promise = .{ .handle = @ptrCast(&promise_marker) } };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .call = Host.call,
+        .asyncIteratorClose = Host.close,
+    };
+    var close = try asyncIteratorClose(&adapter, .{ .handle = @ptrCast(&iterator_marker) }, .abrupt);
+    try std.testing.expectEqual(IteratorCloseResult.no_return, close.status);
+    try std.testing.expect(close.resolution != null);
+    releaseAsyncIteratorClose(&adapter, &close);
+    releaseAsyncIteratorClose(&adapter, &close);
+    try std.testing.expectEqual(@as(usize, 1), state.closes);
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+}
+
+test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d callback interface and exception boundaries preserve receiver identity" {
+    const State = struct {
+        object: Value,
+        operation: Value,
+        result: Value,
+        exception: Value,
+        global: Value,
+        realm: Value,
+        releases: usize = 0,
+        calls: usize = 0,
+        constructs: usize = 0,
+        last_receiver: ?Value = null,
+        last_new_target: ?Value = null,
+    };
+    const Host = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            const value_state = state(userdata);
+            if (sameValue(value, value_state.object) or sameValue(value, value_state.operation) or sameValue(value, value_state.result) or sameValue(value, value_state.exception) or sameValue(value, value_state.global) or sameValue(value, value_state.realm)) return .object;
+            return .number;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn property(userdata: *anyopaque, _: Value, _: OwnPropertyKey) Error!PropertyResult {
+            const value = state(userdata);
+            return .{ .value = value.operation, .release = release };
+        }
+        fn release(userdata: *anyopaque, _: *const PropertyResult) void {
+            state(userdata).releases += 1;
+        }
+        fn callable(userdata: *anyopaque, value: Value) Error!bool {
+            return sameValue(value, state(userdata).operation);
+        }
+        fn call(userdata: *anyopaque, function: Value, receiver: Value, _: []const Value) Error!Value {
+            const value = state(userdata);
+            if (!sameValue(function, value.operation) or !sameValue(receiver, value.object)) return error.TypeError;
+            value.calls += 1;
+            value.last_receiver = receiver;
+            return value.result;
+        }
+        fn exception(userdata: *anyopaque) ?Value {
+            return state(userdata).exception;
+        }
+        fn construct(userdata: *anyopaque, constructor: Value, new_target: Value, _: []const Value) Error!Value {
+            const value = state(userdata);
+            if (!sameValue(constructor, value.object)) return error.TypeError;
+            value.constructs += 1;
+            value.last_new_target = new_target;
+            return value.result;
+        }
+        fn global(userdata: *anyopaque) Error!Value {
+            return state(userdata).global;
+        }
+        fn realm(userdata: *anyopaque, _: Value) Error!Value {
+            return state(userdata).realm;
+        }
+    };
+    var markers: [6]u8 = .{ 0, 0, 0, 0, 0, 0 };
+    var state = State{
+        .object = .{ .handle = @ptrCast(&markers[0]) },
+        .operation = .{ .handle = @ptrCast(&markers[1]) },
+        .result = .{ .handle = @ptrCast(&markers[2]) },
+        .exception = .{ .handle = @ptrCast(&markers[3]) },
+        .global = .{ .handle = @ptrCast(&markers[4]) },
+        .realm = .{ .handle = @ptrCast(&markers[5]) },
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .getProperty = Host.property,
+        .call = Host.call,
+        .isCallable = Host.callable,
+        .exceptionValue = Host.exception,
+        .constructWithNewTarget = Host.construct,
+        .getGlobalObject = Host.global,
+        .getRealm = Host.realm,
+    };
+    const descriptor = CallbackInterfaceDescriptor{ .operation = .{ .string = "handleEvent" } };
+    try std.testing.expect(sameValue(state.object, try convertCallbackInterface(&adapter, state.object, descriptor)));
+    const arguments = [_]Value{};
+    try std.testing.expect(sameValue(state.result, try invokeCallbackInterface(&adapter, state.object, descriptor, &arguments)));
+    try std.testing.expectEqual(@as(usize, 2), state.releases);
+    try std.testing.expectEqual(@as(usize, 1), state.calls);
+    try std.testing.expect(sameValue(state.object, state.last_receiver.?));
+
+    try std.testing.expect(sameValue(state.exception, try exceptionObject(&adapter, error.Exception)));
+    try std.testing.expect(sameValue(state.result, try constructInEnvironment(&adapter, state.object, state.realm, &arguments)));
+    try std.testing.expectEqual(@as(usize, 1), state.constructs);
+    try std.testing.expect(sameValue(state.realm, state.last_new_target.?));
+    try std.testing.expect(sameValue(state.global, try globalObject(&adapter)));
+    try std.testing.expect(sameValue(state.realm, try realmOf(&adapter, state.object)));
 }

@@ -1403,469 +1403,559 @@
       "review": "BOOTSTRAP_PRESERVED"
     },
     "conversion.integer.byte.modulo": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-byte"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7425",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7425
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.byte.clamp": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-byte"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7425",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7425
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.byte.enforce_range": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-byte"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7425",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7425
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.octet.modulo": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-octet"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7447",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7447
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.octet.clamp": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-octet"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7447",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7447
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.octet.enforce_range": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-octet"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7447",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7447
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.short.modulo": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-short"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7470",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7470
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.short.clamp": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-short"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7470",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7470
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.short.enforce_range": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-short"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7470",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7470
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.unsigned_short.modulo": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-unsigned-short"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7494",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7494
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.unsigned_short.clamp": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-unsigned-short"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7494",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7494
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.unsigned_short.enforce_range": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-unsigned-short"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7494",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7494
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.long.modulo": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-long"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7517",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7517
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.long.clamp": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-long"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7517",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7517
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.long.enforce_range": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-long"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7517",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7517
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.unsigned_long.modulo": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-unsigned-long"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7540",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7540
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.unsigned_long.clamp": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-unsigned-long"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7540",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7540
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.unsigned_long.enforce_range": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-unsigned-long"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7540",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7540
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.long_long.modulo": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-long-long"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7563",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7563
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.long_long.clamp": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-long-long"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7563",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7563
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.long_long.enforce_range": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-long-long"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7563",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7563
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.unsigned_long_long.modulo": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-unsigned-long-long"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7590",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7590
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.unsigned_long_long.clamp": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-unsigned-long-long"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7590",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7590
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.integer.unsigned_long_long.enforce_range": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-unsigned-long-long"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7590",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7590
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.float.float": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-float"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7674",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7674
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:floating",
+        "src/conversion.zig:floatingValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.float.unrestricted_float": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-unrestricted-float"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7707",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7707
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:floating",
+        "src/conversion.zig:floatingValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.float.double": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-double"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7751",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7751
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:floating",
+        "src/conversion.zig:floatingValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.float.unrestricted_double": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-unrestricted-double"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7775",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7775
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:floating",
+        "src/conversion.zig:floatingValue"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.string.DOMString": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-DOMString"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7846",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7846
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/strings.zig:dOMString"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.string.USVString": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-USVString"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7898",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7898
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/strings.zig:uSVString"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "conversion.string.ByteString": {
-      "package": "semantic",
+      "package": "conversion",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#es-ByteString"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L7871",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 7871
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/strings.zig:byteString"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ],
-      "review": "BOOTSTRAP_PRESERVED"
+      "review": "NORMATIVE_REQUIREMENT"
     },
     "attribute.AllowResizable": {
       "package": "semantic",

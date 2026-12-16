@@ -40,6 +40,14 @@ pub fn isObject(adapter: *const Adapter, value: Value) Error!bool {
     };
 }
 
+pub fn toNumber(adapter: *const Adapter, value: Value) Error!f64 {
+    return adapter.toNumber(adapter.userdata, value);
+}
+
+pub fn toStringUtf16(adapter: *const Adapter, value: Value, allocator: std.mem.Allocator) Error![]u16 {
+    return adapter.toStringUtf16(adapter.userdata, value, allocator);
+}
+
 pub fn toBoolean(adapter: *const Adapter, value: Value) Error!bool {
     const convert = adapter.toBoolean orelse return error.Unsupported;
     return convert(adapter.userdata, value);

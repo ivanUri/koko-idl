@@ -26,7 +26,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 | Canonical IR | PARTIALLY_VERIFIED | parsed definition/member metadata including dictionary defaults, stable IDs and deterministic JSON inspection; type interning/resolution remains |
 | Zig contract generator | PARTIALLY_VERIFIED | deterministic declarations compile for calculator and web-platform corpus, including stable overload names; executable runtime wrappers are not generated yet |
 | Code generation CLI | VERIFIED | check/validate/parse/inspect/dump-ir/generate/version/help |
-| Numeric conversions | PARTIALLY_VERIFIED | modulo/clamp/enforce-range and restricted/unrestricted float tests; JS coercion is adapter-owned |
+| Numeric conversions | PARTIALLY_VERIFIED | modulo/clamp/enforce-range, adapter-backed ToNumber entry points and restricted/unrestricted float tests; the full conversion inventory still needs independent vectors |
 | String conversions | PARTIALLY_VERIFIED | distinct DOMString/USVString/ByteString UTF-16 behavior; UTF-8 transcoding adapter is pending |
 | Runtime adapter | PARTIALLY_VERIFIED | engine-neutral coercion/property/call/lifetime/iterator contracts and tests; no V8 implementation |
 | Diagnostics | PARTIALLY_VERIFIED | source-token locations, machine-readable JSON, and conservative top-level multi-error recovery; member-level recovery and source maps pending |

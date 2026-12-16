@@ -2,9 +2,16 @@
 //! Reference: https://webidl.spec.whatwg.org/#es-integer-types
 //! Modulo uses IEEE-754 decomposition rather than floating-point remainder.
 const std = @import("std");
+const runtime = @import("runtime.zig");
 
 pub const Mode = enum { modulo, clamp, enforce_range };
-pub const Error = error{TypeError};
+pub const Error = runtime.Error;
+
+/// Applies ECMAScript ToNumber through the runtime-neutral adapter, then runs
+/// the pinned WebIDL integer conversion algorithm.
+pub fn integerValue(comptime T: type, adapter: *const runtime.Adapter, value: runtime.Value, mode: Mode) Error!T {
+    return integer(T, try runtime.toNumber(adapter, value), mode);
+}
 
 pub fn integer(comptime T: type, x: f64, mode: Mode) Error!T {
     const info = @typeInfo(T).int;
@@ -52,6 +59,12 @@ pub fn floating(comptime T: type, x: f64, restricted: bool) Error!T {
     return y;
 }
 
+/// Applies ECMAScript ToNumber through the adapter before converting to a
+/// restricted or unrestricted WebIDL floating-point value.
+pub fn floatingValue(comptime T: type, adapter: *const runtime.Adapter, value: runtime.Value, restricted: bool) Error!T {
+    return floating(T, try runtime.toNumber(adapter, value), restricted);
+}
+
 test "modulo matches integer wrapping across signed boundaries" {
     for (0..1024) |i| {
         const n: i32 = @as(i32, @intCast(i)) - 512;
@@ -76,4 +89,67 @@ test "restricted floats reject overflow and preserve negative zero" {
     try std.testing.expectError(error.TypeError, floating(f64, std.math.nan(f64), true));
     try std.testing.expect(std.math.isInf(try floating(f32, 1e100, false)));
     try std.testing.expectEqual(@as(u32, 0x80000000), @as(u32, @bitCast(try floating(f32, -0.0, true))));
+}
+
+test "adapter-backed numeric conversion calls ToNumber once" {
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .number;
+        }
+        fn number(userdata: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            const calls: *u32 = @ptrCast(@alignCast(userdata));
+            calls.* += 1;
+            return 3.5;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+    };
+    var calls: u32 = 0;
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&calls),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    const value = runtime.Value{ .handle = @ptrCast(&calls) };
+    try std.testing.expectEqual(@as(i8, 4), try integerValue(i8, &adapter, value, .clamp));
+    try std.testing.expectEqual(@as(u32, 1), calls);
+}
+
+test "adapter conversion preserves runtime exceptions" {
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .number;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return error.Exception;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+    };
+    const adapter = runtime.Adapter{
+        .userdata = undefined,
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    try std.testing.expectError(error.Exception, integerValue(i8, &adapter, .{ .handle = undefined }, .modulo));
 }

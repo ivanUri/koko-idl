@@ -23,6 +23,30 @@
         "scope_review": "Optional-before-required arguments, variadic overload tail safety and [AllowResizable]/[AllowShared] buffer-source applicability are implemented and tested against the pinned WHATWG/Gecko references. Semantic corpus now covers both Gecko optional-constraint cases; remaining semantic inventory is still UNTESTED.",
         "checkpoint": "3d5df49"
       }
+    },
+    "conversion": {
+      "status": "IN_PROGRESS",
+      "checkpoint": {
+        "status": "IN_PROGRESS",
+        "scope_review": "Scalar conversion slice now has adapter-backed ToNumber entry points and independent Zig test runner: conversion 6/6 and strings 3/3. The wider conversion inventory remains UNTESTED; dictionary/sequence/union/record/buffer/promise algorithms are not claimed.",
+        "checkpoint": "WORKTREE"
+      }
+    },
+    "ir": {
+      "status": "WAITING",
+      "checkpoint": {}
+    },
+    "codegen": {
+      "status": "WAITING",
+      "checkpoint": {}
+    },
+    "runtime": {
+      "status": "WAITING",
+      "checkpoint": {}
+    },
+    "stability": {
+      "status": "WAITING",
+      "checkpoint": {}
     }
   },
   "requirements": {

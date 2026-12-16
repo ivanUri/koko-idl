@@ -236,11 +236,10 @@ fn dictionaryImpl(
         const raw_kind = try adapter.typeOf(adapter.userdata, raw);
         if (raw_kind == .undefined) {
             if (field.default_factory) |factory| {
-                try field.assign(context, try factory(adapter, context));
-                if (transaction) |ledger| ledger.initialized[index] = true;
+                const value = try factory(adapter, context);
+                try assignDictionaryField(context, field, value, index, transaction);
             } else if (field.default_value) |default_value| {
-                try field.assign(context, default_value);
-                if (transaction) |ledger| ledger.initialized[index] = true;
+                try assignDictionaryField(context, field, default_value, index, transaction);
             } else if (field.required) {
                 return error.RequiredMemberMissing;
             }
@@ -343,6 +342,43 @@ pub fn UnionBranch(comptime T: type) type {
     };
 }
 
+/// Convert a nullable IDL value. Web IDL treats both JavaScript `null` and
+/// `undefined` as the nullable value; every other value is passed to the inner
+/// converter exactly once. The adapter remains responsible for the inner type
+/// conversion and its observable errors.
+pub fn nullableValue(
+    comptime T: type,
+    allocator: std.mem.Allocator,
+    adapter: *const runtime.Adapter,
+    value: runtime.Value,
+    convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) Error!T,
+) Error!?T {
+    return switch (try adapter.typeOf(adapter.userdata, value)) {
+        .null, .undefined => null,
+        else => try convert(adapter, value, allocator),
+    };
+}
+
+/// Convert a union using a bounded, host-supplied distinguishability plan.
+/// Probes must be non-observable and must implement the WHATWG union
+/// distinguishability decision for their branch. Once a probe matches, only
+/// that branch is converted; conversion errors are returned unchanged and no
+/// speculative branch conversion is attempted.
+pub fn unionValueBounded(
+    comptime T: type,
+    allocator: std.mem.Allocator,
+    adapter: *const runtime.Adapter,
+    value: runtime.Value,
+    branches: []const UnionBranch(T),
+    max_branches: usize,
+) Error!T {
+    if (branches.len > max_branches) return error.ResourceLimit;
+    for (branches) |branch| {
+        if (branch.probe(adapter, value)) return branch.convert(adapter, value, allocator);
+    }
+    return error.NoUnionBranch;
+}
+
 /// Branch probes must be non-observable type checks. Once a branch matches,
 /// conversion runs once and no later candidate is attempted.
 pub fn unionValue(
@@ -352,10 +388,224 @@ pub fn unionValue(
     value: runtime.Value,
     branches: []const UnionBranch(T),
 ) Error!T {
-    for (branches) |branch| {
-        if (branch.probe(adapter, value)) return branch.convert(adapter, value, allocator);
-    }
-    return error.NoUnionBranch;
+    return unionValueBounded(T, allocator, adapter, value, branches, branches.len);
+}
+
+/// Convert a nullable union. The nullable union rule is applied before branch
+/// selection, so both `null` and `undefined` become native `null`. A
+/// non-nullish value follows the same bounded, non-speculative branch plan as
+/// `unionValueBounded`; a dictionary branch may still explicitly match a
+/// non-nullable `null`/`undefined` union input through its probe.
+pub fn unionValueNullable(
+    comptime T: type,
+    allocator: std.mem.Allocator,
+    adapter: *const runtime.Adapter,
+    value: runtime.Value,
+    branches: []const UnionBranch(T),
+    max_branches: usize,
+) Error!?T {
+    if (branches.len > max_branches) return error.ResourceLimit;
+    return switch (try adapter.typeOf(adapter.userdata, value)) {
+        .null, .undefined => null,
+        else => try unionValueBounded(T, allocator, adapter, value, branches, max_branches),
+    };
+}
+
+test "nullable conversion maps nullish values without invoking the inner converter" {
+    const Cell = struct { kind: runtime.ValueKind };
+    const State = struct {
+        null_value: Cell = .{ .kind = .null },
+        undefined_value: Cell = .{ .kind = .undefined },
+        number_value: Cell = .{ .kind = .number },
+        convert_calls: usize = 0,
+        fail_type: bool = false,
+        fail_conversion: bool = false,
+    };
+    const Mock = struct {
+        fn typeOf(userdata: *anyopaque, value: runtime.Value) runtime.Error!runtime.ValueKind {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            if (state.fail_type) return error.Exception;
+            const cell: *Cell = @ptrCast(@alignCast(value.handle));
+            return cell.kind;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn convert(adapter: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) Error!u8 {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            state.convert_calls += 1;
+            if (state.fail_conversion) return error.TypeError;
+            return 9;
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    const null_value = runtime.Value{ .handle = @ptrCast(&state.null_value) };
+    const undefined_value = runtime.Value{ .handle = @ptrCast(&state.undefined_value) };
+    const number_value = runtime.Value{ .handle = @ptrCast(&state.number_value) };
+
+    try std.testing.expectEqual(@as(?u8, null), try nullableValue(u8, std.testing.allocator, &adapter, null_value, Mock.convert));
+    try std.testing.expectEqual(@as(?u8, null), try nullableValue(u8, std.testing.allocator, &adapter, undefined_value, Mock.convert));
+    try std.testing.expectEqual(@as(?u8, 9), try nullableValue(u8, std.testing.allocator, &adapter, number_value, Mock.convert));
+    try std.testing.expectEqual(@as(usize, 1), state.convert_calls);
+
+    state.fail_conversion = true;
+    try std.testing.expectError(error.TypeError, nullableValue(u8, std.testing.allocator, &adapter, number_value, Mock.convert));
+    try std.testing.expectEqual(@as(usize, 2), state.convert_calls);
+
+    state.fail_type = true;
+    try std.testing.expectError(error.Exception, nullableValue(u8, std.testing.allocator, &adapter, number_value, Mock.convert));
+    try std.testing.expectEqual(@as(usize, 2), state.convert_calls);
+}
+
+test "bounded union conversion selects one non-observable branch and preserves errors" {
+    const Cell = struct { kind: runtime.ValueKind };
+    const State = struct {
+        number_value: Cell = .{ .kind = .number },
+        string_value: Cell = .{ .kind = .string },
+        symbol_value: Cell = .{ .kind = .symbol },
+        conversions: usize = 0,
+        fail_conversion: bool = false,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, value: runtime.Value) runtime.Error!runtime.ValueKind {
+            const cell: *Cell = @ptrCast(@alignCast(value.handle));
+            return cell.kind;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn isNumber(_: *const runtime.Adapter, value: runtime.Value) bool {
+            const cell: *Cell = @ptrCast(@alignCast(value.handle));
+            return cell.kind == .number;
+        }
+        fn isString(_: *const runtime.Adapter, value: runtime.Value) bool {
+            const cell: *Cell = @ptrCast(@alignCast(value.handle));
+            return cell.kind == .string;
+        }
+        fn convertNumber(adapter: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) Error!u8 {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            state.conversions += 1;
+            if (state.fail_conversion) return error.Exception;
+            return 1;
+        }
+        fn convertString(adapter: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) Error!u8 {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            state.conversions += 1;
+            return 2;
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    const branches = [_]UnionBranch(u8){
+        .{ .probe = Mock.isNumber, .convert = Mock.convertNumber },
+        .{ .probe = Mock.isString, .convert = Mock.convertString },
+    };
+    const number_value = runtime.Value{ .handle = @ptrCast(&state.number_value) };
+    const string_value = runtime.Value{ .handle = @ptrCast(&state.string_value) };
+    const symbol_value = runtime.Value{ .handle = @ptrCast(&state.symbol_value) };
+
+    try std.testing.expectEqual(@as(u8, 1), try unionValueBounded(u8, std.testing.allocator, &adapter, number_value, &branches, 2));
+    try std.testing.expectEqual(@as(u8, 2), try unionValue(u8, std.testing.allocator, &adapter, string_value, &branches));
+    try std.testing.expectEqual(@as(usize, 2), state.conversions);
+    try std.testing.expectError(error.NoUnionBranch, unionValueBounded(u8, std.testing.allocator, &adapter, symbol_value, &branches, 2));
+    try std.testing.expectEqual(@as(usize, 2), state.conversions);
+    try std.testing.expectError(error.ResourceLimit, unionValueBounded(u8, std.testing.allocator, &adapter, number_value, &branches, 1));
+    try std.testing.expectEqual(@as(usize, 2), state.conversions);
+
+    state.fail_conversion = true;
+    try std.testing.expectError(error.Exception, unionValueBounded(u8, std.testing.allocator, &adapter, number_value, &branches, 2));
+    try std.testing.expectEqual(@as(usize, 3), state.conversions);
+}
+
+test "nullable union handles nullish input before bounded branch selection" {
+    const Cell = struct { kind: runtime.ValueKind };
+    const State = struct {
+        null_value: Cell = .{ .kind = .null },
+        undefined_value: Cell = .{ .kind = .undefined },
+        number_value: Cell = .{ .kind = .number },
+        conversions: usize = 0,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, value: runtime.Value) runtime.Error!runtime.ValueKind {
+            const cell: *Cell = @ptrCast(@alignCast(value.handle));
+            return cell.kind;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn isNumber(_: *const runtime.Adapter, value: runtime.Value) bool {
+            const cell: *Cell = @ptrCast(@alignCast(value.handle));
+            return cell.kind == .number;
+        }
+        fn convert(adapter: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) Error!u8 {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            state.conversions += 1;
+            return 4;
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    const branches = [_]UnionBranch(u8){.{ .probe = Mock.isNumber, .convert = Mock.convert }};
+    const null_value = runtime.Value{ .handle = @ptrCast(&state.null_value) };
+    const undefined_value = runtime.Value{ .handle = @ptrCast(&state.undefined_value) };
+    const number_value = runtime.Value{ .handle = @ptrCast(&state.number_value) };
+
+    try std.testing.expectEqual(@as(?u8, null), try unionValueNullable(u8, std.testing.allocator, &adapter, null_value, &branches, 1));
+    try std.testing.expectEqual(@as(?u8, null), try unionValueNullable(u8, std.testing.allocator, &adapter, undefined_value, &branches, 1));
+    try std.testing.expectEqual(@as(?u8, 4), try unionValueNullable(u8, std.testing.allocator, &adapter, number_value, &branches, 1));
+    try std.testing.expectEqual(@as(usize, 1), state.conversions);
 }
 
 test "sequence conversion closes only on abrupt completion" {

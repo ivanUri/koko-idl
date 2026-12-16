@@ -636,13 +636,30 @@ pub fn recordValueWithDestroy(
     for (snapshot.keys, 0..) |property_key, index| {
         for (snapshot.keys[0..index]) |previous| if (std.mem.eql(u8, previous, property_key)) return error.DuplicateRecordKey;
         var key = try key_convert(adapter, property_key, allocator);
-        const raw = adapter.get(adapter.userdata, input, property_key) catch |err| {
-            if (destroy_key) |drop| drop(adapter, &key, allocator);
-            return err;
-        };
-        const value = value_convert(adapter, raw, allocator) catch |err| {
-            if (destroy_key) |drop| drop(adapter, &key, allocator);
-            return err;
+        const value = blk: {
+            // A generic property result may pin an engine handle or a proxy
+            // temporary. Keep it alive through value conversion and release it
+            // before the next observable record operation. The legacy `get`
+            // path remains valid for hosts without the richer capability.
+            if (adapter.getProperty) |get_property| {
+                var property = get_property(adapter.userdata, input, .{ .string = property_key }) catch |err| {
+                    if (destroy_key) |drop| drop(adapter, &key, allocator);
+                    return err;
+                };
+                defer runtime.releasePropertyResult(adapter, &property);
+                break :blk value_convert(adapter, property.value, allocator) catch |err| {
+                    if (destroy_key) |drop| drop(adapter, &key, allocator);
+                    return err;
+                };
+            }
+            const raw = adapter.get(adapter.userdata, input, property_key) catch |err| {
+                if (destroy_key) |drop| drop(adapter, &key, allocator);
+                return err;
+            };
+            break :blk value_convert(adapter, raw, allocator) catch |err| {
+                if (destroy_key) |drop| drop(adapter, &key, allocator);
+                return err;
+            };
         };
         var entry = RecordEntry(K, V){ .key = key, .value = value };
         var existing: ?usize = null;
@@ -817,6 +834,55 @@ fn numberValue(x: f64, target: NumericTarget) Error!NumericValue {
             .unrestricted_double => .{ .unrestricted_double = try floating(f64, x, false) },
         },
         .bigint => unreachable,
+    };
+}
+
+/// Host capability for the IDL-to-JavaScript numeric algorithms.  Number
+/// values are passed as ECMAScript Numbers; an IDL bigint is passed as a
+/// borrowed magnitude view so the host can construct its engine BigInt without
+/// this layer retaining an engine handle or transferring ownership of the
+/// native limbs.
+pub const NumericToJsCapabilities = struct {
+    userdata: *anyopaque,
+    createNumber: *const fn (userdata: *anyopaque, value: f64) Error!runtime.Value,
+    createBigInt: ?*const fn (userdata: *anyopaque, value: BigIntView) Error!runtime.Value = null,
+};
+
+fn numericNumber(value: NumericValue) f64 {
+    return switch (value) {
+        .byte => |item| @floatFromInt(item),
+        .octet => |item| @floatFromInt(item),
+        .short => |item| @floatFromInt(item),
+        .unsigned_short => |item| @floatFromInt(item),
+        .long => |item| @floatFromInt(item),
+        .unsigned_long => |item| @floatFromInt(item),
+        .long_long => |item| @floatFromInt(item),
+        .unsigned_long_long => |item| @floatFromInt(item),
+        .float => |item| @floatCast(item),
+        .unrestricted_float => |item| @floatCast(item),
+        .double => |item| item,
+        .unrestricted_double => |item| item,
+        .bigint => unreachable,
+    };
+}
+
+/// Apply the Web IDL numeric-to-JavaScript mapping.  Numeric IDL values use
+/// the host Number constructor, while bigint remains arbitrary precision and
+/// uses the separate BigInt constructor.  A host exception is returned
+/// unchanged; no fallback through Number is permitted for bigint.
+pub fn numericToJs(
+    capabilities: *const NumericToJsCapabilities,
+    value: *const NumericValue,
+) Error!runtime.Value {
+    return switch (value.*) {
+        .bigint => |bigint| blk: {
+            const create = capabilities.createBigInt orelse return error.Unsupported;
+            break :blk create(capabilities.userdata, .{
+                .negative = bigint.negative,
+                .limbs = bigint.limbs,
+            });
+        },
+        else => capabilities.createNumber(capabilities.userdata, numericNumber(value.*)),
     };
 }
 
@@ -1622,6 +1688,87 @@ test "record conversion preserves order, last-value-wins, and snapshot cleanup" 
     try std.testing.expectEqual(@as(usize, 1), state.releases);
 }
 
+test "whatwg.algorithm_blocks.record-to-js keeps generic property results alive through value conversion" {
+    const State = struct {
+        input: u8 = 0,
+        raw: u8 = 0,
+        live: bool = false,
+        releases: usize = 0,
+        saw_live: bool = false,
+    };
+    const Mock = struct {
+        fn typeOf(userdata: *anyopaque, value: runtime.Value) runtime.Error!runtime.ValueKind {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            if (value.handle == @as(*anyopaque, @ptrCast(&state.input))) return .object;
+            if (value.handle == @as(*anyopaque, @ptrCast(&state.raw))) return .string;
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn getProperty(userdata: *anyopaque, _: runtime.Value, _: runtime.OwnPropertyKey) runtime.Error!runtime.PropertyResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.live = true;
+            return .{ .value = .{ .handle = @ptrCast(&state.raw) }, .release = releaseProperty };
+        }
+        fn releaseProperty(userdata: *anyopaque, _: *const runtime.PropertyResult) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.live = false;
+            state.releases += 1;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn enumerate(userdata: *anyopaque, _: runtime.Value, _: std.mem.Allocator, _: usize) ConversionError!RecordKeySnapshot {
+            return .{ .keys = &.{"value"}, .context = userdata, .release = releaseSnapshot };
+        }
+        fn releaseSnapshot(_: *anyopaque, _: std.mem.Allocator) ConversionError!void {}
+        fn convertKey(_: *const runtime.Adapter, key: runtime.PropertyKey, _: std.mem.Allocator) ConversionError!runtime.PropertyKey {
+            return key;
+        }
+        fn equal(left: *const runtime.PropertyKey, right: *const runtime.PropertyKey) bool {
+            return std.mem.eql(u8, left.*, right.*);
+        }
+        fn convertValue(adapter: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) ConversionError!u8 {
+            const state: *State = @ptrCast(@alignCast(adapter.userdata));
+            state.saw_live = state.live;
+            return 1;
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .getProperty = Mock.getProperty,
+        .call = Mock.call,
+    };
+    const record_adapter = RecordAdapter{ .adapter = &adapter, .enumerate = Mock.enumerate };
+    const entries = try recordValue(
+        runtime.PropertyKey,
+        u8,
+        std.testing.allocator,
+        &record_adapter,
+        .{ .handle = @ptrCast(&state.input) },
+        Mock.convertKey,
+        Mock.equal,
+        Mock.convertValue,
+        1,
+    );
+    defer std.testing.allocator.free(entries);
+    try std.testing.expect(state.saw_live);
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+}
+
 test "general type mappings preserve identity and require explicit host capabilities" {
     const State = struct {
         kind: runtime.ValueKind = .undefined,
@@ -1838,6 +1985,64 @@ test "whatwg.types.idl-bigint and whatwg.algorithm_blocks.bigint-to-js retain ar
     defer bigint.deinit();
     try std.testing.expect(bigint.negative);
     try std.testing.expectEqualSlices(u64, &limbs, bigint.limbs);
+}
+
+test "whatwg.js_type_mapping_sections.js-byte and whatwg.algorithm_blocks.bigint-to-js use distinct host constructors" {
+    const State = struct {
+        number: f64 = 0,
+        number_calls: usize = 0,
+        bigint_calls: usize = 0,
+        negative: bool = false,
+        limbs: [3]u64 = undefined,
+        limb_count: usize = 0,
+        fail_number: bool = false,
+    };
+    const Mock = struct {
+        fn createNumber(userdata: *anyopaque, value: f64) Error!runtime.Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.number_calls += 1;
+            if (state.fail_number) return error.Exception;
+            state.number = value;
+            return .{ .handle = userdata };
+        }
+        fn createBigInt(userdata: *anyopaque, value: BigIntView) Error!runtime.Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.bigint_calls += 1;
+            state.negative = value.negative;
+            state.limb_count = value.limbs.len;
+            @memcpy(state.limbs[0..value.limbs.len], value.limbs);
+            return .{ .handle = userdata };
+        }
+    };
+
+    var state = State{};
+    const capabilities = NumericToJsCapabilities{
+        .userdata = @ptrCast(&state),
+        .createNumber = Mock.createNumber,
+        .createBigInt = Mock.createBigInt,
+    };
+    var number = NumericValue{ .byte = -128 };
+    _ = try numericToJs(&capabilities, &number);
+    try std.testing.expectEqual(@as(f64, -128), state.number);
+    try std.testing.expectEqual(@as(usize, 1), state.number_calls);
+    try std.testing.expectEqual(@as(usize, 0), state.bigint_calls);
+
+    const source_limbs = [_]u64{ 0xffffffffffffffff, 0x0123456789abcdef, 0x7 };
+    var bigint = NumericValue{ .bigint = .{
+        .negative = true,
+        .limbs = try std.testing.allocator.dupe(u64, &source_limbs),
+        .allocator = std.testing.allocator,
+    } };
+    defer releaseNumericValue(&bigint);
+    _ = try numericToJs(&capabilities, &bigint);
+    try std.testing.expectEqual(@as(usize, 1), state.bigint_calls);
+    try std.testing.expect(state.negative);
+    try std.testing.expectEqualSlices(u64, &source_limbs, state.limbs[0..state.limb_count]);
+
+    state.fail_number = true;
+    try std.testing.expectError(error.Exception, numericToJs(&capabilities, &number));
+    const no_bigint = NumericToJsCapabilities{ .userdata = @ptrCast(&state), .createNumber = Mock.createNumber };
+    try std.testing.expectError(error.Unsupported, numericToJs(&no_bigint, &bigint));
 }
 
 test "whatwg.algorithm_blocks.js-to-buffer-source preserves capability state and one-shot cleanup" {

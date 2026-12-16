@@ -16,6 +16,55 @@ pub const StringValue = union(enum) {
     bytes: []u8,
 };
 
+/// Host capability for the reverse JavaScript binding algorithms.  The
+/// callback must consume or copy `input` before it returns; this module never
+/// retains the temporary normalization buffer.  Keeping construction behind a
+/// capability avoids manufacturing an engine handle or guessing the host's
+/// string representation.
+pub const StringToJsCapabilities = struct {
+    userdata: *anyopaque,
+    createUtf16: *const fn (userdata: *anyopaque, input: []const u16) Error!runtime.Value,
+};
+
+/// Convert an IDL DOMString back to a JavaScript string through the host's
+/// string constructor.  DOMString is already a sequence of UTF-16 code units,
+/// so isolated surrogates are intentionally preserved.
+pub fn domStringToJs(
+    capabilities: *const StringToJsCapabilities,
+    input: []const u16,
+) Error!runtime.Value {
+    return capabilities.createUtf16(capabilities.userdata, input);
+}
+
+/// Convert an IDL USVString back to a JavaScript string.  USVString's scalar
+/// value invariant is enforced at this boundary as well as at JS-to-USVString
+/// input, so a malformed native buffer cannot leak an isolated surrogate into
+/// the host constructor.  The normalized storage is temporary and is released
+/// before this function returns.
+pub fn usvStringToJs(
+    capabilities: *const StringToJsCapabilities,
+    allocator: std.mem.Allocator,
+    input: []const u16,
+) Error!runtime.Value {
+    const normalized = try usvString(allocator, input);
+    defer allocator.free(normalized);
+    return capabilities.createUtf16(capabilities.userdata, normalized);
+}
+
+/// ByteString-to-JavaScript conversion widens each octet to one UTF-16 code
+/// unit.  ByteString is not decoded as UTF-8; this is the Web IDL code-unit
+/// mapping and therefore retains values in the 0..255 range exactly.
+pub fn byteStringToJs(
+    capabilities: *const StringToJsCapabilities,
+    allocator: std.mem.Allocator,
+    input: []const u8,
+) Error!runtime.Value {
+    const widened = try allocator.alloc(u16, input.len);
+    defer allocator.free(widened);
+    for (input, widened) |byte, *unit| unit.* = byte;
+    return capabilities.createUtf16(capabilities.userdata, widened);
+}
+
 /// `Adapter.toStringUtf16` returns a buffer allocated with the allocator it is
 /// given. The conversion wrappers either return that buffer or release it
 /// after producing the requested string representation.
@@ -166,6 +215,59 @@ test "whatwg.types.idl-ByteString and whatwg.algorithm_blocks.js-to-ByteString e
     defer std.testing.allocator.free(output);
     try std.testing.expectEqualSlices(u8, &.{ 0, 127, 128, 255 }, output);
     try std.testing.expectError(error.TypeError, byteString(std.testing.allocator, &.{256}));
+}
+
+test "whatwg.algorithm_blocks.USVString-to-js normalizes native isolated surrogates before host creation" {
+    const State = struct {
+        seen: [8]u16 = undefined,
+        len: usize = 0,
+        calls: usize = 0,
+        fail: bool = false,
+    };
+    const Mock = struct {
+        fn create(userdata: *anyopaque, input: []const u16) runtime.Error!runtime.Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.calls += 1;
+            if (state.fail) return error.Exception;
+            state.len = input.len;
+            @memcpy(state.seen[0..input.len], input);
+            return .{ .handle = userdata };
+        }
+    };
+
+    var state = State{};
+    const capabilities = StringToJsCapabilities{ .userdata = @ptrCast(&state), .createUtf16 = Mock.create };
+    const input = [_]u16{ 0xd800, 0xd83d, 0xde00, 0xdc00, 'A' };
+    const result = try usvStringToJs(&capabilities, std.testing.allocator, &input);
+    try std.testing.expectEqual(@intFromPtr(&state), @intFromPtr(result.handle));
+    try std.testing.expectEqual(@as(usize, 5), state.len);
+    try std.testing.expectEqualSlices(u16, &.{ 0xfffd, 0xd83d, 0xde00, 0xfffd, 'A' }, state.seen[0..state.len]);
+
+    state.fail = true;
+    try std.testing.expectError(error.Exception, usvStringToJs(&capabilities, std.testing.allocator, &input));
+    try std.testing.expectEqual(@as(usize, 2), state.calls);
+}
+
+test "whatwg.algorithm_blocks.DOMString-to-js and ByteString-to-js preserve Web IDL code-unit mappings" {
+    const State = struct { seen: [8]u16 = undefined, len: usize = 0 };
+    const Mock = struct {
+        fn create(userdata: *anyopaque, input: []const u16) runtime.Error!runtime.Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.len = input.len;
+            @memcpy(state.seen[0..input.len], input);
+            return .{ .handle = userdata };
+        }
+    };
+
+    var state = State{};
+    const capabilities = StringToJsCapabilities{ .userdata = @ptrCast(&state), .createUtf16 = Mock.create };
+    const dom = [_]u16{ 0xd800, 0x00, 0xdc00 };
+    _ = try domStringToJs(&capabilities, &dom);
+    try std.testing.expectEqualSlices(u16, &dom, state.seen[0..state.len]);
+
+    const bytes = [_]u8{ 0, 127, 128, 255 };
+    _ = try byteStringToJs(&capabilities, std.testing.allocator, &bytes);
+    try std.testing.expectEqualSlices(u16, &.{ 0, 127, 128, 255 }, state.seen[0..state.len]);
 }
 
 test "adapter-backed string conversions call ToString once" {

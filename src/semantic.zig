@@ -429,9 +429,10 @@ fn validateExposureAttributes(attrs: []const ast.ExtendedAttribute, allow_expose
 }
 
 fn validateConditionalAttributeTarget(attrs: []const ast.ExtendedAttribute, allowed: bool) Error!void {
-    if (allowed) return;
-    if (extendedAttribute(attrs, "CrossOriginIsolated") != null or
-        extendedAttribute(attrs, "SecureContext") != null) return error.InvalidExtendedAttribute;
+    const cross_origin_isolated = extendedAttribute(attrs, "CrossOriginIsolated") != null;
+    const secure_context = extendedAttribute(attrs, "SecureContext") != null;
+    if (cross_origin_isolated and secure_context) return error.InvalidExtendedAttribute;
+    if (!allowed and (cross_origin_isolated or secure_context)) return error.InvalidExtendedAttribute;
 }
 
 fn validateConditionalMemberConflicts(owner: []const ast.ExtendedAttribute, members: []const ast.Member) Error!void {
@@ -447,8 +448,10 @@ fn validateConditionalMemberConflicts(owner: []const ast.ExtendedAttribute, memb
             .maplike => |item| item.extended_attributes,
             .setlike => |item| item.extended_attributes,
         };
-        if ((owner_cross and extendedAttribute(attrs, "CrossOriginIsolated") != null) or
-            (owner_secure and extendedAttribute(attrs, "SecureContext") != null)) return error.InvalidExtendedAttribute;
+        const member_cross = extendedAttribute(attrs, "CrossOriginIsolated") != null;
+        const member_secure = extendedAttribute(attrs, "SecureContext") != null;
+        if ((owner_cross and (member_cross or member_secure)) or
+            (owner_secure and member_secure)) return error.InvalidExtendedAttribute;
     }
 }
 
@@ -578,11 +581,17 @@ fn validateMemberAttributeTargets(attrs: []const ast.ExtendedAttribute, kind: Me
     }
 }
 
-fn hasNamedPropertyGetter(members: []const ast.Member) bool {
+fn isResolvedTypeNamed(doc: ast.Document, ty: ast.Type, name: []const u8) bool {
+    const resolved = resolvedType(doc, ty, 0);
+    return !resolved.nullable and resolved.union_types.len == 0 and
+        resolved.generic_args.len == 0 and equal(resolved.name, name);
+}
+
+fn hasNamedPropertyGetter(doc: ast.Document, members: []const ast.Member) bool {
     for (members) |member| switch (member) {
         .operation => |operation| if (operation.special) |special| {
             if (equal(special, "getter") and operation.arguments.len == 1 and
-                equal(operation.arguments[0].ty.name, "DOMString")) return true;
+                isResolvedTypeNamed(doc, operation.arguments[0].ty, "DOMString")) return true;
         },
         else => {},
     };
@@ -590,7 +599,7 @@ fn hasNamedPropertyGetter(members: []const ast.Member) bool {
 }
 
 fn interfaceDefinesNamedPropertyGetter(doc: ast.Document, name: []const u8) bool {
-    for (doc.interfaces) |iface| if (equal(iface.name, name) and hasNamedPropertyGetter(iface.members)) return true;
+    for (doc.interfaces) |iface| if (equal(iface.name, name) and hasNamedPropertyGetter(doc, iface.members)) return true;
     return false;
 }
 
@@ -619,7 +628,7 @@ fn validateInterfaceLegacyExtendedAttributes(doc: ast.Document, iface: ast.Inter
         if (iface.mixin or override_built_ins.value != null or override_built_ins.arguments.len != 0 or
             extendedAttribute(iface.extended_attributes, "Global") != null or
             !interfaceDefinesNamedPropertyGetter(doc, iface.name) or
-            (iface.partial and !hasNamedPropertyGetter(iface.members))) return error.InvalidExtendedAttribute;
+            (iface.partial and !hasNamedPropertyGetter(doc, iface.members))) return error.InvalidExtendedAttribute;
     }
 
     if (extendedAttribute(iface.extended_attributes, "LegacyUnenumerableNamedProperties")) |unenumerable| {
@@ -1111,6 +1120,7 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member, allow_observa
             .maplike, .setlike => .collection,
         };
         try validateMemberAttributeTargets(attributes, kind);
+        try validateConditionalAttributeTarget(attributes, true);
         try rejectNonTypeLegacyExtendedAttributes(attributes);
         try validateExposureAttributes(attributes, true, false);
         switch (member) {
@@ -1128,7 +1138,7 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member, allow_observa
                 try validateType(doc, op.result);
                 try validateObservableArrayUse(doc, op.result, false);
                 try validateArguments(doc, op.arguments);
-                try validateSpecialOperation(op);
+                try validateSpecialOperation(doc, op);
                 try validateOperationExtendedAttributes(doc, op);
                 if (op.special) |special| if (equal(special, "stringifier") and
                     (op.static or op.arguments.len != 0 or (!equal(op.result.name, "DOMString") and !equal(op.result.name, "USVString")))) return error.InvalidStringifier;
@@ -1168,6 +1178,13 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member, allow_observa
                 .operation => |operation| switch (previous) {
                     .operation => |old| {
                         if (operationNameConflictAllowed(operation, old)) continue;
+                        // Getter, setter and deleter declarations share the
+                        // unnamed AST member slot, but occupy different
+                        // special-operation slots in WebIDL.  They must not
+                        // be compared as ordinary overloads (a named getter
+                        // and deleter intentionally have the same key shape).
+                        if (operation.special != null and old.special != null and
+                            !equal(operation.special.?, old.special.?)) continue;
                         if (!distinguishable(doc, operation, old)) return error.InvalidOverload;
                         try validateOverloadExtendedAttributes(operation.extended_attributes, old.extended_attributes);
                     },
@@ -1184,23 +1201,25 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member, allow_observa
     }
 }
 
-fn validateSpecialOperation(operation: ast.Operation) Error!void {
+fn validateSpecialOperation(doc: ast.Document, operation: ast.Operation) Error!void {
     const special = operation.special orelse return;
     if (operation.static) return error.InvalidSpecialOperation;
     if (equal(special, "stringifier")) return;
     for (operation.arguments) |argument| if (argument.optional or argument.variadic) return error.InvalidSpecialOperation;
     if (equal(special, "getter")) {
         if (operation.arguments.len != 1) return error.InvalidSpecialOperation;
-        const index_type = operation.arguments[0].ty.name;
-        if (!equal(index_type, "unsigned long") and !equal(index_type, "DOMString")) return error.InvalidSpecialOperation;
+        const index_type = operation.arguments[0].ty;
+        if (!isResolvedTypeNamed(doc, index_type, "unsigned long") and
+            !isResolvedTypeNamed(doc, index_type, "DOMString")) return error.InvalidSpecialOperation;
     } else if (equal(special, "setter")) {
         if (operation.arguments.len != 2) return error.InvalidSpecialOperation;
-        const index_type = operation.arguments[0].ty.name;
-        if (!equal(index_type, "unsigned long") and !equal(index_type, "DOMString")) return error.InvalidSpecialOperation;
-        if (!equal(operation.result.name, "undefined")) return error.InvalidSpecialOperation;
+        const index_type = operation.arguments[0].ty;
+        if (!isResolvedTypeNamed(doc, index_type, "unsigned long") and
+            !isResolvedTypeNamed(doc, index_type, "DOMString")) return error.InvalidSpecialOperation;
+        if (!isResolvedTypeNamed(doc, operation.result, "undefined")) return error.InvalidSpecialOperation;
     } else if (equal(special, "deleter")) {
-        if (operation.arguments.len != 1 or !equal(operation.arguments[0].ty.name, "DOMString")) return error.InvalidSpecialOperation;
-        if (!equal(operation.result.name, "undefined")) return error.InvalidSpecialOperation;
+        if (operation.arguments.len != 1 or !isResolvedTypeNamed(doc, operation.arguments[0].ty, "DOMString")) return error.InvalidSpecialOperation;
+        if (!isResolvedTypeNamed(doc, operation.result, "undefined")) return error.InvalidSpecialOperation;
     } else if (equal(special, "legacycaller")) {
         // Legacy caller signatures use ordinary argument conversion but cannot
         // contain optional or variadic parameters.  There is one legacy caller
@@ -1211,7 +1230,7 @@ fn validateSpecialOperation(operation: ast.Operation) Error!void {
     }
 }
 
-fn validateSpecialOperationSet(members: []const ast.Member) Error!void {
+fn validateSpecialOperationSet(doc: ast.Document, members: []const ast.Member) Error!void {
     var getter_indexed = false;
     var getter_named = false;
     var setter_indexed = false;
@@ -1230,7 +1249,7 @@ fn validateSpecialOperationSet(members: []const ast.Member) Error!void {
             legacy_caller = true;
             continue;
         }
-        const indexed = equal(operation.arguments[0].ty.name, "unsigned long");
+        const indexed = isResolvedTypeNamed(doc, operation.arguments[0].ty, "unsigned long");
         if (equal(special, "getter")) {
             if (indexed) {
                 if (getter_indexed) return error.DuplicateSpecialOperation;
@@ -1275,6 +1294,7 @@ fn validateNamespaceMembers(doc: ast.Document, members: []const ast.Member) Erro
             .maplike, .setlike => .collection,
         };
         try validateMemberAttributeTargets(attributes, kind);
+        try validateConditionalAttributeTarget(attributes, true);
         try rejectNonTypeLegacyExtendedAttributes(attributes);
         try validateExposureAttributes(attributes, true, false);
         switch (member) {
@@ -1626,18 +1646,18 @@ fn hasAncestor(doc: ast.Document, start: usize, target: []const u8, depth: usize
 fn validateGlobalInterface(doc: ast.Document, index: usize, iface: ast.Interface) Error!void {
     const global = extendedAttribute(iface.extended_attributes, "Global") orelse return;
     if (iface.mixin or iface.callback or global.value == null and global.arguments.len == 0 or
-        iface.partial or iface.inheritance != null or extendedAttribute(iface.extended_attributes, "Exposed") == null or
+        iface.inheritance != null or extendedAttribute(iface.extended_attributes, "Exposed") == null or
         extendedAttribute(iface.extended_attributes, "LegacyFactoryFunction") != null or
         extendedAttribute(iface.extended_attributes, "LegacyOverrideBuiltIns") != null)
         return error.InvalidGlobalAttribute;
-    if (iface.partial and !hasNamedPropertyGetter(iface.members)) return error.InvalidGlobalAttribute;
+    if (iface.partial and !hasNamedPropertyGetter(doc, iface.members)) return error.InvalidGlobalAttribute;
 
     for (iface.members) |member| switch (member) {
         .constructor => return error.InvalidGlobalAttribute,
         .operation => |operation| if (operation.special) |special| {
             if (equal(special, "setter") or equal(special, "deleter") or
                 (equal(special, "getter") and operation.arguments.len == 1 and
-                    equal(operation.arguments[0].ty.name, "unsigned long"))) return error.InvalidGlobalAttribute;
+                    isResolvedTypeNamed(doc, operation.arguments[0].ty, "unsigned long"))) return error.InvalidGlobalAttribute;
         },
         else => {},
     };
@@ -1860,7 +1880,7 @@ pub fn analyze(doc: ast.Document) Error!void {
         try validateConditionalMemberConflicts(iface.extended_attributes, iface.members);
         try validateMemberExposureSubset(iface.extended_attributes, iface.members, iface.mixin);
         try validateGlobalInterface(doc, i, iface);
-        try validateSpecialOperationSet(iface.members);
+        try validateSpecialOperationSet(doc, iface.members);
         var collections: usize = 0;
         var has_iterable = false;
         var has_async_iterable = false;
@@ -1916,6 +1936,8 @@ pub fn analyze(doc: ast.Document) Error!void {
                 try hasInterfaceAncestorExtendedAttribute(doc, i, "LegacyNoInterfaceObject", 0)) return error.InvalidExtendedAttribute;
             if (extendedAttribute(iface.extended_attributes, "CrossOriginIsolated") == null and
                 try hasInterfaceAncestorExtendedAttribute(doc, i, "CrossOriginIsolated", 0)) return error.InvalidExtendedAttribute;
+            if (extendedAttribute(iface.extended_attributes, "SecureContext") == null and
+                try hasInterfaceAncestorExtendedAttribute(doc, i, "SecureContext", 0)) return error.InvalidExtendedAttribute;
             if (stringifierCount(doc, iface.name) != 0 and try inheritedStringifier(doc, parent_index, 0)) return error.InvalidStringifier;
             if (try hasAncestor(doc, parent_index, iface.name, 0)) return error.InheritanceCycle;
         }
@@ -2830,4 +2852,80 @@ test "run pinned legacy exposure collection and bigint matrix" {
             try std.testing.expect(false);
         }
     }
+}
+
+test "whatwg.extended_attributes.CrossOriginIsolated and SecureContext" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const valid = try parser.parseDocument(arena.allocator(), "[Exposed=Window, CrossOriginIsolated] interface Isolated {}; " ++
+        "[Exposed=Window, SecureContext] interface Secure {}; " ++
+        "[Exposed=Window] interface Members { [CrossOriginIsolated] undefined isolated(); [SecureContext] undefined secure(); }; ");
+    try analyze(valid);
+
+    const redundant_interface = try parser.parseDocument(arena.allocator(), "[Exposed=Window, CrossOriginIsolated, SecureContext] interface X {}; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(redundant_interface));
+    const redundant_member = try parser.parseDocument(arena.allocator(), "[Exposed=Window] interface X { [CrossOriginIsolated, SecureContext] undefined f(); }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(redundant_member));
+    const secure_parent = try parser.parseDocument(arena.allocator(), "[Exposed=Window, SecureContext] interface Parent {}; [Exposed=Window] interface Child : Parent {}; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(secure_parent));
+    const cross_owner_member = try parser.parseDocument(arena.allocator(), "[Exposed=Window, CrossOriginIsolated] interface X { [SecureContext] undefined f(); }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(cross_owner_member));
+}
+
+test "whatwg.extended_attributes.Global partial interface and gecko.parser.test_constructor_global.py" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const valid = try parser.parseDocument(arena.allocator(), "interface Window {}; [Global=Window, Exposed=Window] partial interface Window { getter any(DOMString name); }; ");
+    try analyze(valid);
+
+    const missing_getter = try parser.parseDocument(arena.allocator(), "interface Window {}; [Global=Window, Exposed=Window] partial interface Window { undefined f(); }; ");
+    try std.testing.expectError(error.InvalidGlobalAttribute, analyze(missing_getter));
+}
+
+test "gecko.parser.test_prototype_ident.py and gecko.parser.test_attr_sequence_type.py resolve special operation typedefs" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const valid = try parser.parseDocument(arena.allocator(), "typedef unsigned long Index; typedef DOMString Key; typedef undefined Void; " ++
+        "interface Indexed { getter DOMString (Index index); setter Void (Index index, DOMString value); }; " ++
+        "interface Named { getter DOMString (Key key); setter Void (Key key, DOMString value); deleter Void (Key key); }; ");
+    try analyze(valid);
+
+    const nullable_index = try parser.parseDocument(arena.allocator(), "typedef unsigned long Index; interface X { getter DOMString (Index? index); }; ");
+    try std.testing.expectError(error.InvalidSpecialOperation, analyze(nullable_index));
+    const wrong_result = try parser.parseDocument(arena.allocator(), "typedef DOMString Text; interface X { setter Text (DOMString key, DOMString value); }; ");
+    try std.testing.expectError(error.InvalidSpecialOperation, analyze(wrong_result));
+}
+
+test "gecko.parser.test_argument_identifier_conflicts.py and gecko.parser.test_union_as_length_attr.py" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const duplicate_argument = try parser.parseDocument(arena.allocator(), "interface X { undefined f(DOMString attribute, long attribute); }; ");
+    try std.testing.expectError(error.DuplicateArgument, analyze(duplicate_argument));
+    const union_length = try parser.parseDocument(arena.allocator(), "interface X { attribute (unsigned long or DOMString) length; }; ");
+    try analyze(union_length);
+    const ambiguous_length = try parser.parseDocument(arena.allocator(), "interface X { undefined f((unsigned long or DOMString) value); undefined f(unsigned long value); }; ");
+    try std.testing.expectError(error.InvalidOverload, analyze(ambiguous_length));
+}
+
+test "whatwg.types.idl-frozen-array, whatwg.types.idl-promise and gecko.parser.test_empty_sequence_default_value.py" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const valid = try parser.parseDocument(arena.allocator(), "dictionary Options { FrozenArray<long> values = []; sequence<DOMString> names = []; Promise<long> pending; }; " ++
+        "interface X { undefined f(optional FrozenArray<long> values = []); }; ");
+    try analyze(valid);
+
+    const invalid_default = try parser.parseDocument(arena.allocator(), "dictionary Options { FrozenArray<long> values = {}; }; ");
+    try std.testing.expectError(error.InvalidDictionaryDefault, analyze(invalid_default));
+    const nullable_promise = try parser.parseDocument(arena.allocator(), "interface X { attribute Promise<long>? pending; }; ");
+    try std.testing.expectError(error.InvalidNullableType, analyze(nullable_promise));
 }

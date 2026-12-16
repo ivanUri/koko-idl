@@ -53,6 +53,7 @@ pub const Error = error{
     InvalidObservableArrayType,
     InvalidObservableArrayUse,
     InvalidEnumeration,
+    InvalidOperation,
 };
 
 const CollectionKind = enum { none, iterable, async_iterable, maplike, setlike };
@@ -521,6 +522,35 @@ fn rejectNonInterfaceLegacyExtendedAttributes(attrs: []const ast.ExtendedAttribu
     }
 }
 
+const MemberAttributeKind = enum { attribute, operation, constant, constructor, iterable, collection };
+
+fn validateMemberAttributeTargets(attrs: []const ast.ExtendedAttribute, kind: MemberAttributeKind) Error!void {
+    for (attrs) |attribute| {
+        const allowed = if ((kind != .collection) and (equal(attribute.name, "CrossOriginIsolated") or
+            equal(attribute.name, "Exposed") or equal(attribute.name, "SecureContext"))) true else switch (kind) {
+            .attribute => equal(attribute.name, "SameObject") or equal(attribute.name, "LegacyLenientSetter") or
+                equal(attribute.name, "LegacyLenientThis") or equal(attribute.name, "PutForwards") or
+                equal(attribute.name, "Replaceable") or equal(attribute.name, "LegacyUnforgeable") or
+                equal(attribute.name, "Unscopable"),
+            .operation => equal(attribute.name, "Default") or equal(attribute.name, "LegacyUnforgeable") or
+                equal(attribute.name, "NewObject") or equal(attribute.name, "Unscopable"),
+            .constant, .iterable => false,
+            .constructor, .collection => false,
+        };
+        if (!allowed and (equal(attribute.name, "CrossOriginIsolated") or equal(attribute.name, "Exposed") or
+            equal(attribute.name, "Global") or equal(attribute.name, "SecureContext") or
+            equal(attribute.name, "SameObject") or equal(attribute.name, "Default") or
+            equal(attribute.name, "NewObject") or equal(attribute.name, "PutForwards") or
+            equal(attribute.name, "Replaceable") or equal(attribute.name, "LegacyLenientSetter") or
+            equal(attribute.name, "LegacyLenientThis") or equal(attribute.name, "Unscopable") or
+            equal(attribute.name, "LegacyUnforgeable") or equal(attribute.name, "LegacyFactoryFunction") or
+            equal(attribute.name, "LegacyNamespace") or equal(attribute.name, "LegacyNoInterfaceObject") or
+            equal(attribute.name, "LegacyOverrideBuiltIns") or equal(attribute.name, "LegacyWindowAlias") or
+            equal(attribute.name, "LegacyTreatNonObjectAsNull") or equal(attribute.name, "LegacyNullToEmptyString")))
+            return error.InvalidExtendedAttribute;
+    }
+}
+
 fn hasNamedPropertyGetter(members: []const ast.Member) bool {
     for (members) |member| switch (member) {
         .operation => |operation| if (operation.special) |special| {
@@ -595,7 +625,7 @@ fn validateLegacyInterfaceAttributes(doc: ast.Document, iface: ast.Interface) Er
 
     for (iface.extended_attributes) |attribute| {
         if (equal(attribute.name, "LegacyFactoryFunction")) {
-            if (iface.mixin or iface.callback or attribute.value == null or attribute.arguments.len == 0)
+            if (iface.partial or iface.mixin or iface.callback or attribute.value == null or attribute.arguments.len == 0)
                 return error.InvalidExtendedAttribute;
             try validateIdentifier(attribute.value.?, false);
             if (extendedAttribute(iface.extended_attributes, "Global") != null)
@@ -722,7 +752,47 @@ fn isInterfaceObjectType(doc: ast.Document, ty: ast.Type) bool {
         !resolved.nullable and declaredInterface(doc, resolved.name);
 }
 
+fn isPromiseType(doc: ast.Document, ty: ast.Type) bool {
+    const resolved = resolvedType(doc, ty, 0);
+    return equal(resolved.name, "Promise") and resolved.generic_args.len == 1;
+}
+
+fn interfaceAttribute(doc: ast.Document, name: []const u8, member_name: []const u8, depth: usize) Error!?ast.Attribute {
+    if (depth > doc.interfaces.len) return error.InheritanceCycle;
+    const index = interfaceIndex(doc, name) orelse return error.UnknownType;
+    for (doc.interfaces[index].members) |member| switch (member) {
+        .attribute => |attribute| if (equal(attribute.name, member_name)) return attribute,
+        else => {},
+    };
+    for (doc.includes) |include| {
+        if (!equal(include.target, name)) continue;
+        for (doc.interfaces) |mixin| if (mixin.mixin and equal(mixin.name, include.mixin)) {
+            for (mixin.members) |member| switch (member) {
+                .attribute => |attribute| if (equal(attribute.name, member_name)) return attribute,
+                else => {},
+            };
+        };
+    }
+    if (doc.interfaces[index].inheritance) |parent| return interfaceAttribute(doc, parent, member_name, depth + 1);
+    return null;
+}
+
+fn forwardedAttributeChainValid(doc: ast.Document, name: []const u8, member_name: []const u8, depth: usize) Error!bool {
+    if (depth > doc.interfaces.len + doc.typedefs.len + 1) return false;
+    const source = try interfaceAttribute(doc, name, member_name, 0) orelse return false;
+    const forward = extendedAttribute(source.extended_attributes, "PutForwards") orelse return !source.readonly;
+    const target_type = resolvedType(doc, source.ty, 0);
+    if (!isInterfaceObjectType(doc, source.ty) or forward.value == null) return false;
+    const target_name = target_type.name;
+    const target_attribute = try interfaceAttribute(doc, target_name, forward.value.?, 0) orelse return false;
+    if (extendedAttribute(target_attribute.extended_attributes, "PutForwards") != null)
+        return forwardedAttributeChainValid(doc, target_name, forward.value.?, depth + 1);
+    return !target_attribute.readonly;
+}
+
 fn validateOperationExtendedAttributes(doc: ast.Document, operation: ast.Operation) Error!void {
+    if (equal(operation.name, "toJSON") and (operation.arguments.len != 0 or !isJsonType(doc, operation.result, 0)))
+        return error.InvalidOperation;
     if (extendedAttribute(operation.extended_attributes, "NewObject")) |new_object| {
         if (new_object.value != null or new_object.arguments.len != 0 or operation.static or operation.special != null) return error.InvalidExtendedAttribute;
         const resolved = resolvedType(doc, operation.result, 0);
@@ -741,10 +811,12 @@ fn validateOperationExtendedAttributes(doc: ast.Document, operation: ast.Operati
 }
 
 fn validateAttributeExtendedAttributes(doc: ast.Document, attribute: ast.Attribute, namespace: bool) Error!void {
+    const resolved = resolvedType(doc, attribute.ty, 0);
+    if (attribute.static and equal(attribute.name, "prototype")) return error.InvalidIdentifier;
     if (extendedAttribute(attribute.extended_attributes, "PutForwards")) |put_forwards| {
         if (!attribute.readonly or attribute.static or namespace or put_forwards.value == null or put_forwards.arguments.len != 0 or
             !isInterfaceObjectType(doc, attribute.ty) or
-            !(try interfaceHasWritableAttribute(doc, resolvedType(doc, attribute.ty, 0).name, put_forwards.value.?, 0))) return error.InvalidExtendedAttribute;
+            !(try forwardedAttributeChainValid(doc, resolved.name, put_forwards.value.?, 0))) return error.InvalidExtendedAttribute;
     }
     if (extendedAttribute(attribute.extended_attributes, "Replaceable")) |replaceable| {
         if (!attribute.readonly or attribute.static or namespace or replaceable.value != null or replaceable.arguments.len != 0 or
@@ -770,28 +842,83 @@ fn validateAttributeExtendedAttributes(doc: ast.Document, attribute: ast.Attribu
     }
 }
 
+fn interfaceHasToJSON(doc: ast.Document, name: []const u8, depth: usize) bool {
+    if (depth > doc.interfaces.len) return false;
+    const index = interfaceIndex(doc, name) orelse return false;
+    for (doc.interfaces[index].members) |member| switch (member) {
+        .operation => |operation| if (equal(operation.name, "toJSON")) return true,
+        else => {},
+    };
+    if (doc.interfaces[index].inheritance) |parent| return interfaceHasToJSON(doc, parent, depth + 1);
+    return false;
+}
+
+fn isJsonType(doc: ast.Document, ty: ast.Type, depth: usize) bool {
+    if (depth > doc.typedefs.len + doc.dictionaries.len + doc.interfaces.len + 1) return false;
+    const resolved = resolvedType(doc, ty, 0);
+    if (resolved.nullable) {
+        var nonnull = resolved;
+        nonnull.nullable = false;
+        return isJsonType(doc, nonnull, depth + 1);
+    }
+    if (resolved.union_types.len != 0) {
+        for (resolved.union_types) |member| if (!isJsonType(doc, member, depth + 1)) return false;
+        return true;
+    }
+    if (equal(resolved.name, "sequence") or equal(resolved.name, "FrozenArray"))
+        return resolved.generic_args.len == 1 and isJsonType(doc, resolved.generic_args[0], depth + 1);
+    if (equal(resolved.name, "record")) return resolved.generic_args.len == 2 and isJsonType(doc, resolved.generic_args[1], depth + 1);
+    if (equal(resolved.name, "object") or isIntegerType(resolved.name) or equal(resolved.name, "float") or
+        equal(resolved.name, "unrestricted float") or equal(resolved.name, "double") or
+        equal(resolved.name, "unrestricted double") or equal(resolved.name, "boolean") or
+        equal(resolved.name, "DOMString") or equal(resolved.name, "USVString") or equal(resolved.name, "ByteString")) return true;
+    for (doc.enumerations) |enumeration| if (equal(enumeration.name, resolved.name)) return true;
+    if (dictionaryIndex(doc, resolved.name)) |index| {
+        for (doc.dictionaries[index].members) |member| if (!isJsonType(doc, member.ty, depth + 1)) return false;
+        if (doc.dictionaries[index].inheritance) |parent| return isJsonType(doc, .{ .name = parent }, depth + 1);
+        return true;
+    }
+    if (declaredInterface(doc, resolved.name)) return interfaceHasToJSON(doc, resolved.name, 0);
+    return false;
+}
+
 fn baseTypesDistinguishable(doc: ast.Document, left: ast.Type, right: ast.Type) bool {
     const a = distinguishCategory(doc, left);
     const b = distinguishCategory(doc, right);
     if (a == .unknown or b == .unknown) return false;
+    // This is the WHATWG distinguishability table, expressed as a symmetric
+    // matrix.  Keeping the table here is important: a pairwise "different
+    // category means true" rule incorrectly accepts object/sequence,
+    // object/callback-interface and interface/async-sequence overloads.
     if (a == .interface_like and b == .interface_like) return !equal(left.name, right.name);
-    if (a == .callback_function and b == .dictionary_like) return !callbackTreatsNonObjectAsNull(doc, left.name);
-    if (a == .dictionary_like and b == .callback_function) return !callbackTreatsNonObjectAsNull(doc, right.name);
-    if (a == .interface_like and b == .interface_like) return !equal(left.name, right.name);
-    if (a == .numeric and b == .numeric) return false;
-    if (a == .bigint and b == .bigint) return false;
-    if (a == .string and b == .string) return false;
-    if (a == .object and b == .object) return false;
-    if (a == .symbol and b == .symbol) return false;
-    if (a == .boolean and b == .boolean) return false;
-    if (a == .undefined and b == .undefined) return false;
-    if (a == .dictionary_like and b == .dictionary_like) return false;
-    if (a == .callback_function and b == .callback_function) return false;
-    if (a == .async_sequence and b == .async_sequence) return false;
-    if (a == .sequence_like and b == .sequence_like) return false;
-    if ((a == .object and b != .symbol) or (b == .object and a != .symbol)) return false;
-    if ((a == .async_sequence and (b == .object or b == .sequence_like)) or
-        (b == .async_sequence and (a == .object or a == .sequence_like))) return false;
+    if ((a == .callback_function and b == .dictionary_like) or
+        (a == .dictionary_like and b == .callback_function))
+    {
+        const callback_name = if (a == .callback_function) left.name else right.name;
+        return !callbackTreatsNonObjectAsNull(doc, callback_name);
+    }
+
+    const same = a == b;
+    if (same) return false;
+
+    // Blank cells in the table.  These are the object-like pairs which are
+    // most often missed by a category-only implementation.
+    if ((a == .object and (b == .callback_function or b == .dictionary_like or
+        b == .async_sequence or b == .sequence_like)) or
+        (b == .object and (a == .callback_function or a == .dictionary_like or
+            a == .async_sequence or a == .sequence_like))) return false;
+    if ((a == .interface_like and b == .async_sequence) or
+        (b == .interface_like and a == .async_sequence)) return false;
+    if ((a == .callback_function and b == .undefined) or
+        (b == .callback_function and a == .undefined)) return false;
+    if ((a == .async_sequence and (b == .interface_like or b == .async_sequence or b == .sequence_like)) or
+        (b == .async_sequence and (a == .interface_like or a == .async_sequence or a == .sequence_like))) return false;
+    if (a == .sequence_like and (b == .async_sequence or b == .sequence_like)) return false;
+    if (b == .sequence_like and (a == .async_sequence or a == .sequence_like)) return false;
+
+    // All remaining non-blank cells are distinguishable.  In particular,
+    // numeric/bigint and string/async-sequence are intentionally true here;
+    // the former has an additional overload restriction checked below.
     return true;
 }
 
@@ -844,27 +971,66 @@ fn maximumArguments(args: []const ast.Argument) ?usize {
 /// prefixes are indistinguishable. This catches duplicate signatures and the
 /// common optional-argument ambiguity without pretending to implement an
 /// engine-specific conversion probe.
-fn distinguishable(doc: ast.Document, a: ast.Operation, b: ast.Operation) bool {
-    const min = @max(minimumArguments(a.arguments), minimumArguments(b.arguments));
-    const amax = maximumArguments(a.arguments) orelse min + 64;
-    const bmax = maximumArguments(b.arguments) orelse min + 64;
+fn operationReturnsPromise(doc: ast.Document, operation: ast.Operation) bool {
+    return isPromiseType(doc, operation.result);
+}
+
+fn argumentTypeAt(args: []const ast.Argument, index: usize) ast.Type {
+    if (index < args.len) return args[index].ty;
+    return args[args.len - 1].ty;
+}
+
+fn argumentOptionalityAt(args: []const ast.Argument, index: usize) u8 {
+    if (index >= args.len) return 2; // variadic tail
+    if (args[index].variadic) return 2;
+    return if (args[index].optional) 1 else 0;
+}
+
+fn numericBigIntPair(doc: ast.Document, left: ast.Type, right: ast.Type) bool {
+    const a = distinguishCategory(doc, left);
+    const b = distinguishCategory(doc, right);
+    return (a == .numeric and b == .bigint) or (a == .bigint and b == .numeric);
+}
+
+fn argumentsDistinguishable(doc: ast.Document, left: []const ast.Argument, right: []const ast.Argument) bool {
+    const min = @max(minimumArguments(left), minimumArguments(right));
+    const amax = maximumArguments(left) orelse min + 64;
+    const bmax = maximumArguments(right) orelse min + 64;
     const max = @min(amax, bmax);
     if (min > max) return true;
     var arity = min;
     while (arity <= max) : (arity += 1) {
         if (arity == 0) return false;
-        var all_distinguishable = true;
-        for (0..arity) |i| {
-            const left = if (i < a.arguments.len) a.arguments[i].ty else a.arguments[a.arguments.len - 1].ty;
-            const right = if (i < b.arguments.len) b.arguments[i].ty else b.arguments[b.arguments.len - 1].ty;
-            if (!typesDistinguishable(doc, left, right)) {
-                all_distinguishable = false;
-                break;
+        var found = false;
+        for (0..arity) |candidate| {
+            if (!typesDistinguishable(doc, argumentTypeAt(left, candidate), argumentTypeAt(right, candidate))) continue;
+            var prefix_matches = true;
+            for (0..candidate) |prefix| {
+                if (!typeEquivalentResolved(doc, argumentTypeAt(left, prefix), argumentTypeAt(right, prefix), 0) or
+                    argumentOptionalityAt(left, prefix) != argumentOptionalityAt(right, prefix))
+                {
+                    prefix_matches = false;
+                    break;
+                }
             }
+            if (!prefix_matches) continue;
+            // WHATWG permits numeric/bigint to be distinguishable in the
+            // table, but forbids that pair at the distinguishing index of an
+            // effective overload set.
+            if (numericBigIntPair(doc, argumentTypeAt(left, candidate), argumentTypeAt(right, candidate))) return false;
+            found = true;
+            break;
         }
-        if (all_distinguishable) return true;
+        if (!found) return false;
     }
-    return false;
+    return true;
+}
+
+fn distinguishable(doc: ast.Document, a: ast.Operation, b: ast.Operation) bool {
+    // An effective overload set is homogeneous with respect to Promise
+    // return types, even when its arguments are otherwise distinguishable.
+    if (operationReturnsPromise(doc, a) != operationReturnsPromise(doc, b)) return false;
+    return argumentsDistinguishable(doc, a.arguments, b.arguments);
 }
 
 fn validateArguments(doc: ast.Document, args: []const ast.Argument) Error!void {
@@ -909,6 +1075,15 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member, allow_observa
             .maplike => |item| item.extended_attributes,
             .setlike => |item| item.extended_attributes,
         };
+        const kind: MemberAttributeKind = switch (member) {
+            .attribute => .attribute,
+            .operation => .operation,
+            .constant => .constant,
+            .constructor => .constructor,
+            .iterable => .iterable,
+            .maplike, .setlike => .collection,
+        };
+        try validateMemberAttributeTargets(attributes, kind);
         try rejectNonTypeLegacyExtendedAttributes(attributes);
         try validateExposureAttributes(attributes, true, false);
         switch (member) {
@@ -966,6 +1141,11 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member, allow_observa
                         if (!distinguishable(doc, operation, old)) return error.InvalidOverload;
                         try validateOverloadExtendedAttributes(operation.extended_attributes, old.extended_attributes);
                     },
+                    else => return error.DuplicateMember,
+                },
+                .constructor => |constructor| switch (previous) {
+                    .constructor => |old| if (!argumentsDistinguishable(doc, constructor.arguments, old.arguments))
+                        return error.InvalidOverload,
                     else => return error.DuplicateMember,
                 },
                 else => return error.DuplicateMember,
@@ -1056,6 +1236,15 @@ fn validateNamespaceMembers(doc: ast.Document, members: []const ast.Member) Erro
             .maplike => |item| item.extended_attributes,
             .setlike => |item| item.extended_attributes,
         };
+        const kind: MemberAttributeKind = switch (member) {
+            .attribute => .attribute,
+            .operation => .operation,
+            .constant => .constant,
+            .constructor => .constructor,
+            .iterable => .iterable,
+            .maplike, .setlike => .collection,
+        };
+        try validateMemberAttributeTargets(attributes, kind);
         try rejectNonTypeLegacyExtendedAttributes(attributes);
         try validateExposureAttributes(attributes, true, false);
         switch (member) {
@@ -1315,6 +1504,10 @@ fn typedefReaches(doc: ast.Document, ty: ast.Type, target: []const u8, depth: us
 
 fn validatePartialGroups(doc: ast.Document) Error!void {
     for (doc.interfaces, 0..) |iface, i| {
+        if (iface.partial) for (iface.members) |member| switch (member) {
+            .constructor => return error.InvalidExtendedAttribute,
+            else => {},
+        };
         var primary = !iface.partial;
         for (doc.interfaces) |other| {
             if (equal(other.name, iface.name) and !other.partial) primary = true;
@@ -1330,10 +1523,9 @@ fn validatePartialGroups(doc: ast.Document) Error!void {
                     .operation => |op| switch (old) {
                         .operation => |old_op| {
                             if (operationNameConflictAllowed(op, old_op)) continue;
-                            if (distinguishable(doc, op, old_op)) {
-                                try validateOverloadExtendedAttributes(op.extended_attributes, old_op.extended_attributes);
-                                continue;
-                            }
+                            // WHATWG keeps an effective overload set within a
+                            // single interface definition; splitting the set
+                            // across partial fragments is not permitted.
                             return error.InvalidOverload;
                         },
                         else => {},
@@ -2474,6 +2666,53 @@ test "run independent Gecko and WHATWG semantic matrix" {
         .{ .source = "interface LegacyCaller { legacycaller any (long value); legacycaller any (DOMString value); };", .accepted = false },
         .{ .source = "interface MixinParent {}; interface mixin MixinChild {}; interface X : MixinChild {};", .accepted = false },
         .{ .source = "interface X { static getter DOMString (DOMString name); };", .accepted = false },
+    };
+
+    for (cases) |case| {
+        var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+        defer arena.deinit();
+        const document = parser.parseDocument(arena.allocator(), case.source) catch |err| {
+            if (case.accepted) return err;
+            continue;
+        };
+        if (case.accepted) {
+            try analyze(document);
+        } else {
+            analyze(document) catch continue;
+            try std.testing.expect(false);
+        }
+    }
+}
+
+test "run pinned overload and target applicability matrix" {
+    // Matrix derived from WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d
+    // distinguishability/overloading rules and Gecko bootstrap
+    // e2c6354c87ff8366ceaea959a7726221ca630341 parser families:
+    // test_overload.py, test_extended_attributes.py, test_union.py,
+    // test_dictionary.py and test_constructor.py.
+    const parser = @import("parser.zig");
+    const Case = struct { source: []const u8, accepted: bool };
+    const cases = [_]Case{
+        .{ .source = "interface X { undefined f(long first, object second); undefined f(DOMString first, object second); };", .accepted = true },
+        .{ .source = "interface X { undefined f(long first, DOMString second); undefined f(DOMString first, object second); };", .accepted = true },
+        .{ .source = "interface Circle { constructor(); constructor(long radius); };", .accepted = true },
+        .{ .source = "interface X { DOMString toJSON(); };", .accepted = true },
+        .{ .source = "interface X { readonly attribute Promise<DOMString> pending; };", .accepted = true },
+        .{ .source = "interface Leaf { attribute DOMString value; }; interface Middle { [PutForwards=value] readonly attribute Leaf leaf; }; interface Root { [PutForwards=leaf] readonly attribute Middle middle; };", .accepted = true },
+        .{ .source = "callback Handler = undefined(); interface X { undefined f(object value); undefined f(Handler value); };", .accepted = false },
+        .{ .source = "interface X { undefined f(object value); undefined f(sequence<long> value); };", .accepted = false },
+        .{ .source = "interface X { undefined f(long value); undefined f(bigint value); };", .accepted = false },
+        .{ .source = "interface X { Promise<long> f(long value); undefined f(DOMString value); };", .accepted = false },
+        .{ .source = "interface X { constructor(optional long value); constructor(long value); };", .accepted = false },
+        .{ .source = "interface X { undefined f(long value); }; partial interface X { undefined f(DOMString value); };", .accepted = false },
+        .{ .source = "interface X {}; partial interface X { constructor(); };", .accepted = false },
+        .{ .source = "interface A { [PutForwards=b] readonly attribute B b; }; interface B { [PutForwards=a] readonly attribute A a; };", .accepted = false },
+        .{ .source = "interface X { attribute (long or DOMString) value; };", .accepted = true },
+        .{ .source = "interface X { attribute Promise<DOMString> pending; };", .accepted = true },
+        .{ .source = "interface X { [SameObject] undefined call(); };", .accepted = false },
+        .{ .source = "interface X { [NewObject] const long value = 1; };", .accepted = false },
+        .{ .source = "interface X { static attribute long prototype; };", .accepted = false },
+        .{ .source = "interface X { Promise<long> toJSON(); };", .accepted = false },
     };
 
     for (cases) |case| {

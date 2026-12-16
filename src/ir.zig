@@ -176,18 +176,86 @@ pub const Module = struct {
 
 pub const Error = semantic.Error || error{ OutOfMemory, UnsupportedType };
 
-fn stableId(namespace: []const u8, name: []const u8) u64 {
-    var result: u64 = 14695981039346656037;
-    for (namespace) |byte| {
-        result ^= byte;
-        result *%= 1099511628211;
+/// A small, deterministic content hash used for IR identities.
+///
+/// IDs are intentionally derived from the complete structural metadata that
+/// identifies a type/declaration, not just its display name. In particular,
+/// `Promise<long>` and `Promise<DOMString>`, nullable and non-nullable types,
+/// and distinct unions must not collapse to one ID. Length-prefixing every
+/// component keeps concatenation boundaries unambiguous while preserving the
+/// existing u64 ID API.
+const StableHasher = struct {
+    value: u64 = 14695981039346656037,
+
+    fn byte(self: *StableHasher, value: u8) void {
+        self.value ^= value;
+        self.value *%= 1099511628211;
     }
-    result ^= 0xff;
-    for (name) |byte| {
-        result ^= byte;
-        result *%= 1099511628211;
+
+    fn integer(self: *StableHasher, value: u64) void {
+        var remaining = value;
+        for (0..8) |_| {
+            self.byte(@truncate(remaining));
+            remaining >>= 8;
+        }
     }
-    return result;
+
+    fn bytes(self: *StableHasher, value: []const u8) void {
+        self.integer(@intCast(value.len));
+        for (value) |item| self.byte(item);
+    }
+
+    fn boolean(self: *StableHasher, value: bool) void {
+        self.byte(if (value) 1 else 0);
+    }
+
+    fn optionalBytes(self: *StableHasher, value: ?[]const u8) void {
+        self.boolean(value != null);
+        if (value) |item| self.bytes(item);
+    }
+
+    fn finish(self: StableHasher) u64 {
+        return self.value;
+    }
+};
+
+fn hashExtendedAttributes(hasher: *StableHasher, attributes: []const ast.ExtendedAttribute) void {
+    hasher.integer(@intCast(attributes.len));
+    for (attributes) |attribute| {
+        hasher.bytes(attribute.name);
+        hasher.optionalBytes(attribute.value);
+        hasher.integer(@intCast(attribute.arguments.len));
+        for (attribute.arguments) |argument| hasher.bytes(argument);
+    }
+}
+
+fn hashType(hasher: *StableHasher, ty: ast.Type) void {
+    hasher.bytes("type");
+    hasher.bytes(ty.name);
+    hasher.boolean(ty.nullable);
+    hasher.integer(@intCast(ty.generic_args.len));
+    for (ty.generic_args) |argument| hashType(hasher, argument);
+    hasher.integer(@intCast(ty.union_types.len));
+    for (ty.union_types) |member| hashType(hasher, member);
+    hashExtendedAttributes(hasher, ty.extended_attributes);
+}
+
+fn stableTypeId(ty: ast.Type) u64 {
+    var hasher = StableHasher{};
+    hashType(&hasher, ty);
+    return hasher.finish();
+}
+
+fn stableInterfaceId(iface: ast.Interface) u64 {
+    var hasher = StableHasher{};
+    hasher.bytes("interface");
+    hasher.bytes(iface.name);
+    hasher.optionalBytes(iface.inheritance);
+    hasher.boolean(iface.partial);
+    hasher.boolean(iface.mixin);
+    hasher.boolean(iface.callback);
+    hashExtendedAttributes(&hasher, iface.extended_attributes);
+    return hasher.finish();
 }
 
 fn kindOf(name: []const u8) Kind {
@@ -243,12 +311,12 @@ fn lowerType(allocator: std.mem.Allocator, ty: ast.Type) Error!Type {
     if (ty.union_types.len != 0) {
         const members = try allocator.alloc(Type, ty.union_types.len);
         for (ty.union_types, 0..) |member, i| members[i] = try lowerType(allocator, member);
-        return .{ .kind = .union_type, .nullable = ty.nullable, .name = ty.name, .arguments = members, .extended_attributes = ty.extended_attributes, .id = stableId("union", ty.name) };
+        return .{ .kind = .union_type, .nullable = ty.nullable, .name = ty.name, .arguments = members, .extended_attributes = ty.extended_attributes, .id = stableTypeId(ty) };
     }
     const arguments = try allocator.alloc(Type, ty.generic_args.len);
     for (ty.generic_args, 0..) |arg, i| arguments[i] = try lowerType(allocator, arg);
     const kind = kindOf(ty.name);
-    return .{ .kind = kind, .nullable = ty.nullable, .name = ty.name, .arguments = arguments, .extended_attributes = ty.extended_attributes, .id = stableId(@tagName(kind), ty.name) };
+    return .{ .kind = kind, .nullable = ty.nullable, .name = ty.name, .arguments = arguments, .extended_attributes = ty.extended_attributes, .id = stableTypeId(ty) };
 }
 
 fn lowerParameters(allocator: std.mem.Allocator, arguments: []const ast.Argument) Error![]const Parameter {
@@ -286,7 +354,7 @@ pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
         for (iface.members, 0..) |member, j| {
             members[j] = try lowerMember(allocator, member);
         }
-        interfaces[i] = .{ .name = iface.name, .members = members, .inheritance = iface.inheritance, .partial = iface.partial, .mixin = iface.mixin, .callback = iface.callback, .extended_attributes = iface.extended_attributes, .id = stableId("interface", iface.name) };
+        interfaces[i] = .{ .name = iface.name, .members = members, .inheritance = iface.inheritance, .partial = iface.partial, .mixin = iface.mixin, .callback = iface.callback, .extended_attributes = iface.extended_attributes, .id = stableInterfaceId(iface) };
     }
     const dictionaries = try allocator.alloc(Dictionary, doc.dictionaries.len);
     for (doc.dictionaries, 0..) |dictionary, i| {
@@ -379,4 +447,55 @@ test "lower dictionary defaults into IR" {
     const doc = try parser.parseDocument(arena.allocator(), "dictionary Options { long count = 1; }; ");
     const module = try lower(arena.allocator(), doc);
     try std.testing.expectEqualStrings("1", module.dictionaries[0].members[0].default_value.?);
+}
+
+test "stable type IDs include generic, nullable, union, and attribute metadata" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const source =
+        "interface Types { " ++
+        "attribute Promise<long> longPromise; " ++
+        "attribute Promise<DOMString> stringPromise; " ++
+        "attribute long nullableLong; " ++
+        "attribute long? nullableLongValue; " ++
+        "attribute (long or DOMString) firstUnion; " ++
+        "attribute (boolean or DOMString) secondUnion; " ++
+        "attribute ArrayBufferView plainView; " ++
+        "attribute [AllowShared] ArrayBufferView sharedView; " ++
+        "};";
+    const module = try lower(arena.allocator(), try parser.parseDocument(arena.allocator(), source));
+    const members = module.interfaces[0].members;
+
+    const long_promise = members[0].attribute.ty.id;
+    const string_promise = members[1].attribute.ty.id;
+    const non_nullable = members[2].attribute.ty.id;
+    const nullable = members[3].attribute.ty.id;
+    const first_union = members[4].attribute.ty.id;
+    const second_union = members[5].attribute.ty.id;
+    const unqualified_view = members[6].attribute.ty.id;
+    const shared_view = members[7].attribute.ty.id;
+
+    try std.testing.expect(long_promise != string_promise);
+    try std.testing.expect(non_nullable != nullable);
+    try std.testing.expect(first_union != second_union);
+    try std.testing.expect(unqualified_view != shared_view);
+
+    const repeated = try lower(arena.allocator(), try parser.parseDocument(arena.allocator(), source));
+    for (members, repeated.interfaces[0].members) |left, right| switch (left) {
+        .attribute => |attribute| try std.testing.expectEqual(attribute.ty.id, right.attribute.ty.id),
+        else => unreachable,
+    };
+    try std.testing.expectEqual(module.interfaces[0].id, repeated.interfaces[0].id);
+}
+
+test "stable interface IDs include declaration metadata" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const plain = try lower(arena.allocator(), try parser.parseDocument(arena.allocator(), "interface X {};"));
+    const inherited = try lower(arena.allocator(), try parser.parseDocument(arena.allocator(), "interface Base {}; interface X : Base {};"));
+    try std.testing.expect(plain.interfaces[0].id != inherited.interfaces[1].id);
 }

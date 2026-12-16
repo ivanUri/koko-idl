@@ -11,6 +11,14 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - Local verification uses Zig 0.17.1 on Windows x86_64; current CI is pinned to the same toolchain.
 - Debug, ReleaseSafe, ReleaseFast and ReleaseSmall unit tests pass locally; the direct Zig test suite passes and calculator/web-platform generated contracts compile locally.
 - Strict formatting passes locally after the parser/AST expansion.
+- Latest full pinned workflow at `ba2c6cd` passes grammar `312/312`, parser
+  `31 accepted / 6 rejected`, semantic corpus `21 accepted / 55 rejected`,
+  conversion `151/151`, strings `73/73`, runtime/composite `98/98`, IR
+  `120/120` and codegen `161/161` on Zig `0.17.1`.
+- The current ledger is `610 PASS`, `114 UNTESTED`, `0 FAIL` across 724
+  progress requirements. The remaining rows are not converted to PASS merely
+  because an adapter symbol exists; runtime-engine synthesis and unverified
+  semantic section/algorithm anchors remain explicit blockers.
 - A pinned WebIDL2.js parser smoke corpus is verified (31 accepted, 6 rejected);
   full WebIDL2.js/WPT differential coverage and V8 execution are not yet claimed.
   The pinned Linux parser fuzz smoke passed in GitHub Actions run 44.
@@ -75,6 +83,16 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   partial-interface fragments. Targeted semantic coverage is `99/99`; existing
   collection evidence was refreshed and the ledger remains `608 PASS`, `116
   UNTESTED`, `0 FAIL`.
+- Source checkpoint `bab7f30` adds explicit UTF-8/WTF-8 native boundary encoding
+  with valid-pair scalarization and isolated-surrogate policy tests.
+- Source checkpoint `df9135a` rejects primitive targets before legacy and
+  observable-array internal-method host dispatch; targeted runtime coverage is
+  `56/56`.
+- Source checkpoint `1df6dc8` emits deterministic identifiers for unnamed and
+  special operations and rejects generated-name collisions; IR/codegen coverage
+  is `120/120` and `161/161`.
+- Metadata checkpoint `ba2c6cd` records two direct runtime boundary rows; the
+  ledger is now `610 PASS`, `114 UNTESTED`, `0 FAIL`.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a
   reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still

@@ -35,7 +35,7 @@ fn emitStringLiteral(out: *std.ArrayList(u8), allocator: std.mem.Allocator, valu
         '\n' => try emit(out, allocator, "\\n"),
         '\r' => try emit(out, allocator, "\\r"),
         '\t' => try emit(out, allocator, "\\t"),
-        0...8, 11...12, 14...31, 127 => {
+        0...8, 11...12, 14...31, 127...255 => {
             var encoded: [4]u8 = undefined;
             const text = std.fmt.bufPrint(&encoded, "\\x{X:0>2}", .{byte}) catch return error.OutOfMemory;
             try emit(out, allocator, text);
@@ -202,7 +202,7 @@ fn emitQuotedIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator, v
             '\n' => try emit(out, allocator, "\\n"),
             '\r' => try emit(out, allocator, "\\r"),
             '\t' => try emit(out, allocator, "\\t"),
-            0...8, 11...12, 14...31, 127 => {
+            0...8, 11...12, 14...31, 127...255 => {
                 var encoded: [4]u8 = undefined;
                 const text = std.fmt.bufPrint(&encoded, "\\x{X:0>2}", .{byte}) catch return error.OutOfMemory;
                 try emit(out, allocator, text);
@@ -411,6 +411,36 @@ fn validateSourceIdentifier(name: []const u8) Error!void {
     if (!isIdentifierSyntax(name)) return error.InvalidIdentifier;
 }
 
+/// Source metadata is part of the generated contract, not an optional comment
+/// stream. Reject an incomplete or reordered declaration-part pairing before
+/// emitting any bytes so a backend cannot publish an artifact whose diagnostic
+/// locations disagree with the lowered graph.
+fn validateDeclarationMetadata(source_order: ?usize, source_orders: []const usize, spans: []const ast.Span) Error!void {
+    _ = source_order;
+    for (spans) |span| {
+        if (span.end != 0 and span.end < span.start) return error.InvalidSourceSpan;
+        if ((span.start != 0 or span.end != 0) and (span.line == 0 or span.column == 0)) return error.InvalidSourceSpan;
+    }
+    if (source_orders.len != 0 and spans.len != 0 and source_orders.len != spans.len) return error.InvalidSourceSpan;
+    if (source_orders.len > 1) {
+        for (source_orders[1..], 1..) |order, index| {
+            if (order <= source_orders[index - 1]) return error.InvalidDefinitionSequence;
+        }
+    }
+    if (spans.len > 1) {
+        for (spans[1..], 1..) |span, index| {
+            const previous = spans[index - 1];
+            if (previous.start != 0 and span.start != 0 and span.start < previous.start) return error.InvalidSourceSpan;
+        }
+    }
+}
+
+fn validateModuleSourceMetadata(module: ir.Module) Error!void {
+    for (module.interfaces) |item| try validateDeclarationMetadata(item.source_order, item.source_orders, item.source_spans);
+    for (module.dictionaries) |item| try validateDeclarationMetadata(item.source_order, item.source_orders, item.source_spans);
+    for (module.namespaces) |item| try validateDeclarationMetadata(item.source_order, item.source_orders, item.source_spans);
+}
+
 const GeneratedNames = struct {
     allocator: std.mem.Allocator,
     names: std.ArrayList([]const u8) = .empty,
@@ -610,6 +640,7 @@ fn validateDefinitionGraphs(allocator: std.mem.Allocator, module: ir.Module) Err
 
 fn validateDeclarationGraph(allocator: std.mem.Allocator, module: ir.Module) Error!void {
     try validateDefinitionSequence(allocator, module);
+    try validateModuleSourceMetadata(module);
     var names = std.StringHashMap(u8).init(allocator);
     defer names.deinit();
 
@@ -2145,6 +2176,18 @@ test "escape control bytes in generated enum identifiers" {
     try expectGeneratedZigCompiles(generated);
 }
 
+test "escape non-ASCII bytes in generated enum identifiers" {
+    const values = [_][]const u8{"\"a\x80b\""};
+    const enumerations = [_]ir.Enumeration{.{ .name = "BinaryLabels", .values = &values }};
+    const generated = try generateIR(std.testing.allocator, .{
+        .interfaces = &.{},
+        .enumerations = &enumerations,
+    });
+    defer std.testing.allocator.free(generated);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "@\"a\\x80b\"") != null);
+    try expectGeneratedZigCompiles(generated);
+}
+
 test "preserve source metadata and avoid duplicate nullable layers" {
     const long_type = ir.Type{ .kind = .long, .nullable = false, .name = "long" };
     const nullable_long = ir.Type{ .kind = .long, .nullable = true, .name = "long" };
@@ -2158,7 +2201,10 @@ test "preserve source metadata and avoid duplicate nullable layers" {
             .special = "getter",
         } },
     };
-    const spans = [_]ast.Span{.{ .start = 10, .end = 20, .line = 1, .column = 11 }};
+    const spans = [_]ast.Span{
+        .{ .start = 10, .end = 20, .line = 1, .column = 11 },
+        .{ .start = 40, .end = 50, .line = 2, .column = 1 },
+    };
     const interfaces = [_]ir.Interface{.{
         .name = "Contracts",
         .members = &members,
@@ -2179,6 +2225,49 @@ test "preserve source metadata and avoid duplicate nullable layers" {
     try expectGeneratedZigCompiles(generated);
 
     _ = long_type;
+}
+
+test "reject incomplete or reordered declaration source metadata" {
+    const ordered = [_]usize{ 2, 4 };
+    const one_span = [_]ast.Span{.{ .start = 10, .end = 20, .line = 1, .column = 1 }};
+    const interface_with_missing_span = [_]ir.Interface{.{
+        .name = "MissingSpan",
+        .members = &.{},
+        .source_orders = &ordered,
+        .source_spans = &one_span,
+    }};
+    try std.testing.expectError(error.InvalidSourceSpan, generateIR(std.testing.allocator, .{
+        .interfaces = &interface_with_missing_span,
+    }));
+
+    const reversed_orders = [_]usize{ 4, 2 };
+    const matching_spans = [_]ast.Span{
+        .{ .start = 10, .end = 20, .line = 1, .column = 1 },
+        .{ .start = 30, .end = 40, .line = 2, .column = 1 },
+    };
+    const interface_with_reversed_order = [_]ir.Interface{.{
+        .name = "ReversedOrder",
+        .members = &.{},
+        .source_orders = &reversed_orders,
+        .source_spans = &matching_spans,
+    }};
+    try std.testing.expectError(error.InvalidDefinitionSequence, generateIR(std.testing.allocator, .{
+        .interfaces = &interface_with_reversed_order,
+    }));
+
+    const reversed_spans = [_]ast.Span{
+        .{ .start = 30, .end = 40, .line = 2, .column = 1 },
+        .{ .start = 10, .end = 20, .line = 1, .column = 1 },
+    };
+    const interface_with_reversed_spans = [_]ir.Interface{.{
+        .name = "ReversedSpan",
+        .members = &.{},
+        .source_orders = &ordered,
+        .source_spans = &reversed_spans,
+    }};
+    try std.testing.expectError(error.InvalidSourceSpan, generateIR(std.testing.allocator, .{
+        .interfaces = &interface_with_reversed_spans,
+    }));
 }
 
 test "emit complete hand-built modules in source order when manifest is absent" {

@@ -1931,10 +1931,16 @@ pub fn keyedCollectionDispatch(
     if (method == .for_each) {
         if (!(try isCallable(adapter, arguments.callback.?))) return error.TypeError;
     }
-    var result = if (adapter.keyedCollectionDispatch) |dispatch|
-        try dispatch(adapter.userdata, kind, object, method, arguments)
-    else
-        try dispatchTypedCollection(adapter, kind, object, method, arguments);
+    var result = if (adapter.keyedCollectionDispatch) |dispatch| blk: {
+        // A host may expose a dispatcher for a subset of generated methods
+        // while retaining the typed callbacks for the rest.  Unsupported is
+        // the capability-negotiation result, so fall back only for that
+        // result; exceptions raised by the host must remain observable.
+        break :blk dispatch(adapter.userdata, kind, object, method, arguments) catch |err| switch (err) {
+            error.Unsupported => try dispatchTypedCollection(adapter, kind, object, method, arguments),
+            else => return err,
+        };
+    } else try dispatchTypedCollection(adapter, kind, object, method, arguments);
     errdefer releaseKeyedCollectionMethodResult(adapter, &result);
 
     switch (method) {
@@ -4268,6 +4274,141 @@ test "unified collection dispatch validates method shapes and cleans results" {
     try std.testing.expectError(error.Exception, keyedCollectionDispatch(&failing, .maplike, state.object, .clear, .{}));
     const observed = observeException(&failing, error.Exception);
     try std.testing.expectEqual(@intFromPtr(state.exception.handle), @intFromPtr(observed.value.?.handle));
+}
+
+test "runtime WHATWG #L12212 #L12247 #L12257 #L12268 #L12282 #L12419 #L12524 #L12533 #L12541 #L12549 #L12566 partial collection dispatch falls back to typed maplike and setlike algorithms" {
+    const State = struct {
+        object: Value,
+        key: Value,
+        value: Value,
+        map_entries: [1]KeyedCollectionEntry,
+        set_entries: [1]KeyedCollectionEntry,
+        dispatch_calls: usize = 0,
+        for_each_calls: usize = 0,
+        clear_calls: usize = 0,
+    };
+    const Mock = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn callable(_: *anyopaque, _: Value) Error!bool {
+            return true;
+        }
+        fn dispatch(userdata: *anyopaque, _: KeyedCollectionKind, _: Value, _: KeyedCollectionMethod, _: KeyedCollectionMethodArguments) Error!KeyedCollectionMethodResult {
+            state(userdata).dispatch_calls += 1;
+            return error.Unsupported;
+        }
+        fn size(_: *anyopaque, kind: KeyedCollectionKind, _: Value) Error!usize {
+            return if (kind == .maplike) 2 else 1;
+        }
+        fn getValue(userdata: *anyopaque, _: Value, _: Value) Error!KeyedCollectionLookup {
+            return .{ .found = true, .value = state(userdata).value };
+        }
+        fn has(_: *anyopaque, _: KeyedCollectionKind, _: Value, _: Value) Error!bool {
+            return true;
+        }
+        fn set(_: *anyopaque, _: Value, _: Value, _: Value) Error!void {}
+        fn add(_: *anyopaque, _: Value, _: Value) Error!void {}
+        fn delete(_: *anyopaque, _: KeyedCollectionKind, _: Value, _: Value) Error!bool {
+            return true;
+        }
+        fn clear(userdata: *anyopaque, _: KeyedCollectionKind, _: Value) Error!void {
+            state(userdata).clear_calls += 1;
+        }
+        fn items(userdata: *anyopaque, kind: KeyedCollectionKind, _: Value, iteration: KeyedCollectionIteration) Error!KeyedCollectionItems {
+            const state_value = state(userdata);
+            return .{
+                .kind = kind,
+                .iteration = iteration,
+                .entries = if (kind == .maplike) state_value.map_entries[0..] else state_value.set_entries[0..],
+            };
+        }
+        fn forEach(userdata: *anyopaque, _: KeyedCollectionKind, _: Value, _: Value, _: ?Value) Error!void {
+            state(userdata).for_each_calls += 1;
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var key_marker: u8 = 0;
+    var value_marker: u8 = 0;
+    var callback_marker: u8 = 0;
+    const object = Value{ .handle = @ptrCast(&object_marker) };
+    const key = Value{ .handle = @ptrCast(&key_marker) };
+    const value = Value{ .handle = @ptrCast(&value_marker) };
+    const callback = Value{ .handle = @ptrCast(&callback_marker) };
+    var state = State{
+        .object = object,
+        .key = key,
+        .value = value,
+        .map_entries = .{.{ .key = key, .value = value }},
+        .set_entries = .{.{ .key = value, .value = value }},
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .isCallable = Mock.callable,
+        .keyedCollectionDispatch = Mock.dispatch,
+        .keyedCollectionSize = Mock.size,
+        .keyedCollectionGet = Mock.getValue,
+        .keyedCollectionHas = Mock.has,
+        .keyedCollectionSet = Mock.set,
+        .keyedCollectionAdd = Mock.add,
+        .keyedCollectionDelete = Mock.delete,
+        .keyedCollectionClear = Mock.clear,
+        .keyedCollectionItems = Mock.items,
+        .keyedCollectionForEach = Mock.forEach,
+    };
+
+    const map_size = try keyedCollectionDispatch(&adapter, .maplike, object, .size, .{});
+    try std.testing.expectEqual(@as(usize, 2), map_size.size);
+    var lookup = try keyedCollectionDispatch(&adapter, .maplike, object, .get, .{ .key = key });
+    try std.testing.expect(lookup.lookup.found);
+    releaseKeyedCollectionMethodResult(&adapter, &lookup);
+    _ = try keyedCollectionDispatch(&adapter, .maplike, object, .has, .{ .key = key });
+    const map_receiver = try keyedCollectionDispatch(&adapter, .maplike, object, .set, .{ .key = key, .value = value });
+    try std.testing.expect(sameValue(object, map_receiver.receiver));
+    var map_iterator = try keyedCollectionDispatch(&adapter, .maplike, object, .iterator, .{});
+    try std.testing.expectEqual(KeyedCollectionIteration.entries, map_iterator.items.iteration);
+    releaseKeyedCollectionMethodResult(&adapter, &map_iterator);
+    _ = try keyedCollectionDispatch(&adapter, .maplike, object, .delete, .{ .key = key });
+    _ = try keyedCollectionDispatch(&adapter, .maplike, object, .clear, .{});
+    _ = try keyedCollectionDispatch(&adapter, .maplike, object, .for_each, .{ .callback = callback });
+
+    const set_size = try keyedCollectionDispatch(&adapter, .setlike, object, .size, .{});
+    try std.testing.expectEqual(@as(usize, 1), set_size.size);
+    _ = try keyedCollectionDispatch(&adapter, .setlike, object, .has, .{ .key = value });
+    const set_receiver = try keyedCollectionDispatch(&adapter, .setlike, object, .add, .{ .value = value });
+    try std.testing.expect(sameValue(object, set_receiver.receiver));
+    var set_iterator = try keyedCollectionDispatch(&adapter, .setlike, object, .iterator, .{});
+    try std.testing.expectEqual(KeyedCollectionIteration.values, set_iterator.items.iteration);
+    releaseKeyedCollectionMethodResult(&adapter, &set_iterator);
+    _ = try keyedCollectionDispatch(&adapter, .setlike, object, .delete, .{ .key = value });
+    _ = try keyedCollectionDispatch(&adapter, .setlike, object, .clear, .{});
+    _ = try keyedCollectionDispatch(&adapter, .setlike, object, .for_each, .{ .callback = callback, .this_value = object });
+
+    try std.testing.expectEqual(@as(usize, 15), state.dispatch_calls);
+    try std.testing.expectEqual(@as(usize, 2), state.for_each_calls);
+    try std.testing.expectEqual(@as(usize, 2), state.clear_calls);
 }
 
 test "promise observer cancellation blocks late settlement and mismatched registration" {

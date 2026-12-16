@@ -44,8 +44,8 @@
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime preserves adapter exception identity, distinguishes missing iterator return from adapter failure, and applies IteratorClose abrupt/normal completion rules. Independent runtime suite: 4/4; composite compatibility suite: 17/17. The 206 runtime inventory rows remain UNTESTED.",
-      "checkpoint": "2621ff7"
+      "scope_review": "Runtime preserves adapter exception identity, distinguishes missing iterator return from adapter failure, applies IteratorClose abrupt/normal completion rules, and exposes ordered own String/Symbol key enumeration with explicit cleanup. Independent runtime suite: 6/6; composite compatibility suite: 19/19. The 206 runtime inventory rows remain UNTESTED.",
+      "checkpoint": "917e42c"
     },
     "stability": {
       "status": "WAITING",

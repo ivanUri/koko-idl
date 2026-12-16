@@ -12,6 +12,73 @@ pub const DefaultValueFactory = *const fn (*const runtime.Adapter, *anyopaque) E
 pub const DictionaryDestructor = *const fn (*anyopaque) void;
 pub const DictionaryInitialized = *const fn (*anyopaque) bool;
 
+/// A runtime-owned snapshot of the own enumerable string property keys of an
+/// object. The key bytes remain valid until `release` is called. A host may
+/// return borrowed keys (with a no-op release) or allocator-backed keys, but it
+/// must make that lifetime explicit instead of relying on a temporary engine
+/// value surviving a later `get` call.
+pub const RecordKeySnapshot = struct {
+    keys: []const runtime.PropertyKey,
+    release_context: *anyopaque,
+    release: *const fn (context: *anyopaque, allocator: std.mem.Allocator) Error!void,
+};
+
+/// The record-specific part of the adapter contract. `runtime.Adapter` already
+/// supplies property `get`; this primitive supplies the missing operation: a
+/// bounded, ordered snapshot of own enumerable string keys. The callback must
+/// return `error.ResourceLimit` when the object has more than `max_entries`,
+/// and must return keys in the host's specified observable property order.
+///
+/// Keeping this contract separate from `runtime.Adapter` lets the runtime
+/// layer remain unchanged until all hosts can implement the key snapshot and
+/// its lifetime semantics consistently.
+pub const RecordAdapter = struct {
+    adapter: *const runtime.Adapter,
+    enumerateOwnEnumerableStringKeys: *const fn (
+        userdata: *anyopaque,
+        object: runtime.Value,
+        allocator: std.mem.Allocator,
+        max_entries: usize,
+    ) Error!RecordKeySnapshot,
+};
+
+/// Request a record key snapshot and defensively enforce the caller's bound.
+/// A malformed host result is released before the bound error is returned.
+pub fn enumerateRecordKeys(
+    adapter: *const RecordAdapter,
+    object: runtime.Value,
+    allocator: std.mem.Allocator,
+    max_entries: usize,
+) Error!RecordKeySnapshot {
+    const snapshot = try adapter.enumerateOwnEnumerableStringKeys(
+        adapter.adapter.userdata,
+        object,
+        allocator,
+        max_entries,
+    );
+    if (snapshot.keys.len > max_entries) {
+        _ = snapshot.release(snapshot.release_context, allocator) catch {};
+        return error.ResourceLimit;
+    }
+    return snapshot;
+}
+
+/// Release a key snapshot while preserving an already-abrupt conversion
+/// result. On normal completion, a release failure remains observable.
+pub fn releaseRecordKeysPreserving(
+    comptime T: type,
+    snapshot: RecordKeySnapshot,
+    allocator: std.mem.Allocator,
+    completion: Error!T,
+) Error!T {
+    const value = completion catch |original| {
+        _ = snapshot.release(snapshot.release_context, allocator) catch {};
+        return original;
+    };
+    try snapshot.release(snapshot.release_context, allocator);
+    return value;
+}
+
 /// Allocation-free ownership ledger for one dictionary conversion. It is
 /// separate from the destination object so failure cleanup cannot destroy
 /// state that existed before conversion began.
@@ -943,4 +1010,162 @@ test "dictionary plan rejects duplicate inherited members" {
     };
     try std.testing.expect(!dictionaryFieldsOrdered(&fields));
     try std.testing.expect(dictionaryFieldsOrdered(fields[0..1]));
+}
+
+test "record key contract is ordered, bounded, and explicitly released" {
+    const State = struct {
+        keys: [2]runtime.PropertyKey = .{ "first", "second" },
+        enumerations: usize = 0,
+        releases: usize = 0,
+        ignore_limit: bool = false,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn enumerate(
+            userdata: *anyopaque,
+            _: runtime.Value,
+            _: std.mem.Allocator,
+            max_entries: usize,
+        ) Error!RecordKeySnapshot {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.enumerations += 1;
+            if (!state.ignore_limit and max_entries < state.keys.len) return error.ResourceLimit;
+            return .{
+                .keys = state.keys[0..],
+                .release_context = userdata,
+                .release = release,
+            };
+        }
+        fn release(userdata: *anyopaque, _: std.mem.Allocator) Error!void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.releases += 1;
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    const record_adapter = RecordAdapter{
+        .adapter = &adapter,
+        .enumerateOwnEnumerableStringKeys = Mock.enumerate,
+    };
+    const object = runtime.Value{ .handle = @ptrCast(&state) };
+
+    const snapshot = try enumerateRecordKeys(&record_adapter, object, std.testing.allocator, 2);
+    try std.testing.expectEqual(@as(usize, 1), state.enumerations);
+    try std.testing.expectEqualStrings("first", snapshot.keys[0]);
+    try std.testing.expectEqualStrings("second", snapshot.keys[1]);
+    _ = try releaseRecordKeysPreserving(u8, snapshot, std.testing.allocator, @as(Error!u8, 7));
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+
+    try std.testing.expectError(
+        error.ResourceLimit,
+        enumerateRecordKeys(&record_adapter, object, std.testing.allocator, 1),
+    );
+    try std.testing.expectEqual(@as(usize, 2), state.enumerations);
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+
+    state.ignore_limit = true;
+    try std.testing.expectError(
+        error.ResourceLimit,
+        enumerateRecordKeys(&record_adapter, object, std.testing.allocator, 1),
+    );
+    // The defensive wrapper releases a malformed oversized result before
+    // reporting the bound violation.
+    try std.testing.expectEqual(@as(usize, 2), state.releases);
+}
+
+test "record key release preserves an abrupt error and exposes normal release errors" {
+    const State = struct {
+        releases: usize = 0,
+        release_error: ?Error = null,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn enumerate(userdata: *anyopaque, _: runtime.Value, _: std.mem.Allocator, _: usize) Error!RecordKeySnapshot {
+            return .{
+                .keys = &.{"key"},
+                .release_context = userdata,
+                .release = release,
+            };
+        }
+        fn release(userdata: *anyopaque, _: std.mem.Allocator) Error!void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.releases += 1;
+            if (state.release_error) |err| return err;
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    const record_adapter = RecordAdapter{
+        .adapter = &adapter,
+        .enumerateOwnEnumerableStringKeys = Mock.enumerate,
+    };
+    const object = runtime.Value{ .handle = @ptrCast(&state) };
+
+    var snapshot = try enumerateRecordKeys(&record_adapter, object, std.testing.allocator, 1);
+    try std.testing.expectEqual(@as(u8, 7), try releaseRecordKeysPreserving(
+        u8,
+        snapshot,
+        std.testing.allocator,
+        @as(Error!u8, 7),
+    ));
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+
+    state.release_error = error.TypeError;
+    snapshot = try enumerateRecordKeys(&record_adapter, object, std.testing.allocator, 1);
+    try std.testing.expectError(
+        error.Exception,
+        releaseRecordKeysPreserving(u8, snapshot, std.testing.allocator, @as(Error!u8, error.Exception)),
+    );
+    try std.testing.expectEqual(@as(usize, 2), state.releases);
+
+    snapshot = try enumerateRecordKeys(&record_adapter, object, std.testing.allocator, 1);
+    try std.testing.expectError(
+        error.TypeError,
+        releaseRecordKeysPreserving(u8, snapshot, std.testing.allocator, @as(Error!u8, 7)),
+    );
+    try std.testing.expectEqual(@as(usize, 3), state.releases);
 }

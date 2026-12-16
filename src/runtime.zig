@@ -61,6 +61,29 @@ pub const AttributeDescriptor = struct {
     readonly: bool = false,
 };
 
+/// A runtime-neutral own-property descriptor. Optional fields distinguish an
+/// omitted descriptor member from a JavaScript value supplied by the host.
+/// Data and accessor members are mutually exclusive; descriptor validation is
+/// performed here, while configurability and prototype semantics stay in the
+/// adapter.
+pub const PropertyDescriptor = struct {
+    value: ?Value = null,
+    writable: ?bool = null,
+    getter: ?Value = null,
+    setter: ?Value = null,
+    enumerable: ?bool = null,
+    configurable: ?bool = null,
+};
+
+/// A host-owned prototype result. A null prototype is represented by null;
+/// an opaque Value is otherwise returned unchanged. The host may retain a
+/// temporary handle until the caller releases this result.
+pub const PrototypeResult = struct {
+    prototype: ?Value = null,
+    lifetime: Lifetime = .borrowed,
+    release: ?*const fn (userdata: *anyopaque, result: *const PrototypeResult) void = null,
+};
+
 /// An overload candidate after semantic validation. `matches`, when supplied,
 /// is the host/IDL conversion predicate for the argument list. This layer
 /// filters by arity and chooses the highest specificity; it never guesses a
@@ -106,6 +129,41 @@ pub const KeyedCollectionItems = struct {
     entries: []const KeyedCollectionEntry,
     lifetime: Lifetime = .borrowed,
     release: ?*const fn (userdata: *anyopaque, entries: []const KeyedCollectionEntry) void = null,
+};
+
+/// Methods synthesized for Web IDL maplike/setlike declarations. The adapter
+/// owns the backing store and method body; this enum only gives generated
+/// bindings one stable dispatch surface.
+pub const KeyedCollectionMethod = enum {
+    size,
+    get,
+    has,
+    set,
+    add,
+    delete,
+    clear,
+    keys,
+    values,
+    entries,
+    for_each,
+};
+
+pub const KeyedCollectionMethodArguments = struct {
+    key: ?Value = null,
+    value: ?Value = null,
+    callback: ?Value = null,
+    this_value: ?Value = null,
+};
+
+/// Dispatch results are deliberately typed so a host cannot accidentally
+/// return a map entry where a boolean or iterator result is required.
+pub const KeyedCollectionMethodResult = union(enum) {
+    size: usize,
+    lookup: KeyedCollectionLookup,
+    boolean: bool,
+    receiver: Value,
+    items: KeyedCollectionItems,
+    undefined,
 };
 
 pub const IteratorStep = struct { value: Value, done: bool };
@@ -160,6 +218,13 @@ pub const PromiseObserver = struct {
     registered: bool = false,
     delivered: bool = false,
 
+    /// Cancel a pending reaction. Cancellation is idempotent and turns every
+    /// later host delivery into a cleaned-up TypeError rather than allowing a
+    /// late callback to mutate generated-binding state.
+    pub fn cancel(self: *PromiseObserver) void {
+        self.active = false;
+    }
+
     /// Deliver exactly one Promise settlement. A duplicate or late delivery is
     /// rejected without invoking user code. Settlement cleanup still happens
     /// for rejected duplicate/late deliveries, so host-owned values cannot be
@@ -204,6 +269,18 @@ pub const Adapter = struct {
     /// The host performs the actual [[HasProperty]] operation, including the
     /// prototype chain and Symbol identity. No get/undefined emulation occurs.
     hasProperty: ?*const fn (userdata: *anyopaque, object: Value, key: OwnPropertyKey) Error!bool = null,
+    /// Own-property operations intentionally do not fall back to ordinary
+    /// [[Get]]/[[HasProperty]]. This keeps prototype visibility and descriptor
+    /// presence observable to generated bindings.
+    getOwnProperty: ?*const fn (userdata: *anyopaque, object: Value, key: OwnPropertyKey) Error!PropertyResult = null,
+    hasOwnProperty: ?*const fn (userdata: *anyopaque, object: Value, key: OwnPropertyKey) Error!bool = null,
+    defineOwnProperty: ?*const fn (userdata: *anyopaque, object: Value, key: OwnPropertyKey, descriptor: PropertyDescriptor) Error!bool = null,
+    /// Prototype and extensibility operations are host capabilities. No
+    /// synthetic prototype chain or descriptor table is maintained here.
+    getPrototypeOf: ?*const fn (userdata: *anyopaque, object: Value) Error!PrototypeResult = null,
+    setPrototypeOf: ?*const fn (userdata: *anyopaque, object: Value, prototype: ?Value) Error!bool = null,
+    isExtensible: ?*const fn (userdata: *anyopaque, object: Value) Error!bool = null,
+    preventExtensions: ?*const fn (userdata: *anyopaque, object: Value) Error!bool = null,
     call: *const fn (userdata: *anyopaque, function: Value, this_value: Value, arguments: []const Value) Error!Value,
     /// Optional host classification for callable values. Missing capability is
     /// explicit Unsupported; callers must not infer callability from a failed
@@ -244,6 +321,11 @@ pub const Adapter = struct {
     keyedCollectionDelete: ?*const fn (userdata: *anyopaque, kind: KeyedCollectionKind, object: Value, key: Value) Error!bool = null,
     keyedCollectionClear: ?*const fn (userdata: *anyopaque, kind: KeyedCollectionKind, object: Value) Error!void = null,
     keyedCollectionItems: ?*const fn (userdata: *anyopaque, kind: KeyedCollectionKind, object: Value, iteration: KeyedCollectionIteration) Error!KeyedCollectionItems = null,
+    /// Optional unified collection method dispatch. Typed callbacks above
+    /// remain available for hosts that prefer them; this callback is useful
+    /// for generated method tables and must return the method's declared
+    /// result shape.
+    keyedCollectionDispatch: ?*const fn (userdata: *anyopaque, kind: KeyedCollectionKind, object: Value, method: KeyedCollectionMethod, arguments: KeyedCollectionMethodArguments) Error!KeyedCollectionMethodResult = null,
     /// Return a byte range for an ArrayBuffer or ArrayBufferView. The callback
     /// must preserve detached/shared state and the lifetime needed to keep the
     /// range valid. Missing host capability is explicit Unsupported.
@@ -309,6 +391,61 @@ pub fn getProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey) 
 /// released with `releasePropertyResult` when it carries a cleanup hook.
 pub fn getAttribute(adapter: *const Adapter, object: Value, attribute: AttributeDescriptor) Error!PropertyResult {
     return getProperty(adapter, object, attribute.key);
+}
+
+/// Perform an own-property lookup without consulting the prototype chain. A
+/// missing capability is explicit Unsupported instead of being approximated
+/// with ordinary [[Get]].
+pub fn getOwnProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey) Error!PropertyResult {
+    const get = adapter.getOwnProperty orelse return error.Unsupported;
+    return get(adapter.userdata, object, key);
+}
+
+pub fn hasOwnProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey) Error!bool {
+    const has = adapter.hasOwnProperty orelse return error.Unsupported;
+    return has(adapter.userdata, object, key);
+}
+
+fn validPropertyDescriptor(descriptor: PropertyDescriptor) bool {
+    const has_data = descriptor.value != null or descriptor.writable != null;
+    const has_accessor = descriptor.getter != null or descriptor.setter != null;
+    return !(has_data and has_accessor);
+}
+
+/// Define an own property through the host. Descriptor shape is checked before
+/// crossing the adapter boundary; descriptor compatibility, proxy behavior,
+/// and exception identity remain host semantics.
+pub fn defineOwnProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey, descriptor: PropertyDescriptor) Error!bool {
+    if (!validPropertyDescriptor(descriptor)) return error.TypeError;
+    const define = adapter.defineOwnProperty orelse return error.Unsupported;
+    return define(adapter.userdata, object, key, descriptor);
+}
+
+pub fn getPrototypeOf(adapter: *const Adapter, object: Value) Error!PrototypeResult {
+    const get = adapter.getPrototypeOf orelse return error.Unsupported;
+    return get(adapter.userdata, object);
+}
+
+pub fn releasePrototypeResult(adapter: *const Adapter, result: *PrototypeResult) void {
+    const release = result.release;
+    result.release = null;
+    if (release) |cleanup| cleanup(adapter.userdata, result);
+    result.* = .{ .prototype = null, .lifetime = .borrowed, .release = null };
+}
+
+pub fn setPrototypeOf(adapter: *const Adapter, object: Value, prototype: ?Value) Error!bool {
+    const set = adapter.setPrototypeOf orelse return error.Unsupported;
+    return set(adapter.userdata, object, prototype);
+}
+
+pub fn isExtensible(adapter: *const Adapter, object: Value) Error!bool {
+    const check = adapter.isExtensible orelse return error.Unsupported;
+    return check(adapter.userdata, object);
+}
+
+pub fn preventExtensions(adapter: *const Adapter, object: Value) Error!bool {
+    const prevent = adapter.preventExtensions orelse return error.Unsupported;
+    return prevent(adapter.userdata, object);
 }
 
 /// Forward generic [[Set]] without guessing whether a Web IDL attribute uses
@@ -406,6 +543,35 @@ pub fn invokePropertyOverload(
 pub fn hasProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey) Error!bool {
     const has = adapter.hasProperty orelse return error.Unsupported;
     return has(adapter.userdata, object, key);
+}
+
+pub const LegacyPropertyKey = union(enum) {
+    indexed: u32,
+    named: PropertyKey,
+};
+
+/// Dispatch a legacy platform-object operation without converting indexed
+/// keys to strings. This preserves the distinction required by legacy
+/// indexed/named property algorithms and keeps unsupported hooks explicit.
+pub fn legacyGet(adapter: *const Adapter, object: Value, key: LegacyPropertyKey) Error!PropertyResult {
+    return switch (key) {
+        .indexed => |index| legacyIndexedGet(adapter, object, index),
+        .named => |name| legacyNamedGet(adapter, object, name),
+    };
+}
+
+pub fn legacySet(adapter: *const Adapter, object: Value, key: LegacyPropertyKey, value: Value) Error!void {
+    return switch (key) {
+        .indexed => |index| legacyIndexedSet(adapter, object, index, value),
+        .named => |name| legacyNamedSet(adapter, object, name, value),
+    };
+}
+
+pub fn legacyDelete(adapter: *const Adapter, object: Value, key: LegacyPropertyKey) Error!bool {
+    return switch (key) {
+        .indexed => |index| legacyIndexedDelete(adapter, object, index),
+        .named => |name| legacyNamedDelete(adapter, object, name),
+    };
 }
 
 /// Forward a legacy platform object's indexed getter. This does not fall back
@@ -585,6 +751,94 @@ pub fn keyedCollectionItems(adapter: *const Adapter, kind: KeyedCollectionKind, 
     return result;
 }
 
+fn sameValue(left: Value, right: Value) bool {
+    return @intFromPtr(left.handle) == @intFromPtr(right.handle);
+}
+
+fn collectionMethodAllowed(kind: KeyedCollectionKind, method: KeyedCollectionMethod) bool {
+    return switch (method) {
+        .size, .keys, .values, .entries, .for_each => true,
+        .get, .set => kind == .maplike,
+        .add => kind == .setlike,
+        .has, .delete, .clear => true,
+    };
+}
+
+fn collectionMethodArgumentsValid(method: KeyedCollectionMethod, arguments: KeyedCollectionMethodArguments) bool {
+    return switch (method) {
+        .size, .clear, .keys, .values, .entries => arguments.key == null and arguments.value == null and arguments.callback == null and arguments.this_value == null,
+        .get, .has, .delete => arguments.key != null and arguments.value == null and arguments.callback == null and arguments.this_value == null,
+        .set => arguments.key != null and arguments.value != null and arguments.callback == null and arguments.this_value == null,
+        .add => arguments.key == null and arguments.value != null and arguments.callback == null and arguments.this_value == null,
+        .for_each => arguments.key == null and arguments.value == null and arguments.callback != null,
+    };
+}
+
+/// Release nested host-owned results returned by unified collection dispatch.
+/// Scalar dispatch results are opaque and need no cleanup in this layer.
+pub fn releaseKeyedCollectionMethodResult(adapter: *const Adapter, result: *KeyedCollectionMethodResult) void {
+    switch (result.*) {
+        .lookup => |*lookup| releaseKeyedCollectionLookup(adapter, lookup),
+        .items => |*items| releaseKeyedCollectionItems(adapter, items),
+        else => {},
+    }
+    result.* = .undefined;
+}
+
+/// Dispatch one synthesized maplike/setlike method. The adapter owns all
+/// conversion, callback invocation, iteration and exception behavior. This
+/// layer validates method/kind/argument/result shape and cleans malformed
+/// host-owned results before returning TypeError.
+pub fn keyedCollectionDispatch(
+    adapter: *const Adapter,
+    kind: KeyedCollectionKind,
+    object: Value,
+    method: KeyedCollectionMethod,
+    arguments: KeyedCollectionMethodArguments,
+) Error!KeyedCollectionMethodResult {
+    if (!collectionMethodAllowed(kind, method)) return error.Unsupported;
+    if (!collectionMethodArgumentsValid(method, arguments)) return error.TypeError;
+    const dispatch = adapter.keyedCollectionDispatch orelse return error.Unsupported;
+    var result = try dispatch(adapter.userdata, kind, object, method, arguments);
+    errdefer releaseKeyedCollectionMethodResult(adapter, &result);
+
+    switch (method) {
+        .size => switch (result) {
+            .size => {},
+            else => return error.TypeError,
+        },
+        .get => switch (result) {
+            .lookup => |lookup| if (lookup.found != (lookup.value != null)) return error.TypeError,
+            else => return error.TypeError,
+        },
+        .has, .delete => switch (result) {
+            .boolean => {},
+            else => return error.TypeError,
+        },
+        .set, .add => switch (result) {
+            .receiver => |receiver| if (!sameValue(receiver, object)) return error.TypeError,
+            else => return error.TypeError,
+        },
+        .clear, .for_each => switch (result) {
+            .undefined => {},
+            else => return error.TypeError,
+        },
+        .keys, .values, .entries => switch (result) {
+            .items => |items| {
+                const expected = switch (method) {
+                    .keys => KeyedCollectionIteration.keys,
+                    .values => KeyedCollectionIteration.values,
+                    .entries => KeyedCollectionIteration.entries,
+                    else => unreachable,
+                };
+                if (items.kind != kind or items.iteration != expected) return error.TypeError;
+            },
+            else => return error.TypeError,
+        },
+    }
+    return result;
+}
+
 /// Check the bounded invariants of a host-provided byte range. Detached
 /// sources intentionally remain representable, but cannot expose bytes. An
 /// ArrayBuffer has no view offset; an ArrayBufferView may have one even when
@@ -648,7 +902,7 @@ pub fn resolvePromise(adapter: *const Adapter, value: Value) Error!PromiseResolu
 /// Release a Promise reaction registration at most once and close its observer
 /// before the host registration is dropped.
 pub fn releasePromiseObservation(adapter: *const Adapter, registration: *PromiseObservationRegistration) void {
-    if (registration.observer) |observer| observer.active = false;
+    if (registration.observer) |observer| observer.cancel();
     const release = registration.release;
     registration.release = null;
     if (release) |cleanup| cleanup(adapter.userdata, registration.token);
@@ -668,6 +922,13 @@ pub fn observePromise(adapter: *const Adapter, promise: Value, observer: *Promis
         if (!observer.delivered) observer.registered = false;
         return err;
     };
+    if (registration.observer) |registered_observer| {
+        if (registered_observer != observer) {
+            releasePromiseObservation(adapter, &registration);
+            if (!observer.delivered) observer.registered = false;
+            return error.TypeError;
+        }
+    }
     if (registration.observer == null) registration.observer = observer;
     return registration;
 }
@@ -2206,4 +2467,332 @@ test "async iterator close preserves abrupt completion identity and Unsupported"
     const observed = observeException(&adapter, error.Exception);
     try std.testing.expectEqual(@intFromPtr(state.exception.handle), @intFromPtr(observed.value.?.handle));
     try std.testing.expectEqual(@as(usize, 1), state.close_calls);
+}
+
+test "own property and prototype capabilities stay host-defined" {
+    const State = struct {
+        own_gets: usize = 0,
+        own_releases: usize = 0,
+        prototype_releases: usize = 0,
+        define_calls: usize = 0,
+        set_prototype_calls: usize = 0,
+        prevent_calls: usize = 0,
+        last_prototype: ?Value = null,
+        object: Value,
+        property: Value,
+        prototype: Value,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn own(userdata: *anyopaque, _: Value, _: OwnPropertyKey) Error!PropertyResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.own_gets += 1;
+            return .{ .value = state.property, .lifetime = .owned, .release = releaseOwn };
+        }
+        fn releaseOwn(userdata: *anyopaque, _: *const PropertyResult) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.own_releases += 1;
+        }
+        fn hasOwn(_: *anyopaque, _: Value, _: OwnPropertyKey) Error!bool {
+            return true;
+        }
+        fn define(userdata: *anyopaque, _: Value, _: OwnPropertyKey, descriptor: PropertyDescriptor) Error!bool {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.define_calls += 1;
+            return descriptor.value != null and descriptor.writable == true;
+        }
+        fn prototype(userdata: *anyopaque, _: Value) Error!PrototypeResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{ .prototype = state.prototype, .lifetime = .owned, .release = releasePrototype };
+        }
+        fn releasePrototype(userdata: *anyopaque, _: *const PrototypeResult) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.prototype_releases += 1;
+        }
+        fn setPrototype(userdata: *anyopaque, _: Value, next_prototype: ?Value) Error!bool {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.set_prototype_calls += 1;
+            state.last_prototype = next_prototype;
+            return true;
+        }
+        fn extensible(_: *anyopaque, _: Value) Error!bool {
+            return true;
+        }
+        fn prevent(userdata: *anyopaque, _: Value) Error!bool {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.prevent_calls += 1;
+            return true;
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var property_marker: u8 = 0;
+    var prototype_marker: u8 = 0;
+    var state = State{
+        .object = .{ .handle = @ptrCast(&object_marker) },
+        .property = .{ .handle = @ptrCast(&property_marker) },
+        .prototype = .{ .handle = @ptrCast(&prototype_marker) },
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .getOwnProperty = Mock.own,
+        .hasOwnProperty = Mock.hasOwn,
+        .defineOwnProperty = Mock.define,
+        .getPrototypeOf = Mock.prototype,
+        .setPrototypeOf = Mock.setPrototype,
+        .isExtensible = Mock.extensible,
+        .preventExtensions = Mock.prevent,
+    };
+
+    var own = try getOwnProperty(&adapter, state.object, .{ .string = "own" });
+    try std.testing.expectEqual(@intFromPtr(state.property.handle), @intFromPtr(own.value.handle));
+    releasePropertyResult(&adapter, &own);
+    try std.testing.expectEqual(@as(usize, 1), state.own_gets);
+    try std.testing.expectEqual(@as(usize, 1), state.own_releases);
+    try std.testing.expect(try hasOwnProperty(&adapter, state.object, .{ .string = "own" }));
+
+    const descriptor = PropertyDescriptor{ .value = state.property, .writable = true, .enumerable = true };
+    try std.testing.expect(try defineOwnProperty(&adapter, state.object, .{ .string = "own" }, descriptor));
+    try std.testing.expectError(error.TypeError, defineOwnProperty(&adapter, state.object, .{ .string = "bad" }, .{
+        .value = state.property,
+        .getter = state.property,
+    }));
+    try std.testing.expectEqual(@as(usize, 1), state.define_calls);
+
+    var prototype = try getPrototypeOf(&adapter, state.object);
+    try std.testing.expectEqual(@intFromPtr(state.prototype.handle), @intFromPtr(prototype.prototype.?.handle));
+    releasePrototypeResult(&adapter, &prototype);
+    releasePrototypeResult(&adapter, &prototype);
+    try std.testing.expectEqual(@as(usize, 1), state.prototype_releases);
+    try std.testing.expect(try setPrototypeOf(&adapter, state.object, null));
+    try std.testing.expect(state.last_prototype == null);
+    try std.testing.expect(try isExtensible(&adapter, state.object));
+    try std.testing.expect(try preventExtensions(&adapter, state.object));
+    try std.testing.expectEqual(@as(usize, 1), state.set_prototype_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.prevent_calls);
+
+    const unsupported = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    try std.testing.expectError(error.Unsupported, getOwnProperty(&unsupported, state.object, .{ .string = "own" }));
+    try std.testing.expectError(error.Unsupported, getPrototypeOf(&unsupported, state.object));
+    try std.testing.expectError(error.Unsupported, preventExtensions(&unsupported, state.object));
+}
+
+test "unified collection dispatch validates method shapes and cleans results" {
+    const State = struct {
+        calls: usize = 0,
+        releases: usize = 0,
+        exception: Value,
+        object: Value,
+        value: Value,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn releaseLookup(userdata: *anyopaque, _: *const KeyedCollectionLookup) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.releases += 1;
+        }
+        fn dispatch(userdata: *anyopaque, kind: KeyedCollectionKind, object: Value, method: KeyedCollectionMethod, arguments: KeyedCollectionMethodArguments) Error!KeyedCollectionMethodResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.calls += 1;
+            _ = arguments;
+            return switch (method) {
+                .size => .{ .size = if (kind == .maplike) 2 else 3 },
+                .get => .{ .lookup = .{ .found = true, .value = state.value, .release = releaseLookup } },
+                .has, .delete => .{ .boolean = true },
+                .set, .add => .{ .receiver = object },
+                .clear, .for_each => .undefined,
+                .keys, .values, .entries => .{ .items = .{
+                    .kind = kind,
+                    .iteration = switch (method) {
+                        .keys => .keys,
+                        .values => .values,
+                        .entries => .entries,
+                        else => unreachable,
+                    },
+                    .entries = &.{},
+                } },
+            };
+        }
+        fn failing(_: *anyopaque, _: KeyedCollectionKind, _: Value, _: KeyedCollectionMethod, _: KeyedCollectionMethodArguments) Error!KeyedCollectionMethodResult {
+            return error.Exception;
+        }
+        fn exception(userdata: *anyopaque) ?Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return state.exception;
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var value_marker: u8 = 0;
+    var exception_marker: u8 = 0;
+    var state = State{
+        .exception = .{ .handle = @ptrCast(&exception_marker) },
+        .object = .{ .handle = @ptrCast(&object_marker) },
+        .value = .{ .handle = @ptrCast(&value_marker) },
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .keyedCollectionDispatch = Mock.dispatch,
+        .exceptionValue = Mock.exception,
+    };
+
+    var lookup = try keyedCollectionDispatch(&adapter, .maplike, state.object, .get, .{ .key = state.value });
+    try std.testing.expectEqual(KeyedCollectionMethodResult.lookup, std.meta.activeTag(lookup));
+    releaseKeyedCollectionMethodResult(&adapter, &lookup);
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+    const receiver = try keyedCollectionDispatch(&adapter, .setlike, state.object, .add, .{ .value = state.value });
+    try std.testing.expectEqual(@intFromPtr(state.object.handle), @intFromPtr(receiver.receiver.handle));
+    _ = try keyedCollectionDispatch(&adapter, .maplike, state.object, .size, .{});
+    _ = try keyedCollectionDispatch(&adapter, .setlike, state.object, .entries, .{});
+    try std.testing.expectError(error.Unsupported, keyedCollectionDispatch(&adapter, .setlike, state.object, .get, .{ .key = state.value }));
+    try std.testing.expectError(error.TypeError, keyedCollectionDispatch(&adapter, .maplike, state.object, .get, .{}));
+    try std.testing.expectEqual(@as(usize, 4), state.calls);
+
+    const failing = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .keyedCollectionDispatch = Mock.failing,
+        .exceptionValue = Mock.exception,
+    };
+    try std.testing.expectError(error.Exception, keyedCollectionDispatch(&failing, .maplike, state.object, .clear, .{}));
+    const observed = observeException(&failing, error.Exception);
+    try std.testing.expectEqual(@intFromPtr(state.exception.handle), @intFromPtr(observed.value.?.handle));
+}
+
+test "promise observer cancellation blocks late settlement and mismatched registration" {
+    const State = struct {
+        releases: usize = 0,
+        registrations: usize = 0,
+        callbacks: usize = 0,
+        foreign: ?*PromiseObserver = null,
+        promise: Value,
+        value: Value,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn observe(userdata: *anyopaque, _: Value, _: *PromiseObserver) Error!PromiseObservationRegistration {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.registrations += 1;
+            return .{ .release = releaseRegistration };
+        }
+        fn observeForeign(userdata: *anyopaque, _: Value, _: *PromiseObserver) Error!PromiseObservationRegistration {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.registrations += 1;
+            return .{ .observer = state.foreign, .release = releaseRegistration };
+        }
+        fn releaseRegistration(userdata: *anyopaque, _: ?Value) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.releases += 1;
+        }
+        fn releaseSettlement(userdata: *anyopaque, _: *const PromiseSettlement) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.releases += 1;
+        }
+        fn onSettlement(userdata: *anyopaque, _: PromiseSettlement) Error!void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.callbacks += 1;
+        }
+    };
+
+    var promise_marker: u8 = 0;
+    var value_marker: u8 = 0;
+    var state = State{
+        .promise = .{ .handle = @ptrCast(&promise_marker) },
+        .value = .{ .handle = @ptrCast(&value_marker) },
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .promiseObserve = Mock.observe,
+    };
+    var observer = PromiseObserver{ .adapter = &adapter, .userdata = @ptrCast(&state), .onSettlement = Mock.onSettlement };
+    var registration = try observePromise(&adapter, state.promise, &observer);
+    releasePromiseObservation(&adapter, &registration);
+    try std.testing.expectError(error.TypeError, observer.deliver(.{ .state = .fulfilled, .value = state.value, .release = Mock.releaseSettlement }));
+    try std.testing.expectEqual(@as(usize, 0), state.callbacks);
+    try std.testing.expectEqual(@as(usize, 2), state.releases);
+
+    var foreign = PromiseObserver{ .adapter = &adapter, .userdata = @ptrCast(&state), .onSettlement = Mock.onSettlement };
+    state.foreign = &foreign;
+    const foreign_adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .promiseObserve = Mock.observeForeign,
+    };
+    var second = PromiseObserver{ .adapter = &foreign_adapter, .userdata = @ptrCast(&state), .onSettlement = Mock.onSettlement };
+    try std.testing.expectError(error.TypeError, observePromise(&foreign_adapter, state.promise, &second));
+    try std.testing.expect(!second.registered);
+    try std.testing.expectEqual(@as(usize, 2), state.registrations);
+    try std.testing.expectEqual(@as(usize, 3), state.releases);
 }

@@ -11,8 +11,8 @@ Checkpoint report commit: `856b21d`
 - Status: `181 PASS`, `543 UNTESTED`, `0 FAIL`.
 - Grammar alternatives: `312/312` across `117` pinned WHATWG productions.
 - Parser reference corpus: `31 accepted / 6 rejected`.
-- Semantic reference corpus: `17 accepted / 44 rejected`.
-- Scalar conversion runner: `conversion.zig 6/6`, `strings.zig 3/3`.
+- Semantic reference corpus: `20 accepted / 52 rejected`.
+- Scalar conversion runner: `conversion.zig 7/7`, `strings.zig 3/3`.
 - Full workflow: `validate` and `test` pass with the pinned Zig `0.17.1` toolchain.
 - `koko-core` was not built.
 
@@ -21,7 +21,10 @@ Checkpoint report commit: `856b21d`
 - `3d5df49`: optional-before-required argument handling, variadic overload tail safety, and `[AllowResizable]`/`[AllowShared]` validation.
 - `beae0ef`: refreshed semantic evidence and checkpoint metadata.
 - `83e01d2`: adapter-backed scalar conversion entry points, conversion reference runner, pinned conversion anchors and corrected conversion package ownership.
+- `5780d06`: canonical unrestricted float/double NaN payloads and corrected string symbol mappings.
 - `ba32529`: callback-interface cardinality, constant exposure and inheritance validation.
+- `863bf11`: integer/float literal range validation.
+- `fb8b2c7`: dictionary argument/default rules, typedef resolution and union distinguishability.
 - `4ce394e`: semantic checkpoint and current corpus evidence.
 
 ## Remaining blockers / next work

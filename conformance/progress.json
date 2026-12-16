@@ -29,7 +29,7 @@
       "checkpoint": {
         "status": "IN_PROGRESS",
         "scope_review": "Scalar conversion slice now has adapter-backed ToNumber entry points and independent Zig test runner: conversion 6/6 and strings 3/3. The wider conversion inventory remains UNTESTED; dictionary/sequence/union/record/buffer/promise algorithms are not claimed.",
-        "checkpoint": "WORKTREE"
+        "checkpoint": "83e01d2"
       }
     },
     "ir": {

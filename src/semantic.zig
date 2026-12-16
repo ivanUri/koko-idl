@@ -46,6 +46,7 @@ pub const Error = error{
     InvalidSpecialOperation,
     DuplicateSpecialOperation,
     MissingSpecialGetter,
+    InvalidIterableArguments,
     InvalidTypeExtendedAttribute,
     InvalidExposedAttribute,
     InvalidGlobalAttribute,
@@ -75,12 +76,12 @@ fn validateIdentifier(name: []const u8, allow_empty: bool) Error!void {
 
 fn builtin(name: []const u8) bool {
     const names = [_][]const u8{
-        "any",            "boolean",            "byte",              "octet",              "short",        "unsigned short",      "long",         "unsigned long",
-        "long long",      "unsigned long long", "float",             "unrestricted float", "double",       "unrestricted double", "DOMString",    "USVString",
-        "ByteString",     "undefined",          "object",            "symbol",             "ArrayBuffer",  "DataView",            "Int8Array",    "Int16Array",
-        "Int32Array",     "Uint8Array",         "Uint8ClampedArray", "Uint16Array",        "Uint32Array",  "Float32Array",        "Float64Array", "BigInt64Array",
-        "BigUint64Array", "Float16Array",       "SharedArrayBuffer", "ArrayBufferView",    "BufferSource", "sequence",            "FrozenArray",  "ObservableArray",
-        "Promise",        "record",
+        "any",             "boolean",            "byte",         "octet",              "short",           "unsigned short",      "long",         "unsigned long",
+        "long long",       "unsigned long long", "float",        "unrestricted float", "double",          "unrestricted double", "DOMString",    "USVString",
+        "bigint",          "ByteString",         "undefined",    "object",             "symbol",          "ArrayBuffer",         "DataView",     "Int8Array",
+        "Int16Array",      "Int32Array",         "Uint8Array",   "Uint8ClampedArray",  "Uint16Array",     "Uint32Array",         "Float32Array", "Float64Array",
+        "BigInt64Array",   "BigUint64Array",     "Float16Array", "SharedArrayBuffer",  "ArrayBufferView", "BufferSource",        "sequence",     "FrozenArray",
+        "ObservableArray", "Promise",            "record",
     };
     for (names) |item| if (equal(name, item)) return true;
     return false;
@@ -307,6 +308,8 @@ fn validateLegacyTypeExtendedAttribute(ty: ast.Type, attribute: ast.ExtendedAttr
 }
 
 fn validateTypeExtendedAttributesWithExtra(ty: ast.Type, extra: []const ast.ExtendedAttribute) Error!void {
+    try validateExtendedAttributeMultiplicity(ty.extended_attributes);
+    try validateExtendedAttributeMultiplicity(extra);
     var clamp = false;
     var enforce_range = false;
     const is_buffer_view = equal(ty.name, "DataView") or equal(ty.name, "ArrayBufferView") or
@@ -371,6 +374,29 @@ fn extendedAttribute(attrs: []const ast.ExtendedAttribute, name: []const u8) ?as
     return null;
 }
 
+fn isSingletonExtendedAttribute(name: []const u8) bool {
+    // Constructor is deliberately absent: repeated [Constructor(...)]
+    // attributes form a constructor overload set.
+    const names = [_][]const u8{
+        "Exposed",                "Global",                     "SecureContext",                     "CrossOriginIsolated",
+        "AllowShared",            "AllowResizable",             "Clamp",                             "EnforceRange",
+        "Default",                "NewObject",                  "PutForwards",                       "Replaceable",
+        "SameObject",             "Unscopable",                 "LegacyFactoryFunction",             "LegacyLenientSetter",
+        "LegacyLenientThis",      "LegacyNamespace",            "LegacyNoInterfaceObject",           "LegacyNullToEmptyString",
+        "LegacyOverrideBuiltIns", "LegacyTreatNonObjectAsNull", "LegacyUnenumerableNamedProperties", "LegacyUnforgeable",
+        "LegacyWindowAlias",      "Reflect",                    "TreatNullAs",
+    };
+    for (names) |candidate| if (equal(candidate, name)) return true;
+    return false;
+}
+
+fn validateExtendedAttributeMultiplicity(attrs: []const ast.ExtendedAttribute) Error!void {
+    for (attrs, 0..) |attribute, i| {
+        if (!isSingletonExtendedAttribute(attribute.name)) continue;
+        for (attrs[0..i]) |previous| if (equal(previous.name, attribute.name)) return error.InvalidExtendedAttribute;
+    }
+}
+
 fn validateExposureValue(attribute: ast.ExtendedAttribute, allow_wildcard: bool) Error!void {
     const invalid: Error = if (allow_wildcard) error.InvalidExposedAttribute else error.InvalidGlobalAttribute;
     if (attribute.value) |value| {
@@ -390,6 +416,7 @@ fn validateExposureValue(attribute: ast.ExtendedAttribute, allow_wildcard: bool)
 }
 
 fn validateExposureAttributes(attrs: []const ast.ExtendedAttribute, allow_exposed: bool, allow_global: bool) Error!void {
+    try validateExtendedAttributeMultiplicity(attrs);
     if (extendedAttribute(attrs, "Exposed")) |attribute| {
         if (!allow_exposed) return error.InvalidExposedAttribute;
         try validateExposureValue(attribute, true);
@@ -555,7 +582,7 @@ fn hasNamedPropertyGetter(members: []const ast.Member) bool {
     for (members) |member| switch (member) {
         .operation => |operation| if (operation.special) |special| {
             if (equal(special, "getter") and operation.arguments.len == 1 and
-                !equal(operation.arguments[0].ty.name, "unsigned long")) return true;
+                equal(operation.arguments[0].ty.name, "DOMString")) return true;
         },
         else => {},
     };
@@ -1119,7 +1146,10 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member, allow_observa
                 if (item.key) |key| try validateType(doc, key);
                 if (item.key) |key| try validateObservableArrayUse(doc, key, false);
                 try validateArguments(doc, item.arguments);
-                if (item.async) for (item.arguments) |argument| if (!argument.optional) return error.InvalidAsyncIterableArguments;
+                if (item.async) {
+                    if (item.arguments.len > 1) return error.InvalidAsyncIterableArguments;
+                    for (item.arguments) |argument| if (!argument.optional) return error.InvalidAsyncIterableArguments;
+                } else if (item.arguments.len != 0) return error.InvalidIterableArguments;
             },
             .maplike => |item| {
                 try validateType(doc, item.key);
@@ -1343,6 +1373,36 @@ fn isNumericLiteral(value: []const u8) bool {
     return digit;
 }
 
+fn isBigIntLiteral(value: []const u8) bool {
+    // WebIDL bigint constants/defaults use an integer literal.  Do not route
+    // this through f64: accepting only the lexical integer shape preserves
+    // values above the IEEE-754 exact range for the conversion layer.
+    if (value.len == 0) return false;
+    var index: usize = if (value[0] == '-') 1 else 0;
+    if (index == value.len) return false;
+    if (value.len - index > 2 and value[index] == '0' and
+        (value[index + 1] == 'x' or value[index + 1] == 'X' or value[index + 1] == 'o' or value[index + 1] == 'O' or
+            value[index + 1] == 'b' or value[index + 1] == 'B'))
+    {
+        const prefix = value[index + 1];
+        index += 2;
+        if (index == value.len) return false;
+        while (index < value.len) : (index += 1) {
+            const c = value[index];
+            const valid = if (prefix == 'x' or prefix == 'X')
+                std.ascii.isHex(c)
+            else if (prefix == 'o' or prefix == 'O')
+                (c >= '0' and c <= '7')
+            else
+                (c == '0' or c == '1');
+            if (!valid) return false;
+        }
+        return true;
+    }
+    while (index < value.len) : (index += 1) if (!std.ascii.isDigit(value[index])) return false;
+    return true;
+}
+
 fn integerLiteralInRange(name: []const u8, value: []const u8) bool {
     const min: i128 = if (equal(name, "byte")) -128 else if (equal(name, "short")) -32768 else if (equal(name, "long")) -2147483648 else if (equal(name, "long long")) -9223372036854775808 else 0;
     const max: i128 = if (equal(name, "byte")) 127 else if (equal(name, "octet")) 255 else if (equal(name, "short")) 32767 else if (equal(name, "unsigned short")) 65535 else if (equal(name, "long")) 2147483647 else if (equal(name, "unsigned long")) 4294967295 else if (equal(name, "long long")) 9223372036854775807 else if (equal(name, "unsigned long long")) 18446744073709551615 else 0;
@@ -1393,6 +1453,7 @@ fn defaultMatchesType(doc: ast.Document, ty: ast.Type, value: []const u8, depth:
         if (isIntegerType(ty.name)) return integerLiteralInRange(ty.name, value);
         return isNumericLiteral(value) and floatingLiteralInRange(ty.name, value);
     }
+    if (equal(ty.name, "bigint")) return isBigIntLiteral(value);
     if (equal(ty.name, "DOMString") or equal(ty.name, "USVString") or equal(ty.name, "ByteString")) return isStringLiteral(value);
     if (equal(ty.name, "undefined")) return equal(value, "undefined");
     if (equal(value, "{}")) return dictionaryNamed(doc, ty.name);
@@ -2724,6 +2785,46 @@ test "run pinned overload and target applicability matrix" {
         };
         if (case.accepted) {
             try analyze(document);
+        } else {
+            analyze(document) catch continue;
+            try std.testing.expect(false);
+        }
+    }
+}
+
+test "run pinned legacy exposure collection and bigint matrix" {
+    // Independent matrix derived from WHATWG Web IDL extended-attribute,
+    // iterable and bigint rules pinned at 99ebca57cfef5f0e751c4171e46bff011b52278d,
+    // plus Gecko parser families at e2c6354c87ff8366ceaea959a7726221ca630341:
+    // test_extended_attributes.py, test_interface_maplikesetlikeiterable.py,
+    // test_argument_identifier_conflicts.py and test_overload.py.
+    const parser = @import("parser.zig");
+    const Case = struct { source: []const u8, accepted: bool, expected: ?Error = null };
+    const cases = [_]Case{
+        .{ .source = "[Exposed=Window] interface X { getter any(DOMString name); };", .accepted = true },
+        .{ .source = "[LegacyOverrideBuiltIns] interface X { getter any(DOMString name); };", .accepted = true },
+        .{ .source = "[LegacyOverrideBuiltIns] interface X { getter any(long name); };", .accepted = false, .expected = error.InvalidExtendedAttribute },
+        .{ .source = "[Exposed=Window, Exposed=Worker] interface X {};", .accepted = false, .expected = error.InvalidExtendedAttribute },
+        .{ .source = "interface X { iterable<long>(optional long limit); };", .accepted = false, .expected = error.InvalidIterableArguments },
+        .{ .source = "interface X { async_iterable<long>(optional long limit); };", .accepted = true },
+        .{ .source = "interface X { async_iterable<long>(optional long first, optional long second); };", .accepted = false, .expected = error.InvalidAsyncIterableArguments },
+        .{ .source = "interface X { const bigint value = 0x12345678901234567890; }; dictionary D { bigint value = -0x12345678901234567890; };", .accepted = true },
+        .{ .source = "interface X { const bigint value = 1.5; };", .accepted = false, .expected = error.InvalidConstantValue },
+        .{ .source = "callback Handler = undefined(); dictionary Options { required long value; }; interface X { undefined f(Handler value); undefined f(Options value); };", .accepted = true },
+        .{ .source = "[LegacyTreatNonObjectAsNull] callback Handler = undefined(); dictionary Options { required long value; }; interface X { undefined f(Handler value); undefined f(Options value); };", .accepted = false, .expected = error.InvalidOverload },
+    };
+
+    for (cases) |case| {
+        var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+        defer arena.deinit();
+        const document = parser.parseDocument(arena.allocator(), case.source) catch |err| {
+            if (case.accepted) return err;
+            continue;
+        };
+        if (case.accepted) {
+            try analyze(document);
+        } else if (case.expected) |expected| {
+            try std.testing.expectError(expected, analyze(document));
         } else {
             analyze(document) catch continue;
             try std.testing.expect(false);

@@ -11,7 +11,7 @@ Checkpoint report commit: `856b21d`
 - Status: `181 PASS`, `543 UNTESTED`, `0 FAIL`.
 - Grammar alternatives: `312/312` across `117` pinned WHATWG productions.
 - Parser reference corpus: `31 accepted / 6 rejected`.
-- Semantic reference corpus: `20 accepted / 52 rejected`.
+- Semantic reference corpus: `21 accepted / 54 rejected`.
 - Scalar conversion runner: `conversion.zig 7/7`, `strings.zig 3/3`.
 - Full workflow: `validate` and `test` pass with the pinned Zig `0.17.1` toolchain.
 - `koko-core` was not built.
@@ -25,6 +25,7 @@ Checkpoint report commit: `856b21d`
 - `ba32529`: callback-interface cardinality, constant exposure and inheritance validation.
 - `863bf11`: integer/float literal range validation.
 - `fb8b2c7`: dictionary argument/default rules, typedef resolution and union distinguishability.
+- `7379975`: namespace overload and constant validation.
 - `4ce394e`: semantic checkpoint and current corpus evidence.
 
 ## Remaining blockers / next work

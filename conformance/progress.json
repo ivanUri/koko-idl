@@ -20,8 +20,8 @@
       "status": "IN_PROGRESS",
       "checkpoint": {
         "status": "IN_PROGRESS",
-        "scope_review": "Dictionary trailing/default argument rules, typedef resolution for nullable dictionaries/defaults, union any/overlap rejection and callback-vs-dictionary distinguishability are implemented and tested. Corpus: 20 accepted / 52 rejected; semantic suite: 58/58. Remaining semantic inventory stays UNTESTED.",
-        "checkpoint": "fb8b2c7"
+        "scope_review": "Dictionary trailing/default argument rules, typedef resolution, union any/overlap rejection, callback-vs-dictionary distinguishability and namespace overload/constant validation are implemented and tested. Corpus: 21 accepted / 54 rejected; semantic suite: 59/59. Remaining semantic inventory stays UNTESTED.",
+        "checkpoint": "7379975"
       }
     },
     "conversion": {
@@ -83,8 +83,8 @@
     "gecko.parser.test_any_null.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic reference corpus passed 20 accepted and 52 rejected cases; Zig semantic suite passed 58/58, including nullable any/promise/observable-array, nullable union/dictionary and undefined argument/member restrictions."
+      "commit": "7379975",
+      "evidence": "Semantic reference corpus passed 21 accepted and 54 rejected cases; Zig semantic suite passed 59/59, including nullable any/promise/observable-array, nullable union/dictionary and undefined argument/member restrictions."
     },
     "gecko.parser.test_argument_identifier_conflicts.py": {
       "status": "UNTESTED"
@@ -95,8 +95,8 @@
     "gecko.parser.test_argument_novoid.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic reference corpus passed 20 accepted and 52 rejected cases; Zig semantic suite passed 58/58, including nullable any/promise/observable-array, nullable union/dictionary and undefined argument/member restrictions."
+      "commit": "7379975",
+      "evidence": "Semantic reference corpus passed 21 accepted and 54 rejected cases; Zig semantic suite passed 59/59, including nullable any/promise/observable-array, nullable union/dictionary and undefined argument/member restrictions."
     },
     "gecko.parser.test_arraybuffer.py": {
       "status": "UNTESTED"
@@ -110,8 +110,8 @@
     "gecko.parser.test_attributes_on_types.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases, including non-integer annotated types, conflicting Clamp/EnforceRange, and readonly annotated attributes."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases, including non-integer annotated types, conflicting Clamp/EnforceRange, and readonly annotated attributes."
     },
     "gecko.parser.test_builtin_filename.py": {
       "status": "UNTESTED"
@@ -155,14 +155,14 @@
     "gecko.parser.test_dictionary.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Pinned semantic corpus passed 20 accepted and 52 rejected cases; Zig semantic suite passed 58/58, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
+      "commit": "7379975",
+      "evidence": "Pinned semantic corpus passed 21 accepted and 54 rejected cases; Zig semantic suite passed 59/59, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "gecko.parser.test_distinguishability.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Pinned semantic corpus passed 20 accepted and 52 rejected cases; Zig semantic suite passed 58/58, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
+      "commit": "7379975",
+      "evidence": "Pinned semantic corpus passed 21 accepted and 54 rejected cases; Zig semantic suite passed 59/59, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "gecko.parser.test_double_null.py": {
       "status": "UNTESTED"
@@ -170,8 +170,8 @@
     "gecko.parser.test_duplicate_qualifiers.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases, including conflicting [Clamp, EnforceRange] qualifiers and invalid qualifier arguments."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases, including conflicting [Clamp, EnforceRange] qualifiers and invalid qualifier arguments."
     },
     "gecko.parser.test_empty_enum.py": {
       "status": "UNTESTED"
@@ -185,8 +185,8 @@
     "gecko.parser.test_enum_duplicate_values.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Pinned semantic corpus passed 20 accepted and 52 rejected cases; Zig semantic suite passed 58/58, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
+      "commit": "7379975",
+      "evidence": "Pinned semantic corpus passed 21 accepted and 54 rejected cases; Zig semantic suite passed 59/59, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "gecko.parser.test_error_colno.py": {
       "status": "UNTESTED"
@@ -197,8 +197,8 @@
     "gecko.parser.test_exposed_extended_attribute.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases covering Exposed identifier, list, wildcard, duplicate and invalid-target forms on definitions and members."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases covering Exposed identifier, list, wildcard, duplicate and invalid-target forms on definitions and members."
     },
     "gecko.parser.test_extended_attributes.py": {
       "status": "UNTESTED"
@@ -212,14 +212,14 @@
     "gecko.parser.test_global_extended_attr.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases covering Global identifier/list forms and rejection of wildcard Global and non-interface targets."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases covering Global identifier/list forms and rejection of wildcard Global and non-interface targets."
     },
     "gecko.parser.test_identifier_conflict.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Pinned semantic corpus passed 20 accepted and 52 rejected cases; Zig semantic suite passed 58/58, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
+      "commit": "7379975",
+      "evidence": "Pinned semantic corpus passed 21 accepted and 54 rejected cases; Zig semantic suite passed 59/59, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "gecko.parser.test_incomplete_parent.py": {
       "status": "UNTESTED"
@@ -239,8 +239,8 @@
     "gecko.parser.test_interface_maplikesetlikeiterable.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Pinned semantic corpus passed 20 accepted and 52 rejected cases; Zig semantic suite passed 58/58, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
+      "commit": "7379975",
+      "evidence": "Pinned semantic corpus passed 21 accepted and 54 rejected cases; Zig semantic suite passed 59/59, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "gecko.parser.test_interfacemixin.py": {
       "status": "UNTESTED"
@@ -251,8 +251,8 @@
     "gecko.parser.test_lenientSetter.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases covering readonly LegacyLenientSetter, no-argument enforcement and conflicts with PutForwards/Replaceable."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases covering readonly LegacyLenientSetter, no-argument enforcement and conflicts with PutForwards/Replaceable."
     },
     "gecko.parser.test_method.py": {
       "status": "UNTESTED"
@@ -263,8 +263,8 @@
     "gecko.parser.test_newobject.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases covering NewObject on interface and Promise returns plus invalid return types."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases covering NewObject on interface and Promise returns plus invalid return types."
     },
     "gecko.parser.test_nullable_equivalency.py": {
       "status": "UNTESTED"
@@ -272,8 +272,8 @@
     "gecko.parser.test_nullable_void.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic reference corpus passed 20 accepted and 52 rejected cases; Zig semantic suite passed 58/58, including nullable any/promise/observable-array, nullable union/dictionary and undefined argument/member restrictions."
+      "commit": "7379975",
+      "evidence": "Semantic reference corpus passed 21 accepted and 54 rejected cases; Zig semantic suite passed 59/59, including nullable any/promise/observable-array, nullable union/dictionary and undefined argument/member restrictions."
     },
     "gecko.parser.test_observableArray.py": {
       "status": "UNTESTED"
@@ -281,8 +281,8 @@
     "gecko.parser.test_optional_constraints.py": {
       "status": "PASS",
       "command": "py conformance/test_semantic_reference.py; zig build test",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected; Zig semantic suite passed 58/58, covering both Gecko optional-argument constraint cases, defaults and optional-before-required ordering."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected; Zig semantic suite passed 59/59, covering both Gecko optional-argument constraint cases, defaults and optional-before-required ordering."
     },
     "gecko.parser.test_overload.py": {
       "status": "UNTESTED"
@@ -296,14 +296,14 @@
     "gecko.parser.test_putForwards.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases covering readonly interface-typed PutForwards attributes and invalid writable/non-interface forms."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases covering readonly interface-typed PutForwards attributes and invalid writable/non-interface forms."
     },
     "gecko.parser.test_record.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Pinned semantic corpus passed 20 accepted and 52 rejected cases; Zig semantic suite passed 58/58, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
+      "commit": "7379975",
+      "evidence": "Pinned semantic corpus passed 21 accepted and 54 rejected cases; Zig semantic suite passed 59/59, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "gecko.parser.test_reflected_attribute.py": {
       "status": "UNTESTED"
@@ -311,8 +311,8 @@
     "gecko.parser.test_replaceable.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases covering readonly Replaceable, no arguments, static/namespace restrictions and PutForwards conflict."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases covering readonly Replaceable, no arguments, static/namespace restrictions and PutForwards conflict."
     },
     "gecko.parser.test_sanity.py": {
       "status": "UNTESTED"
@@ -320,26 +320,26 @@
     "gecko.parser.test_securecontext_extended_attribute.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases; SecureContext and related conditional exposure qualifiers reject values and arguments."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases; SecureContext and related conditional exposure qualifiers reject values and arguments."
     },
     "gecko.parser.test_special_method_signature_mismatch.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic reference corpus passed 20 accepted and 52 rejected cases; Zig semantic suite passed 58/58 with special getter/setter/deleter signature, dependency and uniqueness coverage."
+      "commit": "7379975",
+      "evidence": "Semantic reference corpus passed 21 accepted and 54 rejected cases; Zig semantic suite passed 59/59 with special getter/setter/deleter signature, dependency and uniqueness coverage."
     },
     "gecko.parser.test_special_methods.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic reference corpus passed 20 accepted and 52 rejected cases; Zig semantic suite passed 58/58 with special getter/setter/deleter signature, dependency and uniqueness coverage."
+      "commit": "7379975",
+      "evidence": "Semantic reference corpus passed 21 accepted and 54 rejected cases; Zig semantic suite passed 59/59 with special getter/setter/deleter signature, dependency and uniqueness coverage."
     },
     "gecko.parser.test_special_methods_uniqueness.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic reference corpus passed 20 accepted and 52 rejected cases; Zig semantic suite passed 58/58 with special getter/setter/deleter signature, dependency and uniqueness coverage."
+      "commit": "7379975",
+      "evidence": "Semantic reference corpus passed 21 accepted and 54 rejected cases; Zig semantic suite passed 59/59 with special getter/setter/deleter signature, dependency and uniqueness coverage."
     },
     "gecko.parser.test_stringifier.py": {
       "status": "UNTESTED"
@@ -347,8 +347,8 @@
     "gecko.parser.test_toJSON.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases covering no-argument Default operation qualifiers and invalid valued forms."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases covering no-argument Default operation qualifiers and invalid valued forms."
     },
     "gecko.parser.test_treatNonCallableAsNull.py": {
       "status": "UNTESTED"
@@ -368,8 +368,8 @@
     "gecko.parser.test_unforgeable.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases covering no-argument LegacyUnforgeable on non-static operations/attributes and static-operation rejection."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases covering no-argument LegacyUnforgeable on non-static operations/attributes and static-operation rejection."
     },
     "gecko.parser.test_union.py": {
       "status": "UNTESTED"
@@ -386,8 +386,8 @@
     "gecko.parser.test_union_nullable.py": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic reference corpus passed 20 accepted and 52 rejected cases; Zig semantic suite passed 58/58, including nullable any/promise/observable-array, nullable union/dictionary and undefined argument/member restrictions."
+      "commit": "7379975",
+      "evidence": "Semantic reference corpus passed 21 accepted and 54 rejected cases; Zig semantic suite passed 59/59, including nullable any/promise/observable-array, nullable union/dictionary and undefined argument/member restrictions."
     },
     "gecko.parser.test_usvstring.py": {
       "status": "UNTESTED"
@@ -494,14 +494,14 @@
     "attribute.AllowResizable": {
       "status": "PASS",
       "command": "py conformance/test_semantic_reference.py; zig build test",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected; Zig semantic suite passed 58/58, covering optional-before-required arguments, variadic overload safety and pinned buffer-source qualifier applicability."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected; Zig semantic suite passed 59/59, covering optional-before-required arguments, variadic overload safety and pinned buffer-source qualifier applicability."
     },
     "attribute.AllowShared": {
       "status": "PASS",
       "command": "py conformance/test_semantic_reference.py; zig build test",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected; Zig semantic suite passed 58/58, covering optional-before-required arguments, variadic overload safety and pinned buffer-source qualifier applicability."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected; Zig semantic suite passed 59/59, covering optional-before-required arguments, variadic overload safety and pinned buffer-source qualifier applicability."
     },
     "attribute.Clamp": {
       "status": "UNTESTED"
@@ -1100,8 +1100,8 @@
     "whatwg.types.idl-interface": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Pinned semantic corpus passed 20 accepted and 52 rejected cases; Zig semantic suite passed 58/58, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
+      "commit": "7379975",
+      "evidence": "Pinned semantic corpus passed 21 accepted and 54 rejected cases; Zig semantic suite passed 59/59, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "whatwg.types.idl-callback-interface": {
       "status": "UNTESTED"
@@ -1109,14 +1109,14 @@
     "whatwg.types.idl-dictionary": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Pinned semantic corpus passed 20 accepted and 52 rejected cases; Zig semantic suite passed 58/58, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
+      "commit": "7379975",
+      "evidence": "Pinned semantic corpus passed 21 accepted and 54 rejected cases; Zig semantic suite passed 59/59, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "whatwg.types.idl-enumeration": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Pinned semantic corpus passed 20 accepted and 52 rejected cases; Zig semantic suite passed 58/58, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
+      "commit": "7379975",
+      "evidence": "Pinned semantic corpus passed 21 accepted and 54 rejected cases; Zig semantic suite passed 59/59, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "whatwg.types.idl-callback-function": {
       "status": "UNTESTED"
@@ -1124,14 +1124,14 @@
     "whatwg.types.idl-nullable-type": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic reference corpus passed 20 accepted and 52 rejected cases; Zig semantic suite passed 58/58, including nullable any/promise/observable-array, nullable union/dictionary and undefined argument/member restrictions."
+      "commit": "7379975",
+      "evidence": "Semantic reference corpus passed 21 accepted and 54 rejected cases; Zig semantic suite passed 59/59, including nullable any/promise/observable-array, nullable union/dictionary and undefined argument/member restrictions."
     },
     "whatwg.types.idl-sequence": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Pinned semantic corpus passed 20 accepted and 52 rejected cases; Zig semantic suite passed 58/58, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
+      "commit": "7379975",
+      "evidence": "Pinned semantic corpus passed 21 accepted and 54 rejected cases; Zig semantic suite passed 59/59, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "whatwg.types.idl-async-iterable-type": {
       "status": "UNTESTED"
@@ -1139,8 +1139,8 @@
     "whatwg.types.idl-record": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Pinned semantic corpus passed 20 accepted and 52 rejected cases; Zig semantic suite passed 58/58, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
+      "commit": "7379975",
+      "evidence": "Pinned semantic corpus passed 21 accepted and 54 rejected cases; Zig semantic suite passed 59/59, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "whatwg.types.idl-promise": {
       "status": "UNTESTED"
@@ -1148,20 +1148,20 @@
     "whatwg.types.idl-union": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Pinned semantic corpus passed 20 accepted and 52 rejected cases; Zig semantic suite passed 58/58, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
+      "commit": "7379975",
+      "evidence": "Pinned semantic corpus passed 21 accepted and 54 rejected cases; Zig semantic suite passed 59/59, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "whatwg.types.idl-annotated-types": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases; [Clamp] and [EnforceRange] are accepted on integer arguments and rejected for non-integer, conflicting, readonly, or argument-valued forms."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases; [Clamp] and [EnforceRange] are accepted on integer arguments and rejected for non-integer, conflicting, readonly, or argument-valued forms."
     },
     "whatwg.types.idl-buffer-source-types": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Pinned semantic corpus passed 20 accepted and 52 rejected cases; Zig semantic suite passed 58/58, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
+      "commit": "7379975",
+      "evidence": "Pinned semantic corpus passed 21 accepted and 54 rejected cases; Zig semantic suite passed 59/59, including WHATWG type-category distinguishability, collection inheritance, dictionary cycles/defaults, enum/name conflicts and record keys."
     },
     "whatwg.types.idl-frozen-array": {
       "status": "UNTESTED"
@@ -1298,20 +1298,20 @@
     "whatwg.extended_attributes.AllowResizable": {
       "status": "PASS",
       "command": "py conformance/test_semantic_reference.py; zig build test",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected; Zig semantic suite passed 58/58, covering optional-before-required arguments, variadic overload safety and pinned buffer-source qualifier applicability."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected; Zig semantic suite passed 59/59, covering optional-before-required arguments, variadic overload safety and pinned buffer-source qualifier applicability."
     },
     "whatwg.extended_attributes.AllowShared": {
       "status": "PASS",
       "command": "py conformance/test_semantic_reference.py; zig build test",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected; Zig semantic suite passed 58/58, covering optional-before-required arguments, variadic overload safety and pinned buffer-source qualifier applicability."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected; Zig semantic suite passed 59/59, covering optional-before-required arguments, variadic overload safety and pinned buffer-source qualifier applicability."
     },
     "whatwg.extended_attributes.Clamp": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases with integer-only [Clamp], no arguments/values, conflict rejection, and readonly-attribute rejection."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases with integer-only [Clamp], no arguments/values, conflict rejection, and readonly-attribute rejection."
     },
     "whatwg.extended_attributes.CrossOriginIsolated": {
       "status": "UNTESTED"
@@ -1319,50 +1319,50 @@
     "whatwg.extended_attributes.Default": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases; Default is restricted to unvalued regular operations."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases; Default is restricted to unvalued regular operations."
     },
     "whatwg.extended_attributes.EnforceRange": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases with integer-only [EnforceRange], no arguments/values, conflict rejection, and readonly-attribute rejection."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases with integer-only [EnforceRange], no arguments/values, conflict rejection, and readonly-attribute rejection."
     },
     "whatwg.extended_attributes.Exposed": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases; Exposed accepts an identifier, unique identifier list or wildcard, and is restricted to definitions/members where the pinned rule permits it."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases; Exposed accepts an identifier, unique identifier list or wildcard, and is restricted to definitions/members where the pinned rule permits it."
     },
     "whatwg.extended_attributes.Global": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases; Global accepts an identifier or unique identifier list, rejects wildcard and non-interface targets."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases; Global accepts an identifier or unique identifier list, rejects wildcard and non-interface targets."
     },
     "whatwg.extended_attributes.NewObject": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases; NewObject is unvalued and restricted to operations returning an interface or Promise type."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases; NewObject is unvalued and restricted to operations returning an interface or Promise type."
     },
     "whatwg.extended_attributes.PutForwards": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases; PutForwards is restricted to readonly attributes with an identifier argument and declared interface type."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases; PutForwards is restricted to readonly attributes with an identifier argument and declared interface type."
     },
     "whatwg.extended_attributes.Replaceable": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases; Replaceable is restricted to unvalued readonly non-static interface attributes and conflicts with PutForwards."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases; Replaceable is restricted to unvalued readonly non-static interface attributes and conflicts with PutForwards."
     },
     "whatwg.extended_attributes.SameObject": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases; SameObject is restricted to unvalued readonly attributes of declared interface or object type."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases; SameObject is restricted to unvalued readonly attributes of declared interface or object type."
     },
     "whatwg.extended_attributes.SecureContext": {
       "status": "UNTESTED"
@@ -1370,8 +1370,8 @@
     "whatwg.extended_attributes.Unscopable": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases covering unvalued Unscopable on regular attributes/operations and namespace rejection."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases covering unvalued Unscopable on regular attributes/operations and namespace rejection."
     },
     "whatwg.extended_attributes.LegacyFactoryFunction": {
       "status": "UNTESTED"
@@ -1379,14 +1379,14 @@
     "whatwg.extended_attributes.LegacyLenientSetter": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases covering readonly-only, unvalued LegacyLenientSetter and conflicts with PutForwards/Replaceable."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases covering readonly-only, unvalued LegacyLenientSetter and conflicts with PutForwards/Replaceable."
     },
     "whatwg.extended_attributes.LegacyLenientThis": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases covering unvalued non-static LegacyLenientThis attributes."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases covering unvalued non-static LegacyLenientThis attributes."
     },
     "whatwg.extended_attributes.LegacyNamespace": {
       "status": "UNTESTED"
@@ -1403,8 +1403,8 @@
     "whatwg.extended_attributes.LegacyTreatNonObjectAsNull": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases covering callback-only, unvalued LegacyTreatNonObjectAsNull and invalid interface targets."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases covering callback-only, unvalued LegacyTreatNonObjectAsNull and invalid interface targets."
     },
     "whatwg.extended_attributes.LegacyUnenumerableNamedProperties": {
       "status": "UNTESTED"
@@ -1412,8 +1412,8 @@
     "whatwg.extended_attributes.LegacyUnforgeable": {
       "status": "PASS",
       "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
-      "commit": "fb8b2c7",
-      "evidence": "Semantic corpus passed 20 accepted and 52 rejected cases covering no-argument LegacyUnforgeable on regular attributes/non-static operations."
+      "commit": "7379975",
+      "evidence": "Semantic corpus passed 21 accepted and 54 rejected cases covering no-argument LegacyUnforgeable on regular attributes/non-static operations."
     },
     "whatwg.extended_attributes.LegacyWindowAlias": {
       "status": "UNTESTED"

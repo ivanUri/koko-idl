@@ -2754,12 +2754,12 @@ const NormativeConversionFixture = struct {
     }
 };
 
-test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7618 applies the integer abstract operation without floating remainder" {
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L6974 #L6985 IntegerPart and ConvertToInt preserve integer conversion without floating remainder" {
     try std.testing.expectEqual(@as(i16, -32768), integer(i16, 32768, .modulo));
     try std.testing.expectEqual(@as(u16, 65535), integer(u16, -1, .modulo));
 }
 
-test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7627 applies clamp and enforce-range boundaries" {
+test "WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L6985 ConvertToInt applies clamp and enforce-range boundaries" {
     try std.testing.expectEqual(@as(i8, 127), integer(i8, 127.5, .clamp));
     try std.testing.expectEqual(@as(i8, -128), integer(i8, -127.5, .clamp));
     try std.testing.expectError(error.TypeError, integer(i8, 128, .enforce_range));

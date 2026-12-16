@@ -53,6 +53,31 @@ pub const PropertyResult = struct {
     release: ?*const fn (userdata: *anyopaque, result: *const PropertyResult) void = null,
 };
 
+/// The runtime-neutral portion of an IDL attribute declaration. The host
+/// still owns property descriptors, prototype lookup, and value conversion;
+/// this descriptor only carries the key and the Web IDL readonly contract.
+pub const AttributeDescriptor = struct {
+    key: OwnPropertyKey,
+    readonly: bool = false,
+};
+
+/// An overload candidate after semantic validation. `matches`, when supplied,
+/// is the host/IDL conversion predicate for the argument list. This layer
+/// filters by arity and chooses the highest specificity; it never guesses a
+/// conversion from ValueKind or invokes a candidate more than once.
+pub const OverloadCandidate = struct {
+    min_arguments: usize,
+    max_arguments: ?usize = null,
+    specificity: u16 = 0,
+    matches: ?*const fn (userdata: *anyopaque, arguments: []const Value) Error!bool = null,
+};
+
+/// A legacy platform object keeps indexed and named property algorithms
+/// separate from ordinary [[Get]]/[[Set]]. This matters for named property
+/// visibility, indexed bounds, and legacy override behavior; a host can expose
+/// only the algorithms it actually implements.
+pub const LegacyPlatformProperty = enum { indexed, named };
+
 /// The two keyed collection declarations defined by Web IDL. The host owns
 /// the actual map/set and therefore remains responsible for Web IDL key/value
 /// conversion and ECMAScript equality semantics.
@@ -170,6 +195,12 @@ pub const Adapter = struct {
     /// Generic property access accepts both string and opaque Symbol keys and
     /// may return a host-owned value that requires one-shot cleanup.
     getProperty: ?*const fn (userdata: *anyopaque, object: Value, key: OwnPropertyKey) Error!PropertyResult = null,
+    /// Generic [[Set]]. There is deliberately no fallback through `get`:
+    /// setters, PutForwards, Replaceable, and proxy traps are host semantics.
+    setProperty: ?*const fn (userdata: *anyopaque, object: Value, key: OwnPropertyKey, value: Value) Error!void = null,
+    /// Generic [[Delete]]. Legacy platform objects have dedicated hooks below
+    /// so deletion is not accidentally routed through ordinary properties.
+    deleteProperty: ?*const fn (userdata: *anyopaque, object: Value, key: OwnPropertyKey) Error!bool = null,
     /// The host performs the actual [[HasProperty]] operation, including the
     /// prototype chain and Symbol identity. No get/undefined emulation occurs.
     hasProperty: ?*const fn (userdata: *anyopaque, object: Value, key: OwnPropertyKey) Error!bool = null,
@@ -225,6 +256,15 @@ pub const Adapter = struct {
     /// host owns reaction scheduling and must call `PromiseObserver.deliver`
     /// once; this package never pretends to provide a microtask queue.
     promiseObserve: ?*const fn (userdata: *anyopaque, promise: Value, observer: *PromiseObserver) Error!PromiseObservationRegistration = null,
+    /// Legacy platform-object indexed/named property algorithms. These hooks
+    /// are intentionally independent from generic property access and may
+    /// return host-owned results requiring the normal cleanup helper.
+    legacyIndexedGet: ?*const fn (userdata: *anyopaque, object: Value, index: u32) Error!PropertyResult = null,
+    legacyNamedGet: ?*const fn (userdata: *anyopaque, object: Value, name: PropertyKey) Error!PropertyResult = null,
+    legacyIndexedSet: ?*const fn (userdata: *anyopaque, object: Value, index: u32, value: Value) Error!void = null,
+    legacyNamedSet: ?*const fn (userdata: *anyopaque, object: Value, name: PropertyKey, value: Value) Error!void = null,
+    legacyIndexedDelete: ?*const fn (userdata: *anyopaque, object: Value, index: u32) Error!bool = null,
+    legacyNamedDelete: ?*const fn (userdata: *anyopaque, object: Value, name: PropertyKey) Error!bool = null,
 };
 
 /// A borrowed value remains valid only until the adapter operation returns.
@@ -264,12 +304,143 @@ pub fn getProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey) 
     };
 }
 
+/// Read an attribute through the generic property capability. The returned
+/// descriptor is owned by the caller according to its lifetime and must be
+/// released with `releasePropertyResult` when it carries a cleanup hook.
+pub fn getAttribute(adapter: *const Adapter, object: Value, attribute: AttributeDescriptor) Error!PropertyResult {
+    return getProperty(adapter, object, attribute.key);
+}
+
+/// Forward generic [[Set]] without guessing whether a Web IDL attribute uses
+/// PutForwards, Replaceable, a proxy trap, or an ordinary data property.
+pub fn setProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey, value: Value) Error!void {
+    const set = adapter.setProperty orelse return error.Unsupported;
+    return set(adapter.userdata, object, key, value);
+}
+
+/// Forward generic [[Delete]]. A legacy platform object must use its dedicated
+/// indexed/named delete hook instead of this generic operation.
+pub fn deleteProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey) Error!bool {
+    const delete = adapter.deleteProperty orelse return error.Unsupported;
+    return delete(adapter.userdata, object, key);
+}
+
+/// Write an attribute without emulating Web IDL setters. A readonly member is
+/// rejected before any host operation, while writable members require the
+/// host's actual [[Set]] capability (including PutForwards/Replaceable and
+/// proxy behavior).
+pub fn setAttribute(adapter: *const Adapter, object: Value, attribute: AttributeDescriptor, value: Value) Error!void {
+    if (attribute.readonly) return error.TypeError;
+    return setProperty(adapter, object, attribute.key, value);
+}
+
+/// Constants are read-only IDL properties. Their value is still obtained from
+/// the host so realm, exposure, and exception behavior remain observable.
+pub fn getConstant(adapter: *const Adapter, object: Value, key: OwnPropertyKey) Error!PropertyResult {
+    return getProperty(adapter, object, key);
+}
+
+/// Invoke an operation exposed as an object property with the original object
+/// as receiver. The property result is released after the call, including
+/// when callability or invocation fails.
+pub fn invokeProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey, arguments: []const Value) Error!Value {
+    var property = try getProperty(adapter, object, key);
+    defer releasePropertyResult(adapter, &property);
+    if (!try isCallable(adapter, property.value)) return error.TypeError;
+    return invoke(adapter, property.value, object, arguments);
+}
+
+/// Select one semantically validated overload. Arity is checked here and the
+/// optional predicate is the only place where host-specific conversion rules
+/// enter the selection. Equal best candidates are ambiguous and therefore a
+/// TypeError; no candidate is treated as an implicit fallback.
+pub fn selectOverload(adapter: *const Adapter, candidates: []const OverloadCandidate, arguments: []const Value) Error!usize {
+    var selected: ?usize = null;
+    var selected_specificity: u16 = 0;
+    for (candidates, 0..) |candidate, index| {
+        if (arguments.len < candidate.min_arguments) continue;
+        if (candidate.max_arguments) |maximum| if (arguments.len > maximum) continue;
+        if (candidate.matches) |matches| if (!(try matches(adapter.userdata, arguments))) continue;
+
+        if (selected == null or candidate.specificity > selected_specificity) {
+            selected = index;
+            selected_specificity = candidate.specificity;
+        } else if (candidate.specificity == selected_specificity) {
+            return error.TypeError;
+        }
+    }
+    return selected orelse error.TypeError;
+}
+
+/// Invoke a pre-fetched callable using the selected overload. Keeping this
+/// separate from property lookup lets generated bindings preserve a property
+/// result until all required host checks have completed.
+pub fn invokeOverload(
+    adapter: *const Adapter,
+    function: Value,
+    receiver: Value,
+    candidates: []const OverloadCandidate,
+    arguments: []const Value,
+) Error!Value {
+    _ = try selectOverload(adapter, candidates, arguments);
+    if (!try isCallable(adapter, function)) return error.TypeError;
+    return invoke(adapter, function, receiver, arguments);
+}
+
+/// Lookup and invoke an overloaded operation as one cleanup-safe operation.
+pub fn invokePropertyOverload(
+    adapter: *const Adapter,
+    object: Value,
+    key: OwnPropertyKey,
+    candidates: []const OverloadCandidate,
+    arguments: []const Value,
+) Error!Value {
+    var property = try getProperty(adapter, object, key);
+    defer releasePropertyResult(adapter, &property);
+    return invokeOverload(adapter, property.value, object, candidates, arguments);
+}
+
 /// Forward [[HasProperty]] to the host. This cannot be implemented by reading
 /// a property and comparing it with undefined, because presence and value are
 /// observably different and prototype/Symbol semantics belong to the host.
 pub fn hasProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey) Error!bool {
     const has = adapter.hasProperty orelse return error.Unsupported;
     return has(adapter.userdata, object, key);
+}
+
+/// Forward a legacy platform object's indexed getter. This does not fall back
+/// to a string property such as "0", because the host may implement indexed
+/// exotic behavior with different bounds and enumerability.
+pub fn legacyIndexedGet(adapter: *const Adapter, object: Value, index: u32) Error!PropertyResult {
+    const get = adapter.legacyIndexedGet orelse return error.Unsupported;
+    return get(adapter.userdata, object, index);
+}
+
+/// Forward a legacy platform object's named getter without changing the name
+/// or routing it through ordinary [[Get]].
+pub fn legacyNamedGet(adapter: *const Adapter, object: Value, name: PropertyKey) Error!PropertyResult {
+    const get = adapter.legacyNamedGet orelse return error.Unsupported;
+    return get(adapter.userdata, object, name);
+}
+
+pub fn legacyIndexedSet(adapter: *const Adapter, object: Value, index: u32, value: Value) Error!void {
+    const set = adapter.legacyIndexedSet orelse return error.Unsupported;
+    return set(adapter.userdata, object, index, value);
+}
+
+pub fn legacyNamedSet(adapter: *const Adapter, object: Value, name: PropertyKey, value: Value) Error!void {
+    const set = adapter.legacyNamedSet orelse return error.Unsupported;
+    return set(adapter.userdata, object, name, value);
+}
+
+pub fn legacyIndexedDelete(adapter: *const Adapter, object: Value, index: u32) Error!bool {
+    const delete = adapter.legacyIndexedDelete orelse return error.Unsupported;
+    return delete(adapter.userdata, object, index);
+}
+
+pub fn legacyNamedDelete(adapter: *const Adapter, object: Value, name: PropertyKey) Error!bool {
+    const delete = adapter.legacyNamedDelete orelse return error.Unsupported;
+    return delete(adapter.userdata, object, name);
 }
 
 /// Release a generic property result at most once. Clearing the release hook
@@ -771,6 +942,192 @@ test "generic property and callable cluster preserves keys, identity, Unsupporte
     try std.testing.expectError(error.Unsupported, hasProperty(&legacy, object, symbol));
     try std.testing.expectError(error.Unsupported, isCallable(&legacy, object));
     try std.testing.expectError(error.Unsupported, construct(&legacy, object, &.{}));
+}
+
+test "member dispatch overloads attributes constants and legacy platform hooks" {
+    const State = struct {
+        property_releases: usize = 0,
+        set_calls: usize = 0,
+        indexed_gets: usize = 0,
+        named_gets: usize = 0,
+        indexed_sets: usize = 0,
+        named_sets: usize = 0,
+        generic_deletes: usize = 0,
+        indexed_deletes: usize = 0,
+        named_deletes: usize = 0,
+        calls: usize = 0,
+        selected_argument_count: usize = 0,
+        property_value: Value,
+        result_value: Value,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn property(userdata: *anyopaque, _: Value, _: OwnPropertyKey) Error!PropertyResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{ .value = state.property_value, .lifetime = .owned, .release = releaseProperty };
+        }
+        fn releaseProperty(userdata: *anyopaque, _: *const PropertyResult) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.property_releases += 1;
+        }
+        fn set(userdata: *anyopaque, _: Value, key: OwnPropertyKey, _: Value) Error!void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.set_calls += 1;
+            switch (key) {
+                .string => |name| if (!std.mem.eql(u8, name, "title")) return error.TypeError,
+                .symbol => return error.TypeError,
+            }
+        }
+        fn delete(userdata: *anyopaque, _: Value, key: OwnPropertyKey) Error!bool {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.generic_deletes += 1;
+            return switch (key) {
+                .string => |name| std.mem.eql(u8, name, "title"),
+                .symbol => false,
+            };
+        }
+        fn callable(_: *anyopaque, _: Value) Error!bool {
+            return true;
+        }
+        fn call(userdata: *anyopaque, _: Value, _: Value, arguments: []const Value) Error!Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.calls += 1;
+            state.selected_argument_count = arguments.len;
+            return state.result_value;
+        }
+        fn matchOne(_: *anyopaque, arguments: []const Value) Error!bool {
+            return arguments.len == 1;
+        }
+        fn matchTwo(_: *anyopaque, arguments: []const Value) Error!bool {
+            return arguments.len == 2;
+        }
+        fn indexedGet(userdata: *anyopaque, _: Value, index: u32) Error!PropertyResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            if (index != 3) return error.TypeError;
+            state.indexed_gets += 1;
+            return .{ .value = state.property_value, .release = releaseProperty };
+        }
+        fn namedGet(userdata: *anyopaque, _: Value, name: PropertyKey) Error!PropertyResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            if (!std.mem.eql(u8, name, "legacyName")) return error.TypeError;
+            state.named_gets += 1;
+            return .{ .value = state.property_value, .release = releaseProperty };
+        }
+        fn indexedSet(userdata: *anyopaque, _: Value, index: u32, _: Value) Error!void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            if (index != 3) return error.TypeError;
+            state.indexed_sets += 1;
+        }
+        fn namedSet(userdata: *anyopaque, _: Value, name: PropertyKey, _: Value) Error!void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            if (!std.mem.eql(u8, name, "legacyName")) return error.TypeError;
+            state.named_sets += 1;
+        }
+        fn indexedDelete(userdata: *anyopaque, _: Value, index: u32) Error!bool {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            if (index != 3) return error.TypeError;
+            state.indexed_deletes += 1;
+            return true;
+        }
+        fn namedDelete(userdata: *anyopaque, _: Value, name: PropertyKey) Error!bool {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            if (!std.mem.eql(u8, name, "legacyName")) return error.TypeError;
+            state.named_deletes += 1;
+            return false;
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var property_marker: u8 = 1;
+    var result_marker: u8 = 2;
+    var state = State{
+        .property_value = .{ .handle = @ptrCast(&property_marker) },
+        .result_value = .{ .handle = @ptrCast(&result_marker) },
+    };
+    const object = Value{ .handle = @ptrCast(&object_marker) };
+    const value = Value{ .handle = @ptrCast(&property_marker) };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .getProperty = Mock.property,
+        .setProperty = Mock.set,
+        .deleteProperty = Mock.delete,
+        .call = Mock.call,
+        .isCallable = Mock.callable,
+        .legacyIndexedGet = Mock.indexedGet,
+        .legacyNamedGet = Mock.namedGet,
+        .legacyIndexedSet = Mock.indexedSet,
+        .legacyNamedSet = Mock.namedSet,
+        .legacyIndexedDelete = Mock.indexedDelete,
+        .legacyNamedDelete = Mock.namedDelete,
+    };
+
+    const writable: AttributeDescriptor = .{ .key = .{ .string = "title" } };
+    var title = try getAttribute(&adapter, object, writable);
+    releasePropertyResult(&adapter, &title);
+    try setAttribute(&adapter, object, writable, value);
+    try std.testing.expect(try deleteProperty(&adapter, object, writable.key));
+    try std.testing.expectEqual(@as(usize, 1), state.set_calls);
+
+    const readonly: AttributeDescriptor = .{ .key = .{ .string = "title" }, .readonly = true };
+    try std.testing.expectError(error.TypeError, setAttribute(&adapter, object, readonly, value));
+    var constant = try getConstant(&adapter, object, .{ .string = "answer" });
+    releasePropertyResult(&adapter, &constant);
+
+    const candidates = [_]OverloadCandidate{
+        .{ .min_arguments = 1, .max_arguments = 1, .specificity = 1, .matches = Mock.matchOne },
+        .{ .min_arguments = 2, .max_arguments = 2, .specificity = 1, .matches = Mock.matchTwo },
+    };
+    const one = [_]Value{value};
+    const two = [_]Value{ value, object };
+    _ = try invokePropertyOverload(&adapter, object, .{ .string = "operation" }, &candidates, &one);
+    _ = try invokePropertyOverload(&adapter, object, .{ .string = "operation" }, &candidates, &two);
+    try std.testing.expectError(error.TypeError, selectOverload(&adapter, &candidates, &.{}));
+    try std.testing.expectEqual(@as(usize, 2), state.calls);
+    try std.testing.expectEqual(@as(usize, 2), state.selected_argument_count);
+
+    var indexed = try legacyIndexedGet(&adapter, object, 3);
+    releasePropertyResult(&adapter, &indexed);
+    var named = try legacyNamedGet(&adapter, object, "legacyName");
+    releasePropertyResult(&adapter, &named);
+    try legacyIndexedSet(&adapter, object, 3, value);
+    try legacyNamedSet(&adapter, object, "legacyName", value);
+    try std.testing.expect(try legacyIndexedDelete(&adapter, object, 3));
+    try std.testing.expect(!(try legacyNamedDelete(&adapter, object, "legacyName")));
+    try std.testing.expectEqual(@as(usize, 1), state.indexed_gets);
+    try std.testing.expectEqual(@as(usize, 1), state.named_gets);
+    try std.testing.expectEqual(@as(usize, 1), state.indexed_sets);
+    try std.testing.expectEqual(@as(usize, 1), state.named_sets);
+    try std.testing.expectEqual(@as(usize, 1), state.indexed_deletes);
+    try std.testing.expectEqual(@as(usize, 1), state.named_deletes);
+    try std.testing.expectEqual(@as(usize, 1), state.generic_deletes);
+    try std.testing.expectEqual(@as(usize, 6), state.property_releases);
+
+    const unsupported = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    try std.testing.expectError(error.Unsupported, setAttribute(&unsupported, object, writable, value));
+    try std.testing.expectError(error.Unsupported, deleteProperty(&unsupported, object, writable.key));
+    try std.testing.expectError(error.Unsupported, legacyNamedGet(&unsupported, object, "legacyName"));
 }
 
 test "own property keys preserve ordered strings and opaque symbols" {

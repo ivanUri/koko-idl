@@ -22,6 +22,29 @@ fn emitCommentToken(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value
     }
 }
 
+/// Emit a source-backed string literal for generated metadata. Declaration
+/// names are normally ASCII identifiers, but enum values and hand-built IR
+/// may contain arbitrary bytes. Keeping the escaping here separate from
+/// comment-token escaping makes the manifest both valid Zig and lossless for
+/// the byte range accepted by the IR.
+fn emitStringLiteral(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: []const u8) error{OutOfMemory}!void {
+    try emit(out, allocator, "\"");
+    for (value) |byte| switch (byte) {
+        '"' => try emit(out, allocator, "\\\""),
+        '\\' => try emit(out, allocator, "\\\\"),
+        '\n' => try emit(out, allocator, "\\n"),
+        '\r' => try emit(out, allocator, "\\r"),
+        '\t' => try emit(out, allocator, "\\t"),
+        0...8, 11...12, 14...31, 127 => {
+            var encoded: [4]u8 = undefined;
+            const text = std.fmt.bufPrint(&encoded, "\\x{X:0>2}", .{byte}) catch return error.OutOfMemory;
+            try emit(out, allocator, text);
+        },
+        else => try out.append(allocator, byte),
+    };
+    try emit(out, allocator, "\"");
+}
+
 /// Keep binding-relevant metadata visible in generated artifacts without
 /// pretending that a native Zig contract implements the browser algorithms.
 /// Escaping every non-token byte keeps arbitrary parser-backed values inside a
@@ -593,6 +616,7 @@ fn validateDeclarationGraph(allocator: std.mem.Allocator, module: ir.Module) Err
     const add = struct {
         fn run(map: *std.StringHashMap(u8), name: []const u8, tag: u8) Error!void {
             if (name.len == 0) return error.InvalidIdentifier;
+            if (std.mem.eql(u8, name, "__koko_idl_manifest")) return error.DuplicateDefinition;
             if (map.get(name)) |old_tag| {
                 if (old_tag != tag) return error.DuplicateDefinition;
                 return;
@@ -1359,6 +1383,80 @@ const OrderedDefinition = struct {
     name: []const u8,
 };
 
+const ManifestEntry = struct {
+    kind: []const u8,
+    name: []const u8,
+    related: ?[]const u8,
+    source_order: ?usize,
+};
+
+fn appendManifestEntry(entries: *std.ArrayList(ManifestEntry), allocator: std.mem.Allocator, kind: []const u8, name: []const u8, related: ?[]const u8, source_order: ?usize) Error!void {
+    try entries.append(allocator, .{ .kind = kind, .name = name, .related = related, .source_order = source_order });
+}
+
+fn collectManifestEntries(allocator: std.mem.Allocator, module: ir.Module) Error![]ManifestEntry {
+    var entries: std.ArrayList(ManifestEntry) = .empty;
+    errdefer entries.deinit(allocator);
+
+    if (module.definitions.len != 0) {
+        for (module.definitions) |definition| switch (definition) {
+            .interface => |item| try appendManifestEntry(&entries, allocator, "interface", item.name, null, item.source_order),
+            .dictionary => |item| try appendManifestEntry(&entries, allocator, "dictionary", item.name, null, item.source_order),
+            .enumeration => |item| try appendManifestEntry(&entries, allocator, "enum", item.name, null, item.source_order),
+            .typedef => |item| try appendManifestEntry(&entries, allocator, "typedef", item.name, null, item.source_order),
+            .callback => |item| try appendManifestEntry(&entries, allocator, "callback", item.name, null, item.source_order),
+            .namespace => |item| try appendManifestEntry(&entries, allocator, "namespace", item.name, null, item.source_order),
+            .include => |item| try appendManifestEntry(&entries, allocator, "include", item.target, item.mixin, item.source_order),
+        };
+        return entries.toOwnedSlice(allocator);
+    }
+
+    for (module.interfaces) |item| try appendManifestEntry(&entries, allocator, "interface", item.name, null, item.source_order);
+    for (module.dictionaries) |item| try appendManifestEntry(&entries, allocator, "dictionary", item.name, null, item.source_order);
+    for (module.enumerations) |item| try appendManifestEntry(&entries, allocator, "enum", item.name, null, item.source_order);
+    for (module.typedefs) |item| try appendManifestEntry(&entries, allocator, "typedef", item.name, null, item.source_order);
+    for (module.callbacks) |item| try appendManifestEntry(&entries, allocator, "callback", item.name, null, item.source_order);
+    for (module.namespaces) |item| try appendManifestEntry(&entries, allocator, "namespace", item.name, null, item.source_order);
+    for (module.includes) |item| try appendManifestEntry(&entries, allocator, "include", item.target, item.mixin, item.source_order);
+
+    var complete = true;
+    for (entries.items) |entry| if (entry.source_order == null) {
+        complete = false;
+        break;
+    };
+    if (complete) {
+        std.mem.sort(ManifestEntry, entries.items, {}, struct {
+            fn lessThan(_: void, left: ManifestEntry, right: ManifestEntry) bool {
+                return left.source_order.? < right.source_order.?;
+            }
+        }.lessThan);
+    }
+    return entries.toOwnedSlice(allocator);
+}
+
+fn emitGeneratedManifest(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module) Error!void {
+    const entries = try collectManifestEntries(allocator, module);
+    defer allocator.free(entries);
+
+    try emit(out, allocator, "pub const __koko_idl_manifest = [_]struct { kind: []const u8, name: []const u8, related: ?[]const u8, source_order: ?usize }{\n");
+    for (entries) |entry| {
+        try emit(out, allocator, "    .{ .kind = ");
+        try emitStringLiteral(out, allocator, entry.kind);
+        try emit(out, allocator, ", .name = ");
+        try emitStringLiteral(out, allocator, entry.name);
+        try emit(out, allocator, ", .related = ");
+        if (entry.related) |related| try emitStringLiteral(out, allocator, related) else try emit(out, allocator, "null");
+        try emit(out, allocator, ", .source_order = ");
+        if (entry.source_order) |order| {
+            const text = try std.fmt.allocPrint(allocator, "{d}", .{order});
+            defer allocator.free(text);
+            try emit(out, allocator, text);
+        } else try emit(out, allocator, "null");
+        try emit(out, allocator, " },\n");
+    }
+    try emit(out, allocator, "};\n");
+}
+
 fn orderedDefinitionLessThan(_: void, left: OrderedDefinition, right: OrderedDefinition) bool {
     return left.order < right.order;
 }
@@ -1424,6 +1522,7 @@ pub fn generateIR(allocator: std.mem.Allocator, doc: ir.Module) Error![]u8 {
     try validateDeclarationGraph(allocator, doc);
     try validateModuleReferences(doc);
     try emit(&out, allocator, "//! Generated by koko-idl. Native contract only; no runtime conversion.\n");
+    try emitGeneratedManifest(&out, allocator, doc);
     if (doc.definitions.len != 0) {
         var emitted: std.StringHashMap(void) = .init(allocator);
         defer emitted.deinit();
@@ -2211,4 +2310,37 @@ test "retain callback and namespace member metadata in compilable output" {
     try std.testing.expect(ping < namespace_parameter_span);
     try std.testing.expect(tools < ping);
     try expectGeneratedZigCompiles(generated);
+}
+
+test "emit a deterministic source manifest with include relationships" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const doc = try parser.parseDocument(
+        arena.allocator(),
+        "interface mixin Extras {}; interface Host {}; Host includes Extras;",
+    );
+
+    const first = try generate(std.testing.allocator, doc);
+    defer std.testing.allocator.free(first);
+    const second = try generate(std.testing.allocator, doc);
+    defer std.testing.allocator.free(second);
+
+    try std.testing.expectEqualStrings(first, second);
+    const manifest = std.mem.indexOf(u8, first, "pub const __koko_idl_manifest") orelse unreachable;
+    const extras = std.mem.indexOf(u8, first, ".kind = \"interface\", .name = \"Extras\"") orelse unreachable;
+    const host = std.mem.indexOf(u8, first, ".kind = \"interface\", .name = \"Host\"") orelse unreachable;
+    const include = std.mem.indexOf(u8, first, ".kind = \"include\", .name = \"Host\", .related = \"Extras\"") orelse unreachable;
+    try std.testing.expect(manifest < extras);
+    try std.testing.expect(extras < host);
+    try std.testing.expect(host < include);
+    try std.testing.expect(std.mem.indexOf(u8, first, ".source_order = 2") != null);
+    try expectGeneratedZigCompiles(first);
+}
+
+test "reject declarations colliding with generated manifest metadata" {
+    const interfaces = [_]ir.Interface{.{ .name = "__koko_idl_manifest", .members = &.{} }};
+    try std.testing.expectError(error.DuplicateDefinition, generateIR(std.testing.allocator, .{
+        .interfaces = &interfaces,
+    }));
 }

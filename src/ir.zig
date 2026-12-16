@@ -111,6 +111,9 @@ pub const DictionaryMember = struct {
 pub const Dictionary = struct {
     name: []const u8,
     members: []const DictionaryMember,
+    /// Stable identity for this declaration's structural metadata. A hand-built
+    /// module may leave it at zero; parser-backed lowering always populates it.
+    id: u64 = 0,
     inheritance: ?[]const u8 = null,
     partial: bool = false,
     /// Absolute position in the parser's top-level definition manifest.
@@ -133,13 +136,14 @@ pub const Dictionary = struct {
 pub const Enumeration = struct {
     name: []const u8,
     values: []const []const u8,
+    id: u64 = 0,
     source_order: ?usize = null,
     extended_attributes: []const ast.ExtendedAttribute = &.{},
 };
 
-pub const Typedef = struct { name: []const u8, ty: Type, source_order: ?usize = null, extended_attributes: []const ast.ExtendedAttribute = &.{} };
-pub const Callback = struct { name: []const u8, result: Type, parameters: []const Parameter, constructor: bool = false, source_order: ?usize = null, extended_attributes: []const ast.ExtendedAttribute = &.{} };
-pub const Include = struct { target: []const u8, mixin: []const u8, source_order: ?usize = null };
+pub const Typedef = struct { name: []const u8, ty: Type, id: u64 = 0, source_order: ?usize = null, extended_attributes: []const ast.ExtendedAttribute = &.{} };
+pub const Callback = struct { name: []const u8, result: Type, parameters: []const Parameter, id: u64 = 0, constructor: bool = false, source_order: ?usize = null, extended_attributes: []const ast.ExtendedAttribute = &.{} };
+pub const Include = struct { target: []const u8, mixin: []const u8, id: u64 = 0, source_order: ?usize = null };
 
 pub const Iterable = struct {
     key: ?Type = null,
@@ -178,6 +182,7 @@ pub const Member = union(enum) {
 pub const Namespace = struct {
     name: []const u8,
     members: []const Member,
+    id: u64 = 0,
     partial: bool = false,
     source_order: ?usize = null,
     extended_attributes: []const ast.ExtendedAttribute = &.{},
@@ -323,6 +328,83 @@ fn stableInterfaceId(iface: ast.Interface) u64 {
     hasher.boolean(iface.mixin);
     hasher.boolean(iface.callback);
     hashExtendedAttributes(&hasher, iface.extended_attributes);
+    return hasher.finish();
+}
+
+fn hashArguments(hasher: *StableHasher, arguments: []const ast.Argument) void {
+    hasher.integer(@intCast(arguments.len));
+    for (arguments) |argument| {
+        hasher.bytes(argument.name);
+        hashType(hasher, argument.ty);
+        hasher.boolean(argument.optional);
+        hasher.boolean(argument.variadic);
+        hasher.optionalBytes(argument.default_value);
+        hashExtendedAttributes(hasher, argument.extended_attributes);
+    }
+}
+
+fn stableDictionaryId(dictionary: ast.Dictionary) u64 {
+    var hasher = StableHasher{};
+    hasher.bytes("dictionary");
+    hasher.bytes(dictionary.name);
+    hasher.optionalBytes(dictionary.inheritance);
+    hasher.boolean(dictionary.partial);
+    hashExtendedAttributes(&hasher, dictionary.extended_attributes);
+    hasher.integer(@intCast(dictionary.members.len));
+    for (dictionary.members) |member| {
+        hasher.bytes(member.name);
+        hashType(&hasher, member.ty);
+        hasher.boolean(member.required);
+        hasher.optionalBytes(member.default_value);
+        hashExtendedAttributes(&hasher, member.extended_attributes);
+    }
+    return hasher.finish();
+}
+
+fn stableEnumerationId(enumeration: ast.Enum) u64 {
+    var hasher = StableHasher{};
+    hasher.bytes("enum");
+    hasher.bytes(enumeration.name);
+    hasher.integer(@intCast(enumeration.values.len));
+    for (enumeration.values) |value| hasher.bytes(value);
+    hashExtendedAttributes(&hasher, enumeration.extended_attributes);
+    return hasher.finish();
+}
+
+fn stableTypedefId(item: ast.Typedef) u64 {
+    var hasher = StableHasher{};
+    hasher.bytes("typedef");
+    hasher.bytes(item.name);
+    hashType(&hasher, item.ty);
+    hashExtendedAttributes(&hasher, item.extended_attributes);
+    return hasher.finish();
+}
+
+fn stableCallbackId(item: ast.Callback) u64 {
+    var hasher = StableHasher{};
+    hasher.bytes("callback");
+    hasher.bytes(item.name);
+    hashType(&hasher, item.result);
+    hashArguments(&hasher, item.arguments);
+    hasher.boolean(item.constructor);
+    hashExtendedAttributes(&hasher, item.extended_attributes);
+    return hasher.finish();
+}
+
+fn stableNamespaceId(item: ast.Namespace) u64 {
+    var hasher = StableHasher{};
+    hasher.bytes("namespace");
+    hasher.bytes(item.name);
+    hasher.boolean(item.partial);
+    hashExtendedAttributes(&hasher, item.extended_attributes);
+    return hasher.finish();
+}
+
+fn stableIncludeId(item: ast.Include) u64 {
+    var hasher = StableHasher{};
+    hasher.bytes("include");
+    hasher.bytes(item.target);
+    hasher.bytes(item.mixin);
     return hasher.finish();
 }
 
@@ -929,22 +1011,22 @@ pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
             .extended_attributes = member.extended_attributes,
             .span = member.span,
         };
-        dictionaries[i] = .{ .name = dictionary.name, .members = members, .inheritance = dictionary.inheritance, .partial = dictionary.partial, .extended_attributes = dictionary.extended_attributes };
+        dictionaries[i] = .{ .name = dictionary.name, .members = members, .id = stableDictionaryId(dictionary), .inheritance = dictionary.inheritance, .partial = dictionary.partial, .extended_attributes = dictionary.extended_attributes };
     }
     const enumerations = try allocator.alloc(Enumeration, doc.enumerations.len);
-    for (doc.enumerations, 0..) |enumeration, i| enumerations[i] = .{ .name = enumeration.name, .values = enumeration.values, .extended_attributes = enumeration.extended_attributes };
+    for (doc.enumerations, 0..) |enumeration, i| enumerations[i] = .{ .name = enumeration.name, .values = enumeration.values, .id = stableEnumerationId(enumeration), .extended_attributes = enumeration.extended_attributes };
     const typedefs = try allocator.alloc(Typedef, doc.typedefs.len);
-    for (doc.typedefs, 0..) |item, i| typedefs[i] = .{ .name = item.name, .ty = try lowerType(allocator, item.ty, doc.typedefs), .extended_attributes = item.extended_attributes };
+    for (doc.typedefs, 0..) |item, i| typedefs[i] = .{ .name = item.name, .ty = try lowerType(allocator, item.ty, doc.typedefs), .id = stableTypedefId(item), .extended_attributes = item.extended_attributes };
     const callbacks = try allocator.alloc(Callback, doc.callbacks.len);
-    for (doc.callbacks, 0..) |item, i| callbacks[i] = .{ .name = item.name, .result = try lowerType(allocator, item.result, doc.typedefs), .parameters = try lowerParameters(allocator, item.arguments, doc.typedefs), .constructor = item.constructor, .extended_attributes = item.extended_attributes };
+    for (doc.callbacks, 0..) |item, i| callbacks[i] = .{ .name = item.name, .result = try lowerType(allocator, item.result, doc.typedefs), .parameters = try lowerParameters(allocator, item.arguments, doc.typedefs), .id = stableCallbackId(item), .constructor = item.constructor, .extended_attributes = item.extended_attributes };
     const namespaces = try allocator.alloc(Namespace, doc.namespaces.len);
     for (doc.namespaces, 0..) |item, i| {
         const members = try allocator.alloc(Member, item.members.len);
         for (item.members, 0..) |member, j| members[j] = try lowerMember(allocator, member, doc.typedefs);
-        namespaces[i] = .{ .name = item.name, .members = members, .partial = item.partial, .extended_attributes = item.extended_attributes };
+        namespaces[i] = .{ .name = item.name, .members = members, .id = stableNamespaceId(item), .partial = item.partial, .extended_attributes = item.extended_attributes };
     }
     const includes = try allocator.alloc(Include, doc.includes.len);
-    for (doc.includes, 0..) |item, i| includes[i] = .{ .target = item.target, .mixin = item.mixin };
+    for (doc.includes, 0..) |item, i| includes[i] = .{ .target = item.target, .mixin = item.mixin, .id = stableIncludeId(item) };
 
     // The parser's top-level manifest is authoritative. Preserve its absolute
     // positions on every lowered node so consumers cannot accidentally infer
@@ -1299,6 +1381,36 @@ test "stable interface IDs include declaration metadata" {
     const plain = try lower(arena.allocator(), try parser.parseDocument(arena.allocator(), "interface X {};"));
     const inherited = try lower(arena.allocator(), try parser.parseDocument(arena.allocator(), "interface Base {}; interface X : Base {};"));
     try std.testing.expect(plain.interfaces[0].id != inherited.interfaces[1].id);
+}
+
+test "stable IDs cover every lowered top-level declaration kind" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const source =
+        "interface mixin Extra {}; interface Host {}; Host includes Extra; " ++
+        "dictionary Options {}; enum State { \"on\" }; typedef long Count; " ++
+        "callback Done = undefined(); namespace Tools {};";
+    const module = try lower(arena.allocator(), try parser.parseDocument(arena.allocator(), source));
+
+    try std.testing.expect(module.interfaces[0].id != 0);
+    try std.testing.expect(module.interfaces[1].id != 0);
+    try std.testing.expect(module.dictionaries[0].id != 0);
+    try std.testing.expect(module.enumerations[0].id != 0);
+    try std.testing.expect(module.typedefs[0].id != 0);
+    try std.testing.expect(module.callbacks[0].id != 0);
+    try std.testing.expect(module.namespaces[0].id != 0);
+    try std.testing.expect(module.includes[0].id != 0);
+
+    var changed_arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer changed_arena.deinit();
+    const changed = try lower(changed_arena.allocator(), try parser.parseDocument(
+        changed_arena.allocator(),
+        "interface mixin Extra {}; interface Host {}; Host includes Extra; " ++
+            "dictionary Options {}; enum State { \"off\" }; typedef long Count; " ++
+            "callback Done = undefined(); namespace Tools {};",
+    ));
+    try std.testing.expect(module.enumerations[0].id != changed.enumerations[0].id);
 }
 
 test "lower and serialize source spans deterministically" {

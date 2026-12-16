@@ -48,6 +48,10 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - Source checkpoint `28d82ee` adds the host-preserving `throwException`
   boundary; targeted runtime coverage remains `52/52` and the ledger is
   `604 PASS`, `120 UNTESTED`, `0 FAIL`.
+- Source checkpoint `0e88a1a` adds canonical legacy array-index recognition and
+  fixes PutForwards lookup across partial-interface fragments; targeted suites
+  pass runtime `53/53` and semantic `99/99`, with `605 PASS`, `119 UNTESTED`,
+  `0 FAIL` in the ledger.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a
   reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still

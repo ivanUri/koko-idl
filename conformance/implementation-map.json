@@ -1045,13 +1045,13 @@
         "blob": "ee4441416c9668b11dd9cd5a1311b47d47c0f7bb"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers",
-        "src/semantic.zig:declaredInterface"
+        "src/semantic.zig:interfaceAttribute",
+        "src/semantic.zig:forwardedAttributeChainValid"
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#semantic.test.validate operation defaults and PutForwards target surfaces"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -2168,13 +2168,14 @@
         "url": "https://webidl.spec.whatwg.org/#PutForwards"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:interfaceAttribute",
+        "src/semantic.zig:forwardedAttributeChainValid"
       ],
       "tests": [
         "src/semantic.zig#tests",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json",
-        "src/semantic.zig#validate operation defaults and PutForwards target surfaces"
+        "src/semantic.zig#validate operation defaults and PutForwards target surfaces",
+        "src/semantic.zig#semantic.test.validate operation defaults and PutForwards target surfaces"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -6769,13 +6770,13 @@
         "line": 10430
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers",
-        "src/semantic.zig:declaredInterface"
+        "src/semantic.zig:interfaceAttribute",
+        "src/semantic.zig:forwardedAttributeChainValid"
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#semantic.test.validate operation defaults and PutForwards target surfaces"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -12758,12 +12759,12 @@
         "line": 14205
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:isLegacyArrayIndex"
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14205-L14221 canonical legacy array-index names preserve boundaries"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

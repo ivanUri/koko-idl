@@ -39,7 +39,7 @@
     "runtime": {
       "status": "IN_PROGRESS",
       "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, partial unified legacy-property dispatch fallback to typed indexed/named capabilities, legacy platform and observable-array PreventExtensions false invariants, malformed host cleanup, observable-array traps, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback boundaries, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 50/50; composite 88/88.",
-      "checkpoint": "32e096a"
+      "checkpoint": "0eb11a8"
     },
     "stability": {
       "status": "IN_PROGRESS",
@@ -1572,8 +1572,8 @@
     "whatwg.sections.js-observable-array-preventExtensions": {
       "status": "PASS",
       "command": "zig test src/runtime.zig",
-      "commit": "32e096a",
-      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 32e096a: src/runtime.zig#runtime WHATWG #L14549 observable array preventExtensions stays extensible while validating trap shapes. The host trap is observed for exceptions, but its boolean result is discarded and the runtime always returns false, preserving the pinned observable-array extensibility invariant."
+      "commit": "0eb11a8",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 0eb11a8: src/runtime.zig#runtime WHATWG #L14549 observable array preventExtensions stays extensible while validating trap shapes. The host trap is observed for exceptions, but its boolean result is discarded and the runtime always returns false, preserving the pinned observable-array extensibility invariant."
     },
     "whatwg.sections.js-observable-array-set": {
       "status": "PASS",
@@ -3963,8 +3963,8 @@
     "whatwg.algorithm_blocks.algorithm-line-14549": {
       "status": "PASS",
       "command": "zig test src/runtime.zig",
-      "commit": "32e096a",
-      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 32e096a: src/runtime.zig#runtime WHATWG #L14549 observable array preventExtensions stays extensible while validating trap shapes. The host trap is observed for exceptions, but its boolean result is discarded and the runtime always returns false, preserving the pinned observable-array extensibility invariant."
+      "commit": "0eb11a8",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 0eb11a8: src/runtime.zig#runtime WHATWG #L14549 observable array preventExtensions stays extensible while validating trap shapes. The host trap is observed for exceptions, but its boolean result is discarded and the runtime always returns false, preserving the pinned observable-array extensibility invariant."
     },
     "whatwg.algorithm_blocks.algorithm-line-14558": {
       "status": "PASS",

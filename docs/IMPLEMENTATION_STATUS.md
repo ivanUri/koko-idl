@@ -33,7 +33,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - Source checkpoint `376cbc4` adds targeted runtime 50/50 coverage for partial
   unified legacy-property dispatch fallback; the ledger is `597 PASS`,
   `127 UNTESTED`, `0 FAIL`.
-- Source checkpoint `32e096a` corrects the observable-array `preventExtensions`
+- Source checkpoint `0eb11a8` corrects and normalizes the observable-array `preventExtensions`
   invariant and refreshes its evidence; the ledger remains `597 PASS`,
   `127 UNTESTED`, `0 FAIL`.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed

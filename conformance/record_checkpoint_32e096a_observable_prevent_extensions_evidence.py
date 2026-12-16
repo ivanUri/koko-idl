@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent
-COMMIT = "32e096a"
+COMMIT = "0eb11a8"
 COMMAND = "zig test src/runtime.zig"
 TEST = "src/runtime.zig#runtime WHATWG #L14549 observable array preventExtensions stays extensible while validating trap shapes"
 REQUIREMENTS = (

@@ -2,7 +2,7 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `32e096a`; metadata for this batch is recorded after direct evidence review.
+Latest implementation checkpoint: `0eb11a8`; metadata for this batch is recorded after direct evidence review.
 
 ## Verified state
 
@@ -110,7 +110,7 @@ Latest implementation checkpoint: `32e096a`; metadata for this batch is recorded
 - `61bbb2b`: runtime unified keyed-collection dispatch now falls back only on `Unsupported` to typed maplike/setlike capabilities; eleven pinned algorithm rows moved to PASS.
 - `9241035`: enforce the pinned legacy platform `[[PreventExtensions]]` false invariant and refresh the related section evidence; one algorithm row moved to PASS.
 - `376cbc4`: compose partial unified legacy-property dispatch with typed indexed/named hooks; two pinned algorithm rows moved to PASS.
-- `32e096a`: enforce the observable-array `preventExtensions` false invariant and refresh its algorithm/section evidence.
+- `32e096a`, `0eb11a8`: enforce and normalize the observable-array `preventExtensions` false invariant, including direct trap dispatch, and refresh its algorithm/section evidence.
 
 ## Remaining blockers / next work
 

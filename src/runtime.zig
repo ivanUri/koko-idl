@@ -362,6 +362,13 @@ pub const Adapter = struct {
     legacyNamedSet: ?*const fn (userdata: *anyopaque, object: Value, name: PropertyKey, value: Value) Error!void = null,
     legacyIndexedDelete: ?*const fn (userdata: *anyopaque, object: Value, index: u32) Error!bool = null,
     legacyNamedDelete: ?*const fn (userdata: *anyopaque, object: Value, name: PropertyKey) Error!bool = null,
+    /// Remaining legacy platform-object internal methods stay separate from
+    /// ordinary object operations. A host may implement the legacy algorithm
+    /// while deliberately leaving the generic capability unavailable.
+    legacyGetOwnProperty: ?*const fn (userdata: *anyopaque, object: Value, key: OwnPropertyKey) Error!PropertyDescriptorResult = null,
+    legacyDefineOwnProperty: ?*const fn (userdata: *anyopaque, object: Value, key: OwnPropertyKey, descriptor: PropertyDescriptor) Error!bool = null,
+    legacyPreventExtensions: ?*const fn (userdata: *anyopaque, object: Value) Error!bool = null,
+    legacyOwnPropertyKeys: ?*const fn (userdata: *anyopaque, object: Value) Error!OwnPropertyKeys = null,
 };
 
 /// A borrowed value remains valid only until the adapter operation returns.
@@ -679,6 +686,41 @@ pub fn legacyIndexedDelete(adapter: *const Adapter, object: Value, index: u32) E
 pub fn legacyNamedDelete(adapter: *const Adapter, object: Value, name: PropertyKey) Error!bool {
     const delete = adapter.legacyNamedDelete orelse return error.Unsupported;
     return delete(adapter.userdata, object, name);
+}
+
+/// Forward a legacy platform object's [[GetOwnProperty]] algorithm without
+/// falling back to ordinary [[GetOwnProperty]]. The descriptor contract is
+/// validated and malformed host results are released before the error escapes.
+pub fn legacyGetOwnProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey) Error!PropertyDescriptorResult {
+    const get = adapter.legacyGetOwnProperty orelse return error.Unsupported;
+    var result = try get(adapter.userdata, object, key);
+    errdefer releasePropertyDescriptorResult(adapter, &result);
+    if (result.found != (result.descriptor != null)) return error.TypeError;
+    if (result.descriptor) |descriptor| try validatePropertyDescriptor(adapter, descriptor);
+    return result;
+}
+
+/// Forward a legacy platform object's [[DefineOwnProperty]] algorithm. The
+/// descriptor is checked before crossing the host boundary, but the host keeps
+/// legacy indexed/named visibility and replacement rules.
+pub fn legacyDefineOwnProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey, descriptor: PropertyDescriptor) Error!bool {
+    try validatePropertyDescriptor(adapter, descriptor);
+    const define = adapter.legacyDefineOwnProperty orelse return error.Unsupported;
+    return define(adapter.userdata, object, key, descriptor);
+}
+
+/// Forward a legacy platform object's [[PreventExtensions]] algorithm without
+/// approximating it with the generic ordinary-object operation.
+pub fn legacyPreventExtensions(adapter: *const Adapter, object: Value) Error!bool {
+    const prevent = adapter.legacyPreventExtensions orelse return error.Unsupported;
+    return prevent(adapter.userdata, object);
+}
+
+/// Forward a legacy platform object's [[OwnPropertyKeys]] algorithm. Ordering,
+/// duplicate checks, and String/Symbol identity remain host responsibilities.
+pub fn legacyOwnPropertyKeys(adapter: *const Adapter, object: Value) Error!OwnPropertyKeys {
+    const enumerate = adapter.legacyOwnPropertyKeys orelse return error.Unsupported;
+    return enumerate(adapter.userdata, object);
 }
 
 /// Release a generic property result at most once. Clearing the release hook
@@ -1014,6 +1056,7 @@ pub fn releasePromiseObservation(adapter: *const Adapter, registration: *Promise
 /// registration can be paired with `observeException` without retrying it.
 pub fn observePromise(adapter: *const Adapter, promise: Value, observer: *PromiseObserver) Error!PromiseObservationRegistration {
     const observe = adapter.promiseObserve orelse return error.Unsupported;
+    if (!(try isObject(adapter, promise))) return error.TypeError;
     if (observer.adapter != adapter or !observer.active or observer.registered or observer.delivered) return error.TypeError;
     observer.registered = true;
     var registration = observe(adapter.userdata, promise, observer) catch |err| {
@@ -3271,4 +3314,142 @@ test "host boundary validates descriptor prototype promise and engine-only capab
 
     try std.testing.expectError(error.Unsupported, keyedCollectionGet(&base, .setlike, object, primitive));
     try std.testing.expectEqual(@as(usize, 0), state.collection_get_calls);
+}
+
+test "legacy internal methods preserve boundaries, descriptor cleanup, key order, and promise object checks" {
+    const State = struct {
+        descriptor_releases: usize = 0,
+        key_releases: usize = 0,
+        define_calls: usize = 0,
+        prevent_calls: usize = 0,
+        observe_calls: usize = 0,
+        object: Value,
+        primitive: Value,
+        promise: Value,
+    };
+    const Mock = struct {
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            if (@intFromPtr(value.handle) == @intFromPtr(state.primitive.handle)) return .number;
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn callable(_: *anyopaque, _: Value) Error!bool {
+            return true;
+        }
+        fn descriptor(userdata: *anyopaque, _: Value, _: OwnPropertyKey) Error!PropertyDescriptorResult {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{
+                .found = true,
+                .descriptor = .{ .value = state.object, .writable = true },
+                .lifetime = .owned,
+                .release = releaseDescriptor,
+            };
+        }
+        fn releaseDescriptor(userdata: *anyopaque, _: *const PropertyDescriptorResult) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.descriptor_releases += 1;
+        }
+        fn define(userdata: *anyopaque, _: Value, _: OwnPropertyKey, _: PropertyDescriptor) Error!bool {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.define_calls += 1;
+            return true;
+        }
+        fn prevent(userdata: *anyopaque, _: Value) Error!bool {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.prevent_calls += 1;
+            return true;
+        }
+        fn keys(userdata: *anyopaque, _: Value) Error!OwnPropertyKeys {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{
+                .keys = &.{ .{ .string = "indexed" }, .{ .symbol = state.object } },
+                .lifetime = .owned,
+                .release = releaseKeys,
+            };
+        }
+        fn releaseKeys(userdata: *anyopaque, _: []const OwnPropertyKey) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.key_releases += 1;
+        }
+        fn observe(userdata: *anyopaque, _: Value, _: *PromiseObserver) Error!PromiseObservationRegistration {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.observe_calls += 1;
+            return .{};
+        }
+        fn onSettlement(_: *anyopaque, _: PromiseSettlement) Error!void {
+            return;
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var primitive_marker: u8 = 0;
+    var promise_marker: u8 = 0;
+    var state = State{
+        .object = .{ .handle = @ptrCast(&object_marker) },
+        .primitive = .{ .handle = @ptrCast(&primitive_marker) },
+        .promise = .{ .handle = @ptrCast(&promise_marker) },
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .isCallable = Mock.callable,
+        .legacyGetOwnProperty = Mock.descriptor,
+        .legacyDefineOwnProperty = Mock.define,
+        .legacyPreventExtensions = Mock.prevent,
+        .legacyOwnPropertyKeys = Mock.keys,
+        .promiseObserve = Mock.observe,
+    };
+
+    var descriptor = try legacyGetOwnProperty(&adapter, state.object, .{ .string = "indexed" });
+    try std.testing.expect(descriptor.found);
+    releasePropertyDescriptorResult(&adapter, &descriptor);
+    releasePropertyDescriptorResult(&adapter, &descriptor);
+    try std.testing.expectEqual(@as(usize, 1), state.descriptor_releases);
+
+    try std.testing.expect(try legacyDefineOwnProperty(&adapter, state.object, .{ .string = "indexed" }, .{ .value = state.object }));
+    try std.testing.expect(try legacyPreventExtensions(&adapter, state.object));
+    try std.testing.expectEqual(@as(usize, 1), state.define_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.prevent_calls);
+
+    var keys = try legacyOwnPropertyKeys(&adapter, state.object);
+    try std.testing.expectEqual(@as(usize, 2), keys.keys.len);
+    try std.testing.expectEqualStrings("indexed", keys.keys[0].string);
+    releaseOwnPropertyKeys(&adapter, &keys);
+    try std.testing.expectEqual(@as(usize, 1), state.key_releases);
+
+    var observer = PromiseObserver{ .adapter = &adapter, .userdata = @ptrCast(&state), .onSettlement = Mock.onSettlement };
+    try std.testing.expectError(error.TypeError, observePromise(&adapter, state.primitive, &observer));
+    try std.testing.expectEqual(@as(usize, 0), state.observe_calls);
+    var registration = try observePromise(&adapter, state.promise, &observer);
+    try std.testing.expectEqual(@as(usize, 1), state.observe_calls);
+    releasePromiseObservation(&adapter, &registration);
+
+    const ordinary_only = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    try std.testing.expectError(error.Unsupported, legacyGetOwnProperty(&ordinary_only, state.object, .{ .string = "x" }));
+    try std.testing.expectError(error.Unsupported, legacyDefineOwnProperty(&ordinary_only, state.object, .{ .string = "x" }, .{}));
+    try std.testing.expectError(error.Unsupported, legacyPreventExtensions(&ordinary_only, state.object));
+    try std.testing.expectError(error.Unsupported, legacyOwnPropertyKeys(&ordinary_only, state.object));
 }

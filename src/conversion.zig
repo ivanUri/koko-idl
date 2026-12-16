@@ -792,16 +792,31 @@ pub fn integer(comptime T: type, x: f64, mode: Mode) Error!T {
     return @intFromFloat(rounded);
 }
 
-pub fn floating(comptime T: type, x: f64, restricted: bool) Error!T {
-    if (T != f32 and T != f64) @compileError("unsupported IDL float");
-    const y: T = @floatCast(x);
-    if (restricted and !std.math.isFinite(y)) return error.TypeError;
-    if (std.math.isNan(y)) return switch (T) {
+fn normalizeFloating(comptime T: type, source: f64, converted: T) T {
+    if (std.math.isNan(converted)) return switch (T) {
         f32 => @bitCast(@as(u32, 0x7fc00000)),
         f64 => @bitCast(@as(u64, 0x7ff8000000000000)),
         else => unreachable,
     };
-    return y;
+
+    // A narrowing cast normally preserves this sign, but spelling out the
+    // Web IDL rule keeps it stable across hosts and makes subnormal underflow
+    // to -0 part of the conversion contract rather than an implementation
+    // accident.
+    const source_is_negative = (@as(u64, @bitCast(source)) >> 63) != 0;
+    if (converted == 0 and source_is_negative) return switch (T) {
+        f32 => @bitCast(@as(u32, 0x80000000)),
+        f64 => @bitCast(@as(u64, 0x8000000000000000)),
+        else => unreachable,
+    };
+    return converted;
+}
+
+pub fn floating(comptime T: type, x: f64, restricted: bool) Error!T {
+    if (T != f32 and T != f64) @compileError("unsupported IDL float");
+    const converted: T = @floatCast(x);
+    if (restricted and !std.math.isFinite(converted)) return error.TypeError;
+    return normalizeFloating(T, x, converted);
 }
 
 /// Applies ECMAScript ToNumber through the adapter before converting to a
@@ -1086,6 +1101,39 @@ test "unrestricted floats canonicalize NaN payloads" {
     const f64_input: f64 = @bitCast(@as(u64, 0x7ff0123456789abc));
     try std.testing.expectEqual(@as(u32, 0x7fc00000), @as(u32, @bitCast(try floating(f32, f32_input, false))));
     try std.testing.expectEqual(@as(u64, 0x7ff8000000000000), @as(u64, @bitCast(try floating(f64, f64_input, false))));
+}
+
+test "WHATWG #L7029 #L7060 float algorithms round ties, preserve signed zero, and reject restricted non-finite values" {
+    const even_midpoint = 1.0 + 0x1p-24;
+    const odd_midpoint = 1.0 + 3.0 * 0x1p-24;
+    try std.testing.expectEqual(@as(u32, 0x3f800000), @as(u32, @bitCast(try floating(f32, even_midpoint, false))));
+    try std.testing.expectEqual(@as(u32, 0x3f800002), @as(u32, @bitCast(try floating(f32, odd_midpoint, false))));
+    try std.testing.expectEqual(@as(u32, 0x80000000), @as(u32, @bitCast(try floating(f32, -0x1p-150, false))));
+    try std.testing.expectError(error.TypeError, floating(f32, std.math.nan(f64), true));
+    try std.testing.expectError(error.TypeError, floating(f32, std.math.inf(f64), true));
+    try std.testing.expectError(error.TypeError, floating(f32, -std.math.inf(f64), true));
+    try std.testing.expectEqual(@as(u32, 0x7fc00000), @as(u32, @bitCast(try floating(f32, std.math.nan(f64), false))));
+    try std.testing.expect(std.math.isInf(try floating(f32, std.math.inf(f64), false)));
+    try std.testing.expect(std.math.isInf(try floating(f32, -std.math.inf(f64), false)));
+}
+
+test "WHATWG #L7084 unrestricted-float-to-js preserves NaN and infinity through Number construction" {
+    const State = struct { value: f64 = 0 };
+    const Mock = struct {
+        fn create(userdata: *anyopaque, value: f64) Error!runtime.Value {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).value = value;
+            return .{ .handle = userdata };
+        }
+    };
+
+    var state = State{};
+    const capabilities = NumericToJsCapabilities{ .userdata = @ptrCast(&state), .createNumber = Mock.create };
+    var nan_value = NumericValue{ .unrestricted_float = @bitCast(@as(u32, 0x7fc00000)) };
+    _ = try numericToJs(&capabilities, &nan_value);
+    try std.testing.expect(std.math.isNan(state.value));
+    var infinity = NumericValue{ .unrestricted_float = std.math.inf(f32) };
+    _ = try numericToJs(&capabilities, &infinity);
+    try std.testing.expect(std.math.isInf(state.value));
 }
 
 test "adapter-backed numeric conversion calls ToNumber once" {

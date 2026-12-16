@@ -173,6 +173,22 @@ test "deterministic mutation corpus is repeatable and exercises failures" {
     try std.testing.expectEqual(first.digest, second.digest);
     std.debug.print("mutation-corpus cases={d} accepted={d} rejected={d} digest={d}\n", .{ first.accepted + first.rejected, first.accepted, first.rejected, first.digest });
     try std.testing.expect(first.rejected > 0);
+
+    // Accepted mutations must also survive lowering and code generation. This
+    // catches inputs that remain semantically valid while corrupting source
+    // metadata or generated output.
+    var buffer: [768]u8 = undefined;
+    var compiled: usize = 0;
+    for (0..256) |index| {
+        const template = deterministic_corpus[index % deterministic_corpus.len].source;
+        const source = mutate(template, index, &buffer);
+        if (!accepts(source)) continue;
+        var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+        defer arena.deinit();
+        try exerciseCompilerPipeline(arena.allocator(), source);
+        compiled += 1;
+    }
+    try std.testing.expectEqual(first.accepted, compiled);
 }
 
 const ReferenceHostState = struct {
@@ -323,6 +339,232 @@ test "independent numeric conversion vectors preserve normative modulo results" 
     }
 }
 
+const DifferentialHostState = struct {
+    kind: runtime.ValueKind,
+    number_value: f64,
+    boolean_value: bool,
+    callable: bool,
+    string_value: []const u16,
+    property_value: runtime.Value,
+    call_result: runtime.Value,
+    call_count: usize = 0,
+    collection_size: usize = 0,
+    collection_entries: []const runtime.KeyedCollectionEntry,
+    lookup_value: runtime.Value,
+    lookup_releases: usize = 0,
+    item_releases: usize = 0,
+    set_calls: usize = 0,
+    add_calls: usize = 0,
+    delete_calls: usize = 0,
+    clear_calls: usize = 0,
+    for_each_calls: usize = 0,
+};
+
+const DifferentialHost = struct {
+    fn state(userdata: *anyopaque) *DifferentialHostState {
+        return @ptrCast(@alignCast(userdata));
+    }
+
+    fn typeOf(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+        return state(userdata).kind;
+    }
+
+    fn number(userdata: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+        return state(userdata).number_value;
+    }
+
+    fn string(userdata: *anyopaque, _: runtime.Value, allocator: std.mem.Allocator) runtime.Error![]u16 {
+        return allocator.dupe(u16, state(userdata).string_value) catch error.OutOfMemory;
+    }
+
+    fn get(userdata: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+        return state(userdata).property_value;
+    }
+
+    fn getProperty(userdata: *anyopaque, _: runtime.Value, _: runtime.OwnPropertyKey) runtime.Error!runtime.PropertyResult {
+        return .{ .value = state(userdata).property_value };
+    }
+
+    fn call(userdata: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+        const host = state(userdata);
+        host.call_count += 1;
+        return host.call_result;
+    }
+
+    fn toBoolean(userdata: *anyopaque, _: runtime.Value) runtime.Error!bool {
+        return state(userdata).boolean_value;
+    }
+
+    fn isCallable(userdata: *anyopaque, _: runtime.Value) runtime.Error!bool {
+        return state(userdata).callable;
+    }
+
+    fn collectionSize(userdata: *anyopaque, _: runtime.KeyedCollectionKind, _: runtime.Value) runtime.Error!usize {
+        return state(userdata).collection_size;
+    }
+
+    fn releaseLookup(userdata: *anyopaque, _: *const runtime.KeyedCollectionLookup) void {
+        state(userdata).lookup_releases += 1;
+    }
+
+    fn collectionGet(userdata: *anyopaque, _: runtime.Value, _: runtime.Value) runtime.Error!runtime.KeyedCollectionLookup {
+        return .{ .found = true, .value = state(userdata).lookup_value, .release = releaseLookup };
+    }
+
+    fn collectionHas(_: *anyopaque, _: runtime.KeyedCollectionKind, _: runtime.Value, _: runtime.Value) runtime.Error!bool {
+        return true;
+    }
+
+    fn collectionSet(userdata: *anyopaque, _: runtime.Value, _: runtime.Value, _: runtime.Value) runtime.Error!void {
+        state(userdata).set_calls += 1;
+    }
+
+    fn collectionAdd(userdata: *anyopaque, _: runtime.Value, _: runtime.Value) runtime.Error!void {
+        state(userdata).add_calls += 1;
+    }
+
+    fn collectionDelete(userdata: *anyopaque, _: runtime.KeyedCollectionKind, _: runtime.Value, _: runtime.Value) runtime.Error!bool {
+        state(userdata).delete_calls += 1;
+        return true;
+    }
+
+    fn collectionClear(userdata: *anyopaque, _: runtime.KeyedCollectionKind, _: runtime.Value) runtime.Error!void {
+        state(userdata).clear_calls += 1;
+    }
+
+    fn releaseItems(userdata: *anyopaque, _: []const runtime.KeyedCollectionEntry) void {
+        state(userdata).item_releases += 1;
+    }
+
+    fn collectionItems(userdata: *anyopaque, kind: runtime.KeyedCollectionKind, _: runtime.Value, iteration: runtime.KeyedCollectionIteration) runtime.Error!runtime.KeyedCollectionItems {
+        const host = state(userdata);
+        return .{ .kind = kind, .iteration = iteration, .entries = host.collection_entries, .release = releaseItems };
+    }
+
+    fn collectionForEach(userdata: *anyopaque, _: runtime.KeyedCollectionKind, _: runtime.Value, _: runtime.Value, _: ?runtime.Value) runtime.Error!void {
+        state(userdata).for_each_calls += 1;
+    }
+};
+
+test "independent differential matrix covers remaining semantic conversion and runtime contracts" {
+    const semantic_cases = [_]struct { source: []const u8, accepted: bool }{
+        .{ .source = "[Exposed=Window] interface X {};", .accepted = true },
+        .{ .source = "callback Handler = undefined(); interface X { undefined use(Handler value); };", .accepted = true },
+        .{ .source = "dictionary Options { any objectValue = {}; any sequenceValue = []; };", .accepted = true },
+        .{ .source = "interface X { iterable<DOMString>; };", .accepted = true },
+        .{ .source = "interface X { async_iterable<long>; };", .accepted = true },
+        .{ .source = "interface X { attribute Promise<DOMString> pending; };", .accepted = false },
+        .{ .source = "interface X { undefined f(object value); undefined f(sequence<long> value); };", .accepted = false },
+        .{ .source = "dictionary Options { long value; }; interface X { undefined use(Options? value); };", .accepted = false },
+        .{ .source = "interface X { [Reflect=foo] attribute DOMString title; };", .accepted = false },
+        .{ .source = "interface Map { maplike<DOMString, long>; Map set(DOMString key, long value); boolean delete(DOMString key); undefined clear(); };", .accepted = true },
+    };
+    for (semantic_cases) |case| {
+        var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+        defer arena.deinit();
+        const document = parser.parseDocument(arena.allocator(), case.source) catch |err| {
+            try std.testing.expect(!case.accepted);
+            try std.testing.expect(err != error.OutOfMemory);
+            continue;
+        };
+        semantic.analyze(document) catch |err| {
+            try std.testing.expect(!case.accepted);
+            try std.testing.expect(err != error.OutOfMemory);
+            continue;
+        };
+        try std.testing.expect(case.accepted);
+    }
+
+    var marker: u8 = 0;
+    const object = runtime.Value{ .handle = @ptrCast(&marker) };
+    const function = runtime.Value{ .handle = @ptrCast(&marker) };
+    const entries = [_]runtime.KeyedCollectionEntry{
+        .{ .key = object, .value = function },
+        .{ .key = function, .value = object },
+    };
+    var host = DifferentialHostState{
+        .kind = .number,
+        .number_value = 257,
+        .boolean_value = true,
+        .callable = true,
+        .string_value = &[_]u16{ 'b', 'l', 'u', 'e' },
+        .property_value = function,
+        .call_result = object,
+        .collection_size = entries.len,
+        .collection_entries = &entries,
+        .lookup_value = function,
+    };
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&host),
+        .typeOf = DifferentialHost.typeOf,
+        .toNumber = DifferentialHost.number,
+        .toStringUtf16 = DifferentialHost.string,
+        .get = DifferentialHost.get,
+        .getProperty = DifferentialHost.getProperty,
+        .call = DifferentialHost.call,
+        .toBoolean = DifferentialHost.toBoolean,
+        .isCallable = DifferentialHost.isCallable,
+        .keyedCollectionSize = DifferentialHost.collectionSize,
+        .keyedCollectionGet = DifferentialHost.collectionGet,
+        .keyedCollectionHas = DifferentialHost.collectionHas,
+        .keyedCollectionSet = DifferentialHost.collectionSet,
+        .keyedCollectionAdd = DifferentialHost.collectionAdd,
+        .keyedCollectionDelete = DifferentialHost.collectionDelete,
+        .keyedCollectionClear = DifferentialHost.collectionClear,
+        .keyedCollectionItems = DifferentialHost.collectionItems,
+        .keyedCollectionForEach = DifferentialHost.collectionForEach,
+    };
+
+    host.number_value = 257;
+    try std.testing.expectEqual(@as(i8, 1), try conversion.integerValue(i8, &adapter, object, .modulo));
+    host.number_value = -129;
+    try std.testing.expectEqual(@as(i8, 127), try conversion.integerValue(i8, &adapter, object, .modulo));
+    host.kind = .string;
+    try std.testing.expectEqual(@as(usize, 1), try conversion.enumerationValue(&adapter, object, std.testing.allocator, &[_][]const u16{ &[_]u16{ 'r', 'e', 'd' }, &[_]u16{ 'b', 'l', 'u', 'e' } }));
+    host.kind = .boolean;
+    try std.testing.expect(try conversion.booleanValue(&adapter, object));
+    host.kind = .object;
+    try std.testing.expectEqual(@intFromPtr(object.handle), @intFromPtr((try conversion.objectValue(&adapter, object)).handle));
+    host.kind = .function;
+    try std.testing.expectEqual(@intFromPtr(function.handle), @intFromPtr((try conversion.callbackFunctionValue(&adapter, function)).handle));
+    host.kind = .null;
+    try std.testing.expectEqual(@intFromPtr(object.handle), @intFromPtr((try conversion.dictionaryValue(&adapter, object)).handle));
+    try std.testing.expectError(error.TypeError, conversion.objectValue(&adapter, object));
+
+    host.kind = .object;
+    const special = runtime.OperationDescriptor{ .key = .{ .string = "toJSON" }, .candidates = &[_]runtime.OverloadCandidate{.{ .min_arguments = 0, .max_arguments = 0, .specificity = 1 }}, .kind = .to_json };
+    try std.testing.expectEqual(@intFromPtr(object.handle), @intFromPtr((try runtime.invokeSpecialOperation(&adapter, object, special, &.{})).handle));
+    try std.testing.expectEqual(@as(usize, 1), host.call_count);
+    const ordinary = runtime.OperationDescriptor{ .key = .{ .string = "call" }, .candidates = special.candidates };
+    try std.testing.expectError(error.TypeError, runtime.invokeSpecialOperation(&adapter, object, ordinary, &.{}));
+
+    try std.testing.expectEqual(entries.len, try runtime.keyedCollectionSize(&adapter, .maplike, object));
+    var lookup = try runtime.keyedCollectionGet(&adapter, .maplike, object, function);
+    try std.testing.expect(lookup.found);
+    runtime.releaseKeyedCollectionLookup(&adapter, &lookup);
+    try std.testing.expectEqual(@as(usize, 1), host.lookup_releases);
+    try std.testing.expect(try runtime.keyedCollectionHas(&adapter, .maplike, object, function));
+    try std.testing.expectEqual(@intFromPtr(object.handle), @intFromPtr((try runtime.keyedCollectionSet(&adapter, .maplike, object, function, object)).handle));
+    try std.testing.expectEqual(@as(usize, 1), host.set_calls);
+    var map_keys = try runtime.keyedCollectionKeys(&adapter, .maplike, object);
+    try std.testing.expectEqual(runtime.KeyedCollectionIteration.keys, map_keys.iteration);
+    try std.testing.expectEqual(@as(usize, 2), map_keys.entries.len);
+    runtime.releaseKeyedCollectionItems(&adapter, &map_keys);
+    host.collection_entries = &[_]runtime.KeyedCollectionEntry{.{ .key = object, .value = object }};
+    var set_iterator = try runtime.keyedCollectionIterator(&adapter, .setlike, object);
+    try std.testing.expectEqual(runtime.KeyedCollectionIteration.values, set_iterator.iteration);
+    runtime.releaseKeyedCollectionItems(&adapter, &set_iterator);
+    try std.testing.expectEqual(@intFromPtr(object.handle), @intFromPtr((try runtime.keyedCollectionAdd(&adapter, .setlike, object, object)).handle));
+    try std.testing.expectEqual(@as(usize, 1), host.add_calls);
+    try std.testing.expect(try runtime.keyedCollectionDelete(&adapter, .setlike, object, object));
+    try runtime.keyedCollectionClear(&adapter, .setlike, object);
+    try runtime.keyedCollectionForEach(&adapter, .setlike, object, function, null);
+    try std.testing.expectEqual(@as(usize, 1), host.delete_calls);
+    try std.testing.expectEqual(@as(usize, 1), host.clear_calls);
+    try std.testing.expectEqual(@as(usize, 1), host.for_each_calls);
+    try std.testing.expectEqual(@as(usize, 2), host.item_releases);
+}
+
 fn allocationFailurePipeline(allocator: std.mem.Allocator, source: []const u8) !void {
     var arena = std.heap.ArenaAllocator.init(allocator);
     defer arena.deinit();
@@ -334,6 +576,8 @@ test "full compiler pipeline releases allocations on induced failure" {
         "interface Stable { long add(long a, long b); }; dictionary Options { sequence<DOMString> labels; };",
         "enum Color { \"red\", \"blue\" }; typedef long Count; interface Values { Count get(); };",
         "interface Base {}; interface Child : Base {};",
+        "callback Handler = undefined(); interface Events { undefined listen(Handler callback); };",
+        "interface Keyed { maplike<DOMString, long>; };",
     };
     for (sources) |source| {
         try std.testing.checkAllAllocationFailures(std.testing.allocator, allocationFailurePipeline, .{source});

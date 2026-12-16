@@ -75,8 +75,9 @@ const ConversionMock = struct {
         return .number;
     }
 
-    fn number(_: *anyopaque, _: idl.runtime.Value) idl.runtime.Error!f64 {
-        return 257.0;
+    fn number(userdata: *anyopaque, _: idl.runtime.Value) idl.runtime.Error!f64 {
+        const marker: *u8 = @ptrCast(@alignCast(userdata));
+        return 257.0 + @as(f64, @floatFromInt(marker.* & 7));
     }
 
     fn string(_: *anyopaque, _: idl.runtime.Value, _: std.mem.Allocator) idl.runtime.Error![]u16 {
@@ -108,6 +109,7 @@ fn benchmarkConversion(init: std.process.Init, iterations: usize, samples: usize
     for (elapsed[0..samples]) |*sample| {
         const start = std.Io.Clock.awake.now(init.io);
         for (0..iterations) |_| {
+            marker +%= 1;
             const converted = try idl.conversion.numericValue(&adapter, value, .{ .integer = .{ .target = .byte, .mode = .modulo } });
             switch (converted) {
                 .byte => |number| checksum +%= @as(u64, @intCast(number)),
@@ -218,6 +220,11 @@ pub fn main(init: std.process.Init) !void {
     const ir_lower = try benchmarkIr(init, source, iterations, samples);
     const codegen = try benchmarkCodegen(init, source, iterations, samples);
     const runtime = try benchmarkRuntimeAdapter(init, iterations * 10, samples);
+    var suite_checksum = parse.checksum;
+    for ([_]u64{ semantic.checksum, conversion.checksum, ir_lower.checksum, codegen.checksum, runtime.checksum }) |checksum| {
+        suite_checksum ^= checksum;
+        suite_checksum *%= 1099511628211;
+    }
     std.debug.print("{{\"schema\":\"koko-idl-stability-v2\",\"zig\":\"{s}\",\"iterations\":{d},\"samples\":{d},\"input_bytes\":{d},\"input_checksum\":{d},\"stages\":{{", .{
         builtin.zig_version_string,
         iterations,
@@ -236,5 +243,5 @@ pub fn main(init: std.process.Init) !void {
     reportStage("codegen", codegen);
     std.debug.print(",", .{});
     reportStage("runtime_adapter_dispatch", runtime);
-    std.debug.print("}}}}\n", .{});
+    std.debug.print("}},\"suite_checksum\":{d}}}\n", .{suite_checksum});
 }

@@ -38,8 +38,8 @@
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, partial unified legacy-property dispatch fallback to typed indexed/named capabilities, legacy platform PreventExtensions false invariant, malformed host cleanup, observable-array traps, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback boundaries, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 50/50; composite 88/88.",
-      "checkpoint": "376cbc4"
+      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, partial unified legacy-property dispatch fallback to typed indexed/named capabilities, legacy platform and observable-array PreventExtensions false invariants, malformed host cleanup, observable-array traps, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback boundaries, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 50/50; composite 88/88.",
+      "checkpoint": "32e096a"
     },
     "stability": {
       "status": "IN_PROGRESS",
@@ -1571,9 +1571,9 @@
     },
     "whatwg.sections.js-observable-array-preventExtensions": {
       "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "920f7d0",
-      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
+      "command": "zig test src/runtime.zig",
+      "commit": "32e096a",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 32e096a: src/runtime.zig#runtime WHATWG #L14549 observable array preventExtensions stays extensible while validating trap shapes. The host trap is observed for exceptions, but its boolean result is discarded and the runtime always returns false, preserving the pinned observable-array extensibility invariant."
     },
     "whatwg.sections.js-observable-array-set": {
       "status": "PASS",
@@ -3962,9 +3962,9 @@
     },
     "whatwg.algorithm_blocks.algorithm-line-14549": {
       "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "8484ea5",
-      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
+      "command": "zig test src/runtime.zig",
+      "commit": "32e096a",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 32e096a: src/runtime.zig#runtime WHATWG #L14549 observable array preventExtensions stays extensible while validating trap shapes. The host trap is observed for exceptions, but its boolean result is discarded and the runtime always returns false, preserving the pinned observable-array extensibility invariant."
     },
     "whatwg.algorithm_blocks.algorithm-line-14558": {
       "status": "PASS",

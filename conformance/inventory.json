@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "scope": "Reviewed pinned structural WHATWG inventory plus preserved Gecko/bootstrap entries; no aggregate completion claim",
-  "audited_commit": "376cbc4",
+  "audited_commit": "32e096a",
   "sources": {
     "whatwg": {
       "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -21727,9 +21727,9 @@
       "verification": "PASS",
       "tests": [
         {
-          "id": "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys",
+          "id": "src/runtime.zig#runtime WHATWG #L14549 observable array preventExtensions stays extensible while validating trap shapes",
           "result": "PASS",
-          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
+          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 32e096a: src/runtime.zig#runtime WHATWG #L14549 observable array preventExtensions stays extensible while validating trap shapes. The host trap is observed for exceptions, but its boolean result is discarded and the runtime always returns false, preserving the pinned observable-array extensibility invariant."
         }
       ],
       "package": "runtime",
@@ -34048,9 +34048,9 @@
       "verification": "PASS",
       "tests": [
         {
-          "id": "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys",
+          "id": "src/runtime.zig#runtime WHATWG #L14549 observable array preventExtensions stays extensible while validating trap shapes",
           "result": "PASS",
-          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test covers observable-array preventExtensions trap."
+          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 32e096a: src/runtime.zig#runtime WHATWG #L14549 observable array preventExtensions stays extensible while validating trap shapes. The host trap is observed for exceptions, but its boolean result is discarded and the runtime always returns false, preserving the pinned observable-array extensibility invariant."
         }
       ],
       "package": "runtime",

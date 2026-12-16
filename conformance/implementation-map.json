@@ -4669,7 +4669,8 @@
       "tests": [
         "src/runtime.zig#tests",
         "src/composite.zig#tests",
-        "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys"
+        "src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys",
+        "src/runtime.zig#runtime WHATWG #L14549 observable array preventExtensions stays extensible while validating trap shapes"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -12967,7 +12968,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG #L14549 observable array preventExtensions stays extensible while validating trap shapes"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

@@ -7,6 +7,25 @@ pub const ValueKind = enum { undefined, null, boolean, number, bigint, string, o
 pub const Value = struct { handle: *anyopaque };
 pub const PropertyKey = []const u8;
 pub const Lifetime = enum { borrowed, owned, shared, engine_managed, context_bound };
+/// A property key keeps symbols opaque while allowing string keys to remain
+/// runtime-neutral byte slices. The adapter supplies the host's canonical
+/// representation for string property names.
+pub const OwnPropertyKey = union(enum) {
+    string: PropertyKey,
+    symbol: Value,
+};
+
+/// The ordered result of an adapter's [[OwnPropertyKeys]] operation. Unless a
+/// release hook is supplied, the keys are borrowed and must be consumed before
+/// another adapter operation can invalidate them. A release hook is called at
+/// most once by `releaseOwnPropertyKeys` and is responsible for host-owned
+/// storage or handles.
+pub const OwnPropertyKeys = struct {
+    keys: []const OwnPropertyKey,
+    lifetime: Lifetime = .borrowed,
+    release: ?*const fn (userdata: *anyopaque, keys: []const OwnPropertyKey) void = null,
+};
+
 pub const IteratorStep = struct { value: Value, done: bool };
 pub const IteratorCloseResult = enum { closed, no_return };
 pub const IteratorCompletion = enum { normal, abrupt };
@@ -29,6 +48,10 @@ pub const Adapter = struct {
     /// that already provide a close operation without this distinction.
     iteratorCloseResult: ?*const fn (userdata: *anyopaque, iterator: Value, completion: IteratorCompletion) Error!IteratorCloseResult = null,
     exceptionValue: ?*const fn (userdata: *anyopaque) ?Value = null,
+    /// The callback must preserve the host's [[OwnPropertyKeys]] order and
+    /// return both String and Symbol keys without deduplicating or reordering
+    /// them in this layer. Missing host capability is explicit Unsupported.
+    ownPropertyKeys: ?*const fn (userdata: *anyopaque, object: Value) Error!OwnPropertyKeys = null,
 };
 
 /// A borrowed value remains valid only until the adapter operation returns.
@@ -59,6 +82,22 @@ pub fn toStringUtf16(adapter: *const Adapter, value: Value, allocator: std.mem.A
 pub fn toBoolean(adapter: *const Adapter, value: Value) Error!bool {
     const convert = adapter.toBoolean orelse return error.Unsupported;
     return convert(adapter.userdata, value);
+}
+
+/// Enumerate own keys through the host's [[OwnPropertyKeys]] operation. The
+/// adapter owns JavaScript observability; this helper only forwards the
+/// ordered, opaque result and never attempts to emulate a JavaScript object.
+pub fn ownPropertyKeys(adapter: *const Adapter, object: Value) Error!OwnPropertyKeys {
+    const enumerate = adapter.ownPropertyKeys orelse return error.Unsupported;
+    return enumerate(adapter.userdata, object);
+}
+
+/// Release an own-key result supplied with a host cleanup hook. Clearing the
+/// result makes repeated cleanup harmless and prevents a defer path from
+/// releasing the same engine-owned storage twice.
+pub fn releaseOwnPropertyKeys(adapter: *const Adapter, keys: *OwnPropertyKeys) void {
+    if (keys.release) |release| release(adapter.userdata, keys.keys);
+    keys.* = .{ .keys = &.{} };
 }
 
 pub fn getIterator(adapter: *const Adapter, value: Value) Error!Value {
@@ -153,6 +192,154 @@ test "adapter contract keeps object inspection runtime-neutral" {
     try std.testing.expectError(error.Unsupported, toBoolean(&adapter, .{ .handle = @ptrCast(&state) }));
     const borrowed: BorrowedValue = .{ .value = .{ .handle = @ptrCast(&state) }, .adapter = &adapter };
     try std.testing.expectEqual(Lifetime.borrowed, borrowed.lifetime);
+}
+
+test "own property keys preserve ordered strings and opaque symbols" {
+    const State = struct {
+        calls: usize = 0,
+        keys: []const OwnPropertyKey,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn own(userdata: *anyopaque, _: Value) Error!OwnPropertyKeys {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.calls += 1;
+            return .{ .keys = state.keys };
+        }
+    };
+
+    var symbol_marker: u8 = 0;
+    const symbol = Value{ .handle = @ptrCast(&symbol_marker) };
+    const ordered = [_]OwnPropertyKey{
+        .{ .string = "2" },
+        .{ .string = "name" },
+        .{ .symbol = symbol },
+    };
+    var state = State{ .keys = &ordered };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .ownPropertyKeys = Mock.own,
+    };
+
+    const result = try ownPropertyKeys(&adapter, .{ .handle = @ptrCast(&state) });
+    try std.testing.expectEqual(@as(usize, 1), state.calls);
+    try std.testing.expectEqual(@as(usize, 3), result.keys.len);
+    try std.testing.expectEqualStrings("2", result.keys[0].string);
+    try std.testing.expectEqualStrings("name", result.keys[1].string);
+    try std.testing.expectEqual(@intFromPtr(symbol.handle), @intFromPtr(result.keys[2].symbol.handle));
+    try std.testing.expectEqual(Lifetime.borrowed, result.lifetime);
+}
+
+test "own property keys report unsupported capability and release once" {
+    const State = struct {
+        released: usize = 0,
+        released_len: usize = 0,
+        exception_calls: usize = 0,
+        exception: Value,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn own(_: *anyopaque, _: Value) Error!OwnPropertyKeys {
+            return error.Unsupported;
+        }
+        fn ownError(_: *anyopaque, _: Value) Error!OwnPropertyKeys {
+            return error.Exception;
+        }
+        fn ownOwned(_: *anyopaque, _: Value) Error!OwnPropertyKeys {
+            return .{
+                .keys = &[_]OwnPropertyKey{.{ .string = "owned" }},
+                .lifetime = .owned,
+                .release = release,
+            };
+        }
+        fn release(userdata: *anyopaque, keys: []const OwnPropertyKey) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.released += 1;
+            state.released_len = keys.len;
+        }
+        fn exception(userdata: *anyopaque) ?Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.exception_calls += 1;
+            return state.exception;
+        }
+    };
+
+    var exception_marker: u8 = 0;
+    var state = State{ .exception = .{ .handle = @ptrCast(&exception_marker) } };
+    const base = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    try std.testing.expectError(error.Unsupported, ownPropertyKeys(&base, .{ .handle = @ptrCast(&state) }));
+
+    const failing = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .ownPropertyKeys = Mock.ownError,
+        .exceptionValue = Mock.exception,
+    };
+    try std.testing.expectError(error.Exception, ownPropertyKeys(&failing, .{ .handle = @ptrCast(&state) }));
+    const observation = observeException(&failing, error.Exception);
+    try std.testing.expectEqual(error.Exception, observation.code);
+    try std.testing.expectEqual(@intFromPtr(state.exception.handle), @intFromPtr(observation.value.?.handle));
+    try std.testing.expectEqual(@as(usize, 1), state.exception_calls);
+
+    const owning = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .ownPropertyKeys = Mock.ownOwned,
+    };
+    var result = try ownPropertyKeys(&owning, .{ .handle = @ptrCast(&state) });
+    releaseOwnPropertyKeys(&owning, &result);
+    releaseOwnPropertyKeys(&owning, &result);
+    try std.testing.expectEqual(@as(usize, 1), state.released);
+    try std.testing.expectEqual(@as(usize, 1), state.released_len);
+    try std.testing.expectEqual(@as(usize, 0), result.keys.len);
 }
 
 test "iterator close reports missing return without treating it as adapter failure" {

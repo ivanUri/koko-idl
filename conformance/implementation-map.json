@@ -5172,7 +5172,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5189,7 +5190,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5206,7 +5208,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5223,7 +5226,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5240,7 +5244,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5257,7 +5262,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5274,7 +5280,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5291,7 +5298,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5308,7 +5316,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5325,7 +5334,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5342,7 +5352,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5359,7 +5370,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5376,7 +5388,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5393,7 +5406,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5428,7 +5442,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5445,7 +5460,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5462,7 +5478,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5479,7 +5496,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5496,7 +5514,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -5636,7 +5655,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },

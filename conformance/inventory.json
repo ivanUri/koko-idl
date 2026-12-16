@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "scope": "Reviewed pinned structural WHATWG inventory plus preserved Gecko/bootstrap entries; no aggregate completion claim",
-  "audited_commit": "04ed831",
+  "audited_commit": "5f07258",
   "sources": {
     "whatwg": {
       "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -22426,9 +22426,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22448,9 +22452,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22470,9 +22478,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22492,9 +22504,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22514,9 +22530,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22536,9 +22556,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22558,9 +22582,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22580,9 +22608,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22602,9 +22634,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22624,9 +22660,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22646,9 +22686,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22668,9 +22712,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22690,9 +22738,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22712,9 +22764,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22765,9 +22821,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22787,9 +22847,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22809,9 +22873,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22831,9 +22899,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22853,9 +22925,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23062,9 +23138,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",

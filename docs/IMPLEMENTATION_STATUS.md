@@ -19,6 +19,8 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   IR 118/118 and codegen 157/157. The current source checkpoint `04ed831`
   additionally passes targeted runtime 47/47 and semantic 98/98, including
   host-created Promise capability settlement and CrossOriginIsolated/Default examples.
+- Source checkpoint `5f07258` adds a direct semantic type matrix passing 99/99;
+  the conformance ledger is `581 PASS`, `143 UNTESTED`, `0 FAIL`.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a
   reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still

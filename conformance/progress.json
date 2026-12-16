@@ -18,8 +18,8 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "Large batch 04ed831: CrossOriginIsolated and Default binding examples validated; suite 138/138; ledger 561 PASS, 163 UNTESTED.",
-      "scope_review": "Semantic batch covers primitive constant names/literals, legacy/exposure attribute applicability, buffer-interface classification, callback-only TreatNonCallableAsNull, LenientFloat, constructor/default/overload rules, callback/union/nullable matrices, collection contracts, all 81 Gecko fixture rows and LegacyOverrideBuiltIns/LegacyUnenumerableNamedProperties/LegacyWindowAlias. Semantic suite 137/137; corpus 21 accepted / 55 rejected."
+      "checkpoint": "Large batch 5f07258: direct primitive, string, object, symbol and async-iterable type matrix; semantic targeted suite 99/99; ledger 581 PASS, 143 UNTESTED.",
+      "scope_review": "Semantic batch covers primitive type names and categories, constant names/literals, legacy/exposure attribute applicability, buffer-interface classification, callback-only TreatNonCallableAsNull, LenientFloat, constructor/default/overload rules, callback/union/nullable matrices, collection contracts, all 81 Gecko fixture rows and LegacyOverrideBuiltIns/LegacyUnenumerableNamedProperties/LegacyWindowAlias. Semantic targeted suite 99/99; corpus 21 accepted / 55 rejected."
     },
     "conversion": {
       "status": "IN_PROGRESS",
@@ -1696,46 +1696,88 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/semantic.zig#whatwg default and overload matrices cover any aggregates and platform objects."
     },
     "whatwg.types.idl-undefined": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/semantic.zig",
+      "commit": "5f07258",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
     },
     "whatwg.types.idl-boolean": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/semantic.zig",
+      "commit": "5f07258",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
     },
     "whatwg.types.idl-byte": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/semantic.zig",
+      "commit": "5f07258",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
     },
     "whatwg.types.idl-octet": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/semantic.zig",
+      "commit": "5f07258",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
     },
     "whatwg.types.idl-short": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/semantic.zig",
+      "commit": "5f07258",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
     },
     "whatwg.types.idl-unsigned-short": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/semantic.zig",
+      "commit": "5f07258",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
     },
     "whatwg.types.idl-long": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/semantic.zig",
+      "commit": "5f07258",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
     },
     "whatwg.types.idl-unsigned-long": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/semantic.zig",
+      "commit": "5f07258",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
     },
     "whatwg.types.idl-long-long": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/semantic.zig",
+      "commit": "5f07258",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
     },
     "whatwg.types.idl-unsigned-long-long": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/semantic.zig",
+      "commit": "5f07258",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
     },
     "whatwg.types.idl-float": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/semantic.zig",
+      "commit": "5f07258",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
     },
     "whatwg.types.idl-unrestricted-float": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/semantic.zig",
+      "commit": "5f07258",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
     },
     "whatwg.types.idl-double": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/semantic.zig",
+      "commit": "5f07258",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
     },
     "whatwg.types.idl-unrestricted-double": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/semantic.zig",
+      "commit": "5f07258",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
     },
     "whatwg.types.idl-bigint": {
       "status": "PASS",
@@ -1744,19 +1786,34 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed. Direct test: src/conversion.zig#whatwg.types.idl-bigint and whatwg.algorithm_blocks.bigint-to-js retain arbitrary precision."
     },
     "whatwg.types.idl-DOMString": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/semantic.zig",
+      "commit": "5f07258",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
     },
     "whatwg.types.idl-ByteString": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/semantic.zig",
+      "commit": "5f07258",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
     },
     "whatwg.types.idl-USVString": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/semantic.zig",
+      "commit": "5f07258",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
     },
     "whatwg.types.idl-object": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/semantic.zig",
+      "commit": "5f07258",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
     },
     "whatwg.types.idl-symbol": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/semantic.zig",
+      "commit": "5f07258",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
     },
     "whatwg.types.idl-interface": {
       "status": "PASS",
@@ -1801,7 +1858,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 9626b77: semantic suite 78/78; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77. Source regression also passed at commit 9626b77."
     },
     "whatwg.types.idl-async-iterable-type": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/semantic.zig",
+      "commit": "5f07258",
+      "evidence": "Direct targeted Zig 0.17.1 semantic test passed at source commit 5f07258: src/semantic.zig#whatwg.types.idl-undefined boolean numeric strings object symbol and async-iterable-type matrix."
     },
     "whatwg.types.idl-record": {
       "status": "PASS",

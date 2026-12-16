@@ -367,6 +367,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
+        "src/semantic.zig#whatwg.sections.idl-constants, whatwg.sections.js-constants and gecko.parser.test_const.py",
         "src/semantic.zig#tests",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
@@ -1266,6 +1267,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
+        "src/semantic.zig#whatwg.extended_attributes.LegacyUnforgeable, whatwg.extended_attributes.Unscopable and gecko.parser.test_unenumerable_own_properties.py",
         "src/semantic.zig#tests",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
@@ -2838,6 +2840,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
+        "src/semantic.zig#whatwg.sections.idl-constants, whatwg.sections.js-constants and gecko.parser.test_const.py",
         "src/semantic.zig#tests",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
@@ -3076,6 +3079,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
+        "src/semantic.zig#whatwg.sections.idl-maplike, whatwg.sections.idl-setlike and gecko.parser.test_interface_maplikesetlikeiterable.py",
         "src/semantic.zig#tests",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
@@ -3093,6 +3097,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
+        "src/semantic.zig#whatwg.sections.idl-maplike, whatwg.sections.idl-setlike and gecko.parser.test_interface_maplikesetlikeiterable.py",
         "src/semantic.zig#tests",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
@@ -3608,6 +3613,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
+        "src/semantic.zig#whatwg.sections.idl-constants, whatwg.sections.js-constants and gecko.parser.test_const.py",
         "src/runtime.zig#tests",
         "src/composite.zig#tests"
       ],
@@ -10463,6 +10469,7 @@
         "src/composite.zig:sequence"
       ],
       "tests": [
+        "src/conversion.zig#whatwg.algorithm_blocks.record-to-js releases snapshot and converted keys when value conversion fails",
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
         "src/composite.zig#tests"

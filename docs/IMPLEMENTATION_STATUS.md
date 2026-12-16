@@ -14,9 +14,9 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - A pinned WebIDL2.js parser smoke corpus is verified (31 accepted, 6 rejected);
   full WebIDL2.js/WPT differential coverage and V8 execution are not yet claimed.
   The pinned Linux parser fuzz smoke passed in GitHub Actions run 44.
-- The pinned conformance workflow passes grammar 312/312, semantic 82/82,
-  conversion 68/68, strings 42/42, runtime 28/28, composite 53/53,
-  IR 99/99 and codegen 125/125 at checkpoint `cb93a18`.
+- The pinned conformance workflow passes grammar 312/312, semantic 86/86,
+  conversion 74/74, strings 44/44, runtime 30/30, composite 55/55,
+  IR 103/103 and codegen 130/130 at checkpoint `9626b77`.
 
 ## Feature matrix
 

@@ -238,8 +238,11 @@ pub const NumericValue = union(enum) {
 pub const BufferSourceValue = struct {
     adapter: *const runtime.Adapter,
     source: runtime.BufferSource,
+    released: bool = false,
 
     pub fn deinit(self: *BufferSourceValue) void {
+        if (self.released) return;
+        self.released = true;
         runtime.releaseBufferSource(self.adapter, &self.source);
     }
 };
@@ -250,8 +253,11 @@ pub const BufferSourceValue = struct {
 pub const PromiseValue = struct {
     adapter: *const runtime.Adapter,
     resolution: runtime.PromiseResolution,
+    released: bool = false,
 
     pub fn deinit(self: *PromiseValue) void {
+        if (self.released) return;
+        self.released = true;
         runtime.releasePromiseResolution(self.adapter, &self.resolution);
     }
 };
@@ -1923,4 +1929,203 @@ test "whatwg.algorithm_blocks.js-to-buffer-source and whatwg.algorithm_blocks.bu
     try std.testing.expectEqual(@as(usize, 1), state.releases);
     const unsupported = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call };
     try std.testing.expectError(error.Unsupported, bufferSourceValue(&unsupported, .{ .handle = @ptrCast(&state) }));
+}
+
+test "whatwg.algorithm_blocks.js-to-promise and whatwg.algorithm_blocks.js-to-buffer-source release owned results exactly once" {
+    const State = struct {
+        promise_releases: usize = 0,
+        buffer_releases: usize = 0,
+        bytes: [2]u8 = .{ 0xaa, 0xbb },
+        marker: u8 = 0,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn promise(_: *anyopaque, value: runtime.Value) runtime.Error!runtime.PromiseResolution {
+            return .{ .promise = value, .release = releasePromise };
+        }
+        fn buffer(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.BufferSource {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{ .kind = .array_buffer, .bytes = state.bytes[0..], .byte_length = state.bytes.len, .lifetime = .owned, .release = releaseBuffer };
+        }
+        fn releasePromise(userdata: *anyopaque, _: *const runtime.PromiseResolution) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).promise_releases += 1;
+        }
+        fn releaseBuffer(userdata: *anyopaque, _: *const runtime.BufferSource) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).buffer_releases += 1;
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .promiseResolve = Mock.promise,
+        .bufferSource = Mock.buffer,
+    };
+    const value = runtime.Value{ .handle = @ptrCast(&state.marker) };
+
+    var promise = try promiseValue(&adapter, value);
+    promise.deinit();
+    promise.deinit();
+    var buffer = try bufferSourceValue(&adapter, value);
+    buffer.deinit();
+    buffer.deinit();
+    try std.testing.expectEqual(@as(usize, 1), state.promise_releases);
+    try std.testing.expectEqual(@as(usize, 1), state.buffer_releases);
+}
+
+test "whatwg.algorithm_blocks.async-sequence-to-js preserves close exception identity and never retries" {
+    const State = struct { closes: usize = 0, marker: u8 = 0 };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn getAsyncIterator(_: *anyopaque, value: runtime.Value) runtime.Error!runtime.Value {
+            return value;
+        }
+        fn next(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.PromiseResolution {
+            return error.Unsupported;
+        }
+        fn close(userdata: *anyopaque, _: runtime.Value, _: runtime.IteratorCompletion) runtime.Error!runtime.AsyncIteratorCloseResult {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).closes += 1;
+            return error.Exception;
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .getAsyncIterator = Mock.getAsyncIterator,
+        .asyncIteratorNext = Mock.next,
+        .asyncIteratorClose = Mock.close,
+    };
+    var sequence = try AsyncSequence.init(&adapter, .{ .handle = @ptrCast(&state.marker) });
+    try std.testing.expectError(error.Exception, sequence.close(.abrupt));
+    try std.testing.expectEqual(@as(usize, 1), state.closes);
+    try std.testing.expectError(error.TypeError, sequence.next());
+    sequence.deinit();
+    try std.testing.expectEqual(@as(usize, 1), state.closes);
+}
+
+test "whatwg.js_type_mapping_sections.js-union and whatwg.algorithm_blocks.js-to-union do not retry a failed selected branch" {
+    const State = struct { matches: usize = 0, conversions: usize = 0, marker: u8 = 0 };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn matches(userdata: *const runtime.Adapter, _: runtime.Value) ConversionError!bool {
+            (@as(*State, @ptrCast(@alignCast(userdata.userdata)))).matches += 1;
+            return true;
+        }
+        fn convert(userdata: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) ConversionError!i32 {
+            (@as(*State, @ptrCast(@alignCast(userdata.userdata)))).conversions += 1;
+            return error.Exception;
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call };
+    const branches = [_]UnionBranch(i32){ .{ .matches = Mock.matches, .convert = Mock.convert }, .{ .matches = Mock.matches, .convert = Mock.convert } };
+    try std.testing.expectError(error.Exception, unionValue(i32, &adapter, .{ .handle = @ptrCast(&state.marker) }, std.testing.allocator, &branches));
+    try std.testing.expectEqual(@as(usize, 1), state.matches);
+    try std.testing.expectEqual(@as(usize, 1), state.conversions);
+}
+
+test "whatwg.algorithm_blocks.record-to-js releases snapshot and converted keys when value conversion fails" {
+    const State = struct { gets: usize = 0, releases: usize = 0, destroyed_keys: usize = 0, marker: u8 = 0 };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return .{ .handle = undefined };
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn enumerate(userdata: *anyopaque, _: runtime.Value, _: std.mem.Allocator, _: usize) ConversionError!RecordKeySnapshot {
+            return .{ .keys = &.{ "first", "second" }, .context = userdata, .release = release };
+        }
+        fn release(context: *anyopaque, _: std.mem.Allocator) ConversionError!void {
+            (@as(*State, @ptrCast(@alignCast(context)))).releases += 1;
+        }
+        fn convertKey(_: *const runtime.Adapter, key: runtime.PropertyKey, allocator: std.mem.Allocator) ConversionError![]u8 {
+            return allocator.dupe(u8, key);
+        }
+        fn equal(left: *const []u8, right: *const []u8) bool {
+            return std.mem.eql(u8, left.*, right.*);
+        }
+        fn value(userdata: *const runtime.Adapter, _: runtime.Value, _: std.mem.Allocator) ConversionError!i32 {
+            const state: *State = @ptrCast(@alignCast(userdata.userdata));
+            state.gets += 1;
+            if (state.gets == 2) return error.Exception;
+            return 1;
+        }
+        fn destroyKey(userdata: *const runtime.Adapter, key: *[]u8, allocator: std.mem.Allocator) void {
+            const state: *State = @ptrCast(@alignCast(userdata.userdata));
+            state.destroyed_keys += 1;
+            allocator.free(key.*);
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call };
+    const record_adapter = RecordAdapter{ .adapter = &adapter, .enumerate = Mock.enumerate };
+    try std.testing.expectError(error.Exception, recordValueWithDestroy([]u8, i32, std.testing.allocator, &record_adapter, .{ .handle = @ptrCast(&state.marker) }, Mock.convertKey, Mock.equal, Mock.value, 4, Mock.destroyKey, null));
+    try std.testing.expectEqual(@as(usize, 2), state.gets);
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+    try std.testing.expectEqual(@as(usize, 2), state.destroyed_keys);
 }

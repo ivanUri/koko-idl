@@ -585,11 +585,20 @@ fn validateGeneratedMembers(allocator: std.mem.Allocator, members: []const ir.Me
                 if (!item.readonly) try names.addFormatted("set_{s}", .{item.name});
             },
             .operation => |item| {
-                try validateSourceIdentifier(item.name);
-                try names.addFormatted("{s}{s}", .{ item.name, if (operationOrdinal(members, index, item.name) == 0) "" else blk: {
-                    var suffix: [32]u8 = undefined;
-                    break :blk std.fmt.bufPrint(&suffix, "_overload_{d}", .{operationOrdinal(members, index, item.name)}) catch return error.OutOfMemory;
-                } });
+                const ordinal = operationOrdinal(members, index, item.name);
+                if (item.name.len == 0) {
+                    if (ordinal == 0) {
+                        try names.add("__koko_idl_unnamed_operation");
+                    } else {
+                        try names.addFormatted("__koko_idl_unnamed_operation_overload_{d}", .{ordinal});
+                    }
+                } else {
+                    try validateSourceIdentifier(item.name);
+                    try names.addFormatted("{s}{s}", .{ item.name, if (ordinal == 0) "" else blk: {
+                        var suffix: [32]u8 = undefined;
+                        break :blk std.fmt.bufPrint(&suffix, "_overload_{d}", .{ordinal}) catch return error.OutOfMemory;
+                    } });
+                }
             },
             .constant => |item| {
                 try validateSourceIdentifier(item.name);
@@ -880,7 +889,10 @@ fn validateMember(module: ir.Module, member: ir.Member) Error!void {
             try validateType(module, item.ty);
         },
         .operation => |item| {
-            try validateSourceIdentifier(item.name);
+            // Empty names are valid for unnamed and special WebIDL
+            // operations. They receive a deterministic synthetic Zig name in
+            // validateGeneratedMembers/emitOperationIdentifier.
+            if (item.name.len != 0) try validateSourceIdentifier(item.name);
             try validateType(module, item.result);
             try validateParameters(module, item.parameters);
         },
@@ -1011,7 +1023,23 @@ fn operationOrdinal(members: []const ir.Member, index: usize, name: []const u8) 
     return ordinal;
 }
 
+/// WebIDL uses an empty operation name for unnamed operations and special
+/// operations such as getters. Zig still requires a declaration identifier,
+/// so keep the source distinction in metadata/comments while giving the
+/// generated contract a reserved, deterministic name. GeneratedNames checks
+/// the same spelling, preventing a hand-built IR from silently colliding with
+/// the synthetic declaration.
+fn emitUnnamedOperationIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator, ordinal: usize) Error!void {
+    try emit(out, allocator, "__koko_idl_unnamed_operation");
+    if (ordinal != 0) {
+        var suffix: [32]u8 = undefined;
+        const suffix_text = std.fmt.bufPrint(&suffix, "_overload_{d}", .{ordinal}) catch return error.OutOfMemory;
+        try emit(out, allocator, suffix_text);
+    }
+}
+
 fn emitOperationIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator, name: []const u8, ordinal: usize) Error!void {
+    if (name.len == 0) return emitUnnamedOperationIdentifier(out, allocator, ordinal);
     if (ordinal == 0) return emitIdentifier(out, allocator, name);
     var suffix: [32]u8 = undefined;
     const suffix_text = std.fmt.bufPrint(&suffix, "_overload_{d}", .{ordinal}) catch return error.OutOfMemory;
@@ -1751,6 +1779,22 @@ test "generate stable names for distinguishable overloads" {
     try std.testing.expect(std.mem.indexOf(u8, generated, "pub const f_overload_1 = *const fn") != null);
 }
 
+test "generate deterministic names for unnamed and special operations" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const doc = try parser.parseDocument(
+        arena.allocator(),
+        "interface Callable { undefined (DOMString value); getter DOMString (unsigned long index); };",
+    );
+    const generated = try generate(std.testing.allocator, doc);
+    defer std.testing.allocator.free(generated);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "pub const __koko_idl_unnamed_operation = *const fn") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "pub const __koko_idl_unnamed_operation_overload_1 = *const fn") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "// idl-special=getter") != null);
+    try expectGeneratedZigCompiles(generated);
+}
+
 test "merge partial declarations into one native contract" {
     const parser = @import("parser.zig");
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
@@ -2131,6 +2175,16 @@ test "reject generated member collisions and malformed source identifiers" {
 
     const malformed = [_]ir.Interface{.{ .name = "not-valid", .members = &.{} }};
     try std.testing.expectError(error.InvalidIdentifier, generateIR(std.testing.allocator, .{ .interfaces = &malformed }));
+}
+
+test "reject collisions with the unnamed operation contract name" {
+    const long_type = ir.Type{ .kind = .long, .nullable = false, .name = "long" };
+    const members = [_]ir.Member{
+        .{ .operation = .{ .name = "__koko_idl_unnamed_operation", .result = long_type, .parameters = &.{} } },
+        .{ .operation = .{ .name = "", .result = long_type, .parameters = &.{} } },
+    };
+    const interfaces = [_]ir.Interface{.{ .name = "Collision", .members = &members }};
+    try std.testing.expectError(error.DuplicateDefinition, generateIR(std.testing.allocator, .{ .interfaces = &interfaces }));
 }
 
 test "reject duplicate dictionary fields before emitting a contract" {

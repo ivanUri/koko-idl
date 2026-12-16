@@ -20,32 +20,32 @@
       "status": "IN_PROGRESS",
       "checkpoint": {
         "status": "IN_PROGRESS",
-        "scope_review": "Dictionary trailing/default argument rules, typedef resolution, union any/overlap rejection, callback-vs-dictionary distinguishability, namespace overload/constant validation, non-nullable object defaults, legacy extended-attribute applicability, collection member-surface/async overload rules and ObservableArray element/applicability restrictions are implemented and tested. Corpus: 21 accepted / 55 rejected; semantic suite: 62/62. Remaining semantic inventory stays UNTESTED.",
-        "checkpoint": "a19b500"
+        "scope_review": "Dictionary trailing/default argument rules, typedef resolution, union any/overlap rejection, callback-vs-dictionary distinguishability, namespace overload/constant validation, non-nullable object defaults, legacy extended-attribute applicability, collection member-surface/async overload rules, ObservableArray restrictions, Global structural restrictions and overload exposure consistency are implemented and tested. Corpus: 21 accepted / 55 rejected; semantic suite: 64/64. Remaining semantic inventory stays UNTESTED.",
+        "checkpoint": "c5591a0"
       }
     },
     "conversion": {
       "status": "IN_PROGRESS",
       "checkpoint": {
         "status": "IN_PROGRESS",
-        "scope_review": "Scalar conversion has adapter-backed numeric and string entry points; cleanup-aware dictionary/sequence, bounded record-key/value, nullable and bounded union contracts plus runtime exception/iterator contracts are covered by independent Zig runners: conversion 19/19, strings 16/16, composite 33/33. The wider conversion inventory remains UNTESTED; async iterable and full host/differential Promise evidence are not claimed.",
-        "checkpoint": "4cecd85"
+        "scope_review": "Scalar conversion has adapter-backed numeric and string entry points; cleanup-aware dictionary/sequence, bounded record-key/value, nullable and bounded union contracts, async sequence ownership and FrozenArray/ObservableArray materialization plus runtime exception/iterator contracts are covered by independent Zig runners: conversion 21/21, strings 18/18, composite 39/39. The wider conversion inventory remains UNTESTED; async scheduling and full host/differential Promise evidence are not claimed.",
+        "checkpoint": "dc14dec"
       }
     },
     "ir": {
       "status": "IN_PROGRESS",
-      "scope_review": "Stable IR identifiers include structural metadata for generic, nullable, union, extended-attribute, inheritance and interface declaration forms; lowered modules preserve mixed source declaration order, inheritance/includes and source spans. Independent IR suite: 70/70. No inventory rows are assigned to IR; conformance claims remain outside the 724-row ledger.",
-      "checkpoint": "e359b6b"
+      "scope_review": "Stable IR identifiers include structural metadata for generic, nullable, union, extended-attribute, inheritance and interface declaration forms; lowered modules materialize interface/dictionary inheritance and mixin includes while preserving mixed source declaration order and source spans. Independent IR suite: 73/73. No inventory rows are assigned to IR; conformance claims remain outside the 724-row ledger.",
+      "checkpoint": "1c5eed7"
     },
     "codegen": {
       "status": "IN_PROGRESS",
-      "scope_review": "Codegen has deterministic generateIR fixture coverage, optional/variadic parameter emission, record entry-slice emission, bounded opaque Promise/BufferSource/union contracts, malformed-shape rejection and standalone generated-Zig compilation. Independent suite: 78/78. No inventory rows are assigned to codegen; conformance claims remain outside the 724-row ledger.",
-      "checkpoint": "ca360c3"
+      "scope_review": "Codegen has deterministic generateIR fixture coverage, optional/variadic parameter emission, record entry-slice emission, bounded opaque Promise/BufferSource/union contracts, materialized inheritance/includes, typed iterable/maplike/setlike contracts, constructor overload naming, malformed-shape rejection and standalone generated-Zig compilation. Independent suite: 82/82. No inventory rows are assigned to codegen; conformance claims remain outside the 724-row ledger.",
+      "checkpoint": "1c5eed7"
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime preserves adapter exception identity, distinguishes missing iterator return from adapter failure, applies IteratorClose abrupt/normal completion rules, exposes ordered own String/Symbol key enumeration, validates bounded BufferSource metadata/lifetime, provides one-shot Promise resolution/observation contracts, and exposes bounded maplike/setlike operations with ordered cleanup. Independent runtime suite: 12/12; composite module suite: 33/33. The 206 runtime inventory rows remain UNTESTED.",
-      "checkpoint": "222a266"
+      "scope_review": "Runtime preserves adapter exception identity, distinguishes missing iterator return from adapter failure, applies IteratorClose abrupt/normal completion rules, exposes ordered own String/Symbol key enumeration, validates bounded BufferSource metadata/lifetime, provides one-shot Promise resolution/observation contracts, exposes bounded maplike/setlike operations with ordered cleanup, and forwards async iterator Promise/close capabilities without synchronous settlement. Independent runtime suite: 14/14; composite module suite: 39/39. The 206 runtime inventory rows remain UNTESTED.",
+      "checkpoint": "755480a"
     },
     "stability": {
       "status": "WAITING",

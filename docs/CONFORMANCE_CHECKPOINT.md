@@ -2,7 +2,7 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `222a266`; checkpoint report commit: `d187222`.
+Latest implementation checkpoint: `1c5eed7`; checkpoint report commit: `d187222`.
 
 ## Verified state
 
@@ -10,10 +10,10 @@ Latest implementation checkpoint: `222a266`; checkpoint report commit: `d187222`
 - Status: `181 PASS`, `543 UNTESTED`, `0 FAIL`.
 - Grammar alternatives: `312/312` across `117` pinned WHATWG productions.
 - Parser reference corpus: `31 accepted / 6 rejected`.
-- Semantic reference corpus: `21 accepted / 55 rejected`; semantic suite `62/62`.
-- Conversion runners: `conversion.zig 19/19`, `strings.zig 16/16`, `composite.zig 33/33` (including nullable, union, bounded record key/value and keyed-collection contracts).
-- Runtime runner: `runtime.zig 12/12`, including iterator-close, exception identity, own-key, BufferSource, Promise and keyed-collection contracts.
-- IR/codegen runners: `ir.zig 70/70`, `codegen.zig 78/78`, including source-span, generated-Zig and bounded opaque contract coverage.
+- Semantic reference corpus: `21 accepted / 55 rejected`; semantic suite `64/64`.
+- Conversion runners: `conversion.zig 21/21`, `strings.zig 18/18`, `composite.zig 39/39` (including async sequence ownership, Frozen/ObservableArray materialization, nullable, union, bounded record key/value and keyed-collection contracts).
+- Runtime runner: `runtime.zig 14/14`, including iterator-close, async iterator Promise forwarding, exception identity, own-key, BufferSource, Promise and keyed-collection contracts.
+- IR/codegen runners: `ir.zig 73/73`, `codegen.zig 82/82`, including inheritance/includes materialization, typed collection contracts, source-span, generated-Zig and bounded opaque coverage.
 - Full workflow: `validate` and `test` pass with the pinned Zig `0.17.1` toolchain.
 - `koko-core` was not built.
 
@@ -52,13 +52,17 @@ Latest implementation checkpoint: `222a266`; checkpoint report commit: `d187222`
 - `e359b6b`: preserve source spans through IR lowering and deterministic serialization.
 - `a19b500`: validate ObservableArray element and applicability restrictions.
 - `222a266`: add bounded maplike/setlike runtime contracts with ordered cleanup.
+- `755480a`: add async iterator acquisition, Promise forwarding and close-capability cleanup.
+- `dc14dec`: add bounded async sequence ownership and FrozenArray/ObservableArray materialization contracts.
+- `4d412bd`: validate Global structural restrictions and overload exposure consistency.
+- `1c5eed7`: materialize IR inheritance/includes and emit typed collection/constructor contracts.
 
 ## Remaining blockers / next work
 
 - Semantic: `197` rows remain UNTESTED; next high-value clusters are union/callback/dictionary matrices, legacy extended-attribute catalog and remaining Gecko parser cases.
-- Conversion: `140` rows remain UNTESTED. Numeric/string, cleanup, nullable/union, bounded BufferSource and record key/value slices have focused tests; async-iterable, Promise algorithms and broader host/differential evidence remain open.
-- IR/codegen: no inventory rows are currently assigned. Stable IDs, mixed declaration ordering, inheritance/includes placement and generated compilation are covered; source-span fidelity, full inheritance resolution and broader type emission remain open.
-- Runtime: `206` rows remain UNTESTED; JavaScript-engine behavior is intentionally not claimed by the runtime-neutral adapter.
+- Conversion: `140` rows remain UNTESTED. Numeric/string, cleanup, nullable/union, bounded BufferSource, record key/value, async sequence ownership and array materialization have focused tests; async scheduling, Promise algorithms and broader host/differential evidence remain open.
+- IR/codegen: no inventory rows are currently assigned. Stable IDs, mixed declaration ordering, inheritance/includes materialization, source spans, typed collection contracts and generated compilation are covered; full type resolution and broader emission remain open.
+- Runtime: `206` rows remain UNTESTED; JavaScript-engine behavior is intentionally not claimed by the runtime-neutral adapter, and async Promise settlement remains host-owned.
 - No PASS was added for these blocked or partially covered areas.
 
 ## Reproduction

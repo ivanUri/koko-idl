@@ -2059,10 +2059,11 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:validateExposureAttributes"
       ],
       "tests": [
-        "src/semantic.zig#tests",
+        "src/semantic.zig#validate exposure subsets and overload attribute consistency",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "BOOTSTRAP_PRESERVED"
@@ -2074,10 +2075,11 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:validateGlobalInterface"
       ],
       "tests": [
-        "src/semantic.zig#tests",
+        "src/semantic.zig#validate global interface structural restrictions",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "BOOTSTRAP_PRESERVED"
@@ -2149,10 +2151,11 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:validateOverloadExtendedAttributes"
       ],
       "tests": [
-        "src/semantic.zig#tests",
+        "src/semantic.zig#validate exposure subsets and overload attribute consistency",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "BOOTSTRAP_PRESERVED"
@@ -3721,12 +3724,14 @@
         "line": 13007
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:Adapter.getAsyncIterator",
+        "src/runtime.zig:getAsyncIterator",
+        "src/runtime.zig:asyncIteratorNext",
+        "src/runtime.zig:asyncIteratorClose"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#async iterator forwards opaque promises and closes with one-shot cleanup",
+        "src/runtime.zig#async iterator close preserves abrupt completion identity and Unsupported"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3738,12 +3743,12 @@
         "line": 13115
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:Adapter.asyncIteratorNext",
+        "src/runtime.zig:asyncIteratorNext",
+        "src/runtime.zig:releasePromiseResolution"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#async iterator forwards opaque promises and closes with one-shot cleanup"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3755,12 +3760,12 @@
         "line": 13136
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:asyncIteratorClose",
+        "src/runtime.zig:releaseAsyncIteratorClose",
+        "src/runtime.zig:iteratorClosePreserving"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#async iterator close preserves abrupt completion identity and Unsupported"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3772,12 +3777,13 @@
         "line": 13313
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:keyedCollectionSize",
+        "src/runtime.zig:keyedCollectionGet",
+        "src/runtime.zig:keyedCollectionItems",
+        "src/runtime.zig:releaseKeyedCollectionItems"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#keyed collection contract preserves order, lifetime, identity, and Unsupported"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3976,12 +3982,14 @@
         "line": 13588
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:keyedCollectionSize",
+        "src/runtime.zig:keyedCollectionHas",
+        "src/runtime.zig:keyedCollectionAdd",
+        "src/runtime.zig:keyedCollectionItems",
+        "src/runtime.zig:releaseKeyedCollectionItems"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#keyed collection contract preserves order, lifetime, identity, and Unsupported"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -6126,14 +6134,13 @@
         "line": 8333
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/composite.zig:AsyncIterableAdapter",
+        "src/composite.zig:asyncSequenceWithDestroy",
+        "src/runtime.zig:asyncIteratorNext"
       ],
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#async sequence normal completion returns ordered values without close",
+        "src/composite.zig#async sequence abrupt completion closes and preserves conversion error"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -6145,14 +6152,12 @@
         "line": 8368
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/composite.zig:asyncSequenceWithDestroy",
+        "src/runtime.zig:iteratorCloseResult"
       ],
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#async sequence abrupt completion closes and preserves conversion error",
+        "src/composite.zig#sequence allocation failures release converted owned elements"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -6274,14 +6279,13 @@
         "line": 9509
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/composite.zig:FrozenArrayHost",
+        "src/composite.zig:frozenArrayWithDestroy",
+        "src/composite.zig:materializeArrayWithDestroy"
       ],
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#frozen and observable materializers receive an owned ordered snapshot",
+        "src/composite.zig#array materialization destroys owned values when host creation fails"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -6293,14 +6297,11 @@
         "line": 9546
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/composite.zig:frozenArrayWithDestroy",
+        "src/composite.zig:sequenceWithDestroy"
       ],
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#frozen and observable materializers receive an owned ordered snapshot"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -6312,14 +6313,13 @@
         "line": 9558
       },
       "implementation": [
-        "src/conversion.zig:integer",
-        "src/strings.zig:domString",
-        "src/composite.zig:sequence"
+        "src/composite.zig:ObservableArrayHost",
+        "src/composite.zig:observableArrayWithDestroy",
+        "src/composite.zig:materializeArrayWithDestroy"
       ],
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#frozen and observable materializers receive an owned ordered snapshot",
+        "src/composite.zig#array materialization destroys owned values when host creation fails"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -6454,10 +6454,11 @@
       "implementation": [
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateExposureAttributes",
+        "src/semantic.zig:validateGlobalInterface",
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
-        "src/semantic.zig#tests",
+        "src/semantic.zig#validate global interface structural restrictions",
         "conformance/test_semantic_reference.py#semantic-reference-cases.json"
       ],
       "review": "NORMATIVE_REQUIREMENT"
@@ -10215,12 +10216,13 @@
         "anchor": "js-to-async-iterable"
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:getAsyncIterator",
+        "src/runtime.zig:asyncIteratorNext",
+        "src/runtime.zig:asyncIteratorClose"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#async iterator forwards opaque promises and closes with one-shot cleanup",
+        "src/runtime.zig#async iterator close preserves abrupt completion identity and Unsupported"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10233,12 +10235,13 @@
         "anchor": "async-sequence-to-js"
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:asyncIteratorNext",
+        "src/runtime.zig:releasePromiseResolution",
+        "src/runtime.zig:releaseAsyncIteratorClose"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#async iterator forwards opaque promises and closes with one-shot cleanup",
+        "src/composite.zig#async sequence normal completion returns ordered values without close"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

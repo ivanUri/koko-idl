@@ -2188,6 +2188,7 @@ pub fn keyedCollectionDispatch(
     method: KeyedCollectionMethod,
     arguments: KeyedCollectionMethodArguments,
 ) Error!KeyedCollectionMethodResult {
+    try requireInternalObject(adapter, object);
     if (!collectionMethodAllowed(kind, method)) return error.Unsupported;
     if (!collectionMethodArgumentsValid(method, arguments)) return error.TypeError;
     if (method == .for_each) {
@@ -6344,6 +6345,10 @@ test "runtime WHATWG legacy and observable internal methods reject primitive tar
             state(userdata).calls += 1;
             return .{ .boolean = true };
         }
+        fn collectionDispatch(userdata: *anyopaque, _: KeyedCollectionKind, _: Value, _: KeyedCollectionMethod, _: KeyedCollectionMethodArguments) Error!KeyedCollectionMethodResult {
+            state(userdata).calls += 1;
+            return .{ .size = 0 };
+        }
     };
 
     var primitive_marker: u8 = 0;
@@ -6364,6 +6369,7 @@ test "runtime WHATWG legacy and observable internal methods reject primitive tar
         .legacyIsExtensible = Host.extensible,
         .legacySetWithReceiver = Host.setWithReceiver,
         .legacyPropertyDispatch = Host.legacyDispatch,
+        .keyedCollectionDispatch = Host.collectionDispatch,
         .observableArrayDispatch = Host.observableDispatch,
     };
     const primitive = state.primitive;
@@ -6383,6 +6389,7 @@ test "runtime WHATWG legacy and observable internal methods reject primitive tar
     try std.testing.expectError(error.TypeError, legacySetWithReceiver(&adapter, primitive, primitive, .{ .named = "name" }, primitive));
     try std.testing.expectError(error.TypeError, legacyPropertyDispatch(&adapter, primitive, .{ .named = "name" }, .has, .{}));
     try std.testing.expectError(error.TypeError, namedPropertyDispatch(&adapter, primitive, .get_own, .{ .name = "name" }));
+    try std.testing.expectError(error.TypeError, keyedCollectionDispatch(&adapter, .maplike, primitive, .size, .{}));
     try std.testing.expectError(error.TypeError, observableArrayDispatch(&adapter, primitive, .has, .{ .key = key }));
     try std.testing.expectEqual(@as(usize, 0), state.calls);
 }

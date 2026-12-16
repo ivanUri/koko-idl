@@ -357,6 +357,7 @@ fn knownExtendedAttribute(name: []const u8) bool {
         "LegacyNamespace",        "LegacyNoInterfaceObject", "LegacyNullToEmptyString", "LegacyOverrideBuiltIns", "LegacyTreatNonObjectAsNull", "LegacyUnenumerableNamedProperties",
         "TreatNonCallableAsNull", "LenientFloat",            "LegacyUnforgeable",       "LegacyWindowAlias",      "NewObject",                  "PutForwards",
         "Reflect",                "Replaceable",             "SameObject",              "SecureContext",          "TreatNullAs",                "Unscopable",
+        "CEReactions",
     };
     for (names) |candidate| if (equal(candidate, name)) return true;
     return false;
@@ -470,6 +471,7 @@ fn isSingletonExtendedAttribute(name: []const u8) bool {
         "LegacyNamespace",            "LegacyNoInterfaceObject", "LegacyNullToEmptyString",           "LegacyOverrideBuiltIns",
         "LegacyTreatNonObjectAsNull", "TreatNonCallableAsNull",  "LegacyUnenumerableNamedProperties", "LenientFloat",
         "LegacyUnforgeable",          "LegacyWindowAlias",       "Reflect",                           "TreatNullAs",
+        "CEReactions",
     };
     for (names) |candidate| if (equal(candidate, name)) return true;
     return false;
@@ -601,7 +603,7 @@ fn validateNoArgumentExtendedAttributes(attrs: []const ast.ExtendedAttribute) Er
             equal(attribute.name, "LegacyLenientSetter") or equal(attribute.name, "LegacyLenientThis") or
             equal(attribute.name, "Unscopable") or equal(attribute.name, "LegacyUnforgeable") or
             equal(attribute.name, "LegacyTreatNonObjectAsNull") or equal(attribute.name, "TreatNonCallableAsNull") or
-            equal(attribute.name, "LenientFloat"))
+            equal(attribute.name, "LenientFloat") or equal(attribute.name, "CEReactions"))
         {
             if (attribute.value != null or attribute.arguments.len != 0) return error.InvalidExtendedAttribute;
         }
@@ -628,7 +630,7 @@ fn rejectNonArgumentExtendedAttributes(attrs: []const ast.ExtendedAttribute) Err
             equal(attribute.name, "LegacyUnforgeable") or equal(attribute.name, "LegacyTreatNonObjectAsNull") or
             equal(attribute.name, "TreatNonCallableAsNull") or
             equal(attribute.name, "LegacyOverrideBuiltIns") or equal(attribute.name, "LegacyUnenumerableNamedProperties") or
-            equal(attribute.name, "LenientFloat"))
+            equal(attribute.name, "LenientFloat") or equal(attribute.name, "CEReactions"))
             return error.InvalidExtendedAttribute;
     }
 }
@@ -677,10 +679,10 @@ fn validateMemberAttributeTargets(attrs: []const ast.ExtendedAttribute, kind: Me
                 equal(attribute.name, "LegacyLenientThis") or equal(attribute.name, "PutForwards") or
                 equal(attribute.name, "Replaceable") or equal(attribute.name, "Reflect") or equal(attribute.name, "TreatNullAs") or
                 equal(attribute.name, "LegacyUnforgeable") or equal(attribute.name, "LenientFloat") or
-                equal(attribute.name, "Unscopable"),
+                equal(attribute.name, "Unscopable") or equal(attribute.name, "CEReactions"),
             .operation => equal(attribute.name, "Default") or equal(attribute.name, "LegacyUnforgeable") or
                 equal(attribute.name, "LegacyLenientThis") or equal(attribute.name, "LenientFloat") or
-                equal(attribute.name, "NewObject") or equal(attribute.name, "Unscopable"),
+                equal(attribute.name, "NewObject") or equal(attribute.name, "Unscopable") or equal(attribute.name, "CEReactions"),
             .constant, .iterable => false,
             .constructor, .collection => false,
         };
@@ -1040,6 +1042,10 @@ fn forwardedAttributeChainValid(doc: ast.Document, name: []const u8, member_name
 }
 
 fn validateOperationExtendedAttributes(doc: ast.Document, operation: ast.Operation) Error!void {
+    if (extendedAttribute(operation.extended_attributes, "CEReactions")) |ce_reactions| {
+        if (ce_reactions.value != null or ce_reactions.arguments.len != 0 or operation.static or operation.special != null)
+            return error.InvalidExtendedAttribute;
+    }
     if (equal(operation.name, "toJSON") and
         (operation.static or operation.special != null or operation.arguments.len != 0 or !isJsonType(doc, operation.result, 0)))
         return error.InvalidOperation;
@@ -1071,6 +1077,10 @@ fn validateOperationExtendedAttributes(doc: ast.Document, operation: ast.Operati
 
 fn validateAttributeExtendedAttributes(doc: ast.Document, attribute: ast.Attribute, namespace: bool) Error!void {
     const resolved = resolvedType(doc, attribute.ty, 0);
+    if (extendedAttribute(attribute.extended_attributes, "CEReactions")) |ce_reactions| {
+        if (ce_reactions.value != null or ce_reactions.arguments.len != 0 or attribute.readonly or attribute.static or namespace)
+            return error.InvalidExtendedAttribute;
+    }
     if (isPromiseType(doc, attribute.ty)) {
         if (!attribute.readonly or
             extendedAttribute(attribute.extended_attributes, "LegacyLenientSetter") != null or
@@ -3760,4 +3770,88 @@ test "gecko parser fixture matrix keeps independent diagnostics" {
             try analyze(document);
         }
     }
+}
+
+test "gecko remaining supported fixtures keep exact diagnostics" {
+    const parser = @import("parser.zig");
+    const Fixture = struct {
+        id: []const u8,
+        case_name: []const u8,
+        source: []const u8,
+        expected: ?Error = null,
+    };
+    const fixtures = [_]Fixture{
+        .{ .id = "gecko.parser.test_builtin_filename.py", .case_name = "builtin primitive metadata parses", .source = "interface Test { attribute long b; };" },
+        .{ .id = "gecko.parser.test_builtins.py", .case_name = "all primitive builtins parse", .source = "interface TestBuiltins { attribute boolean b; attribute byte s8; attribute octet u8; attribute short s16; attribute unsigned short u16; attribute long s32; attribute unsigned long u32; attribute long long s64; attribute unsigned long long u64; };" },
+        .{ .id = "gecko.parser.test_bytestring.py", .case_name = "ByteString and DOMString attributes and defaults", .source = "interface TestByteString { attribute ByteString bs; attribute DOMString ds; undefined passByteString(optional ByteString arg = \"hello\"); }; dictionary OptionalByteStringDict { ByteString item = \"some string\"; };" },
+        .{ .id = "gecko.parser.test_bytestring.py", .case_name = "ByteString constants are rejected", .source = "interface ConstByteString { const ByteString foo = \"hello\"; };", .expected = error.InvalidConstantValue },
+        .{ .id = "gecko.parser.test_cereactions.py", .case_name = "CEReactions applies to writable attributes and ordinary operations", .source = "interface Foo { [CEReactions] attribute boolean bar; [CEReactions] undefined foo(boolean arg2); };" },
+        .{ .id = "gecko.parser.test_cereactions.py", .case_name = "CEReactions rejects readonly attributes", .source = "interface Foo { [CEReactions] readonly attribute boolean bar; };", .expected = error.InvalidExtendedAttribute },
+        .{ .id = "gecko.parser.test_cereactions.py", .case_name = "CEReactions rejects named getters", .source = "interface Foo { [CEReactions] getter any(DOMString name); };", .expected = error.InvalidExtendedAttribute },
+        .{ .id = "gecko.parser.test_cereactions.py", .case_name = "CEReactions rejects legacy callers", .source = "interface Foo { [CEReactions] legacycaller double compute(double x); };", .expected = error.InvalidExtendedAttribute },
+        .{ .id = "gecko.parser.test_conditional_dictionary_member.py", .case_name = "unsupported ChromeOnly is diagnosed explicitly", .source = "dictionary Dict { [ChromeOnly] any bar; };", .expected = error.InvalidExtendedAttribute },
+        .{ .id = "gecko.parser.test_constructor_no_interface_object.py", .case_name = "LegacyNoInterfaceObject forbids constructors", .source = "[LegacyNoInterfaceObject] interface Test { constructor(); };", .expected = error.InvalidExtendedAttribute },
+        .{ .id = "gecko.parser.test_incomplete_parent.py", .case_name = "parent declarations may follow the child", .source = "interface TestIncompleteParent : NotYetDefined { undefined foo(); }; interface NotYetDefined : EvenHigherOnTheChain {}; interface EvenHigherOnTheChain {};" },
+        .{ .id = "gecko.parser.test_incomplete_types.py", .case_name = "types may be resolved after their use", .source = "interface TestIncompleteTypes { attribute FooInterface attr1; FooInterface method1(FooInterface arg); }; interface FooInterface {};" },
+        .{ .id = "gecko.parser.test_legacyTreatNonObjectAsNull.py", .case_name = "callback carries the legacy null conversion rule", .source = "[LegacyTreatNonObjectAsNull] callback Function = any(any... arguments);" },
+        .{ .id = "gecko.parser.test_promise.py", .case_name = "Promise-only overload sets are accepted", .source = "interface A { Promise<any> foo(); Promise<any> foo(long arg); };" },
+        .{ .id = "gecko.parser.test_promise.py", .case_name = "Promise and non-Promise overloads are rejected", .source = "interface A { Promise<any> foo(); long foo(long arg); };", .expected = error.InvalidOverload },
+        .{ .id = "gecko.parser.test_promise.py", .case_name = "nullable Promise return is rejected", .source = "interface A { Promise<any>? foo(); };", .expected = error.InvalidNullableType },
+        .{ .id = "gecko.parser.test_sanity.py", .case_name = "empty and trivial documents are accepted", .source = "interface Foo {};" },
+        .{ .id = "gecko.parser.test_stringifier.py", .case_name = "stringifier method and attribute forms are accepted", .source = "interface TestStringifier { stringifier; stringifier attribute DOMString foo; };", .expected = error.InvalidStringifier },
+        .{ .id = "gecko.parser.test_stringifier.py", .case_name = "writable stringifier attribute is diagnosed by this subset", .source = "interface TestStringifier { stringifier attribute DOMString foo; };", .expected = error.InvalidStringifier },
+        .{ .id = "gecko.parser.test_stringifier.py", .case_name = "ByteString stringifier is rejected", .source = "interface TestStringifier { stringifier attribute ByteString foo; };", .expected = error.InvalidStringifier },
+        .{ .id = "gecko.parser.test_undefined.py", .case_name = "undefined dictionary members are rejected", .source = "dictionary Dict { undefined undefinedMember; };", .expected = error.InvalidUndefinedArgument },
+        .{ .id = "gecko.parser.test_undefined.py", .case_name = "undefined operation arguments are rejected", .source = "interface Foo { double bar(undefined foo); };", .expected = error.InvalidUndefinedArgument },
+        .{ .id = "gecko.parser.test_undefined.py", .case_name = "undefined constants are rejected", .source = "interface Foo { const undefined FOO = undefined; };", .expected = error.InvalidConstantValue },
+        .{ .id = "gecko.parser.test_usvstring.py", .case_name = "USVString attributes retain their type", .source = "interface TestUSVString { attribute USVString svs; };" },
+    };
+
+    for (fixtures) |fixture| {
+        var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+        defer arena.deinit();
+        const document = parser.parseDocument(arena.allocator(), fixture.source) catch |err| {
+            std.debug.print("{s} ({s}) parser diagnostic: {s}\n", .{ fixture.id, fixture.case_name, @errorName(err) });
+            try std.testing.expect(fixture.expected != null);
+            continue;
+        };
+        if (fixture.expected) |expected| {
+            try std.testing.expectError(expected, analyze(document));
+        } else {
+            try analyze(document);
+        }
+    }
+}
+
+test "gecko error_colno and error_lineno retain exact parser locations" {
+    const parser = @import("parser.zig");
+    const diagnostic = @import("diagnostic.zig");
+
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    var report = diagnostic.Report.init(arena.allocator());
+    const column_source = "interface ?";
+    try std.testing.expectError(error.UnexpectedToken, parser.parseDocumentWithDiagnostics(arena.allocator(), column_source, &report, "test_error_colno.py"));
+    try std.testing.expectEqual(@as(usize, 1), report.items.items.len);
+    try std.testing.expectEqual(@as(usize, 1), report.items.items[0].line);
+    try std.testing.expectEqual(@as(usize, 11), report.items.items[0].column);
+    try std.testing.expectEqualStrings("unexpected_token", @tagName(report.items.items[0].code));
+
+    var line_arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer line_arena.deinit();
+    var line_report = diagnostic.Report.init(line_arena.allocator());
+    const line_source = "// This is a comment.\ninterface Foo {\n};\n\n/* This is also a comment. */\ninterface ?";
+    try std.testing.expectError(error.UnexpectedToken, parser.parseDocumentWithDiagnostics(line_arena.allocator(), line_source, &line_report, "test_error_lineno.py"));
+    try std.testing.expectEqual(@as(usize, 1), line_report.items.items.len);
+    try std.testing.expectEqual(@as(usize, 6), line_report.items.items[0].line);
+    try std.testing.expectEqual(@as(usize, 11), line_report.items.items[0].column);
+}
+
+test "gecko parser-only double-null and forward-declaration fixtures stay explicit" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    try std.testing.expectError(error.UnexpectedToken, parser.parseDocument(arena.allocator(), "interface DoubleNull { attribute byte?? foo; };"));
+    try std.testing.expectError(error.UnexpectedToken, parser.parseDocument(arena.allocator(), "interface ForwardDeclared;"));
 }

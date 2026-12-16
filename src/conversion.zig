@@ -89,6 +89,35 @@ test "clamp ties and enforce range" {
     try std.testing.expectError(error.TypeError, integer(i8, 128, .enforce_range));
 }
 
+test "integer modes cover every WebIDL width" {
+    try std.testing.expectEqual(@as(i8, -126), try integer(i8, 130, .modulo));
+    try std.testing.expectEqual(@as(u8, 0), try integer(u8, 256, .modulo));
+    try std.testing.expectEqual(@as(i16, 32767), try integer(i16, -32769, .modulo));
+    try std.testing.expectEqual(@as(u16, 0), try integer(u16, 65536, .modulo));
+    try std.testing.expectEqual(@as(i32, -2147483648), try integer(i32, 0x1p31, .modulo));
+    try std.testing.expectEqual(@as(u32, 0), try integer(u32, 0x1p32, .modulo));
+    try std.testing.expectEqual(@as(i64, 9007199254740991), try integer(i64, 9007199254740991, .modulo));
+    try std.testing.expectEqual(std.math.maxInt(u64), try integer(u64, -1, .modulo));
+
+    try std.testing.expectEqual(@as(i8, 127), try integer(i8, 127.5, .clamp));
+    try std.testing.expectEqual(@as(u16, 0), try integer(u16, -0.5, .clamp));
+    try std.testing.expectEqual(@as(i32, -2147483648), try integer(i32, -2147483648.5, .clamp));
+    try std.testing.expectEqual(@as(u32, 4294967295), try integer(u32, 4294967295.5, .clamp));
+    try std.testing.expectEqual(@as(i64, 9007199254740991), try integer(i64, 9007199254740991, .clamp));
+    try std.testing.expectEqual(@as(u64, 9007199254740991), try integer(u64, 9007199254740991, .clamp));
+
+    try std.testing.expectEqual(@as(i8, -128), try integer(i8, -128, .enforce_range));
+    try std.testing.expectEqual(@as(u8, 255), try integer(u8, 255, .enforce_range));
+    try std.testing.expectEqual(@as(i16, -32768), try integer(i16, -32768, .enforce_range));
+    try std.testing.expectEqual(@as(u16, 65535), try integer(u16, 65535, .enforce_range));
+    try std.testing.expectEqual(@as(i32, -2147483648), try integer(i32, -2147483648, .enforce_range));
+    try std.testing.expectEqual(@as(u32, 4294967295), try integer(u32, 4294967295, .enforce_range));
+    try std.testing.expectEqual(@as(i64, -9007199254740991), try integer(i64, -9007199254740991, .enforce_range));
+    try std.testing.expectEqual(@as(u64, 9007199254740991), try integer(u64, 9007199254740991, .enforce_range));
+    try std.testing.expectError(error.TypeError, integer(i16, 32768, .enforce_range));
+    try std.testing.expectError(error.TypeError, integer(u32, -1, .enforce_range));
+}
+
 test "restricted floats reject overflow and preserve negative zero" {
     try std.testing.expectError(error.TypeError, floating(f32, 1e100, true));
     try std.testing.expectError(error.TypeError, floating(f64, std.math.nan(f64), true));

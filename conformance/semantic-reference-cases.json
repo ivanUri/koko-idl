@@ -19,7 +19,7 @@
     "interface Target { attribute DOMString value; }; interface ExtendedAttributes { [PutForwards=value] readonly attribute Target target; [NewObject] Target make(); [NewObject] Promise<Target> makeAsync(); [Default] object toJSON(); };",
     "interface Target { }; interface AttributeQualifiers { [SameObject] readonly attribute Target target; [SameObject] readonly attribute object objectValue; [Replaceable] readonly attribute DOMString value; };",
     "callback Handler = undefined(DOMString value); [LegacyTreatNonObjectAsNull] callback NullableHandler = undefined(DOMString value); interface LegacyAttributes { [LegacyLenientSetter] readonly attribute DOMString lenient; [LegacyLenientThis] attribute DOMString thisValue; [Unscopable] attribute DOMString hidden; [Unscopable] undefined call(); [LegacyUnforgeable] readonly attribute DOMString own; [LegacyUnforgeable] undefined unforgeableCall(); };",
-    "interface OptionalConstraints { undefined foo(optional byte arg1, byte arg2); }; interface Buffers { undefined resizable([AllowResizable] ArrayBufferView value); undefined shared([AllowShared] ArrayBufferView value); undefined both([AllowResizable, AllowShared] Uint8Array value); };"
+    "interface OptionalConstraints { undefined foo(optional byte arg1, byte arg2); undefined bar(optional byte arg1 = 1, optional byte arg2 = 2, optional byte arg3, optional byte arg4 = 4, optional byte arg5, optional byte arg6 = 9); }; interface Buffers { undefined resizable([AllowResizable] ArrayBufferView value); undefined shared([AllowShared] ArrayBufferView value); undefined both([AllowResizable, AllowShared] Uint8Array value); };"
   ],
   "rejected": [
     "enum Color { \"red\", \"red\" };",

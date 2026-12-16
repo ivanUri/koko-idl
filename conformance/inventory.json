@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "scope": "Reviewed pinned structural WHATWG inventory plus preserved Gecko/bootstrap entries; no aggregate completion claim",
-  "audited_commit": "589fabc",
+  "audited_commit": "d096daf",
   "sources": {
     "whatwg": {
       "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -21354,9 +21354,9 @@
       "verification": "PASS",
       "tests": [
         {
-          "id": "src/runtime.zig#runtime large batch unified legacy property dispatch preserves indexed and named boundaries",
+          "id": "src/runtime.zig#runtime WHATWG #L14065 legacy Set preserves Receiver and canonical generic fallback",
           "result": "PASS",
-          "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test covers legacy set operation shape and boundaries."
+          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit d096daf: src/runtime.zig#runtime WHATWG #L14065 legacy Set preserves Receiver and canonical generic fallback. When O and Receiver are identical, typed indexed/named setters take precedence; otherwise the runtime uses generic [[Set]] with a canonical String key. A distinct Receiver remains explicit Unsupported without the host's full receiver-aware hook."
         }
       ],
       "package": "runtime",
@@ -33571,9 +33571,9 @@
       "verification": "PASS",
       "tests": [
         {
-          "id": "src/runtime.zig#runtime WHATWG #L14065 #L14126 partial legacy property dispatch falls back to typed indexed and named algorithms",
+          "id": "src/runtime.zig#runtime WHATWG #L14065 legacy Set preserves Receiver and canonical generic fallback",
           "result": "PASS",
-          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 376cbc4: src/runtime.zig#runtime WHATWG #L14065 #L14126 partial legacy property dispatch falls back to typed indexed and named algorithms. The unified callback falls back only on Unsupported; typed hooks preserve the legacy key kind and operation result shape."
+          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit d096daf: src/runtime.zig#runtime WHATWG #L14065 legacy Set preserves Receiver and canonical generic fallback. When O and Receiver are identical, typed indexed/named setters take precedence; otherwise the runtime uses generic [[Set]] with a canonical String key. A distinct Receiver remains explicit Unsupported without the host's full receiver-aware hook."
         }
       ],
       "package": "runtime",

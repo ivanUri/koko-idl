@@ -4432,12 +4432,12 @@
         "line": 14063
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:legacySetWithReceiver"
       ],
       "tests": [
         "src/runtime.zig#runtime large batch unified legacy property dispatch preserves indexed and named boundaries",
-        "src/runtime.zig#runtime whatwg.sections.legacy-platform-object-abstract-ops preserves boundaries, descriptor cleanup, key order, and promise object checks"
+        "src/runtime.zig#runtime whatwg.sections.legacy-platform-object-abstract-ops preserves boundaries, descriptor cleanup, key order, and promise object checks",
+        "src/runtime.zig#runtime WHATWG #L14065 legacy Set preserves Receiver and canonical generic fallback"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -12670,13 +12670,13 @@
         "line": 14065
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:legacySetWithReceiver"
       ],
       "tests": [
         "src/runtime.zig#tests",
         "src/composite.zig#tests",
-        "src/runtime.zig#runtime WHATWG #L14065 #L14126 partial legacy property dispatch falls back to typed indexed and named algorithms"
+        "src/runtime.zig#runtime WHATWG #L14065 #L14126 partial legacy property dispatch falls back to typed indexed and named algorithms",
+        "src/runtime.zig#runtime WHATWG #L14065 legacy Set preserves Receiver and canonical generic fallback"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

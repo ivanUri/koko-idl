@@ -61,6 +61,11 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   visibility-aware adapter when available and verifies both `ignoreNamedProps`
   branches with descriptor validation and one-shot cleanup. Two algorithm rows
   moved to PASS; the ledger is `607 PASS`, `117 UNTESTED`, `0 FAIL`.
+- Source checkpoint `d096daf` completes the exact-Receiver branch of legacy
+  `[[Set]]`, preferring typed indexed/named setters and falling back to generic
+  `[[Set]]` with a canonical String key. Targeted runtime coverage is `54/54`;
+  existing `#L14065` evidence was refreshed and the ledger remains `607 PASS`,
+  `117 UNTESTED`, `0 FAIL`.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a
   reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still

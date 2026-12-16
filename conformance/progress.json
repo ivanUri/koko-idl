@@ -38,8 +38,8 @@
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, partial unified legacy-property dispatch fallback to typed indexed/named capabilities, legacy platform and observable-array PreventExtensions false invariants, malformed host cleanup, observable-array traps, canonical legacy array-index recognition, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 53/53; composite 88/88. Visibility-aware legacy GetOwnProperty dispatch now covers both ordinary and ignoreNamedProps branches with descriptor validation and cleanup.",
-      "checkpoint": "589fabc"
+      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, partial unified legacy-property dispatch fallback to typed indexed/named capabilities, legacy platform and observable-array PreventExtensions false invariants, malformed host cleanup, observable-array traps, canonical legacy array-index recognition, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 53/53; composite 88/88. Visibility-aware legacy GetOwnProperty dispatch now covers both ordinary and ignoreNamedProps branches with descriptor validation and cleanup. Legacy [[Set]] now preserves Receiver identity, prioritizes typed setters, and falls back to generic [[Set]] only for the exact receiver.",
+      "checkpoint": "d096daf"
     },
     "stability": {
       "status": "IN_PROGRESS",
@@ -1493,9 +1493,9 @@
     },
     "whatwg.sections.legacy-platform-object-set": {
       "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "8484ea5",
-      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test: src/runtime.zig#runtime large batch unified legacy property dispatch preserves indexed and named boundaries."
+      "command": "zig test src/runtime.zig",
+      "commit": "d096daf",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit d096daf: src/runtime.zig#runtime WHATWG #L14065 legacy Set preserves Receiver and canonical generic fallback. When O and Receiver are identical, typed indexed/named setters take precedence; otherwise the runtime uses generic [[Set]] with a canonical String key. A distinct Receiver remains explicit Unsupported without the host's full receiver-aware hook."
     },
     "whatwg.sections.legacy-platform-object-defineownproperty": {
       "status": "PASS",
@@ -3891,8 +3891,8 @@
     "whatwg.algorithm_blocks.algorithm-line-14065": {
       "status": "PASS",
       "command": "zig test src/runtime.zig",
-      "commit": "376cbc4",
-      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 376cbc4: src/runtime.zig#runtime WHATWG #L14065 #L14126 partial legacy property dispatch falls back to typed indexed and named algorithms. The unified callback falls back only on Unsupported; typed hooks preserve the legacy key kind and operation result shape."
+      "commit": "d096daf",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit d096daf: src/runtime.zig#runtime WHATWG #L14065 legacy Set preserves Receiver and canonical generic fallback. When O and Receiver are identical, typed indexed/named setters take precedence; otherwise the runtime uses generic [[Set]] with a canonical String key. A distinct Receiver remains explicit Unsupported without the host's full receiver-aware hook."
     },
     "whatwg.algorithm_blocks.algorithm-line-14087": {
       "status": "UNTESTED"

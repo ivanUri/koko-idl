@@ -461,14 +461,22 @@ test "whatwg.types.idl-DOMString normal conversion still delegates null to ToStr
 test "whatwg.algorithm_blocks.js-to-USVString and js-to-ByteString apply LegacyNullToEmptyString at the scalar entry points" {
     const State = struct { string_calls: usize = 0 };
     const Mock = struct {
-        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind { return .null; }
-        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 { return 0; }
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .null;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
         fn string(userdata: *anyopaque, _: runtime.Value, allocator: std.mem.Allocator) runtime.Error![]u16 {
             (@as(*State, @ptrCast(@alignCast(userdata)))).string_calls += 1;
             return allocator.dupe(u16, &.{ 'n', 'u', 'l', 'l' });
         }
-        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value { return error.Unsupported; }
-        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value { return error.Unsupported; }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
     };
     var state = State{};
     const adapter = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call };

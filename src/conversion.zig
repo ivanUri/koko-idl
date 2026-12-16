@@ -1619,11 +1619,21 @@ test "whatwg.types.idl-bigint and whatwg.algorithm_blocks.bigint-to-js retain ar
 test "whatwg.algorithm_blocks.js-to-buffer-source preserves capability state and one-shot cleanup" {
     const State = struct { releases: usize = 0, source: runtime.BufferSource };
     const Mock = struct {
-        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind { return .object; }
-        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 { return 0; }
-        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 { return &.{}; }
-        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value { return error.Unsupported; }
-        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value { return error.Unsupported; }
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
         fn buffer(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.BufferSource {
             return (@as(*State, @ptrCast(@alignCast(userdata)))).source;
         }
@@ -1645,11 +1655,21 @@ test "whatwg.algorithm_blocks.js-to-buffer-source preserves capability state and
 test "whatwg.algorithm_blocks.js-to-promise preserves host adoption and one-shot cleanup" {
     const State = struct { releases: usize = 0, promise: runtime.Value };
     const Mock = struct {
-        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind { return .object; }
-        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 { return 0; }
-        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 { return &.{}; }
-        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value { return error.Unsupported; }
-        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value { return error.Unsupported; }
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
         fn resolve(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.PromiseResolution {
             const state: *State = @ptrCast(@alignCast(userdata));
             return .{ .promise = state.promise, .release = release };

@@ -34,8 +34,8 @@
     },
     "ir": {
       "status": "IN_PROGRESS",
-      "scope_review": "Stable IR identifiers include structural metadata for generic, nullable, union, extended-attribute, inheritance and interface declaration forms; lowered modules now preserve mixed source declaration order, inheritance and includes. Independent IR suite: 66/66. No inventory rows are assigned to IR; conformance claims remain outside the 724-row ledger.",
-      "checkpoint": "492ae4a"
+      "scope_review": "Stable IR identifiers include structural metadata for generic, nullable, union, extended-attribute, inheritance and interface declaration forms; lowered modules preserve mixed source declaration order, inheritance/includes and source spans. Independent IR suite: 69/69. No inventory rows are assigned to IR; conformance claims remain outside the 724-row ledger.",
+      "checkpoint": "e359b6b"
     },
     "codegen": {
       "status": "IN_PROGRESS",

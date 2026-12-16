@@ -412,6 +412,38 @@ pub const PromiseResolution = struct {
     release: ?*const fn (userdata: *anyopaque, resolution: *const PromiseResolution) void = null,
 };
 
+/// A host-created Promise capability. The runtime-neutral layer exposes only
+/// the two settlement operations needed by Web IDL prose algorithms; promise
+/// jobs, thenable adoption, and task scheduling remain host-owned.
+pub const PromiseCapability = struct {
+    adapter: *const Adapter,
+    resolution: PromiseResolution,
+    settled: bool = false,
+
+    pub fn promise(self: *const PromiseCapability) Value {
+        return self.resolution.promise;
+    }
+
+    pub fn resolve(self: *PromiseCapability, value: Value) Error!void {
+        return self.settle(.fulfilled, value);
+    }
+
+    pub fn reject(self: *PromiseCapability, reason: Value) Error!void {
+        return self.settle(.rejected, reason);
+    }
+
+    fn settle(self: *PromiseCapability, state: PromiseState, value: Value) Error!void {
+        if (self.settled) return error.TypeError;
+        try settlePromise(self.adapter, self.resolution.promise, state, value);
+        self.settled = true;
+    }
+
+    pub fn deinit(self: *PromiseCapability) void {
+        releasePromiseResolution(self.adapter, &self.resolution);
+        self.settled = true;
+    }
+};
+
 /// Host storage for a registered one-shot Promise reaction. The host may call
 /// `deliver` synchronously or later, but must retain this object until the
 /// returned registration is released or delivery has completed. The caller
@@ -570,6 +602,14 @@ pub const Adapter = struct {
     /// the bounded capability for PromiseResolve/thenable adoption; a missing
     /// host capability is explicit Unsupported.
     promiseResolve: ?*const fn (userdata: *anyopaque, value: Value) Error!PromiseResolution = null,
+    /// Create an initially unsettled Promise in the supplied realm. The host
+    /// owns the intrinsic constructor and any allocation; this package does
+    /// not manufacture a promise or schedule a task.
+    promiseCreate: ?*const fn (userdata: *anyopaque, realm: Value) Error!PromiseResolution = null,
+    /// Settle a host-created Promise capability. The host applies the normal
+    /// PromiseResolve/Reject functions and queues reactions according to its
+    /// own event-loop contract.
+    promiseSettle: ?*const fn (userdata: *anyopaque, promise: Value, state: PromiseState, value: Value) Error!void = null,
     /// Register one fulfillment/rejection reaction on a host Promise. The
     /// host owns reaction scheduling and must call `PromiseObserver.deliver`
     /// once; this package never pretends to provide a microtask queue.
@@ -2110,6 +2150,32 @@ pub fn resolvePromise(adapter: *const Adapter, value: Value) Error!PromiseResolu
     return resolution;
 }
 
+/// Create an initially unsettled Promise capability in a realm. This is the
+/// engine-neutral counterpart of Web IDL's NewPromiseCapability(%Promise%).
+/// No task, reaction, or implicit settlement is created here.
+pub fn createPromise(adapter: *const Adapter, realm: Value) Error!PromiseCapability {
+    const create = adapter.promiseCreate orelse return error.Unsupported;
+    if (!(try isObject(adapter, realm))) return error.TypeError;
+    var resolution = try create(adapter.userdata, realm);
+    errdefer releasePromiseResolution(adapter, &resolution);
+    try validatePromiseResolution(adapter, resolution);
+    return .{ .adapter = adapter, .resolution = resolution };
+}
+
+/// Settle a Promise created by `createPromise`. The host owns PromiseResolve /
+/// PromiseReject semantics and reaction scheduling; this function only checks
+/// that the target is an object and forwards the exact value or reason.
+pub fn settlePromise(
+    adapter: *const Adapter,
+    promise: Value,
+    state: PromiseState,
+    value: Value,
+) Error!void {
+    if (!(try isObject(adapter, promise))) return error.TypeError;
+    const settle = adapter.promiseSettle orelse return error.Unsupported;
+    return settle(adapter.userdata, promise, state, value);
+}
+
 /// Promise capabilities are object-valued by definition. Keeping this check
 /// at the adapter boundary prevents malformed host handles from escaping into
 /// generated code while thenable adoption and scheduling remain host-owned.
@@ -3306,6 +3372,79 @@ test "runtime whatwg.js_type_mapping_sections.js-promise delegates thenable adop
     releasePromiseResolution(&adapter, &resolution);
     releasePromiseResolution(&adapter, &resolution);
     try std.testing.expectEqual(@as(usize, 1), state.calls);
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+}
+
+test "runtime whatwg.js_type_mapping_sections.js-promise-examples creates and settles capabilities exactly once" {
+    const State = struct {
+        create_calls: usize = 0,
+        settle_calls: usize = 0,
+        releases: usize = 0,
+        settled_state: ?PromiseState = null,
+        settled_value: ?Value = null,
+        promise: Value,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn create(userdata: *anyopaque, _: Value) Error!PromiseResolution {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.create_calls += 1;
+            return .{ .promise = state.promise, .release = release };
+        }
+        fn settle(userdata: *anyopaque, promise: Value, state: PromiseState, value: Value) Error!void {
+            const state_data: *State = @ptrCast(@alignCast(userdata));
+            state_data.settle_calls += 1;
+            state_data.settled_state = state;
+            state_data.settled_value = value;
+            if (!sameValue(promise, state_data.promise)) return error.TypeError;
+        }
+        fn release(userdata: *anyopaque, _: *const PromiseResolution) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).releases += 1;
+        }
+    };
+
+    var realm_marker: u8 = 0;
+    var promise_marker: u8 = 0;
+    var value_marker: u8 = 0;
+    var reason_marker: u8 = 0;
+    var state = State{ .promise = .{ .handle = @ptrCast(&promise_marker) } };
+    const realm = Value{ .handle = @ptrCast(&realm_marker) };
+    const value = Value{ .handle = @ptrCast(&value_marker) };
+    const reason = Value{ .handle = @ptrCast(&reason_marker) };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .promiseCreate = Mock.create,
+        .promiseSettle = Mock.settle,
+    };
+
+    var capability = try createPromise(&adapter, realm);
+    try std.testing.expectEqual(@as(usize, 1), state.create_calls);
+    try capability.resolve(value);
+    try std.testing.expectEqual(PromiseState.fulfilled, state.settled_state.?);
+    try std.testing.expect(sameValue(value, state.settled_value.?));
+    try std.testing.expectError(error.TypeError, capability.reject(reason));
+    try std.testing.expectEqual(@as(usize, 1), state.settle_calls);
+    capability.deinit();
+    capability.deinit();
     try std.testing.expectEqual(@as(usize, 1), state.releases);
 }
 

@@ -3252,6 +3252,30 @@ test "whatwg.extended_attributes.CrossOriginIsolated and SecureContext" {
     try std.testing.expectError(error.InvalidExtendedAttribute, analyze(cross_owner_member));
 }
 
+test "whatwg.js-promise-examples and CrossOriginIsolated/Default examples preserve binding constraints" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const cross_origin_example = try parser.parseDocument(arena.allocator(), "typedef any Result; typedef double DOMHighResTimeStamp; " ++
+        "[Exposed=Window] interface ExampleFeature { " ++
+        "Promise<Result> calculateNotSoSecretResult(); " ++
+        "[CrossOriginIsolated] Promise<Result> calculateSecretResult(); " ++
+        "[CrossOriginIsolated] readonly attribute boolean secretBoolean; " ++
+        "}; " ++
+        "[Exposed=Window, CrossOriginIsolated] interface HighResolutionTimer { DOMHighResTimeStamp getHighResolutionTime(); }; " ++
+        "[CrossOriginIsolated] interface mixin Snapshotable { Promise<boolean> snap(); }; " ++
+        "ExampleFeature includes Snapshotable; " ++
+        "interface mixin Loggable { Promise<boolean> log(); }; " ++
+        "ExampleFeature includes Loggable; ");
+    try analyze(cross_origin_example);
+
+    const default_example = try parser.parseDocument(arena.allocator(), "[Exposed=Window] interface Animal { attribute DOMString name; attribute unsigned short age; [Default] object toJSON(); }; " ++
+        "[Exposed=Window] interface Human : Animal { attribute Dog? pet; [Default] object toJSON(); }; " ++
+        "[Exposed=Window] interface Dog : Animal { attribute DOMString? breed; }; ");
+    try analyze(default_example);
+}
+
 test "whatwg.extended_attributes.Global partial interface and gecko.parser.test_constructor_global.py" {
     const parser = @import("parser.zig");
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);

@@ -612,6 +612,27 @@ fn isNumericLiteral(value: []const u8) bool {
     return digit;
 }
 
+fn integerLiteralInRange(name: []const u8, value: []const u8) bool {
+    const min: i128 = if (equal(name, "byte")) -128 else if (equal(name, "short")) -32768 else if (equal(name, "long")) -2147483648 else if (equal(name, "long long")) -9223372036854775808 else 0;
+    const max: i128 = if (equal(name, "byte")) 127 else if (equal(name, "octet")) 255 else if (equal(name, "short")) 32767 else if (equal(name, "unsigned short")) 65535 else if (equal(name, "long")) 2147483647 else if (equal(name, "unsigned long")) 4294967295 else if (equal(name, "long long")) 9223372036854775807 else if (equal(name, "unsigned long long")) 18446744073709551615 else 0;
+    const negative = value.len != 0 and value[0] == '-';
+    const digits = if (negative) value[1..] else value;
+    const base: u8 = if (digits.len > 2 and (digits[0] == '0' and (digits[1] == 'x' or digits[1] == 'X'))) 16 else if (digits.len > 1 and digits[0] == '0') 8 else 10;
+    const body = if (base == 16) digits[2..] else digits;
+    const magnitude = std.fmt.parseInt(i128, body, base) catch return false;
+    const parsed = if (negative) -magnitude else magnitude;
+    return parsed >= min and parsed <= max;
+}
+
+fn floatingLiteralInRange(name: []const u8, value: []const u8) bool {
+    const unrestricted = std.mem.startsWith(u8, name, "unrestricted ");
+    if (equal(value, "Infinity") or equal(value, "-Infinity") or equal(value, "NaN")) return unrestricted;
+    const parsed = std.fmt.parseFloat(f64, value) catch return false;
+    if (!std.math.isFinite(parsed)) return false;
+    if (equal(name, "float") and @abs(parsed) > @as(f64, std.math.floatMax(f32))) return false;
+    return equal(name, "float") or equal(name, "unrestricted float") or equal(name, "double") or equal(name, "unrestricted double");
+}
+
 fn dictionaryNamed(doc: ast.Document, name: []const u8) bool {
     for (doc.dictionaries) |dictionary| if (equal(dictionary.name, name)) return true;
     return false;
@@ -634,7 +655,10 @@ fn defaultMatchesType(doc: ast.Document, ty: ast.Type, value: []const u8, depth:
         equal(ty.name, "unsigned short") or equal(ty.name, "long") or equal(ty.name, "unsigned long") or
         equal(ty.name, "long long") or equal(ty.name, "unsigned long long") or equal(ty.name, "float") or
         equal(ty.name, "unrestricted float") or equal(ty.name, "double") or equal(ty.name, "unrestricted double"))
-        return isNumericLiteral(value);
+    {
+        if (isIntegerType(ty.name)) return integerLiteralInRange(ty.name, value);
+        return isNumericLiteral(value) and floatingLiteralInRange(ty.name, value);
+    }
     if (equal(ty.name, "DOMString") or equal(ty.name, "USVString") or equal(ty.name, "ByteString")) return isStringLiteral(value);
     if (equal(ty.name, "undefined")) return equal(value, "undefined");
     if (equal(value, "{}")) return dictionaryNamed(doc, ty.name);
@@ -1061,10 +1085,24 @@ test "validate special literals and constants" {
     const parser = @import("parser.zig");
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
-    const valid = try parser.parseDocument(arena.allocator(), "interface Numbers { const double a = .5; const double b = -Infinity; const double c = NaN; }; ");
+    const valid = try parser.parseDocument(arena.allocator(), "interface Numbers { const double a = .5; const unrestricted double b = -Infinity; const unrestricted double c = NaN; }; ");
     try analyze(valid);
     const invalid = try parser.parseDocument(arena.allocator(), "interface Numbers { const boolean a = 1; }; ");
     try std.testing.expectError(error.InvalidConstantValue, analyze(invalid));
+    const restricted_special = try parser.parseDocument(arena.allocator(), "interface Numbers { const double a = -Infinity; }; ");
+    try std.testing.expectError(error.InvalidConstantValue, analyze(restricted_special));
+}
+
+test "reject out of range integer defaults and constants" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const dictionary = try parser.parseDocument(arena.allocator(), "dictionary Options { byte count = 128; }; ");
+    try std.testing.expectError(error.InvalidDictionaryDefault, analyze(dictionary));
+    const constant = try parser.parseDocument(arena.allocator(), "interface Values { const octet count = -1; }; ");
+    try std.testing.expectError(error.InvalidConstantValue, analyze(constant));
+    const valid_hex = try parser.parseDocument(arena.allocator(), "interface Values { const unsigned short count = 0xFFFF; }; ");
+    try analyze(valid_hex);
 }
 
 test "validate async iterable, namespace and collection restrictions" {

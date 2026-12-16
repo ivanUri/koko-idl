@@ -1914,7 +1914,8 @@
         "line": 7846
       },
       "implementation": [
-        "src/strings.zig:domString"
+        "src/strings.zig:domString",
+        "src/strings.zig:domStringValue"
       ],
       "tests": [
         "src/conversion.zig#tests",
@@ -1931,7 +1932,8 @@
         "line": 7898
       },
       "implementation": [
-        "src/strings.zig:usvString"
+        "src/strings.zig:usvString",
+        "src/strings.zig:usvStringValue"
       ],
       "tests": [
         "src/conversion.zig#tests",
@@ -1948,7 +1950,8 @@
         "line": 7871
       },
       "implementation": [
-        "src/strings.zig:byteString"
+        "src/strings.zig:byteString",
+        "src/strings.zig:byteStringValue"
       ],
       "tests": [
         "src/conversion.zig#tests",

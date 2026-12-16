@@ -2,20 +2,20 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `96d1fbd`; metadata for this batch is recorded after direct evidence review.
+Latest implementation checkpoint: `dcfce99`; metadata for this batch is recorded after direct evidence review.
 
 ## Verified state
 
 - Inventory keys: `724/724` preserved.
-- Status: `597 PASS`, `127 UNTESTED`, `0 FAIL` (`592` inventory rows verified; five inventory metadata requirements are included only in progress).
+- Status: `603 PASS`, `121 UNTESTED`, `0 FAIL` (`598` inventory rows verified; five inventory metadata requirements are included only in progress).
 - Grammar alternatives: `312/312` across `117` pinned WHATWG productions.
 - Parser reference corpus: `31 accepted / 6 rejected`.
 - Semantic reference corpus: `21 accepted / 55 rejected`; semantic suite `138/138`, with all 81 tracked Gecko fixture rows and three legacy named-property attribute rows covered by explicit diagnostics.
 - Conversion runners: `conversion.zig 137/137`, `strings.zig 62/62`, `composite.zig 86/86` (including detached/shared/resizable BufferSource algorithms, reverse string mappings, canonical BigInt views, rollback ownership, unified mappings, property-result lifetime, transactional cleanup, async sequence ownership and FrozenArray/ObservableArray materialization).
-- Runtime runner: `runtime.zig 50/50`, including stateful maplike/setlike method contracts, partial unified-dispatch fallback to typed collection capabilities, partial legacy-property dispatch fallback to typed indexed/named capabilities, the legacy platform and observable-array `[[PreventExtensions]]` false invariants, LegacyLenientSetter/LegacyLenientThis receiver policies, named-property internal methods, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability boundaries.
+- Runtime runner: `runtime.zig 52/52`, including stateful maplike/setlike method contracts, partial unified-dispatch fallback to typed collection capabilities, partial legacy-property dispatch fallback to typed indexed/named capabilities, the legacy platform and observable-array `[[PreventExtensions]]` false invariants, LegacyLenientSetter/LegacyLenientThis receiver policies, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability boundaries.
 - IR/codegen runners: `ir.zig 118/118`, `codegen.zig 157/157`, including stable IDs for all top-level declaration kinds, deterministic source manifests, byte escaping, source-span/order validation, typedef/reference resolution, callbacks/namespaces, inheritance/includes materialization, graph-cycle validation, allocation-failure cleanup and generated-Zig compilation.
 - Stability: `fuzz.zig 260/260`; deterministic stress covered 2,000 malformed inputs and 256 mutations, with allocation-failure cleanup, independent differential matrix and reproducible ReleaseFast benchmark checksums. Native coverage-guided fuzzing remains unsupported by Zig on Windows.
-- Last full workflow: `validate` and `test` passed at the prior pinned source checkpoint with Zig `0.17.1`; this batch was validated by targeted `runtime.zig 49/49` plus metadata `validate`.
+- Last full workflow: `validate` and `test` passed at the prior pinned source checkpoint with Zig `0.17.1`; this batch was validated by targeted `runtime.zig 52/52` plus metadata `validate`.
 - `koko-core` was not built.
 
 ## Batches completed
@@ -112,13 +112,14 @@ Latest implementation checkpoint: `96d1fbd`; metadata for this batch is recorded
 - `376cbc4`: compose partial unified legacy-property dispatch with typed indexed/named hooks; two pinned algorithm rows moved to PASS.
 - `32e096a`, `0eb11a8`: enforce and normalize the observable-array `preventExtensions` false invariant, including direct trap dispatch, and refresh its algorithm/section evidence.
 - `9ef01a2`, `96d1fbd`: harden floating-point normalization and repair seven stale pinned integer/float source anchors; direct conversion evidence covers ties-to-even, signed zero, restricted/unrestricted non-finite policy and Number construction.
+- `dcfce99`: correct callback-interface object conversion and callable dispatch with canonical `undefined` receiver, add realm-qualified simple/DOM/derived exception creation, and move six pinned runtime algorithm rows to PASS with direct `runtime.zig 52/52` evidence.
 
 ## Remaining blockers / next work
 
 - Semantic: remaining rows are the unverified WHATWG section/type/extended-attribute matrices; the tracked Gecko parser denominator is now complete.
 - Conversion: no rows remain UNTESTED in the current ledger. Scalar widths, float normalization, BigInt, reverse string ownership, async ownership, bounded BufferSource/materialization and selected Promise/nullable/record rules are covered; broader normative algorithm evidence remains open.
 - IR/codegen: no inventory rows are currently assigned. Stable IDs, typedef/reference resolution, callbacks/namespaces, mixed declaration ordering, inheritance/includes materialization, source spans, typed collection contracts and generated compilation are covered; full engine binding emission remains open.
-- Runtime: `74` rows remain UNTESTED; JavaScript-engine behavior is intentionally not claimed by the runtime-neutral adapter, including full construct semantics, namespace/exception objects and async Promise settlement despite the stateful map/set, named-property and platform-boundary contracts now covered.
+- Runtime: `68` rows remain UNTESTED; JavaScript-engine behavior is intentionally not claimed by the runtime-neutral adapter, including full construct semantics, namespace/exception objects and async Promise settlement despite the stateful map/set, named-property, callback-interface and platform-boundary contracts now covered.
 - No PASS was added for these blocked or partially covered areas.
 
 ## Reproduction

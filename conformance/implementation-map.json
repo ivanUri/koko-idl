@@ -10349,12 +10349,13 @@
         "anchor": "js-to-callback-interface"
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:convertCallbackInterface",
+        "src/conversion.zig:callbackInterfaceValue"
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7991-L8005 #L14653-L14701 #L14746 callback interface conversion defers lookup and callable objects bypass operation"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -13065,12 +13066,12 @@
         "line": 14724
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:invokeLegacyCallbackInterfaceObject"
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12906-L12974 #L14705-L14735 default iterators and legacy callback interface objects preserve boundaries and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -13082,12 +13083,13 @@
         "line": 14746
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:invokeCallbackInterface",
+        "src/runtime.zig:undefinedValue"
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7991-L8005 #L14653-L14701 #L14746 callback interface conversion defers lookup and callable objects bypass operation"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -13133,12 +13135,13 @@
         "line": 14903
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:createExceptionInRealm",
+        "src/runtime.zig:ExceptionCreation"
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14903-L14963 realm-qualified exception creation preserves simple, DOM, and derived constructor policy"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -13150,12 +13153,13 @@
         "line": 14921
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:createExceptionInRealm",
+        "src/runtime.zig:ExceptionCreation"
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14903-L14963 realm-qualified exception creation preserves simple, DOM, and derived constructor policy"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -13167,12 +13171,13 @@
         "line": 14941
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:createExceptionInRealm",
+        "src/runtime.zig:ExceptionCreation"
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14903-L14963 realm-qualified exception creation preserves simple, DOM, and derived constructor policy"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

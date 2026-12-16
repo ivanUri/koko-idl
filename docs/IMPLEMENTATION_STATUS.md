@@ -40,6 +40,11 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   seven stale pinned integer/float anchors; direct conversion evidence covers
   ties-to-even, signed zero, restricted/unrestricted non-finite values and
   Number construction.
+- Source checkpoint `dcfce99` corrects callback-interface object conversion and
+  callable dispatch with the host's canonical `undefined` receiver, adds
+  realm-qualified simple/DOM/derived exception creation, and passes targeted
+  runtime coverage `52/52`; the conformance ledger is `603 PASS`, `121
+  UNTESTED`, `0 FAIL`.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a
   reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still

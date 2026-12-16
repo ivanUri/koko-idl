@@ -38,8 +38,8 @@
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, partial unified legacy-property dispatch fallback to typed indexed/named capabilities, legacy platform and observable-array PreventExtensions false invariants, malformed host cleanup, observable-array traps, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback boundaries, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 50/50; composite 88/88.",
-      "checkpoint": "0eb11a8"
+      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, partial unified legacy-property dispatch fallback to typed indexed/named capabilities, legacy platform and observable-array PreventExtensions false invariants, malformed host cleanup, observable-array traps, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 52/52; composite 88/88.",
+      "checkpoint": "dcfce99"
     },
     "stability": {
       "status": "IN_PROGRESS",
@@ -3268,7 +3268,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/conversion.zig#general type mappings preserve identity and require explicit host capabilities."
     },
     "whatwg.algorithm_blocks.js-to-callback-interface": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "dcfce99",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit dcfce99: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7991-L8005 #L14653-L14701 #L14746 callback interface conversion defers lookup and callable objects bypass operation. The callback path preserves object conversion, direct callable dispatch with canonical undefined receiver, legacy callback TypeError, and realm-qualified simple/DOM/derived exception construction."
     },
     "whatwg.algorithm_blocks.js-to-dictionary": {
       "status": "PASS",
@@ -3988,10 +3991,16 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 7211513; direct test: src/runtime.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12621 #L12646 #L12778 and #L14653 special operation dispatch preserves receiver and cleanup."
     },
     "whatwg.algorithm_blocks.algorithm-line-14724": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "dcfce99",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit dcfce99: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12906-L12974 #L14705-L14735 default iterators and legacy callback interface objects preserve boundaries and cleanup. The callback path preserves object conversion, direct callable dispatch with canonical undefined receiver, legacy callback TypeError, and realm-qualified simple/DOM/derived exception construction."
     },
     "whatwg.algorithm_blocks.algorithm-line-14746": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "dcfce99",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit dcfce99: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7991-L8005 #L14653-L14701 #L14746 callback interface conversion defers lookup and callable objects bypass operation. The callback path preserves object conversion, direct callable dispatch with canonical undefined receiver, legacy callback TypeError, and realm-qualified simple/DOM/derived exception construction."
     },
     "whatwg.algorithm_blocks.algorithm-line-14809": {
       "status": "UNTESTED"
@@ -4000,13 +4009,22 @@
       "status": "UNTESTED"
     },
     "whatwg.algorithm_blocks.algorithm-line-14903": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "dcfce99",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit dcfce99: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14903-L14963 realm-qualified exception creation preserves simple, DOM, and derived constructor policy. The callback path preserves object conversion, direct callable dispatch with canonical undefined receiver, legacy callback TypeError, and realm-qualified simple/DOM/derived exception construction."
     },
     "whatwg.algorithm_blocks.algorithm-line-14921": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "dcfce99",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit dcfce99: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14903-L14963 realm-qualified exception creation preserves simple, DOM, and derived constructor policy. The callback path preserves object conversion, direct callable dispatch with canonical undefined receiver, legacy callback TypeError, and realm-qualified simple/DOM/derived exception construction."
     },
     "whatwg.algorithm_blocks.algorithm-line-14941": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "dcfce99",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit dcfce99: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14903-L14963 realm-qualified exception creation preserves simple, DOM, and derived constructor policy. The callback path preserves object conversion, direct callable dispatch with canonical undefined receiver, legacy callback TypeError, and realm-qualified simple/DOM/derived exception construction."
     },
     "whatwg.algorithm_blocks.algorithm-line-14963": {
       "status": "UNTESTED"

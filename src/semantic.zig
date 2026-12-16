@@ -1650,7 +1650,9 @@ pub fn analyze(doc: ast.Document) Error!void {
         try validateIdentifier(item.name, false);
         try validateType(doc, item.result);
         try validateObservableArrayUse(doc, item.result, false);
-        if (item.constructor and !isInterfaceObjectType(doc, item.result)) return error.InvalidExtendedAttribute;
+        const resolved_result = resolvedType(doc, item.result, 0);
+        if (item.constructor and equal(resolved_result.name, "Promise") and resolved_result.generic_args.len == 1)
+            return error.InvalidExtendedAttribute;
         try validateArguments(doc, item.arguments);
     }
     for (doc.enumerations) |item| try validateIdentifier(item.name, false);
@@ -2384,6 +2386,6 @@ test "validate enum and callback constructor semantic shapes" {
     const empty_enum = try parser.parseDocument(arena.allocator(), "enum Empty {}; ");
     try std.testing.expectError(error.InvalidEnumeration, analyze(empty_enum));
 
-    const invalid_constructor = try parser.parseDocument(arena.allocator(), "callback constructor Factory = DOMString (); ");
+    const invalid_constructor = try parser.parseDocument(arena.allocator(), "callback constructor Factory = Promise<DOMString> (); ");
     try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_constructor));
 }

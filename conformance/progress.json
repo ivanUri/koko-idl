@@ -18,7 +18,7 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "ef33852: SameObject/Replaceable attribute applicability committed. Semantic corpus passes 14 accepted/32 rejected; coverage includes readonly/interface-or-object SameObject, readonly Replaceable, and conflict rejection with PutForwards. Next: continue remaining extended attributes."
+      "checkpoint": "IN_PROGRESS: legacy extended-attribute applicability implemented; targeted Zig suite passes 80/80 and semantic corpus passes 15 accepted/37 rejected. Coverage includes LegacyLenientSetter/This, Unscopable, LegacyUnforgeable and callback-only LegacyTreatNonObjectAsNull. Next: record evidence, then continue semantic or prepare conversion."
     }
   },
   "requirements": {

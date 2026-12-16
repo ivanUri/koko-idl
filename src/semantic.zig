@@ -266,7 +266,10 @@ fn validateExposureAttributes(attrs: []const ast.ExtendedAttribute, allow_expose
 fn validateNoArgumentExtendedAttributes(attrs: []const ast.ExtendedAttribute) Error!void {
     for (attrs) |attribute| {
         if (equal(attribute.name, "CrossOriginIsolated") or equal(attribute.name, "SecureContext") or
-            equal(attribute.name, "NewObject") or equal(attribute.name, "Default"))
+            equal(attribute.name, "NewObject") or equal(attribute.name, "Default") or
+            equal(attribute.name, "LegacyLenientSetter") or equal(attribute.name, "LegacyLenientThis") or
+            equal(attribute.name, "Unscopable") or equal(attribute.name, "LegacyUnforgeable") or
+            equal(attribute.name, "LegacyTreatNonObjectAsNull"))
         {
             if (attribute.value != null or attribute.arguments.len != 0) return error.InvalidExtendedAttribute;
         }
@@ -290,6 +293,20 @@ fn validateAttributeExtendedAttributes(doc: ast.Document, attribute: ast.Attribu
     if (extendedAttribute(attribute.extended_attributes, "SameObject")) |same_object| {
         if (!attribute.readonly or same_object.value != null or same_object.arguments.len != 0 or
             (!declaredInterface(doc, attribute.ty.name) and !equal(attribute.ty.name, "object"))) return error.InvalidExtendedAttribute;
+    }
+    if (extendedAttribute(attribute.extended_attributes, "LegacyLenientSetter")) |lenient_setter| {
+        if (!attribute.readonly or attribute.static or namespace or lenient_setter.value != null or lenient_setter.arguments.len != 0 or
+            extendedAttribute(attribute.extended_attributes, "PutForwards") != null or
+            extendedAttribute(attribute.extended_attributes, "Replaceable") != null) return error.InvalidExtendedAttribute;
+    }
+    if (extendedAttribute(attribute.extended_attributes, "LegacyLenientThis")) |lenient_this| {
+        if (attribute.static or namespace or lenient_this.value != null or lenient_this.arguments.len != 0) return error.InvalidExtendedAttribute;
+    }
+    if (extendedAttribute(attribute.extended_attributes, "Unscopable")) |unscopable| {
+        if (namespace or unscopable.value != null or unscopable.arguments.len != 0) return error.InvalidExtendedAttribute;
+    }
+    if (extendedAttribute(attribute.extended_attributes, "LegacyUnforgeable")) |unforgeable| {
+        if (attribute.static or namespace or unforgeable.value != null or unforgeable.arguments.len != 0) return error.InvalidExtendedAttribute;
     }
 }
 
@@ -421,6 +438,9 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member) Error!void {
                 }
                 if (extendedAttribute(op.extended_attributes, "Default")) |default_attribute| {
                     if (default_attribute.value != null or default_attribute.arguments.len != 0 or op.special != null) return error.InvalidExtendedAttribute;
+                }
+                if (extendedAttribute(op.extended_attributes, "LegacyUnforgeable")) |unforgeable| {
+                    if (op.static or unforgeable.value != null or unforgeable.arguments.len != 0) return error.InvalidExtendedAttribute;
                 }
                 if (op.special) |special| if (equal(special, "stringifier") and
                     (op.static or op.arguments.len != 0 or (!equal(op.result.name, "DOMString") and !equal(op.result.name, "USVString")))) return error.InvalidStringifier;
@@ -812,6 +832,7 @@ pub fn analyze(doc: ast.Document) Error!void {
     for (doc.typedefs) |item| if (try typedefReaches(doc, item.ty, item.name, 0)) return error.TypedefCycle;
     for (doc.interfaces, 0..) |iface, i| {
         try validateExposureAttributes(iface.extended_attributes, true, !iface.mixin);
+        if (extendedAttribute(iface.extended_attributes, "LegacyTreatNonObjectAsNull") != null) return error.InvalidExtendedAttribute;
         try validateIdentifier(iface.name, false);
         for (doc.interfaces[0..i]) |previous| {
             if (equal(iface.name, previous.name) and !iface.partial and !previous.partial) return error.DuplicateInterface;
@@ -864,6 +885,7 @@ pub fn analyze(doc: ast.Document) Error!void {
     }
     for (doc.dictionaries, 0..) |dictionary, i| {
         try validateExposureAttributes(dictionary.extended_attributes, false, false);
+        if (extendedAttribute(dictionary.extended_attributes, "LegacyTreatNonObjectAsNull") != null) return error.InvalidExtendedAttribute;
         try validateIdentifier(dictionary.name, false);
         for (doc.dictionaries[0..i]) |previous| if (equal(dictionary.name, previous.name) and !dictionary.partial and !previous.partial) return error.DuplicateDefinition;
         if (dictionary.inheritance) |parent| {
@@ -884,10 +906,12 @@ pub fn analyze(doc: ast.Document) Error!void {
     }
     for (doc.enumerations) |enumeration| {
         try validateExposureAttributes(enumeration.extended_attributes, false, false);
+        if (extendedAttribute(enumeration.extended_attributes, "LegacyTreatNonObjectAsNull") != null) return error.InvalidExtendedAttribute;
         for (enumeration.values, 0..) |value, i| for (enumeration.values[0..i]) |previous| if (equal(value, previous)) return error.DuplicateEnumValue;
     }
     for (doc.typedefs) |item| {
         try validateExposureAttributes(item.extended_attributes, false, false);
+        if (extendedAttribute(item.extended_attributes, "LegacyTreatNonObjectAsNull") != null) return error.InvalidExtendedAttribute;
         try validateIdentifier(item.name, false);
         try validateType(doc, item.ty);
     }
@@ -900,6 +924,7 @@ pub fn analyze(doc: ast.Document) Error!void {
     for (doc.enumerations) |item| try validateIdentifier(item.name, false);
     for (doc.namespaces) |item| {
         try validateExposureAttributes(item.extended_attributes, true, false);
+        if (extendedAttribute(item.extended_attributes, "LegacyTreatNonObjectAsNull") != null) return error.InvalidExtendedAttribute;
         try validateIdentifier(item.name, false);
         try validateNamespaceMembers(doc, item.members);
     }
@@ -1179,6 +1204,27 @@ test "validate SameObject and Replaceable attribute applicability" {
     try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_replaceable));
     const invalid_combination = try parser.parseDocument(arena.allocator(), "interface Target {}; interface X { [PutForwards=value, Replaceable] readonly attribute Target target; }; ");
     try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_combination));
+}
+
+test "validate legacy extended attribute applicability" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const valid = try parser.parseDocument(
+        arena.allocator(),
+        "callback Handler = undefined(DOMString value); [LegacyTreatNonObjectAsNull] callback NullableHandler = undefined(DOMString value); interface X { [LegacyLenientSetter] readonly attribute DOMString lenient; [LegacyLenientThis] attribute DOMString thisValue; [Unscopable] attribute DOMString hidden; [Unscopable] undefined call(); [LegacyUnforgeable] readonly attribute DOMString own; [LegacyUnforgeable] undefined unforgeableCall(); }; ",
+    );
+    try analyze(valid);
+    const invalid_lenient_setter = try parser.parseDocument(arena.allocator(), "interface X { [LegacyLenientSetter] attribute DOMString value; }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_lenient_setter));
+    const invalid_lenient_this = try parser.parseDocument(arena.allocator(), "interface X { [LegacyLenientThis] static attribute DOMString value; }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_lenient_this));
+    const invalid_unscopable = try parser.parseDocument(arena.allocator(), "namespace X { [Unscopable] readonly attribute DOMString value; }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_unscopable));
+    const invalid_unforgeable = try parser.parseDocument(arena.allocator(), "interface X { [LegacyUnforgeable] static undefined call(); }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_unforgeable));
+    const invalid_callback_only = try parser.parseDocument(arena.allocator(), "[LegacyTreatNonObjectAsNull] interface X {}; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_callback_only));
 }
 
 test "validate stringifier rules across mixins and inheritance" {

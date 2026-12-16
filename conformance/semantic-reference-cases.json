@@ -17,7 +17,8 @@
     "interface Annotated { undefined f([Clamp] long value, [EnforceRange] octet other); };",
     "[Exposed=Window] interface ExposedSingle {}; [Exposed=(Window,Worker)] interface ExposedList {}; [Exposed=*] interface ExposedWildcard {}; [Exposed=Window, Global=(Window,Worker)] interface GlobalInterface {}; [Exposed=Window] interface mixin ExposedMixin { [Exposed=Worker] undefined f(); };",
     "interface Target { attribute DOMString value; }; interface ExtendedAttributes { [PutForwards=value] readonly attribute Target target; [NewObject] Target make(); [NewObject] Promise<Target> makeAsync(); [Default] object toJSON(); };",
-    "interface Target { }; interface AttributeQualifiers { [SameObject] readonly attribute Target target; [SameObject] readonly attribute object objectValue; [Replaceable] readonly attribute DOMString value; };"
+    "interface Target { }; interface AttributeQualifiers { [SameObject] readonly attribute Target target; [SameObject] readonly attribute object objectValue; [Replaceable] readonly attribute DOMString value; };",
+    "callback Handler = undefined(DOMString value); [LegacyTreatNonObjectAsNull] callback NullableHandler = undefined(DOMString value); interface LegacyAttributes { [LegacyLenientSetter] readonly attribute DOMString lenient; [LegacyLenientThis] attribute DOMString thisValue; [Unscopable] attribute DOMString hidden; [Unscopable] undefined call(); [LegacyUnforgeable] readonly attribute DOMString own; [LegacyUnforgeable] undefined unforgeableCall(); };"
   ],
   "rejected": [
     "enum Color { \"red\", \"red\" };",
@@ -51,6 +52,11 @@
     "[SecureContext=Window] interface InvalidSecureContext {};",
     "interface InvalidSameObject { [SameObject] readonly attribute DOMString value; };",
     "interface InvalidReplaceable { [Replaceable] attribute DOMString value; };",
-    "interface Target {}; interface InvalidQualifierCombination { [PutForwards=value, Replaceable] readonly attribute Target target; };"
+    "interface Target {}; interface InvalidQualifierCombination { [PutForwards=value, Replaceable] readonly attribute Target target; };",
+    "interface InvalidLenientSetter { [LegacyLenientSetter] attribute DOMString value; };",
+    "interface InvalidLenientThis { [LegacyLenientThis] static attribute DOMString value; };",
+    "namespace InvalidUnscopable { [Unscopable] readonly attribute DOMString value; };",
+    "interface InvalidUnforgeable { [LegacyUnforgeable] static undefined call(); };",
+    "[LegacyTreatNonObjectAsNull] interface InvalidCallbackTarget {};"
   ]
 }

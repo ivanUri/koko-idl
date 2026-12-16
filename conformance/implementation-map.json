@@ -826,7 +826,9 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:validateAttributeExtendedAttributes",
+        "src/semantic.zig:validateNoArgumentExtendedAttributes"
       ],
       "tests": [
         "src/semantic.zig#tests",
@@ -1263,7 +1265,8 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:validateNoArgumentExtendedAttributes"
       ],
       "tests": [
         "src/semantic.zig#tests",
@@ -6468,7 +6471,8 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:validateAttributeExtendedAttributes"
       ],
       "tests": [
         "src/semantic.zig#tests",
@@ -6502,7 +6506,8 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:validateAttributeExtendedAttributes"
       ],
       "tests": [
         "src/semantic.zig#tests",
@@ -6519,7 +6524,8 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:validateAttributeExtendedAttributes"
       ],
       "tests": [
         "src/semantic.zig#tests",
@@ -6604,7 +6610,7 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateNoArgumentExtendedAttributes"
       ],
       "tests": [
         "src/semantic.zig#tests",
@@ -6638,7 +6644,8 @@
       },
       "implementation": [
         "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateMembers",
+        "src/semantic.zig:validateNoArgumentExtendedAttributes"
       ],
       "tests": [
         "src/semantic.zig#tests",

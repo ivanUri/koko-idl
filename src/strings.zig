@@ -5,6 +5,16 @@ const runtime = @import("runtime.zig");
 
 pub const Error = runtime.Error;
 
+pub const StringTarget = enum { dom_string, usv_string, byte_string };
+
+/// All scalar Web IDL string results returned by `stringValue` own their
+/// storage. UTF-16 results preserve code units; byte results are the
+/// ByteString octets. A host value is never retained after conversion.
+pub const StringValue = union(enum) {
+    utf16: []u16,
+    bytes: []u8,
+};
+
 /// `Adapter.toStringUtf16` returns a buffer allocated with the allocator it is
 /// given. The conversion wrappers either return that buffer or release it
 /// after producing the requested string representation.
@@ -58,6 +68,35 @@ pub fn byteStringValue(adapter: *const runtime.Adapter, value: runtime.Value, al
     const input = try runtime.toStringUtf16(adapter, value, allocator);
     defer allocator.free(input);
     return byteString(allocator, input);
+}
+
+/// Convert one adapter value through the complete scalar string matrix.
+/// `ToString` is called exactly once. DOMString transfers the adapter buffer;
+/// USVString and ByteString replace/copy into caller-owned storage and release
+/// the temporary UTF-16 buffer before returning.
+pub fn stringValue(adapter: *const runtime.Adapter, value: runtime.Value, allocator: std.mem.Allocator, target: StringTarget) Error!StringValue {
+    const input = try runtime.toStringUtf16(adapter, value, allocator);
+    switch (target) {
+        .dom_string => return .{ .utf16 = input },
+        .usv_string => {
+            defer allocator.free(input);
+            return .{ .utf16 = try usvString(allocator, input) };
+        },
+        .byte_string => {
+            defer allocator.free(input);
+            return .{ .bytes = try byteString(allocator, input) };
+        },
+    }
+}
+
+/// Release a `StringValue` exactly once and reset it to an empty UTF-16 value.
+/// The reset makes defer-based cleanup safe on all success paths.
+pub fn releaseStringValue(allocator: std.mem.Allocator, value: *StringValue) void {
+    switch (value.*) {
+        .utf16 => |input| allocator.free(input),
+        .bytes => |input| allocator.free(input),
+    }
+    value.* = .{ .utf16 = &.{} };
 }
 
 test "DOMString preserves isolated surrogates and embedded null" {
@@ -119,4 +158,117 @@ test "adapter-backed string conversions call ToString once" {
     try std.testing.expectEqualSlices(u16, &.{ 0xfffd, 0x41 }, usv);
     try std.testing.expectError(error.TypeError, byteStringValue(&adapter, value, std.testing.allocator));
     try std.testing.expectEqual(@as(u32, 3), calls);
+}
+
+test "string matrix preserves code units and owns every result" {
+    const Mock = struct {
+        const State = struct { calls: u32 };
+
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .string;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(userdata: *anyopaque, _: runtime.Value, allocator: std.mem.Allocator) runtime.Error![]u16 {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.calls += 1;
+            if (state.calls == 3) return allocator.dupe(u16, &.{ 0, 127, 128, 255 });
+            return allocator.dupe(u16, &.{ 0xd800, 0xd83d, 0xde00, 0xdc00, 0, 255 });
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+    };
+    var state = Mock.State{ .calls = 0 };
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    const value = runtime.Value{ .handle = @ptrCast(&state) };
+
+    var dom = try stringValue(&adapter, value, std.testing.allocator, .dom_string);
+    defer releaseStringValue(std.testing.allocator, &dom);
+    switch (dom) {
+        .utf16 => |input| try std.testing.expectEqualSlices(u16, &.{ 0xd800, 0xd83d, 0xde00, 0xdc00, 0, 255 }, input),
+        else => return error.TestUnexpectedResult,
+    }
+    var usv = try stringValue(&adapter, value, std.testing.allocator, .usv_string);
+    defer releaseStringValue(std.testing.allocator, &usv);
+    switch (usv) {
+        .utf16 => |input| try std.testing.expectEqualSlices(u16, &.{ 0xfffd, 0xd83d, 0xde00, 0xfffd, 0, 255 }, input),
+        else => return error.TestUnexpectedResult,
+    }
+    var bytes = try stringValue(&adapter, value, std.testing.allocator, .byte_string);
+    defer releaseStringValue(std.testing.allocator, &bytes);
+    switch (bytes) {
+        .bytes => |input| try std.testing.expectEqualSlices(u8, &.{ 0, 127, 128, 255 }, input),
+        else => return error.TestUnexpectedResult,
+    }
+    try std.testing.expectEqual(@as(u32, 3), state.calls);
+}
+
+test "string matrix releases temporary storage on ByteString failure" {
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .string;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, allocator: std.mem.Allocator) runtime.Error![]u16 {
+            return allocator.dupe(u16, &.{ 0x41, 0x100 });
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+    };
+    const adapter = runtime.Adapter{
+        .userdata = undefined,
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    try std.testing.expectError(error.TypeError, stringValue(&adapter, .{ .handle = undefined }, std.testing.allocator, .byte_string));
+}
+
+test "string matrix preserves adapter exceptions" {
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .string;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return error.Exception;
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+    };
+    const adapter = runtime.Adapter{
+        .userdata = undefined,
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    try std.testing.expectError(error.Exception, stringValue(&adapter, .{ .handle = undefined }, std.testing.allocator, .dom_string));
 }

@@ -7,6 +7,52 @@ const runtime = @import("runtime.zig");
 pub const Mode = enum { modulo, clamp, enforce_range };
 pub const Error = runtime.Error;
 
+/// The integer targets covered by the Web IDL numeric conversion matrix.
+/// `long long` targets intentionally retain the specification's safe Number
+/// bounds for `clamp` and `enforce_range`; the adapter exposes ECMAScript
+/// Numbers, not an exact arbitrary-precision integer.
+pub const IntegerTarget = enum {
+    byte,
+    octet,
+    short,
+    unsigned_short,
+    long,
+    unsigned_long,
+    long_long,
+    unsigned_long_long,
+};
+
+pub const FloatingTarget = enum {
+    float,
+    unrestricted_float,
+    double,
+    unrestricted_double,
+};
+
+pub const NumericTarget = union(enum) {
+    integer: struct { target: IntegerTarget, mode: Mode },
+    floating: FloatingTarget,
+};
+
+/// A runtime-neutral result for the complete scalar Number conversion matrix.
+/// The value is owned by the caller as a plain Zig scalar; no engine handle is
+/// retained. BigInt is deliberately not represented here because the adapter
+/// has no ToBigInt/ToNumeric capability and a f64 cannot preserve its value.
+pub const NumericValue = union(enum) {
+    byte: i8,
+    octet: u8,
+    short: i16,
+    unsigned_short: u16,
+    long: i32,
+    unsigned_long: u32,
+    long_long: i64,
+    unsigned_long_long: u64,
+    float: f32,
+    unrestricted_float: f32,
+    double: f64,
+    unrestricted_double: f64,
+};
+
 /// Applies ECMAScript ToNumber through the runtime-neutral adapter, then runs
 /// the pinned WebIDL integer conversion algorithm.
 pub fn integerValue(comptime T: type, adapter: *const runtime.Adapter, value: runtime.Value, mode: Mode) Error!T {
@@ -68,6 +114,31 @@ pub fn floating(comptime T: type, x: f64, restricted: bool) Error!T {
 /// restricted or unrestricted WebIDL floating-point value.
 pub fn floatingValue(comptime T: type, adapter: *const runtime.Adapter, value: runtime.Value, restricted: bool) Error!T {
     return floating(T, try runtime.toNumber(adapter, value), restricted);
+}
+
+/// Convert one adapter value through the complete scalar Number matrix.
+/// `ToNumber` is sampled exactly once, then the selected Web IDL algorithm is
+/// applied without consulting or retaining any engine-specific state.
+pub fn numericValue(adapter: *const runtime.Adapter, value: runtime.Value, target: NumericTarget) Error!NumericValue {
+    const x = try runtime.toNumber(adapter, value);
+    return switch (target) {
+        .integer => |config| switch (config.target) {
+            .byte => .{ .byte = try integer(i8, x, config.mode) },
+            .octet => .{ .octet = try integer(u8, x, config.mode) },
+            .short => .{ .short = try integer(i16, x, config.mode) },
+            .unsigned_short => .{ .unsigned_short = try integer(u16, x, config.mode) },
+            .long => .{ .long = try integer(i32, x, config.mode) },
+            .unsigned_long => .{ .unsigned_long = try integer(u32, x, config.mode) },
+            .long_long => .{ .long_long = try integer(i64, x, config.mode) },
+            .unsigned_long_long => .{ .unsigned_long_long = try integer(u64, x, config.mode) },
+        },
+        .floating => |kind| switch (kind) {
+            .float => .{ .float = try floating(f32, x, true) },
+            .unrestricted_float => .{ .unrestricted_float = try floating(f32, x, false) },
+            .double => .{ .double = try floating(f64, x, true) },
+            .unrestricted_double => .{ .unrestricted_double = try floating(f64, x, false) },
+        },
+    };
 }
 
 test "modulo matches integer wrapping across signed boundaries" {
@@ -193,4 +264,125 @@ test "adapter conversion preserves runtime exceptions" {
         .call = Mock.call,
     };
     try std.testing.expectError(error.Exception, integerValue(i8, &adapter, .{ .handle = undefined }, .modulo));
+}
+
+test "numeric matrix preserves negative zero, NaN policy, and all scalar targets" {
+    const Mock = struct {
+        const State = struct { number: f64, calls: u32 };
+
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .number;
+        }
+        fn number(userdata: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.calls += 1;
+            return state.number;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+    };
+
+    var state = Mock.State{ .number = -0.0, .calls = 0 };
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    const value = runtime.Value{ .handle = @ptrCast(&state) };
+
+    const integer_targets = [_]IntegerTarget{ .byte, .octet, .short, .unsigned_short, .long, .unsigned_long, .long_long, .unsigned_long_long };
+    for (integer_targets) |target| {
+        const result = try numericValue(&adapter, value, .{ .integer = .{ .target = target, .mode = .modulo } });
+        switch (target) {
+            .byte => switch (result) {
+                .byte => |n| try std.testing.expectEqual(@as(i8, 0), n),
+                else => return error.TestUnexpectedResult,
+            },
+            .octet => switch (result) {
+                .octet => |n| try std.testing.expectEqual(@as(u8, 0), n),
+                else => return error.TestUnexpectedResult,
+            },
+            .short => switch (result) {
+                .short => |n| try std.testing.expectEqual(@as(i16, 0), n),
+                else => return error.TestUnexpectedResult,
+            },
+            .unsigned_short => switch (result) {
+                .unsigned_short => |n| try std.testing.expectEqual(@as(u16, 0), n),
+                else => return error.TestUnexpectedResult,
+            },
+            .long => switch (result) {
+                .long => |n| try std.testing.expectEqual(@as(i32, 0), n),
+                else => return error.TestUnexpectedResult,
+            },
+            .unsigned_long => switch (result) {
+                .unsigned_long => |n| try std.testing.expectEqual(@as(u32, 0), n),
+                else => return error.TestUnexpectedResult,
+            },
+            .long_long => switch (result) {
+                .long_long => |n| try std.testing.expectEqual(@as(i64, 0), n),
+                else => return error.TestUnexpectedResult,
+            },
+            .unsigned_long_long => switch (result) {
+                .unsigned_long_long => |n| try std.testing.expectEqual(@as(u64, 0), n),
+                else => return error.TestUnexpectedResult,
+            },
+        }
+    }
+    const negative_zero = try numericValue(&adapter, value, .{ .floating = .unrestricted_float });
+    switch (negative_zero) {
+        .unrestricted_float => |n| try std.testing.expectEqual(@as(u32, 0x80000000), @as(u32, @bitCast(n))),
+        else => return error.TestUnexpectedResult,
+    }
+    try std.testing.expectEqual(@as(u32, 9), state.calls);
+
+    state.number = std.math.nan(f64);
+    try std.testing.expectError(error.TypeError, numericValue(&adapter, value, .{ .floating = .float }));
+    const unrestricted_nan = try numericValue(&adapter, value, .{ .floating = .unrestricted_double });
+    switch (unrestricted_nan) {
+        .unrestricted_double => |n| try std.testing.expectEqual(@as(u64, 0x7ff8000000000000), @as(u64, @bitCast(n))),
+        else => return error.TestUnexpectedResult,
+    }
+}
+
+test "numeric matrix propagates ToNumber exceptions without retry" {
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .number;
+        }
+        fn number(userdata: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            const calls: *u32 = @ptrCast(@alignCast(userdata));
+            calls.* += 1;
+            return error.Exception;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+    };
+    var calls: u32 = 0;
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&calls),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    try std.testing.expectError(error.Exception, numericValue(&adapter, .{ .handle = undefined }, .{ .floating = .double }));
+    try std.testing.expectEqual(@as(u32, 1), calls);
 }

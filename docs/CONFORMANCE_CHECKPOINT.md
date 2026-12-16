@@ -2,7 +2,7 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `2b0ebf9`; checkpoint report commit: `d5be2b9`.
+Latest implementation checkpoint: `ca360c3`; checkpoint report commit: `d0d155c`.
 
 ## Verified state
 
@@ -13,7 +13,7 @@ Latest implementation checkpoint: `2b0ebf9`; checkpoint report commit: `d5be2b9`
 - Semantic reference corpus: `21 accepted / 55 rejected`; semantic suite `60/60`.
 - Conversion runners: `conversion.zig 13/13`, `strings.zig 8/8`, `composite.zig 27/27` (including nullable, union and bounded record-key contracts).
 - Runtime runner: `runtime.zig 9/9`, including iterator-close, exception identity, own-key and BufferSource contracts.
-- IR/codegen runners: `ir.zig 66/66`, `codegen.zig 70/70`, including generated-Zig compilation.
+- IR/codegen runners: `ir.zig 66/66`, `codegen.zig 75/75`, including generated-Zig compilation and bounded opaque contracts.
 - Full workflow: `validate` and `test` pass with the pinned Zig `0.17.1` toolchain.
 - `koko-core` was not built.
 
@@ -45,6 +45,7 @@ Latest implementation checkpoint: `2b0ebf9`; checkpoint report commit: `d5be2b9`
 - `2b0ebf9`: add nullable and bounded non-speculative union conversion contracts.
 - `b05b1c9`: map the verified composite and BufferSource symbols to their pinned requirements.
 - `d5be2b9`: map the verified legacy semantic applicability test to its four inventory rows.
+- `ca360c3`: emit bounded opaque Promise/BufferSource/union codegen contracts with malformed-shape tests.
 
 ## Remaining blockers / next work
 

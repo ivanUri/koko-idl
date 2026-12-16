@@ -39,8 +39,8 @@
     },
     "codegen": {
       "status": "IN_PROGRESS",
-      "scope_review": "Codegen has deterministic generateIR fixture coverage, optional/variadic parameter emission, record entry-slice emission with nested types and standalone generated-Zig compilation. Independent suite: 70/70. No inventory rows are assigned to codegen; conformance claims remain outside the 724-row ledger.",
-      "checkpoint": "cc0dc2f"
+      "scope_review": "Codegen has deterministic generateIR fixture coverage, optional/variadic parameter emission, record entry-slice emission, bounded opaque Promise/BufferSource/union contracts, malformed-shape rejection and standalone generated-Zig compilation. Independent suite: 75/75. No inventory rows are assigned to codegen; conformance claims remain outside the 724-row ledger.",
+      "checkpoint": "ca360c3"
     },
     "runtime": {
       "status": "IN_PROGRESS",

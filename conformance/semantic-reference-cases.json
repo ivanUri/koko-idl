@@ -23,7 +23,8 @@
     "callback interface EventListener { undefined handleEvent(object event); }; [Exposed=Window] callback interface WithConstant { const long version = 1; undefined invoke(); };",
     "interface Values { const unsigned short count = 0xFFFF; };",
     "dictionary Options {}; dictionary Required { required long count; }; interface X { undefined f(optional Options options = {}, Required required); undefined g(optional (Options or DOMString) options = {}); };",
-    "dictionary Options { DOMString value; }; callback Handler = undefined(); typedef (Handler or Options) ValidUnion;"
+    "dictionary Options { DOMString value; }; callback Handler = undefined(); typedef (Handler or Options) ValidUnion;",
+    "namespace N { const unsigned short version = 0xFFFF; undefined f(long value); undefined f(DOMString value); };"
   ],
   "rejected": [
     "enum Color { \"red\", \"red\" };",
@@ -77,6 +78,8 @@
     "dictionary Options {}; interface InvalidOptionalDictionaryArgument { undefined f(optional Options options); };",
     "interface InvalidUnion { attribute (long or double) value; };",
     "interface InvalidAnyUnion { attribute (any or DOMString) value; };",
-    "dictionary Options { DOMString value; }; [LegacyTreatNonObjectAsNull] callback Handler = undefined(); typedef (Handler or Options) InvalidUnion;"
+    "dictionary Options { DOMString value; }; [LegacyTreatNonObjectAsNull] callback Handler = undefined(); typedef (Handler or Options) InvalidUnion;",
+    "namespace N { undefined f(long value); undefined f(long other); };",
+    "namespace N { const octet version = -1; };"
   ]
 }

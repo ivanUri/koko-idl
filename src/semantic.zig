@@ -607,8 +607,21 @@ fn validateNamespaceMembers(doc: ast.Document, members: []const ast.Member) Erro
             .constant => |item| {
                 try validateIdentifier(item.name, false);
                 try validateType(doc, item.ty);
+                if (!defaultMatchesType(doc, item.ty, item.value, 0)) return error.InvalidConstantValue;
             },
             else => return error.InvalidNamespaceMember,
+        }
+    }
+    for (members, 0..) |member, i| {
+        for (members[0..i]) |previous| {
+            if (!equal(member.name(), previous.name())) continue;
+            switch (member) {
+                .operation => |operation| switch (previous) {
+                    .operation => |old| if (!distinguishable(doc, operation, old)) return error.InvalidOverload,
+                    else => return error.DuplicateMember,
+                },
+                else => return error.DuplicateMember,
+            }
         }
     }
 }
@@ -1177,6 +1190,18 @@ test "validate async iterable, namespace and collection restrictions" {
     try std.testing.expectError(error.InvalidNamespaceMember, analyze(namespace_invalid));
     const collections_invalid = try parser.parseDocument(arena.allocator(), "interface X { iterable<long>; setlike<long>; }; ");
     try std.testing.expectError(error.MultipleCollectionDeclarations, analyze(collections_invalid));
+}
+
+test "validate namespace overloads and constant values" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const valid = try parser.parseDocument(arena.allocator(), "namespace N { const unsigned short version = 0xFFFF; undefined f(long value); undefined f(DOMString value); }; ");
+    try analyze(valid);
+    const duplicate = try parser.parseDocument(arena.allocator(), "namespace N { undefined f(long value); undefined f(long other); }; ");
+    try std.testing.expectError(error.InvalidOverload, analyze(duplicate));
+    const invalid_constant = try parser.parseDocument(arena.allocator(), "namespace N { const octet version = -1; }; ");
+    try std.testing.expectError(error.InvalidConstantValue, analyze(invalid_constant));
 }
 
 test "reject collection declarations inherited across interfaces" {

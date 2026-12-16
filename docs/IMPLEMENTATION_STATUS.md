@@ -15,8 +15,8 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   full WebIDL2.js/WPT differential coverage and V8 execution are not yet claimed.
   The pinned Linux parser fuzz smoke passed in GitHub Actions run 44.
 - The pinned conformance workflow passes grammar 312/312, semantic 70/70,
-  conversion 27/27, strings 24/24, runtime 16/16, composite 41/41,
-  IR 83/83 and codegen 97/97 at checkpoint `5a4ad23`.
+  conversion 31/31, strings 28/28, runtime 19/19, composite 44/44,
+  IR 85/85 and codegen 100/100 at checkpoint `5d6bd47`.
 
 ## Feature matrix
 
@@ -31,7 +31,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 | Code generation CLI | VERIFIED | check/validate/parse/inspect/dump-ir/generate/version/help |
 | Numeric conversions | PARTIALLY_VERIFIED | all integer/float widths, 64-bit boundary handling, adapter-backed ToNumber matrix, negative-zero/NaN/error preservation; BigInt and JS-engine differential vectors remain |
 | String conversions | PARTIALLY_VERIFIED | distinct DOMString/USVString/ByteString UTF-16 matrix, ownership and failure cleanup; UTF-8 transcoding adapter is pending |
-| Runtime adapter | PARTIALLY_VERIFIED | engine-neutral member/legacy dispatch, Symbol-aware property/has/call/construct, overload selection, coercion, lifetime, iterator, Promise and collection contracts; no V8 implementation |
+| Runtime adapter | PARTIALLY_VERIFIED | engine-neutral own-property/prototype/extensibility, member/legacy dispatch, Symbol-aware property/has/call/construct, overload selection, coercion, lifetime, iterator, Promise and collection contracts; no V8 implementation |
 | Diagnostics | PARTIALLY_VERIFIED | source-token locations, machine-readable JSON, and conservative top-level multi-error recovery; member-level recovery and source maps pending |
 | Multi-file compiler | VERIFIED for dependency graph slice | cross-file references, stable sorted symbol IDs and deterministic inheritance/include/type-reference metadata; module loading remains caller-owned |
 | WebIDL conformance | NOT_IMPLEMENTED | no pinned WebIDL2.js/WPT differential suite yet |

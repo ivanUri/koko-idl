@@ -299,7 +299,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#run independent Gecko and WHATWG semantic matrix"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -427,7 +428,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#run independent Gecko and WHATWG semantic matrix"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -766,7 +768,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#run independent Gecko and WHATWG semantic matrix"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },
@@ -864,7 +867,8 @@
       ],
       "tests": [
         "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "conformance/test_semantic_reference.py#semantic-reference-cases.json",
+        "src/semantic.zig#run independent Gecko and WHATWG semantic matrix"
       ],
       "review": "BOOTSTRAP_PRESERVED"
     },

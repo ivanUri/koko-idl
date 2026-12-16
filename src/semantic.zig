@@ -95,7 +95,7 @@ fn builtin(name: []const u8) bool {
         "bigint",          "ByteString",         "undefined",      "object",             "symbol",          "ArrayBuffer",         "DataView",     "Int8Array",
         "Int16Array",      "Int32Array",         "Uint8Array",     "Uint8ClampedArray",  "Uint16Array",     "Uint32Array",         "Float32Array", "Float64Array",
         "BigInt64Array",   "BigUint64Array",     "Float16Array",   "SharedArrayBuffer",  "ArrayBufferView", "BufferSource",        "sequence",     "FrozenArray",
-        "ObservableArray", "Promise",            "async_sequence", "record",
+        "ObservableArray", "Promise",            "async_sequence", "record",             "Function",        "VoidFunction",
     };
     for (names) |item| if (equal(name, item)) return true;
     return false;
@@ -270,6 +270,7 @@ fn distinguishCategory(doc: ast.Document, ty: ast.Type) DistinguishCategory {
         equal(ty.name, "long long") or equal(ty.name, "unsigned long long") or equal(ty.name, "float") or
         equal(ty.name, "unrestricted float") or equal(ty.name, "double") or equal(ty.name, "unrestricted double")) return .numeric;
     if (equal(ty.name, "bigint")) return .bigint;
+    if (equal(ty.name, "Function") or equal(ty.name, "VoidFunction")) return .callback_function;
     if (equal(ty.name, "DOMString") or equal(ty.name, "USVString") or equal(ty.name, "ByteString")) return .string;
     if (equal(ty.name, "object")) return .object;
     if (equal(ty.name, "symbol")) return .symbol;
@@ -3679,6 +3680,63 @@ test "whatwg semantic token and algorithm matrix" {
     try std.testing.expectError(error.InvalidTypeExtendedAttribute, analyze(bad_annotation));
     const bad_byte_string = try parser.parseDocument(arena.allocator(), "interface Types { undefined text(optional ByteString value = \"wide:\xC4\x80\"); }; ");
     try std.testing.expectError(error.InvalidArgumentDefault, analyze(bad_byte_string));
+}
+
+test "whatwg semantic section behavior matrix" {
+    const parser = @import("parser.zig");
+    const Case = struct {
+        section: []const u8,
+        source: []const u8,
+        accepted: bool = true,
+        expected: ?Error = null,
+    };
+    const cases = [_]Case{
+        .{ .section = "idl-interfaces", .source = "interface Parent {}; interface Child : Parent {};" },
+        .{ .section = "idl-interface-mixins", .source = "interface Host {}; interface mixin Features { attribute DOMString label; }; Host includes Features;" },
+        .{ .section = "using-mixins-and-partials", .source = "interface Host {}; partial interface Host { attribute long value; };" },
+        .{ .section = "idl-callback-interfaces", .source = "callback interface Listener { undefined handleEvent(object event); };" },
+        .{ .section = "idl-members", .source = "interface Duplicate { attribute long value; attribute DOMString value; };", .accepted = false, .expected = error.DuplicateMember },
+        .{ .section = "idl-attributes", .source = "interface Target {}; interface Attributes { [SameObject] readonly attribute Target target; };" },
+        .{ .section = "idl-operations", .source = "interface Operations { undefined call(long value); undefined call(DOMString value); };" },
+        .{ .section = "idl-tojson-operation", .source = "interface Json { object toJSON(); };" },
+        .{ .section = "idl-stringifiers", .source = "interface Strings { stringifier readonly attribute DOMString value; };" },
+        .{ .section = "idl-special-operations", .source = "interface Indexed { getter DOMString (unsigned long index); setter undefined (unsigned long index, DOMString value); };" },
+        .{ .section = "idl-indexed-properties", .source = "interface Indexed { getter DOMString (unsigned long index); };" },
+        .{ .section = "idl-named-properties", .source = "interface Named { getter DOMString (DOMString name); };" },
+        .{ .section = "idl-static-attributes-and-operations", .source = "interface Static { static attribute long value; static undefined run(); };" },
+        .{ .section = "idl-async-iterable-declaration", .source = "interface Async { async_iterable<DOMString>; };" },
+        .{ .section = "idl-namespaces", .source = "namespace MathLike { const long version = 1; undefined run(); };" },
+        .{ .section = "idl-dictionaries", .source = "dictionary Options { long count = 1; };" },
+        .{ .section = "idl-enums", .source = "enum Color { \"red\", \"blue\" }; interface Palette { undefined use(optional Color color = \"red\"); };" },
+        .{ .section = "idl-callback-functions", .source = "callback Handler = undefined(DOMString value); interface Uses { undefined use(Handler handler); };" },
+        .{ .section = "idl-typedefs", .source = "typedef long Count; interface Counts { undefined use(Count value); };" },
+        .{ .section = "idl-types", .source = "interface Types { attribute (long or DOMString) value; attribute sequence<long> values; };" },
+        .{ .section = "idl-extended-attributes", .source = "[Exposed=Window] interface Exposed { undefined run([Clamp] long value); };" },
+        .{ .section = "ArrayBufferView", .source = "interface Buffers { undefined use(ArrayBufferView value); };" },
+        .{ .section = "BufferSource", .source = "interface Buffers { undefined use(BufferSource value); };" },
+        .{ .section = "AllowSharedBufferSource", .source = "interface Buffers { undefined use([AllowShared] Uint8Array value); };" },
+        .{ .section = "Function and VoidFunction", .source = "interface Callbacks { undefined call(Function callback); undefined notify(VoidFunction callback); };" },
+        .{ .section = "referencing", .source = "typedef DOMString Label; interface Referencing { Label label(); };" },
+    };
+
+    for (cases) |case| {
+        var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+        defer arena.deinit();
+        const document = parser.parseDocument(arena.allocator(), case.source) catch |err| {
+            if (!case.accepted and case.expected == null) continue;
+            std.debug.print("{s}: parser error {s}\n", .{ case.section, @errorName(err) });
+            try std.testing.expect(false);
+            continue;
+        };
+        if (case.accepted) {
+            analyze(document) catch |err| {
+                std.debug.print("{s}: semantic error {s}\n", .{ case.section, @errorName(err) });
+                try std.testing.expect(false);
+            };
+        } else {
+            try std.testing.expectError(case.expected orelse error.InvalidExtendedAttribute, analyze(document));
+        }
+    }
 }
 
 test "whatwg.extended_attributes.LegacyUnforgeable, whatwg.extended_attributes.Unscopable and gecko.parser.test_unenumerable_own_properties.py" {

@@ -12189,13 +12189,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-byte"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12206,13 +12208,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-byte"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12223,13 +12227,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-byte"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12240,13 +12246,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-octet"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12257,13 +12265,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-octet"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12274,13 +12284,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-octet"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12291,13 +12303,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-short"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12308,13 +12322,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-short"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12325,13 +12341,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-short"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12342,13 +12360,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-unsigned-short"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12359,13 +12379,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-unsigned-short"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12376,13 +12398,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-unsigned-short"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12393,13 +12417,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12410,13 +12436,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12427,13 +12455,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12444,13 +12474,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-unsigned-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12461,13 +12493,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-unsigned-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12478,13 +12512,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-unsigned-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12495,13 +12531,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-long-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12512,13 +12550,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-long-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12529,13 +12569,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-long-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12546,13 +12588,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-unsigned-long-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12563,13 +12607,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-unsigned-long-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12580,13 +12626,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-unsigned-long-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12597,13 +12645,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-float"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:floating",
+        "src/conversion.zig:floatingValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12614,13 +12664,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-unrestricted-float"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:floating",
+        "src/conversion.zig:floatingValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12631,13 +12683,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-double"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:floating",
+        "src/conversion.zig:floatingValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12648,13 +12702,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-unrestricted-double"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:floating",
+        "src/conversion.zig:floatingValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12665,13 +12721,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-DOMString"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/strings.zig:domString",
+        "src/strings.zig:domStringValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12682,13 +12740,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-USVString"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/strings.zig:usvString",
+        "src/strings.zig:usvStringValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -12699,13 +12759,15 @@
         "url": "https://webidl.spec.whatwg.org/#es-ByteString"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/strings.zig:byteString",
+        "src/strings.zig:byteStringValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        "src/conversion.zig#tests",
+        "src/strings.zig#tests",
+        "conformance/test_conversion_reference.py"
       ]
     },
     {
@@ -13504,10 +13566,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -13567,10 +13633,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -13651,10 +13721,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -13945,10 +14019,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -13966,10 +14044,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -14008,10 +14090,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -14092,10 +14178,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -14155,10 +14245,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -14239,10 +14333,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -14260,10 +14358,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -14386,10 +14488,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -14449,10 +14555,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -14512,10 +14622,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -14554,10 +14668,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -14596,10 +14714,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -14680,10 +14802,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -14701,10 +14827,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -14743,10 +14873,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -14785,10 +14919,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -14806,10 +14944,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -14827,10 +14969,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -14848,10 +14994,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -14890,10 +15040,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -15016,10 +15170,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -15121,10 +15279,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -15201,16 +15363,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-byte"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15221,16 +15397,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-byte"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15241,16 +15431,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-byte"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15261,16 +15465,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-octet"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15281,16 +15499,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-octet"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15301,16 +15533,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-octet"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15321,16 +15567,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-short"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15341,16 +15601,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-short"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15361,16 +15635,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-short"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15381,16 +15669,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-unsigned-short"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15401,16 +15703,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-unsigned-short"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15421,16 +15737,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-unsigned-short"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15441,16 +15771,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15461,16 +15805,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15481,16 +15839,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15501,16 +15873,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-unsigned-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15521,16 +15907,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-unsigned-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15541,16 +15941,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-unsigned-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15561,16 +15975,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-long-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15581,16 +16009,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-long-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15601,16 +16043,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-long-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15621,16 +16077,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-unsigned-long-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15641,16 +16111,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-unsigned-long-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15661,16 +16145,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-unsigned-long-long"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:integer",
+        "src/conversion.zig:integerValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15681,16 +16179,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-float"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:floating",
+        "src/conversion.zig:floatingValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15701,16 +16213,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-unrestricted-float"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:floating",
+        "src/conversion.zig:floatingValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15721,16 +16247,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-double"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:floating",
+        "src/conversion.zig:floatingValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15741,16 +16281,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-unrestricted-double"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/conversion.zig:floating",
+        "src/conversion.zig:floatingValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15761,16 +16315,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-DOMString"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/strings.zig:domString",
+        "src/strings.zig:domStringValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15781,16 +16349,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-USVString"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/strings.zig:usvString",
+        "src/strings.zig:usvStringValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15801,16 +16383,30 @@
         "url": "https://webidl.spec.whatwg.org/#es-ByteString"
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/strings.zig:byteString",
+        "src/strings.zig:byteStringValue"
       ],
-      "implementation_status": "CANDIDATE",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/conversion.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "src/strings.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        },
+        {
+          "command": "conformance/test_conversion_reference.py",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: conversion 27/27, strings 24/24 and composite ownership 41/41; conversion reference runner passed."
+        }
       ],
       "source_kind": "gecko_bootstrap",
-      "package": "semantic",
+      "package": "conversion",
       "review": "BOOTSTRAP_PRESERVED"
     },
     {
@@ -15824,10 +16420,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -15844,10 +16444,14 @@
         "src/semantic.zig:analyze",
         "src/semantic.zig:validateMembers"
       ],
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "source_kind": "gecko_bootstrap",
       "package": "semantic",
@@ -20215,10 +20819,14 @@
         "line": 6110
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -20259,10 +20867,14 @@
         "line": 6148
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -20281,10 +20893,14 @@
         "line": 6160
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -20325,10 +20941,14 @@
         "line": 6195
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -20347,10 +20967,14 @@
         "line": 6252
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -20391,10 +21015,14 @@
         "line": 6312
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -20435,10 +21063,14 @@
         "line": 6350
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -20457,10 +21089,14 @@
         "line": 6482
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -20479,10 +21115,14 @@
         "line": 6601
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -21595,10 +22235,14 @@
         "line": 9588
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -21617,10 +22261,14 @@
         "line": 9617
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -21639,10 +22287,14 @@
         "line": 9671
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -21683,10 +22335,14 @@
         "line": 9813
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -21705,10 +22361,14 @@
         "line": 9884
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -21727,10 +22387,14 @@
         "line": 9948
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -21749,10 +22413,14 @@
         "line": 10217
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -21771,10 +22439,14 @@
         "line": 10389
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -21793,10 +22465,14 @@
         "line": 10430
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -21815,10 +22491,14 @@
         "line": 10534
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -21837,10 +22517,14 @@
         "line": 10619
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -21881,10 +22565,14 @@
         "line": 10749
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -21925,10 +22613,14 @@
         "line": 10890
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -21947,10 +22639,14 @@
         "line": 10953
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22057,10 +22753,14 @@
         "line": 11263
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22101,10 +22801,14 @@
         "line": 11352
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/semantic.zig#tests"
+        {
+          "command": "src/semantic.zig#tests",
+          "result": "PASS",
+          "evidence": "Full pinned Zig 0.17.1 workflow passed at commit 5a4ad23: semantic suite 70/70; semantic reference corpus 21 accepted / 55 rejected; parser 31 accepted / 6 rejected and grammar 312/312."
+        }
       ],
       "package": "semantic",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22146,10 +22850,14 @@
         "anchor": "prod-Definitions"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22170,10 +22878,14 @@
         "anchor": "prod-Definition"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22194,10 +22906,14 @@
         "anchor": "prod-ArgumentNameKeyword"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22218,10 +22934,14 @@
         "anchor": "prod-CallbackOrInterfaceOrMixin"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22242,10 +22962,14 @@
         "anchor": "prod-InterfaceOrMixin"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22266,10 +22990,14 @@
         "anchor": "prod-InterfaceRest"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22290,10 +23018,14 @@
         "anchor": "prod-Partial"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22314,10 +23046,14 @@
         "anchor": "prod-PartialDefinition"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22338,10 +23074,14 @@
         "anchor": "prod-PartialInterfaceOrPartialMixin"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22362,10 +23102,14 @@
         "anchor": "prod-PartialInterfaceRest"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22386,10 +23130,14 @@
         "anchor": "prod-InterfaceMembers"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22410,10 +23158,14 @@
         "anchor": "prod-InterfaceMember"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22434,10 +23186,14 @@
         "anchor": "prod-PartialInterfaceMembers"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22458,10 +23214,14 @@
         "anchor": "prod-PartialInterfaceMember"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22482,10 +23242,14 @@
         "anchor": "prod-Inheritance"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22506,10 +23270,14 @@
         "anchor": "prod-MixinRest"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22530,10 +23298,14 @@
         "anchor": "prod-MixinMembers"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22554,10 +23326,14 @@
         "anchor": "prod-MixinMember"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22578,10 +23354,14 @@
         "anchor": "prod-IncludesStatement"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22602,10 +23382,14 @@
         "anchor": "prod-CallbackRestOrInterface"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22626,10 +23410,14 @@
         "anchor": "prod-CallbackInterfaceMembers"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22650,10 +23438,14 @@
         "anchor": "prod-CallbackInterfaceMember"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22674,10 +23466,14 @@
         "anchor": "prod-Const"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22698,10 +23494,14 @@
         "anchor": "prod-ConstValue"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22722,10 +23522,14 @@
         "anchor": "prod-BooleanLiteral"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22746,10 +23550,14 @@
         "anchor": "prod-FloatLiteral"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22770,10 +23578,14 @@
         "anchor": "prod-ConstType"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22794,10 +23606,14 @@
         "anchor": "prod-ReadOnlyMember"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22818,10 +23634,14 @@
         "anchor": "prod-ReadOnlyMemberRest"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22842,10 +23662,14 @@
         "anchor": "prod-ReadWriteAttribute"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22866,10 +23690,14 @@
         "anchor": "prod-InheritAttribute"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22890,10 +23718,14 @@
         "anchor": "prod-AttributeRest"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22914,10 +23746,14 @@
         "anchor": "prod-AttributeName"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22938,10 +23774,14 @@
         "anchor": "prod-AttributeNameKeyword"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22962,10 +23802,14 @@
         "anchor": "prod-OptionalReadOnly"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -22986,10 +23830,14 @@
         "anchor": "prod-DefaultValue"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23010,10 +23858,14 @@
         "anchor": "prod-Operation"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23034,10 +23886,14 @@
         "anchor": "prod-RegularOperation"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23058,10 +23914,14 @@
         "anchor": "prod-SpecialOperation"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23082,10 +23942,14 @@
         "anchor": "prod-Special"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23106,10 +23970,14 @@
         "anchor": "prod-OperationRest"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23130,10 +23998,14 @@
         "anchor": "prod-OptionalOperationName"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23154,10 +24026,14 @@
         "anchor": "prod-OperationName"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23178,10 +24054,14 @@
         "anchor": "prod-OperationNameKeyword"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23202,10 +24082,14 @@
         "anchor": "prod-ArgumentList"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23226,10 +24110,14 @@
         "anchor": "prod-Arguments"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23250,10 +24138,14 @@
         "anchor": "prod-Argument"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23274,10 +24166,14 @@
         "anchor": "prod-ArgumentRest"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23298,10 +24194,14 @@
         "anchor": "prod-ArgumentName"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23322,10 +24222,14 @@
         "anchor": "prod-Ellipsis"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23346,10 +24250,14 @@
         "anchor": "prod-Constructor"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23370,10 +24278,14 @@
         "anchor": "prod-Stringifier"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23394,10 +24306,14 @@
         "anchor": "prod-StringifierRest"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23418,10 +24334,14 @@
         "anchor": "prod-StaticMember"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23442,10 +24362,14 @@
         "anchor": "prod-StaticMemberRest"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23466,10 +24390,14 @@
         "anchor": "prod-Iterable"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23490,10 +24418,14 @@
         "anchor": "prod-OptionalType"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23514,10 +24446,14 @@
         "anchor": "prod-AsyncIterable"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23538,10 +24474,14 @@
         "anchor": "prod-OptionalArgumentList"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23562,10 +24502,14 @@
         "anchor": "prod-ReadWriteMaplike"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23586,10 +24530,14 @@
         "anchor": "prod-MaplikeRest"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23610,10 +24558,14 @@
         "anchor": "prod-ReadWriteSetlike"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23634,10 +24586,14 @@
         "anchor": "prod-SetlikeRest"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23658,10 +24614,14 @@
         "anchor": "prod-Namespace"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23682,10 +24642,14 @@
         "anchor": "prod-NamespaceMembers"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23706,10 +24670,14 @@
         "anchor": "prod-NamespaceMember"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23730,10 +24698,14 @@
         "anchor": "prod-Dictionary"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23754,10 +24726,14 @@
         "anchor": "prod-DictionaryMembers"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23778,10 +24754,14 @@
         "anchor": "prod-DictionaryMember"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23802,10 +24782,14 @@
         "anchor": "prod-DictionaryMemberRest"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23826,10 +24810,14 @@
         "anchor": "prod-PartialDictionary"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23850,10 +24838,14 @@
         "anchor": "prod-Default"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23874,10 +24866,14 @@
         "anchor": "prod-Enum"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23898,10 +24894,14 @@
         "anchor": "prod-EnumValueList"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23922,10 +24922,14 @@
         "anchor": "prod-EnumValueListComma"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23946,10 +24950,14 @@
         "anchor": "prod-EnumValueListString"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23970,10 +24978,14 @@
         "anchor": "prod-CallbackRest"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -23994,10 +25006,14 @@
         "anchor": "prod-Typedef"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24018,10 +25034,14 @@
         "anchor": "prod-Type"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24042,10 +25062,14 @@
         "anchor": "prod-TypeWithExtendedAttributes"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24066,10 +25090,14 @@
         "anchor": "prod-SingleType"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24090,10 +25118,14 @@
         "anchor": "prod-UnionType"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24114,10 +25146,14 @@
         "anchor": "prod-UnionMemberType"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24138,10 +25174,14 @@
         "anchor": "prod-UnionMemberTypes"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24162,10 +25202,14 @@
         "anchor": "prod-DistinguishableType"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24186,10 +25230,14 @@
         "anchor": "prod-PrimitiveType"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24210,10 +25258,14 @@
         "anchor": "prod-UnrestrictedFloatType"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24234,10 +25286,14 @@
         "anchor": "prod-FloatType"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24258,10 +25314,14 @@
         "anchor": "prod-UnsignedIntegerType"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24282,10 +25342,14 @@
         "anchor": "prod-IntegerType"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24306,10 +25370,14 @@
         "anchor": "prod-OptionalLong"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24330,10 +25398,14 @@
         "anchor": "prod-StringType"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24354,10 +25426,14 @@
         "anchor": "prod-PromiseType"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24378,10 +25454,14 @@
         "anchor": "prod-RecordType"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24402,10 +25482,14 @@
         "anchor": "prod-Null"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24426,10 +25510,14 @@
         "anchor": "prod-BufferRelatedType"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24450,10 +25538,14 @@
         "anchor": "prod-ExtendedAttributeList"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24474,10 +25566,14 @@
         "anchor": "prod-ExtendedAttributes"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24498,10 +25594,14 @@
         "anchor": "prod-ExtendedAttribute"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24522,10 +25622,14 @@
         "anchor": "prod-ExtendedAttributeRest"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24546,10 +25650,14 @@
         "anchor": "prod-ExtendedAttributeInner"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24570,10 +25678,14 @@
         "anchor": "prod-Other"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24594,10 +25706,14 @@
         "anchor": "prod-OtherOrComma"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24618,10 +25734,14 @@
         "anchor": "prod-IdentifierList"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24642,10 +25762,14 @@
         "anchor": "prod-Identifiers"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24666,10 +25790,14 @@
         "anchor": "prod-IntegerList"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24690,10 +25818,14 @@
         "anchor": "prod-Integers"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24714,10 +25846,14 @@
         "anchor": "prod-ExtendedAttributeNoArgs"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24738,10 +25874,14 @@
         "anchor": "prod-ExtendedAttributeArgList"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24762,10 +25902,14 @@
         "anchor": "prod-ExtendedAttributeIdent"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24786,10 +25930,14 @@
         "anchor": "prod-ExtendedAttributeString"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24810,10 +25958,14 @@
         "anchor": "prod-ExtendedAttributeInteger"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24834,10 +25986,14 @@
         "anchor": "prod-ExtendedAttributeDecimal"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24858,10 +26014,14 @@
         "anchor": "prod-ExtendedAttributeWildcard"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24882,10 +26042,14 @@
         "anchor": "prod-ExtendedAttributeIdentList"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24906,10 +26070,14 @@
         "anchor": "prod-ExtendedAttributeIntegerList"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24930,10 +26098,14 @@
         "anchor": "prod-ExtendedAttributeNamedArgList"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/parser.zig#tests"
+        {
+          "command": "src/parser.zig#tests",
+          "result": "PASS",
+          "evidence": "Pinned WHATWG grammar corpus passed all 312 alternatives across 117 productions; generated from the pinned index.bs commit and parsed through the parser-only CLI path."
+        }
       ],
       "package": "parser",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24954,10 +26126,14 @@
         "anchor": "prod-integer"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/lexer.zig#tests"
+        {
+          "command": "src/lexer.zig#tests",
+          "result": "PASS",
+          "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters."
+        }
       ],
       "package": "lexer",
       "review": "NORMATIVE_REQUIREMENT",
@@ -24977,10 +26153,14 @@
         "anchor": "prod-decimal"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/lexer.zig#tests"
+        {
+          "command": "src/lexer.zig#tests",
+          "result": "PASS",
+          "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters."
+        }
       ],
       "package": "lexer",
       "review": "NORMATIVE_REQUIREMENT",
@@ -25000,10 +26180,14 @@
         "anchor": "prod-identifier"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/lexer.zig#tests"
+        {
+          "command": "src/lexer.zig#tests",
+          "result": "PASS",
+          "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters."
+        }
       ],
       "package": "lexer",
       "review": "NORMATIVE_REQUIREMENT",
@@ -25023,10 +26207,14 @@
         "anchor": "prod-string"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/lexer.zig#tests"
+        {
+          "command": "src/lexer.zig#tests",
+          "result": "PASS",
+          "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters."
+        }
       ],
       "package": "lexer",
       "review": "NORMATIVE_REQUIREMENT",
@@ -25046,10 +26234,14 @@
         "anchor": "prod-whitespace"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/lexer.zig#tests"
+        {
+          "command": "src/lexer.zig#tests",
+          "result": "PASS",
+          "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters."
+        }
       ],
       "package": "lexer",
       "review": "NORMATIVE_REQUIREMENT",
@@ -25069,10 +26261,14 @@
         "anchor": "prod-comment"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/lexer.zig#tests"
+        {
+          "command": "src/lexer.zig#tests",
+          "result": "PASS",
+          "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters."
+        }
       ],
       "package": "lexer",
       "review": "NORMATIVE_REQUIREMENT",
@@ -25092,10 +26288,14 @@
         "anchor": "prod-other"
       },
       "source_kind": "whatwg_structural",
-      "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "implementation_status": "IMPLEMENTED",
+      "verification": "PASS",
       "tests": [
-        "src/lexer.zig#tests"
+        {
+          "command": "src/lexer.zig#tests",
+          "result": "PASS",
+          "evidence": "Zig 0.17.1 fmt, build and unit tests passed; lexer regression tests cover identifier prefixes, numeric longest-match, strings, whitespace, comments and other characters."
+        }
       ],
       "package": "lexer",
       "review": "NORMATIVE_REQUIREMENT",

@@ -1,4 +1,4 @@
-# Implementation status — 2026-12-15
+# Implementation status — 2026-12-16
 
 ## Scope and interpretation
 
@@ -14,6 +14,9 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - A pinned WebIDL2.js parser smoke corpus is verified (31 accepted, 6 rejected);
   full WebIDL2.js/WPT differential coverage and V8 execution are not yet claimed.
   The pinned Linux parser fuzz smoke passed in GitHub Actions run 44.
+- The pinned conformance workflow passes grammar 312/312, semantic 70/70,
+  conversion 27/27, strings 24/24, runtime 16/16, composite 41/41,
+  IR 83/83 and codegen 97/97 at checkpoint `5a4ad23`.
 
 ## Feature matrix
 
@@ -26,9 +29,9 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 | Canonical IR | PARTIALLY_VERIFIED | parsed definition/member metadata including dictionary defaults, callback/namespace declarations, typedef/reference resolution, stable IDs, inheritance/includes and deterministic JSON inspection; engine type interning remains |
 | Zig contract generator | PARTIALLY_VERIFIED | deterministic declarations compile for calculator and web-platform corpus, including typedef/reference resolution, callbacks/namespaces, stable overload names and typed collection contracts; executable runtime wrappers are not generated yet |
 | Code generation CLI | VERIFIED | check/validate/parse/inspect/dump-ir/generate/version/help |
-| Numeric conversions | PARTIALLY_VERIFIED | all integer/float widths, adapter-backed ToNumber matrix, negative-zero/NaN/error preservation; BigInt and JS-engine differential vectors remain |
+| Numeric conversions | PARTIALLY_VERIFIED | all integer/float widths, 64-bit boundary handling, adapter-backed ToNumber matrix, negative-zero/NaN/error preservation; BigInt and JS-engine differential vectors remain |
 | String conversions | PARTIALLY_VERIFIED | distinct DOMString/USVString/ByteString UTF-16 matrix, ownership and failure cleanup; UTF-8 transcoding adapter is pending |
-| Runtime adapter | PARTIALLY_VERIFIED | engine-neutral Symbol-aware property/has/call/construct, coercion, lifetime, iterator, Promise and collection contracts; no V8 implementation |
+| Runtime adapter | PARTIALLY_VERIFIED | engine-neutral member/legacy dispatch, Symbol-aware property/has/call/construct, overload selection, coercion, lifetime, iterator, Promise and collection contracts; no V8 implementation |
 | Diagnostics | PARTIALLY_VERIFIED | source-token locations, machine-readable JSON, and conservative top-level multi-error recovery; member-level recovery and source maps pending |
 | Multi-file compiler | VERIFIED for dependency graph slice | cross-file references, stable sorted symbol IDs and deterministic inheritance/include/type-reference metadata; module loading remains caller-owned |
 | WebIDL conformance | NOT_IMPLEMENTED | no pinned WebIDL2.js/WPT differential suite yet |
@@ -51,7 +54,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 ## Next acceptance gates
 
 1. Compare accepted/rejected WebIDL syntax against pinned WebIDL2.js fixtures.
-2. Complete semantic distinguishability, residual extended-attribute rules, exposure handling and collection inheritance constraints. The checked-in semantic corpus currently covers 11 accepted and 22 rejected cases; this is evidence for implemented clusters, not a claim of full WebIDL conformance.
+2. Complete semantic distinguishability, residual extended-attribute rules, exposure handling and collection inheritance constraints. The checked-in semantic corpus currently covers 21 accepted and 55 rejected cases; this is evidence for implemented clusters, not a claim of full WebIDL conformance.
 3. Implement dictionary/union/overload policies against a deterministic reference adapter.
 4. Generate executable wrappers and test actual invocation, not only compilation.
 6. Introduce V8 integration only after ABI and lifetime contracts are well defined.

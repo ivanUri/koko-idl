@@ -50,6 +50,8 @@ pub const Error = error{
     InvalidExposedAttribute,
     InvalidGlobalAttribute,
     InvalidExtendedAttribute,
+    InvalidObservableArrayType,
+    InvalidObservableArrayUse,
 };
 
 const CollectionKind = enum { none, iterable, async_iterable, maplike, setlike };
@@ -538,6 +540,7 @@ fn validateArguments(doc: ast.Document, args: []const ast.Argument) Error!void {
     for (args, 0..) |arg, i| {
         try validateType(doc, arg.ty);
         try validateTypeExtendedAttributesWithExtra(arg.ty, arg.extended_attributes);
+        try validateObservableArrayUse(doc, arg.ty, false);
         if (typeContainsUndefined(arg.ty)) return error.InvalidUndefinedArgument;
         if (typeContainsNullableDictionary(doc, arg.ty)) return error.InvalidNullableDictionary;
         if (arg.variadic and i + 1 != args.len) return error.InvalidArgumentOrder;
@@ -555,7 +558,7 @@ fn validateArguments(doc: ast.Document, args: []const ast.Argument) Error!void {
     }
 }
 
-fn validateMembers(doc: ast.Document, members: []const ast.Member) Error!void {
+fn validateMembers(doc: ast.Document, members: []const ast.Member, allow_observable_array_attribute: bool) Error!void {
     for (members, 0..) |member, i| {
         const attributes = switch (member) {
             .attribute => |item| item.extended_attributes,
@@ -572,6 +575,7 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member) Error!void {
             .attribute => |attr| {
                 try validateIdentifier(attr.name, false);
                 try validateType(doc, attr.ty);
+                try validateObservableArrayUse(doc, attr.ty, allow_observable_array_attribute and !attr.static);
                 if (attr.readonly and (hasTypeExtendedAttribute(attr.ty, "Clamp") or hasTypeExtendedAttribute(attr.ty, "EnforceRange"))) return error.InvalidTypeExtendedAttribute;
                 try validateAttributeExtendedAttributes(doc, attr, false);
                 if (attr.inherit and (attr.readonly or attr.static)) return error.InvalidInheritedAttribute;
@@ -580,6 +584,7 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member) Error!void {
             .operation => |op| {
                 try validateIdentifier(op.name, true);
                 try validateType(doc, op.result);
+                try validateObservableArrayUse(doc, op.result, false);
                 try validateArguments(doc, op.arguments);
                 try validateSpecialOperation(op);
                 if (extendedAttribute(op.extended_attributes, "NewObject")) |new_object| {
@@ -598,20 +603,28 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member) Error!void {
             .constant => |constant| {
                 try validateIdentifier(constant.name, false);
                 try validateType(doc, constant.ty);
+                try validateObservableArrayUse(doc, constant.ty, false);
                 if (!defaultMatchesType(doc, constant.ty, constant.value, 0)) return error.InvalidConstantValue;
             },
             .constructor => |constructor| try validateArguments(doc, constructor.arguments),
             .iterable => |item| {
                 try validateType(doc, item.value);
+                try validateObservableArrayUse(doc, item.value, false);
                 if (item.key) |key| try validateType(doc, key);
+                if (item.key) |key| try validateObservableArrayUse(doc, key, false);
                 try validateArguments(doc, item.arguments);
                 if (item.async) for (item.arguments) |argument| if (!argument.optional) return error.InvalidAsyncIterableArguments;
             },
             .maplike => |item| {
                 try validateType(doc, item.key);
                 try validateType(doc, item.value);
+                try validateObservableArrayUse(doc, item.key, false);
+                try validateObservableArrayUse(doc, item.value, false);
             },
-            .setlike => |item| try validateType(doc, item.value),
+            .setlike => |item| {
+                try validateType(doc, item.value);
+                try validateObservableArrayUse(doc, item.value, false);
+            },
         }
         for (members[0..i]) |previous| {
             if (!equal(member.name(), previous.name())) continue;
@@ -701,17 +714,20 @@ fn validateNamespaceMembers(doc: ast.Document, members: []const ast.Member) Erro
                 try validateIdentifier(item.name, false);
                 if (!item.readonly or item.static) return error.InvalidNamespaceMember;
                 try validateType(doc, item.ty);
+                try validateObservableArrayUse(doc, item.ty, false);
                 try validateAttributeExtendedAttributes(doc, item, true);
             },
             .operation => |item| {
                 try validateIdentifier(item.name, true);
                 if (item.static or item.special != null) return error.InvalidNamespaceMember;
                 try validateType(doc, item.result);
+                try validateObservableArrayUse(doc, item.result, false);
                 try validateArguments(doc, item.arguments);
             },
             .constant => |item| {
                 try validateIdentifier(item.name, false);
                 try validateType(doc, item.ty);
+                try validateObservableArrayUse(doc, item.ty, false);
                 if (!defaultMatchesType(doc, item.ty, item.value, 0)) return error.InvalidConstantValue;
             },
             else => return error.InvalidNamespaceMember,
@@ -851,6 +867,40 @@ fn includesDefaultableDictionary(doc: ast.Document, ty: ast.Type, depth: usize) 
     if (dictionaryIndex(doc, ty.name)) |index| return !(try dictionaryHasRequiredMembers(doc, index, 0));
     if (typedefIndex(doc, ty.name)) |index| return includesDefaultableDictionary(doc, doc.typedefs[index].ty, depth + 1);
     return false;
+}
+
+fn typeContainsObservableArray(doc: ast.Document, ty: ast.Type, depth: usize) bool {
+    if (depth > doc.typedefs.len + 1) return false;
+    if (equal(ty.name, "ObservableArray")) return true;
+    for (ty.generic_args) |argument| if (typeContainsObservableArray(doc, argument, depth + 1)) return true;
+    for (ty.union_types) |member| if (typeContainsObservableArray(doc, member, depth + 1)) return true;
+    if (typedefIndex(doc, ty.name)) |index| return typeContainsObservableArray(doc, doc.typedefs[index].ty, depth + 1);
+    return false;
+}
+
+fn observableArrayElement(doc: ast.Document, ty: ast.Type, depth: usize) ?ast.Type {
+    if (depth > doc.typedefs.len + 1) return null;
+    if (equal(ty.name, "ObservableArray")) return if (ty.generic_args.len == 1) ty.generic_args[0] else null;
+    if (typedefIndex(doc, ty.name)) |index| return observableArrayElement(doc, doc.typedefs[index].ty, depth + 1);
+    return null;
+}
+
+fn invalidObservableArrayElement(doc: ast.Document, ty: ast.Type, depth: usize) bool {
+    if (depth > doc.typedefs.len + doc.dictionaries.len + 1) return false;
+    if (equal(ty.name, "sequence") or equal(ty.name, "record") or equal(ty.name, "ObservableArray") or
+        dictionaryIndex(doc, ty.name) != null) return true;
+    if (typedefIndex(doc, ty.name)) |index| {
+        if (invalidObservableArrayElement(doc, doc.typedefs[index].ty, depth + 1)) return true;
+    }
+    for (ty.union_types) |member| if (invalidObservableArrayElement(doc, member, depth + 1)) return true;
+    return false;
+}
+
+fn validateObservableArrayUse(doc: ast.Document, ty: ast.Type, allow_regular_attribute: bool) Error!void {
+    if (!typeContainsObservableArray(doc, ty, 0)) return;
+    const element = observableArrayElement(doc, ty, 0) orelse return error.InvalidObservableArrayUse;
+    if (!allow_regular_attribute) return error.InvalidObservableArrayUse;
+    if (invalidObservableArrayElement(doc, element, 0)) return error.InvalidObservableArrayType;
 }
 
 fn interfaceIndex(doc: ast.Document, name: []const u8) ?usize {
@@ -1115,7 +1165,7 @@ pub fn analyze(doc: ast.Document) Error!void {
         for (doc.interfaces[0..i]) |previous| {
             if (equal(iface.name, previous.name) and !iface.partial and !previous.partial) return error.DuplicateInterface;
         }
-        try validateMembers(doc, iface.members);
+        try validateMembers(doc, iface.members, !iface.mixin);
         try validateSpecialOperationSet(iface.members);
         var collections: usize = 0;
         var has_iterable = false;
@@ -1187,6 +1237,7 @@ pub fn analyze(doc: ast.Document) Error!void {
             try validateIdentifier(member.name, false);
             try validateType(doc, member.ty);
             try validateTypeExtendedAttributesWithExtra(member.ty, member.extended_attributes);
+            try validateObservableArrayUse(doc, member.ty, false);
             if (typeContainsUndefined(member.ty)) return error.InvalidUndefinedArgument;
             if (typeContainsNullableDictionary(doc, member.ty)) return error.InvalidNullableDictionary;
             if (try typeIncludesDictionary(doc, member.ty, dictionary.name, 0)) return error.InvalidDictionaryMemberCycle;
@@ -1212,6 +1263,7 @@ pub fn analyze(doc: ast.Document) Error!void {
         try validateExposureAttributes(item.extended_attributes, false, false);
         try validateIdentifier(item.name, false);
         try validateType(doc, item.result);
+        try validateObservableArrayUse(doc, item.result, false);
         try validateArguments(doc, item.arguments);
     }
     for (doc.enumerations) |item| try validateIdentifier(item.name, false);
@@ -1519,6 +1571,40 @@ test "enforce nullable type restrictions from WHATWG" {
     try std.testing.expectError(error.InvalidNullableType, analyze(nullable_observable));
     const nullable_union_dictionary = try parser.parseDocument(arena.allocator(), "dictionary Options {}; interface X { attribute (Options or long)? value; }; ");
     try std.testing.expectError(error.InvalidNullableType, analyze(nullable_union_dictionary));
+}
+
+test "enforce ObservableArray element and applicability restrictions" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const valid = try parser.parseDocument(arena.allocator(), "interface Valid { attribute ObservableArray<long> writable; readonly attribute ObservableArray<long?> nullable; " ++
+        "attribute ObservableArray<(boolean or long)> unionValue; attribute ObservableArray<[Clamp] octet> clamped; }; ");
+    try analyze(valid);
+
+    const dictionary_element = try parser.parseDocument(arena.allocator(), "dictionary Options {}; interface X { attribute ObservableArray<Options> value; }; ");
+    try std.testing.expectError(error.InvalidObservableArrayType, analyze(dictionary_element));
+    const sequence_element = try parser.parseDocument(arena.allocator(), "interface X { attribute ObservableArray<sequence<boolean>> value; }; ");
+    try std.testing.expectError(error.InvalidObservableArrayType, analyze(sequence_element));
+    const record_element = try parser.parseDocument(arena.allocator(), "interface X { attribute ObservableArray<record<DOMString, boolean>> value; }; ");
+    try std.testing.expectError(error.InvalidObservableArrayType, analyze(record_element));
+    const nested_element = try parser.parseDocument(arena.allocator(), "interface X { attribute ObservableArray<ObservableArray<boolean>> value; }; ");
+    try std.testing.expectError(error.InvalidObservableArrayType, analyze(nested_element));
+
+    const operation_result = try parser.parseDocument(arena.allocator(), "interface X { Promise<ObservableArray<boolean>> value(); }; ");
+    try std.testing.expectError(error.InvalidObservableArrayUse, analyze(operation_result));
+    const operation_argument = try parser.parseDocument(arena.allocator(), "interface X { undefined value(ObservableArray<boolean> value); }; ");
+    try std.testing.expectError(error.InvalidObservableArrayUse, analyze(operation_argument));
+    const union_use = try parser.parseDocument(arena.allocator(), "interface X { attribute (DOMString or ObservableArray<boolean>) value; }; ");
+    try std.testing.expectError(error.InvalidObservableArrayUse, analyze(union_use));
+    const static_attribute = try parser.parseDocument(arena.allocator(), "interface X { static attribute ObservableArray<boolean> value; }; ");
+    try std.testing.expectError(error.InvalidObservableArrayUse, analyze(static_attribute));
+    const dictionary_member = try parser.parseDocument(arena.allocator(), "dictionary Options { ObservableArray<boolean> value; }; ");
+    try std.testing.expectError(error.InvalidObservableArrayUse, analyze(dictionary_member));
+    const namespace_attribute = try parser.parseDocument(arena.allocator(), "namespace X { readonly attribute ObservableArray<boolean> value; }; ");
+    try std.testing.expectError(error.InvalidObservableArrayUse, analyze(namespace_attribute));
+    const iterable_value = try parser.parseDocument(arena.allocator(), "interface X { iterable<ObservableArray<boolean>>; }; ");
+    try std.testing.expectError(error.InvalidObservableArrayUse, analyze(iterable_value));
 }
 
 test "validate special operation signatures and uniqueness" {

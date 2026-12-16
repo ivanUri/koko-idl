@@ -221,7 +221,10 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_lenientSetter.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "55b2181",
+      "evidence": "Semantic corpus passed 15 accepted and 37 rejected cases covering readonly LegacyLenientSetter, no-argument enforcement and conflicts with PutForwards/Replaceable."
     },
     "gecko.parser.test_method.py": {
       "status": "UNTESTED"
@@ -332,7 +335,10 @@
       "status": "UNTESTED"
     },
     "gecko.parser.test_unforgeable.py": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "55b2181",
+      "evidence": "Semantic corpus passed 15 accepted and 37 rejected cases covering no-argument LegacyUnforgeable on non-static operations/attributes and static-operation rejection."
     },
     "gecko.parser.test_union.py": {
       "status": "UNTESTED"
@@ -1319,16 +1325,25 @@
       "status": "UNTESTED"
     },
     "whatwg.extended_attributes.Unscopable": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "55b2181",
+      "evidence": "Semantic corpus passed 15 accepted and 37 rejected cases covering unvalued Unscopable on regular attributes/operations and namespace rejection."
     },
     "whatwg.extended_attributes.LegacyFactoryFunction": {
       "status": "UNTESTED"
     },
     "whatwg.extended_attributes.LegacyLenientSetter": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "55b2181",
+      "evidence": "Semantic corpus passed 15 accepted and 37 rejected cases covering readonly-only, unvalued LegacyLenientSetter and conflicts with PutForwards/Replaceable."
     },
     "whatwg.extended_attributes.LegacyLenientThis": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "55b2181",
+      "evidence": "Semantic corpus passed 15 accepted and 37 rejected cases covering unvalued non-static LegacyLenientThis attributes."
     },
     "whatwg.extended_attributes.LegacyNamespace": {
       "status": "UNTESTED"
@@ -1343,13 +1358,19 @@
       "status": "UNTESTED"
     },
     "whatwg.extended_attributes.LegacyTreatNonObjectAsNull": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "55b2181",
+      "evidence": "Semantic corpus passed 15 accepted and 37 rejected cases covering callback-only, unvalued LegacyTreatNonObjectAsNull and invalid interface targets."
     },
     "whatwg.extended_attributes.LegacyUnenumerableNamedProperties": {
       "status": "UNTESTED"
     },
     "whatwg.extended_attributes.LegacyUnforgeable": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "py conformance/workflow.py test; py conformance/test_semantic_reference.py",
+      "commit": "55b2181",
+      "evidence": "Semantic corpus passed 15 accepted and 37 rejected cases covering no-argument LegacyUnforgeable on regular attributes/non-static operations."
     },
     "whatwg.extended_attributes.LegacyWindowAlias": {
       "status": "UNTESTED"

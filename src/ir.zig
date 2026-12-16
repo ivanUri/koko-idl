@@ -164,6 +164,19 @@ pub const Interface = struct {
     id: u64 = 0,
 };
 
+/// A top-level declaration in its source order. The kind-specific Module
+/// arrays remain available for consumers that want them, while this sequence
+/// retains relationships such as an include appearing between declarations.
+pub const Definition = union(enum) {
+    interface: Interface,
+    dictionary: Dictionary,
+    enumeration: Enumeration,
+    typedef: Typedef,
+    callback: Callback,
+    namespace: Namespace,
+    include: Include,
+};
+
 pub const Module = struct {
     interfaces: []const Interface,
     dictionaries: []const Dictionary = &.{},
@@ -172,6 +185,7 @@ pub const Module = struct {
     callbacks: []const Callback = &.{},
     namespaces: []const Namespace = &.{},
     includes: []const Include = &.{},
+    definitions: []const Definition = &.{},
 };
 
 pub const Error = semantic.Error || error{ OutOfMemory, UnsupportedType };
@@ -382,7 +396,72 @@ pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
     }
     const includes = try allocator.alloc(Include, doc.includes.len);
     for (doc.includes, 0..) |item, i| includes[i] = .{ .target = item.target, .mixin = item.mixin };
-    return .{ .interfaces = interfaces, .dictionaries = dictionaries, .enumerations = enumerations, .typedefs = typedefs, .callbacks = callbacks, .namespaces = namespaces, .includes = includes };
+
+    const definition_count = if (doc.definitions.len != 0)
+        doc.definitions.len
+    else
+        interfaces.len + dictionaries.len + enumerations.len + typedefs.len + callbacks.len + namespaces.len + includes.len;
+    const definitions = try allocator.alloc(Definition, definition_count);
+    if (doc.definitions.len != 0) {
+        var interface_index: usize = 0;
+        var dictionary_index: usize = 0;
+        var enumeration_index: usize = 0;
+        var typedef_index: usize = 0;
+        var callback_index: usize = 0;
+        var namespace_index: usize = 0;
+        var include_index: usize = 0;
+        for (doc.definitions, 0..) |definition, i| {
+            definitions[i] = switch (definition) {
+                .interface => .{ .interface = interfaces[interface_index] },
+                .dictionary => .{ .dictionary = dictionaries[dictionary_index] },
+                .enumeration => .{ .enumeration = enumerations[enumeration_index] },
+                .typedef => .{ .typedef = typedefs[typedef_index] },
+                .callback => .{ .callback = callbacks[callback_index] },
+                .namespace => .{ .namespace = namespaces[namespace_index] },
+                .include => .{ .include = includes[include_index] },
+            };
+            switch (definition) {
+                .interface => interface_index += 1,
+                .dictionary => dictionary_index += 1,
+                .enumeration => enumeration_index += 1,
+                .typedef => typedef_index += 1,
+                .callback => callback_index += 1,
+                .namespace => namespace_index += 1,
+                .include => include_index += 1,
+            }
+        }
+    } else {
+        var i: usize = 0;
+        for (interfaces) |item| {
+            definitions[i] = .{ .interface = item };
+            i += 1;
+        }
+        for (dictionaries) |item| {
+            definitions[i] = .{ .dictionary = item };
+            i += 1;
+        }
+        for (enumerations) |item| {
+            definitions[i] = .{ .enumeration = item };
+            i += 1;
+        }
+        for (typedefs) |item| {
+            definitions[i] = .{ .typedef = item };
+            i += 1;
+        }
+        for (callbacks) |item| {
+            definitions[i] = .{ .callback = item };
+            i += 1;
+        }
+        for (namespaces) |item| {
+            definitions[i] = .{ .namespace = item };
+            i += 1;
+        }
+        for (includes) |item| {
+            definitions[i] = .{ .include = item };
+            i += 1;
+        }
+    }
+    return .{ .interfaces = interfaces, .dictionaries = dictionaries, .enumerations = enumerations, .typedefs = typedefs, .callbacks = callbacks, .namespaces = namespaces, .includes = includes, .definitions = definitions };
 }
 
 fn jsonString(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: []const u8) !void {
@@ -437,7 +516,60 @@ test "serialize IR deterministically" {
     try std.testing.expectEqualStrings(json, second);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"interfaces\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"enumerations\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"definitions\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, json, "\"operation\"") != null);
+}
+
+test "lower preserves mixed declaration order, inheritance, and includes" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const source =
+        "interface Child : Parent {}; " ++
+        "enum Color { \"red\" }; " ++
+        "interface Parent {}; " ++
+        "interface mixin Extras { attribute DOMString label; }; " ++
+        "Child includes Extras; " ++
+        "dictionary Base {}; " ++
+        "dictionary Options : Base { long count; }; " ++
+        "typedef long Number; " ++
+        "callback Done = undefined(); " ++
+        "namespace Util { undefined ping(); };";
+    const module = try lower(arena.allocator(), try parser.parseDocument(arena.allocator(), source));
+
+    try std.testing.expectEqual(@as(usize, 10), module.definitions.len);
+    try std.testing.expectEqualStrings("Child", module.definitions[0].interface.name);
+    try std.testing.expectEqualStrings("Parent", module.definitions[2].interface.name);
+    try std.testing.expectEqualStrings("Extras", module.definitions[3].interface.name);
+    try std.testing.expectEqualStrings("Parent", module.definitions[0].interface.inheritance.?);
+    try std.testing.expectEqualStrings("Child", module.definitions[4].include.target);
+    try std.testing.expectEqualStrings("Extras", module.definitions[4].include.mixin);
+    try std.testing.expectEqualStrings("Base", module.definitions[6].dictionary.inheritance.?);
+    try std.testing.expectEqualStrings("Util", module.definitions[9].namespace.name);
+
+    const json = try toJson(std.testing.allocator, module);
+    defer std.testing.allocator.free(json);
+    const definitions_start = std.mem.indexOf(u8, json, "\"definitions\"").?;
+    const ordered_json = json[definitions_start..];
+    const child_position = std.mem.indexOf(u8, ordered_json, "{\"interface\"").?;
+    const color_position = std.mem.indexOf(u8, ordered_json, "{\"enumeration\"").?;
+    const include_position = std.mem.indexOf(u8, ordered_json, "{\"include\"").?;
+    try std.testing.expect(child_position < color_position);
+    try std.testing.expect(color_position < include_position);
+
+    const repeated = try toJson(std.testing.allocator, module);
+    defer std.testing.allocator.free(repeated);
+    try std.testing.expectEqualStrings(json, repeated);
+}
+
+test "lower propagates colliding declaration names" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const doc = try parser.parseDocument(arena.allocator(), "interface Same {}; dictionary Same {}; ");
+    try std.testing.expectError(error.DuplicateDefinition, lower(arena.allocator(), doc));
 }
 
 test "lower dictionary defaults into IR" {

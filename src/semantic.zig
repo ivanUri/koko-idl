@@ -64,11 +64,12 @@ fn validateIdentifier(name: []const u8, allow_empty: bool) Error!void {
 
 fn builtin(name: []const u8) bool {
     const names = [_][]const u8{
-        "any",            "boolean",            "byte",              "octet",              "short",       "unsigned short",      "long",         "unsigned long",
-        "long long",      "unsigned long long", "float",             "unrestricted float", "double",      "unrestricted double", "DOMString",    "USVString",
-        "ByteString",     "undefined",          "object",            "symbol",             "ArrayBuffer", "DataView",            "Int8Array",    "Int16Array",
-        "Int32Array",     "Uint8Array",         "Uint8ClampedArray", "Uint16Array",        "Uint32Array", "Float32Array",        "Float64Array", "BigInt64Array",
-        "BigUint64Array", "ArrayBufferView",    "BufferSource",      "sequence",           "FrozenArray", "ObservableArray",     "Promise",      "record",
+        "any",            "boolean",            "byte",              "octet",              "short",        "unsigned short",      "long",         "unsigned long",
+        "long long",      "unsigned long long", "float",             "unrestricted float", "double",       "unrestricted double", "DOMString",    "USVString",
+        "ByteString",     "undefined",          "object",            "symbol",             "ArrayBuffer",  "DataView",            "Int8Array",    "Int16Array",
+        "Int32Array",     "Uint8Array",         "Uint8ClampedArray", "Uint16Array",        "Uint32Array",  "Float32Array",        "Float64Array", "BigInt64Array",
+        "BigUint64Array", "Float16Array",       "SharedArrayBuffer", "ArrayBufferView",    "BufferSource", "sequence",            "FrozenArray",  "ObservableArray",
+        "Promise",        "record",
     };
     for (names) |item| if (equal(name, item)) return true;
     return false;
@@ -201,6 +202,12 @@ fn hasTypeExtendedAttribute(ty: ast.Type, name: []const u8) bool {
 fn validateTypeExtendedAttributesWithExtra(ty: ast.Type, extra: []const ast.ExtendedAttribute) Error!void {
     var clamp = false;
     var enforce_range = false;
+    const is_buffer_view = equal(ty.name, "DataView") or equal(ty.name, "ArrayBufferView") or
+        equal(ty.name, "Int8Array") or equal(ty.name, "Int16Array") or equal(ty.name, "Int32Array") or
+        equal(ty.name, "Uint8Array") or equal(ty.name, "Uint8ClampedArray") or equal(ty.name, "Uint16Array") or
+        equal(ty.name, "Uint32Array") or equal(ty.name, "BigInt64Array") or equal(ty.name, "BigUint64Array") or
+        equal(ty.name, "Float16Array") or equal(ty.name, "Float32Array") or equal(ty.name, "Float64Array");
+    const is_buffer_source = is_buffer_view or equal(ty.name, "ArrayBuffer") or equal(ty.name, "SharedArrayBuffer");
     for (ty.extended_attributes) |attribute| {
         if (equal(attribute.name, "Clamp")) {
             clamp = true;
@@ -208,6 +215,10 @@ fn validateTypeExtendedAttributesWithExtra(ty: ast.Type, extra: []const ast.Exte
         } else if (equal(attribute.name, "EnforceRange")) {
             enforce_range = true;
             if (attribute.value != null or attribute.arguments.len != 0 or !isIntegerType(ty.name)) return error.InvalidTypeExtendedAttribute;
+        } else if (equal(attribute.name, "AllowResizable")) {
+            if (attribute.value != null or attribute.arguments.len != 0 or !is_buffer_source) return error.InvalidTypeExtendedAttribute;
+        } else if (equal(attribute.name, "AllowShared")) {
+            if (attribute.value != null or attribute.arguments.len != 0 or !is_buffer_view) return error.InvalidTypeExtendedAttribute;
         }
     }
     for (extra) |attribute| {
@@ -217,6 +228,10 @@ fn validateTypeExtendedAttributesWithExtra(ty: ast.Type, extra: []const ast.Exte
         } else if (equal(attribute.name, "EnforceRange")) {
             enforce_range = true;
             if (attribute.value != null or attribute.arguments.len != 0 or !isIntegerType(ty.name)) return error.InvalidTypeExtendedAttribute;
+        } else if (equal(attribute.name, "AllowResizable")) {
+            if (attribute.value != null or attribute.arguments.len != 0 or !is_buffer_source) return error.InvalidTypeExtendedAttribute;
+        } else if (equal(attribute.name, "AllowShared")) {
+            if (attribute.value != null or attribute.arguments.len != 0 or !is_buffer_view) return error.InvalidTypeExtendedAttribute;
         }
     }
     if (clamp and enforce_range) return error.InvalidTypeExtendedAttribute;
@@ -380,7 +395,9 @@ fn distinguishable(doc: ast.Document, a: ast.Operation, b: ast.Operation) bool {
         if (arity == 0) return false;
         var all_distinguishable = true;
         for (0..arity) |i| {
-            if (!typesDistinguishable(doc, a.arguments[i].ty, b.arguments[i].ty)) {
+            const left = if (i < a.arguments.len) a.arguments[i].ty else a.arguments[a.arguments.len - 1].ty;
+            const right = if (i < b.arguments.len) b.arguments[i].ty else b.arguments[b.arguments.len - 1].ty;
+            if (!typesDistinguishable(doc, left, right)) {
                 all_distinguishable = false;
                 break;
             }
@@ -391,7 +408,6 @@ fn distinguishable(doc: ast.Document, a: ast.Operation, b: ast.Operation) bool {
 }
 
 fn validateArguments(doc: ast.Document, args: []const ast.Argument) Error!void {
-    var saw_optional = false;
     for (args, 0..) |arg, i| {
         try validateType(doc, arg.ty);
         try validateTypeExtendedAttributesWithExtra(arg.ty, arg.extended_attributes);
@@ -400,8 +416,6 @@ fn validateArguments(doc: ast.Document, args: []const ast.Argument) Error!void {
         if (arg.variadic and i + 1 != args.len) return error.InvalidArgumentOrder;
         if (arg.variadic and arg.optional) return error.InvalidArgumentOrder;
         if (arg.default_value != null and (!arg.optional or arg.variadic)) return error.InvalidArgumentDefault;
-        if (arg.optional or arg.variadic) saw_optional = true;
-        if (saw_optional and !arg.optional and !arg.variadic) return error.InvalidArgumentOrder;
         for (args[0..i]) |previous| if (equal(arg.name, previous.name)) return error.DuplicateArgument;
     }
 }
@@ -1151,6 +1165,34 @@ test "validate numeric annotated type attributes" {
     try std.testing.expectError(error.InvalidTypeExtendedAttribute, analyze(conflicting));
     const readonly = try parser.parseDocument(arena.allocator(), "interface X { readonly attribute [Clamp] long value; }; ");
     try std.testing.expectError(error.InvalidTypeExtendedAttribute, analyze(readonly));
+}
+
+test "accept optional arguments before required arguments" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const valid = try parser.parseDocument(arena.allocator(), "interface OptionalConstraints { undefined foo(optional byte arg1, byte arg2); }; ");
+    try analyze(valid);
+}
+
+test "check variadic overload tails without out of bounds access" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const duplicate = try parser.parseDocument(arena.allocator(), "interface Variadic { undefined foo(long first, DOMString... rest); undefined foo(long first, DOMString... other); }; ");
+    try std.testing.expectError(error.InvalidOverload, analyze(duplicate));
+}
+
+test "validate buffer source type qualifiers" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const valid = try parser.parseDocument(arena.allocator(), "interface Buffers { undefined resizable([AllowResizable] ArrayBufferView value); undefined shared([AllowShared] ArrayBufferView value); undefined both([AllowResizable, AllowShared] Uint8Array value); }; ");
+    try analyze(valid);
+    const invalid_resizable = try parser.parseDocument(arena.allocator(), "interface Buffers { undefined bad([AllowResizable] DOMString value); }; ");
+    try std.testing.expectError(error.InvalidTypeExtendedAttribute, analyze(invalid_resizable));
+    const invalid_shared = try parser.parseDocument(arena.allocator(), "interface Buffers { undefined bad([AllowShared] ArrayBuffer value); }; ");
+    try std.testing.expectError(error.InvalidTypeExtendedAttribute, analyze(invalid_shared));
 }
 
 test "validate exposure attribute forms" {

@@ -1870,11 +1870,12 @@
     "attribute.AllowResizable": {
       "package": "semantic",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#AllowResizable"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L9588",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 9588
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateTypeExtendedAttributesWithExtra"
       ],
       "tests": [
         "src/semantic.zig#tests",
@@ -1885,11 +1886,12 @@
     "attribute.AllowShared": {
       "package": "semantic",
       "source": {
-        "url": "https://webidl.spec.whatwg.org/#AllowShared"
+        "url": "https://github.com/whatwg/webidl/blob/99ebca57cfef5f0e751c4171e46bff011b52278d/index.bs#L9617",
+        "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+        "line": 9617
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateTypeExtendedAttributesWithExtra"
       ],
       "tests": [
         "src/semantic.zig#tests",
@@ -6240,8 +6242,7 @@
         "line": 9588
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateTypeExtendedAttributesWithExtra"
       ],
       "tests": [
         "src/semantic.zig#tests",
@@ -6257,8 +6258,7 @@
         "line": 9617
       },
       "implementation": [
-        "src/semantic.zig:analyze",
-        "src/semantic.zig:validateMembers"
+        "src/semantic.zig:validateTypeExtendedAttributesWithExtra"
       ],
       "tests": [
         "src/semantic.zig#tests",

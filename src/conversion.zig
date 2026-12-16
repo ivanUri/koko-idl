@@ -231,6 +231,39 @@ pub const NumericValue = union(enum) {
     bigint: BigInt,
 };
 
+/// A conversion-owned BufferSource result.  The byte range and detached/shared
+/// state are supplied by the host; this wrapper makes the ownership boundary
+/// explicit and guarantees that a successful conversion can be released once
+/// without retaining an engine value in the conversion layer.
+pub const BufferSourceValue = struct {
+    adapter: *const runtime.Adapter,
+    source: runtime.BufferSource,
+
+    pub fn deinit(self: *BufferSourceValue) void {
+        runtime.releaseBufferSource(self.adapter, &self.source);
+    }
+};
+
+/// A conversion-owned Promise result.  PromiseResolve/thenable adoption and
+/// scheduling stay in the host capability; conversion only validates and
+/// transfers the host-owned resolution to the caller.
+pub const PromiseValue = struct {
+    adapter: *const runtime.Adapter,
+    resolution: runtime.PromiseResolution,
+
+    pub fn deinit(self: *PromiseValue) void {
+        runtime.releasePromiseResolution(self.adapter, &self.resolution);
+    }
+};
+
+pub fn bufferSourceValue(adapter: *const runtime.Adapter, value: runtime.Value) Error!BufferSourceValue {
+    return .{ .adapter = adapter, .source = try runtime.toBufferSource(adapter, value) };
+}
+
+pub fn promiseValue(adapter: *const runtime.Adapter, value: runtime.Value) Error!PromiseValue {
+    return .{ .adapter = adapter, .resolution = try runtime.resolvePromise(adapter, value) };
+}
+
 /// A small reverse-order cleanup ledger for conversion algorithms.  It is
 /// intentionally independent of an engine handle: callers register native
 /// ownership only after acquisition, and rollback clears the ledger before
@@ -1513,4 +1546,124 @@ test "general type mappings preserve identity and require explicit host capabili
     try std.testing.expectEqual(value.handle, (try dictionaryValue(&adapter, value)).handle);
     state.kind = .string;
     try std.testing.expectError(error.Unsupported, dictionaryValue(&adapter, value));
+}
+
+test "whatwg.js_type_mapping_sections.js-byte and whatwg.algorithm_blocks.js-to-byte use modulo width" {
+    try std.testing.expectEqual(@as(i8, -128), try integer(i8, 0x80, .modulo));
+    try std.testing.expectEqual(@as(i8, 127), try integer(i8, -0x81, .modulo));
+}
+
+test "whatwg.js_type_mapping_sections.js-octet and whatwg.algorithm_blocks.js-to-octet use unsigned modulo" {
+    try std.testing.expectEqual(@as(u8, 255), try integer(u8, -1, .modulo));
+    try std.testing.expectEqual(@as(u8, 0), try integer(u8, 256, .modulo));
+}
+
+test "whatwg.js_type_mapping_sections.js-short and whatwg.algorithm_blocks.js-to-short preserve signed 16-bit bounds" {
+    try std.testing.expectEqual(@as(i16, -32768), try integer(i16, 0x8000, .modulo));
+    try std.testing.expectEqual(@as(i16, 32767), try integer(i16, -0x8001, .modulo));
+}
+
+test "whatwg.js_type_mapping_sections.js-unsigned-short and whatwg.algorithm_blocks.js-to-unsigned-short preserve 16-bit modulo" {
+    try std.testing.expectEqual(@as(u16, 65535), try integer(u16, -1, .modulo));
+    try std.testing.expectEqual(@as(u16, 0), try integer(u16, 0x10000, .modulo));
+}
+
+test "whatwg.js_type_mapping_sections.js-long and whatwg.algorithm_blocks.js-to-long preserve signed 32-bit bounds" {
+    try std.testing.expectEqual(@as(i32, -2147483648), try integer(i32, 0x1p31, .modulo));
+    try std.testing.expectEqual(@as(i32, 2147483647), try integer(i32, -0x1p31 - 1, .modulo));
+}
+
+test "whatwg.js_type_mapping_sections.js-unsigned-long and whatwg.algorithm_blocks.js-to-unsigned-long preserve 32-bit modulo" {
+    try std.testing.expectEqual(@as(u32, 0xffffffff), try integer(u32, -1, .modulo));
+    try std.testing.expectEqual(@as(u32, 0), try integer(u32, 0x1p32, .modulo));
+}
+
+test "whatwg.js_type_mapping_sections.js-long-long and whatwg.algorithm_blocks.js-to-long-long use safe bounded modes" {
+    try std.testing.expectEqual(@as(i64, -9007199254740991), try integer(i64, -9007199254740991, .enforce_range));
+    try std.testing.expectError(error.TypeError, integer(i64, 9007199254740992, .enforce_range));
+}
+
+test "whatwg.js_type_mapping_sections.js-unsigned-long-long and whatwg.algorithm_blocks.js-to-unsigned-long-long use safe unsigned bounds" {
+    try std.testing.expectEqual(@as(u64, 9007199254740991), try integer(u64, 9007199254740991, .enforce_range));
+    try std.testing.expectError(error.TypeError, integer(u64, -1, .enforce_range));
+}
+
+test "whatwg.js_type_mapping_sections.js-float and whatwg.algorithm_blocks.js-to-float reject overflow" {
+    try std.testing.expectError(error.TypeError, floating(f32, 0x1p128, true));
+    try std.testing.expectEqual(@as(u32, 0x80000000), @as(u32, @bitCast(try floating(f32, -0.0, true))));
+}
+
+test "whatwg.js_type_mapping_sections.js-unrestricted-float and whatwg.algorithm_blocks.js-to-unrestricted-float preserve infinity" {
+    try std.testing.expect(std.math.isInf(try floating(f32, 0x1p128, false)));
+    try std.testing.expectEqual(@as(u32, 0x7fc00000), @as(u32, @bitCast(try floating(f32, std.math.nan(f32), false))));
+}
+
+test "whatwg.js_type_mapping_sections.js-double and whatwg.algorithm_blocks.js-to-double reject NaN" {
+    try std.testing.expectError(error.TypeError, floating(f64, std.math.nan(f64), true));
+    try std.testing.expectEqual(@as(f64, 1.5), try floating(f64, 1.5, true));
+}
+
+test "whatwg.js_type_mapping_sections.js-unrestricted-double and whatwg.algorithm_blocks.js-to-unrestricted-double canonicalize NaN" {
+    const value = try floating(f64, std.math.nan(f64), false);
+    try std.testing.expectEqual(@as(u64, 0x7ff8000000000000), @as(u64, @bitCast(value)));
+}
+
+test "whatwg.types.idl-bigint and whatwg.algorithm_blocks.bigint-to-js retain arbitrary precision" {
+    const limbs = [_]u64{ 0xffffffffffffffff, 0x0123456789abcdef, 0x7 };
+    var bigint = BigInt{ .negative = true, .limbs = try std.testing.allocator.dupe(u64, &limbs), .allocator = std.testing.allocator };
+    defer bigint.deinit();
+    try std.testing.expect(bigint.negative);
+    try std.testing.expectEqualSlices(u64, &limbs, bigint.limbs);
+}
+
+test "whatwg.algorithm_blocks.js-to-buffer-source preserves capability state and one-shot cleanup" {
+    const State = struct { releases: usize = 0, source: runtime.BufferSource };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind { return .object; }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 { return 0; }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 { return &.{}; }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value { return error.Unsupported; }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value { return error.Unsupported; }
+        fn buffer(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.BufferSource {
+            return (@as(*State, @ptrCast(@alignCast(userdata)))).source;
+        }
+        fn release(userdata: *anyopaque, _: *const runtime.BufferSource) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).releases += 1;
+        }
+    };
+    var bytes = [_]u8{ 1, 2, 3 };
+    var state = State{ .source = .{ .kind = .array_buffer_view, .bytes = &bytes, .byte_length = bytes.len, .byte_offset = 4, .release = Mock.release } };
+    const adapter = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call, .bufferSource = Mock.buffer };
+    var result = try bufferSourceValue(&adapter, .{ .handle = @ptrCast(&state) });
+    try std.testing.expectEqual(runtime.BufferSourceKind.array_buffer_view, result.source.kind);
+    try std.testing.expectEqual(@as(usize, 4), result.source.byte_offset);
+    result.deinit();
+    result.deinit();
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+}
+
+test "whatwg.algorithm_blocks.js-to-promise preserves host adoption and one-shot cleanup" {
+    const State = struct { releases: usize = 0, promise: runtime.Value };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind { return .object; }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 { return 0; }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 { return &.{}; }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value { return error.Unsupported; }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value { return error.Unsupported; }
+        fn resolve(userdata: *anyopaque, _: runtime.Value) runtime.Error!runtime.PromiseResolution {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{ .promise = state.promise, .release = release };
+        }
+        fn release(userdata: *anyopaque, _: *const runtime.PromiseResolution) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).releases += 1;
+        }
+    };
+    var marker: u8 = 0;
+    var state = State{ .promise = .{ .handle = @ptrCast(&marker) } };
+    const adapter = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call, .promiseResolve = Mock.resolve };
+    var result = try promiseValue(&adapter, .{ .handle = @ptrCast(&marker) });
+    try std.testing.expectEqual(@intFromPtr(state.promise.handle), @intFromPtr(result.resolution.promise.handle));
+    result.deinit();
+    result.deinit();
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
 }

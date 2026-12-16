@@ -65,7 +65,16 @@ pub fn usvString(allocator: std.mem.Allocator, input: []const u16) Error![]u16 {
 }
 
 pub fn usvStringValue(adapter: *const runtime.Adapter, value: runtime.Value, allocator: std.mem.Allocator) Error![]u16 {
-    const input = try runtime.toStringUtf16(adapter, value, allocator);
+    return usvStringValueWithPolicy(adapter, value, allocator, .normal);
+}
+
+pub fn usvStringValueWithPolicy(
+    adapter: *const runtime.Adapter,
+    value: runtime.Value,
+    allocator: std.mem.Allocator,
+    policy: DomStringPolicy,
+) Error![]u16 {
+    const input = try domStringValueWithPolicy(adapter, value, allocator, policy);
     defer allocator.free(input);
     return usvString(allocator, input);
 }
@@ -81,7 +90,16 @@ pub fn byteString(allocator: std.mem.Allocator, input: []const u16) Error![]u8 {
 }
 
 pub fn byteStringValue(adapter: *const runtime.Adapter, value: runtime.Value, allocator: std.mem.Allocator) Error![]u8 {
-    const input = try runtime.toStringUtf16(adapter, value, allocator);
+    return byteStringValueWithPolicy(adapter, value, allocator, .normal);
+}
+
+pub fn byteStringValueWithPolicy(
+    adapter: *const runtime.Adapter,
+    value: runtime.Value,
+    allocator: std.mem.Allocator,
+    policy: DomStringPolicy,
+) Error![]u8 {
+    const input = try domStringValueWithPolicy(adapter, value, allocator, policy);
     defer allocator.free(input);
     return byteString(allocator, input);
 }
@@ -129,21 +147,21 @@ pub fn releaseStringValue(allocator: std.mem.Allocator, value: *StringValue) voi
     value.* = .{ .utf16 = &.{} };
 }
 
-test "DOMString preserves isolated surrogates and embedded null" {
+test "whatwg.types.idl-DOMString and whatwg.algorithm_blocks.js-to-DOMString preserve UTF-16 code units" {
     const input = [_]u16{ 0xd800, 0, 0xdc00 };
     const output = try domString(std.testing.allocator, &input);
     defer std.testing.allocator.free(output);
     try std.testing.expectEqualSlices(u16, &input, output);
 }
 
-test "USVString preserves pairs and replaces isolated surrogates" {
+test "whatwg.types.idl-USVString and whatwg.algorithm_blocks.js-to-USVString replace isolated surrogates" {
     const input = [_]u16{ 0xd800, 0xd83d, 0xde00, 0xdc00, 0, 0xd800 };
     const output = try usvString(std.testing.allocator, &input);
     defer std.testing.allocator.free(output);
     try std.testing.expectEqualSlices(u16, &.{ 0xfffd, 0xd83d, 0xde00, 0xfffd, 0, 0xfffd }, output);
 }
 
-test "ByteString accepts all byte values and rejects larger code units" {
+test "whatwg.types.idl-ByteString and whatwg.algorithm_blocks.js-to-ByteString enforce octets" {
     const output = try byteString(std.testing.allocator, &.{ 0, 127, 128, 255 });
     defer std.testing.allocator.free(output);
     try std.testing.expectEqualSlices(u8, &.{ 0, 127, 128, 255 }, output);
@@ -357,7 +375,7 @@ test "USVString conversion releases the adapter buffer on allocation failure" {
     try std.testing.checkAllAllocationFailures(std.testing.allocator, Scenario.run, .{});
 }
 
-test "LegacyNullToEmptyString bypasses ToString only for null" {
+test "whatwg.extended_attributes.LegacyNullToEmptyString and whatwg.algorithm_blocks.js-to-DOMString bypass ToString only for null" {
     const State = struct { string_calls: usize = 0 };
     const Mock = struct {
         fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
@@ -403,7 +421,7 @@ test "LegacyNullToEmptyString bypasses ToString only for null" {
     try std.testing.expectEqual(@as(usize, 0), state.string_calls);
 }
 
-test "normal DOMString conversion still delegates null to adapter ToString" {
+test "whatwg.types.idl-DOMString normal conversion still delegates null to ToString" {
     const State = struct { string_calls: usize = 0 };
     const Mock = struct {
         fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
@@ -438,4 +456,28 @@ test "normal DOMString conversion still delegates null to adapter ToString" {
     defer std.testing.allocator.free(value);
     try std.testing.expectEqualSlices(u16, &.{ 0x6e, 0x75, 0x6c, 0x6c }, value);
     try std.testing.expectEqual(@as(usize, 1), state.string_calls);
+}
+
+test "whatwg.algorithm_blocks.js-to-USVString and js-to-ByteString apply LegacyNullToEmptyString at the scalar entry points" {
+    const State = struct { string_calls: usize = 0 };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind { return .null; }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 { return 0; }
+        fn string(userdata: *anyopaque, _: runtime.Value, allocator: std.mem.Allocator) runtime.Error![]u16 {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).string_calls += 1;
+            return allocator.dupe(u16, &.{ 'n', 'u', 'l', 'l' });
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value { return error.Unsupported; }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value { return error.Unsupported; }
+    };
+    var state = State{};
+    const adapter = runtime.Adapter{ .userdata = @ptrCast(&state), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call };
+    const value = runtime.Value{ .handle = @ptrCast(&state) };
+    const usv = try usvStringValueWithPolicy(&adapter, value, std.testing.allocator, .legacy_null_to_empty);
+    defer std.testing.allocator.free(usv);
+    const bytes = try byteStringValueWithPolicy(&adapter, value, std.testing.allocator, .legacy_null_to_empty);
+    defer std.testing.allocator.free(bytes);
+    try std.testing.expectEqual(@as(usize, 0), usv.len);
+    try std.testing.expectEqual(@as(usize, 0), bytes.len);
+    try std.testing.expectEqual(@as(usize, 0), state.string_calls);
 }

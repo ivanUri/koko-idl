@@ -221,6 +221,22 @@ fn hasTypeExtendedAttribute(ty: ast.Type, name: []const u8) bool {
     return false;
 }
 
+fn validateLegacyNullToEmptyString(ty: ast.Type, attribute: ast.ExtendedAttribute) Error!void {
+    if (attribute.value != null or attribute.arguments.len != 0 or ty.nullable or
+        (!equal(ty.name, "DOMString") and !equal(ty.name, "USVString"))) return error.InvalidTypeExtendedAttribute;
+}
+
+fn validateLegacyTypeExtendedAttribute(ty: ast.Type, attribute: ast.ExtendedAttribute) Error!void {
+    if (equal(attribute.name, "LegacyNullToEmptyString")) {
+        try validateLegacyNullToEmptyString(ty, attribute);
+    } else if (equal(attribute.name, "LegacyTreatNonObjectAsNull") or
+        equal(attribute.name, "LegacyOverrideBuiltIns") or
+        equal(attribute.name, "LegacyUnenumerableNamedProperties"))
+    {
+        return error.InvalidTypeExtendedAttribute;
+    }
+}
+
 fn validateTypeExtendedAttributesWithExtra(ty: ast.Type, extra: []const ast.ExtendedAttribute) Error!void {
     var clamp = false;
     var enforce_range = false;
@@ -231,7 +247,13 @@ fn validateTypeExtendedAttributesWithExtra(ty: ast.Type, extra: []const ast.Exte
         equal(ty.name, "Float16Array") or equal(ty.name, "Float32Array") or equal(ty.name, "Float64Array");
     const is_buffer_source = is_buffer_view or equal(ty.name, "ArrayBuffer") or equal(ty.name, "SharedArrayBuffer");
     for (ty.extended_attributes) |attribute| {
-        if (equal(attribute.name, "Clamp")) {
+        if (equal(attribute.name, "LegacyNullToEmptyString") or
+            equal(attribute.name, "LegacyTreatNonObjectAsNull") or
+            equal(attribute.name, "LegacyOverrideBuiltIns") or
+            equal(attribute.name, "LegacyUnenumerableNamedProperties"))
+        {
+            try validateLegacyTypeExtendedAttribute(ty, attribute);
+        } else if (equal(attribute.name, "Clamp")) {
             clamp = true;
             if (attribute.value != null or attribute.arguments.len != 0 or !isIntegerType(ty.name)) return error.InvalidTypeExtendedAttribute;
         } else if (equal(attribute.name, "EnforceRange")) {
@@ -244,7 +266,13 @@ fn validateTypeExtendedAttributesWithExtra(ty: ast.Type, extra: []const ast.Exte
         }
     }
     for (extra) |attribute| {
-        if (equal(attribute.name, "Clamp")) {
+        if (equal(attribute.name, "LegacyNullToEmptyString") or
+            equal(attribute.name, "LegacyTreatNonObjectAsNull") or
+            equal(attribute.name, "LegacyOverrideBuiltIns") or
+            equal(attribute.name, "LegacyUnenumerableNamedProperties"))
+        {
+            try validateLegacyTypeExtendedAttribute(ty, attribute);
+        } else if (equal(attribute.name, "Clamp")) {
             clamp = true;
             if (attribute.value != null or attribute.arguments.len != 0 or !isIntegerType(ty.name)) return error.InvalidTypeExtendedAttribute;
         } else if (equal(attribute.name, "EnforceRange")) {
@@ -310,6 +338,76 @@ fn validateNoArgumentExtendedAttributes(attrs: []const ast.ExtendedAttribute) Er
         {
             if (attribute.value != null or attribute.arguments.len != 0) return error.InvalidExtendedAttribute;
         }
+    }
+}
+
+fn rejectNonTypeLegacyExtendedAttributes(attrs: []const ast.ExtendedAttribute) Error!void {
+    for (attrs) |attribute| {
+        if (equal(attribute.name, "LegacyNullToEmptyString") or
+            equal(attribute.name, "LegacyTreatNonObjectAsNull") or
+            equal(attribute.name, "LegacyOverrideBuiltIns") or
+            equal(attribute.name, "LegacyUnenumerableNamedProperties")) return error.InvalidExtendedAttribute;
+    }
+}
+
+fn rejectNonInterfaceLegacyExtendedAttributes(attrs: []const ast.ExtendedAttribute) Error!void {
+    for (attrs) |attribute| {
+        if (equal(attribute.name, "LegacyNullToEmptyString") or
+            equal(attribute.name, "LegacyOverrideBuiltIns") or
+            equal(attribute.name, "LegacyUnenumerableNamedProperties")) return error.InvalidExtendedAttribute;
+    }
+}
+
+fn hasNamedPropertyGetter(members: []const ast.Member) bool {
+    for (members) |member| switch (member) {
+        .operation => |operation| if (operation.special) |special| {
+            if (equal(special, "getter") and operation.arguments.len == 1 and
+                !equal(operation.arguments[0].ty.name, "unsigned long")) return true;
+        },
+        else => {},
+    };
+    return false;
+}
+
+fn interfaceDefinesNamedPropertyGetter(doc: ast.Document, name: []const u8) bool {
+    for (doc.interfaces) |iface| if (equal(iface.name, name) and hasNamedPropertyGetter(iface.members)) return true;
+    return false;
+}
+
+fn interfaceHasExtendedAttribute(doc: ast.Document, name: []const u8, attribute_name: []const u8) bool {
+    for (doc.interfaces) |iface| {
+        if (!equal(iface.name, name)) continue;
+        if (extendedAttribute(iface.extended_attributes, attribute_name) != null) return true;
+    }
+    return false;
+}
+
+fn hasInterfaceAncestorExtendedAttribute(doc: ast.Document, start: usize, attribute_name: []const u8, depth: usize) Error!bool {
+    if (depth > doc.interfaces.len) return error.InheritanceCycle;
+    const parent = doc.interfaces[start].inheritance orelse return false;
+    const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
+    if (interfaceHasExtendedAttribute(doc, parent, attribute_name)) return true;
+    return hasInterfaceAncestorExtendedAttribute(doc, parent_index, attribute_name, depth + 1);
+}
+
+fn validateInterfaceLegacyExtendedAttributes(doc: ast.Document, iface: ast.Interface) Error!void {
+    if (extendedAttribute(iface.extended_attributes, "LegacyTreatNonObjectAsNull") != null or
+        extendedAttribute(iface.extended_attributes, "LegacyNullToEmptyString") != null)
+        return error.InvalidExtendedAttribute;
+
+    if (extendedAttribute(iface.extended_attributes, "LegacyOverrideBuiltIns")) |override_built_ins| {
+        if (iface.mixin or override_built_ins.value != null or override_built_ins.arguments.len != 0 or
+            extendedAttribute(iface.extended_attributes, "Global") != null or
+            !interfaceDefinesNamedPropertyGetter(doc, iface.name) or
+            (iface.partial and !hasNamedPropertyGetter(iface.members))) return error.InvalidExtendedAttribute;
+    }
+
+    if (extendedAttribute(iface.extended_attributes, "LegacyUnenumerableNamedProperties")) |unenumerable| {
+        if (iface.mixin or iface.partial or unenumerable.value != null or unenumerable.arguments.len != 0 or
+            !interfaceDefinesNamedPropertyGetter(doc, iface.name)) return error.InvalidExtendedAttribute;
+        const interface_index = interfaceIndex(doc, iface.name) orelse return error.UnknownInheritance;
+        if (try hasInterfaceAncestorExtendedAttribute(doc, interface_index, "LegacyUnenumerableNamedProperties", 0))
+            return error.InvalidExtendedAttribute;
     }
 }
 
@@ -461,6 +559,7 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member) Error!void {
             .maplike => |item| item.extended_attributes,
             .setlike => |item| item.extended_attributes,
         };
+        try rejectNonTypeLegacyExtendedAttributes(attributes);
         try validateExposureAttributes(attributes, true, false);
         switch (member) {
             .attribute => |attr| {
@@ -588,6 +687,7 @@ fn validateNamespaceMembers(doc: ast.Document, members: []const ast.Member) Erro
             .maplike => |item| item.extended_attributes,
             .setlike => |item| item.extended_attributes,
         };
+        try rejectNonTypeLegacyExtendedAttributes(attributes);
         try validateExposureAttributes(attributes, true, false);
         switch (member) {
             .attribute => |item| {
@@ -928,6 +1028,7 @@ pub fn analyze(doc: ast.Document) Error!void {
     try validatePartialGroups(doc);
     for (doc.typedefs) |item| if (try typedefReaches(doc, item.ty, item.name, 0)) return error.TypedefCycle;
     for (doc.interfaces, 0..) |iface, i| {
+        try validateInterfaceLegacyExtendedAttributes(doc, iface);
         try validateExposureAttributes(iface.extended_attributes, true, !iface.mixin);
         if (extendedAttribute(iface.extended_attributes, "LegacyTreatNonObjectAsNull") != null) return error.InvalidExtendedAttribute;
         try validateIdentifier(iface.name, false);
@@ -991,6 +1092,7 @@ pub fn analyze(doc: ast.Document) Error!void {
         }
     }
     for (doc.dictionaries, 0..) |dictionary, i| {
+        try rejectNonInterfaceLegacyExtendedAttributes(dictionary.extended_attributes);
         try validateExposureAttributes(dictionary.extended_attributes, false, false);
         if (extendedAttribute(dictionary.extended_attributes, "LegacyTreatNonObjectAsNull") != null) return error.InvalidExtendedAttribute;
         try validateIdentifier(dictionary.name, false);
@@ -1012,17 +1114,20 @@ pub fn analyze(doc: ast.Document) Error!void {
         }
     }
     for (doc.enumerations) |enumeration| {
+        try rejectNonInterfaceLegacyExtendedAttributes(enumeration.extended_attributes);
         try validateExposureAttributes(enumeration.extended_attributes, false, false);
         if (extendedAttribute(enumeration.extended_attributes, "LegacyTreatNonObjectAsNull") != null) return error.InvalidExtendedAttribute;
         for (enumeration.values, 0..) |value, i| for (enumeration.values[0..i]) |previous| if (equal(value, previous)) return error.DuplicateEnumValue;
     }
     for (doc.typedefs) |item| {
+        try rejectNonInterfaceLegacyExtendedAttributes(item.extended_attributes);
         try validateExposureAttributes(item.extended_attributes, false, false);
         if (extendedAttribute(item.extended_attributes, "LegacyTreatNonObjectAsNull") != null) return error.InvalidExtendedAttribute;
         try validateIdentifier(item.name, false);
         try validateType(doc, item.ty);
     }
     for (doc.callbacks) |item| {
+        try rejectNonInterfaceLegacyExtendedAttributes(item.extended_attributes);
         try validateExposureAttributes(item.extended_attributes, false, false);
         try validateIdentifier(item.name, false);
         try validateType(doc, item.result);
@@ -1030,6 +1135,7 @@ pub fn analyze(doc: ast.Document) Error!void {
     }
     for (doc.enumerations) |item| try validateIdentifier(item.name, false);
     for (doc.namespaces) |item| {
+        try rejectNonInterfaceLegacyExtendedAttributes(item.extended_attributes);
         try validateExposureAttributes(item.extended_attributes, true, false);
         if (extendedAttribute(item.extended_attributes, "LegacyTreatNonObjectAsNull") != null) return error.InvalidExtendedAttribute;
         try validateIdentifier(item.name, false);
@@ -1450,6 +1556,44 @@ test "validate legacy extended attribute applicability" {
     try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_unforgeable));
     const invalid_callback_only = try parser.parseDocument(arena.allocator(), "[LegacyTreatNonObjectAsNull] interface X {}; ");
     try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_callback_only));
+}
+
+test "validate legacy type and named property applicability" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const valid = try parser.parseDocument(
+        arena.allocator(),
+        "interface Strings { attribute [LegacyNullToEmptyString] DOMString owner; attribute [LegacyNullToEmptyString] USVString label; undefined setName([LegacyNullToEmptyString] DOMString value); }; [LegacyOverrideBuiltIns] interface Named { getter DOMString lookup(DOMString name); }; interface Split {}; [LegacyOverrideBuiltIns] partial interface Split { getter DOMString lookup(DOMString name); }; [LegacyUnenumerableNamedProperties] interface Hidden { getter DOMString lookup(DOMString name); };",
+    );
+    try analyze(valid);
+
+    const invalid_type = try parser.parseDocument(arena.allocator(), "interface X { attribute [LegacyNullToEmptyString] long value; }; ");
+    try std.testing.expectError(error.InvalidTypeExtendedAttribute, analyze(invalid_type));
+    const invalid_nullable = try parser.parseDocument(arena.allocator(), "interface X { attribute [LegacyNullToEmptyString] DOMString? value; }; ");
+    try std.testing.expectError(error.InvalidTypeExtendedAttribute, analyze(invalid_nullable));
+    const invalid_type_shape = try parser.parseDocument(arena.allocator(), "interface X { attribute [LegacyNullToEmptyString=legacy] DOMString value; }; ");
+    try std.testing.expectError(error.InvalidTypeExtendedAttribute, analyze(invalid_type_shape));
+    const invalid_member_target = try parser.parseDocument(arena.allocator(), "interface X { [LegacyNullToEmptyString] attribute DOMString value; }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_member_target));
+
+    const invalid_override_no_getter = try parser.parseDocument(arena.allocator(), "[LegacyOverrideBuiltIns] interface X {}; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_override_no_getter));
+    const invalid_override_global = try parser.parseDocument(arena.allocator(), "[LegacyOverrideBuiltIns, Global=(Window)] interface X { getter DOMString lookup(DOMString name); }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_override_global));
+    const invalid_override_partial = try parser.parseDocument(arena.allocator(), "interface X {}; [LegacyOverrideBuiltIns] partial interface X { attribute DOMString value; }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_override_partial));
+    const invalid_override_member = try parser.parseDocument(arena.allocator(), "interface X { [LegacyOverrideBuiltIns] getter DOMString lookup(DOMString name); }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_override_member));
+
+    const invalid_unenumerable_no_getter = try parser.parseDocument(arena.allocator(), "[LegacyUnenumerableNamedProperties] interface X {}; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_unenumerable_no_getter));
+    const invalid_unenumerable_partial = try parser.parseDocument(arena.allocator(), "interface X {}; [LegacyUnenumerableNamedProperties] partial interface X { getter DOMString lookup(DOMString name); }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_unenumerable_partial));
+    const invalid_unenumerable_derived = try parser.parseDocument(arena.allocator(), "[LegacyUnenumerableNamedProperties] interface Base { getter DOMString lookup(DOMString name); }; [LegacyUnenumerableNamedProperties] interface Child : Base { getter DOMString lookup(DOMString name); }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_unenumerable_derived));
+    const invalid_unenumerable_member = try parser.parseDocument(arena.allocator(), "interface X { [LegacyUnenumerableNamedProperties] getter DOMString lookup(DOMString name); }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(invalid_unenumerable_member));
 }
 
 test "validate stringifier rules across mixins and inheritance" {

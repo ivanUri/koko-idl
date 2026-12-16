@@ -29,6 +29,7 @@ pub const Error = error{
     InvalidNamespaceMember,
     InvalidMixinMember,
     InvalidAsyncIterableArguments,
+    InvalidCollectionMember,
     MultipleCollectionDeclarations,
     ConflictingCollectionDeclarations,
     InvalidConstantValue,
@@ -52,6 +53,12 @@ pub const Error = error{
 };
 
 const CollectionKind = enum { none, iterable, async_iterable, maplike, setlike };
+
+const CollectionInfo = struct {
+    kind: CollectionKind,
+    readonly: bool = false,
+    async_pair: bool = false,
+};
 
 fn equal(a: []const u8, b: []const u8) bool {
     return std.mem.eql(u8, a, b);
@@ -598,7 +605,7 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member) Error!void {
                 try validateType(doc, item.value);
                 if (item.key) |key| try validateType(doc, key);
                 try validateArguments(doc, item.arguments);
-                if (item.async) for (item.arguments) |argument| if (!argument.optional and !argument.variadic) return error.InvalidAsyncIterableArguments;
+                if (item.async) for (item.arguments) |argument| if (!argument.optional) return error.InvalidAsyncIterableArguments;
             },
             .maplike => |item| {
                 try validateType(doc, item.key);
@@ -926,23 +933,96 @@ fn hasAncestor(doc: ast.Document, start: usize, target: []const u8, depth: usize
     return hasAncestor(doc, parent_index, target, depth + 1);
 }
 
-fn directCollectionKind(members: []const ast.Member) CollectionKind {
+fn directCollectionInfo(members: []const ast.Member) CollectionInfo {
     for (members) |member| switch (member) {
-        .iterable => |item| return if (item.async) .async_iterable else .iterable,
-        .maplike => return .maplike,
-        .setlike => return .setlike,
+        .iterable => |item| return .{
+            .kind = if (item.async) .async_iterable else .iterable,
+            .async_pair = item.async and item.key != null,
+        },
+        .maplike => |item| return .{ .kind = .maplike, .readonly = item.readonly },
+        .setlike => |item| return .{ .kind = .setlike, .readonly = item.readonly },
         else => {},
     };
-    return .none;
+    return .{ .kind = .none };
+}
+
+fn collectionInfo(doc: ast.Document, start: usize, depth: usize) Error!CollectionInfo {
+    if (depth > doc.interfaces.len) return error.InheritanceCycle;
+    const direct = directCollectionInfo(doc.interfaces[start].members);
+    if (direct.kind != .none) return direct;
+    const parent = doc.interfaces[start].inheritance orelse return .{ .kind = .none };
+    const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
+    return collectionInfo(doc, parent_index, depth + 1);
 }
 
 fn collectionKind(doc: ast.Document, start: usize, depth: usize) Error!CollectionKind {
-    if (depth > doc.interfaces.len) return error.InheritanceCycle;
-    const direct = directCollectionKind(doc.interfaces[start].members);
-    if (direct != .none) return direct;
-    const parent = doc.interfaces[start].inheritance orelse return .none;
-    const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
-    return collectionKind(doc, parent_index, depth + 1);
+    return (try collectionInfo(doc, start, depth)).kind;
+}
+
+fn collectionBaseName(info: CollectionInfo, name: []const u8) bool {
+    return switch (info.kind) {
+        .iterable => equal(name, "entries") or equal(name, "forEach") or equal(name, "keys") or equal(name, "values"),
+        .async_iterable => if (info.async_pair)
+            (equal(name, "entries") or equal(name, "keys") or equal(name, "values"))
+        else
+            equal(name, "values"),
+        .maplike => equal(name, "entries") or equal(name, "forEach") or equal(name, "get") or
+            equal(name, "has") or equal(name, "keys") or equal(name, "size") or equal(name, "values"),
+        .setlike => equal(name, "entries") or equal(name, "forEach") or equal(name, "has") or
+            equal(name, "keys") or equal(name, "size") or equal(name, "values"),
+        .none => false,
+    };
+}
+
+fn collectionMutatorName(info: CollectionInfo, name: []const u8) bool {
+    if (info.readonly) return false;
+    return switch (info.kind) {
+        .maplike => equal(name, "clear") or equal(name, "delete") or equal(name, "set"),
+        .setlike => equal(name, "add") or equal(name, "clear") or equal(name, "delete"),
+        else => false,
+    };
+}
+
+fn collectionMemberConflicts(info: CollectionInfo, member: ast.Member) bool {
+    switch (member) {
+        .attribute, .constant => return collectionBaseName(info, member.name()) or collectionMutatorName(info, member.name()),
+        .operation => |operation| {
+            if (operation.static) return false;
+            if (info.kind == .maplike or info.kind == .setlike) {
+                if (operation.special) |special| if (equal(special, "getter") and operation.arguments.len == 1 and
+                    equal(operation.arguments[0].ty.name, "unsigned long")) return true;
+            }
+            if (collectionBaseName(info, member.name())) return true;
+            // Read-write collection mutators may be overridden by regular operations.
+            return false;
+        },
+        else => return false,
+    }
+}
+
+fn validateCollectionMemberNames(doc: ast.Document, start: usize) Error!void {
+    const info = try collectionInfo(doc, start, 0);
+    if (info.kind == .none) return;
+
+    var current = start;
+    var depth: usize = 0;
+    while (true) {
+        if (depth > doc.interfaces.len) return error.InheritanceCycle;
+        for (doc.interfaces[current].members) |member| if (collectionMemberConflicts(info, member)) return error.InvalidCollectionMember;
+
+        for (doc.includes) |include| {
+            if (!equal(include.target, doc.interfaces[current].name)) continue;
+            for (doc.interfaces) |mixin| {
+                if (mixin.mixin and equal(mixin.name, include.mixin)) {
+                    for (mixin.members) |member| if (collectionMemberConflicts(info, member)) return error.InvalidCollectionMember;
+                }
+            }
+        }
+
+        const parent = doc.interfaces[current].inheritance orelse break;
+        current = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
+        depth += 1;
+    }
 }
 
 fn stringifierCount(doc: ast.Document, name: []const u8) usize {
@@ -1083,6 +1163,7 @@ pub fn analyze(doc: ast.Document) Error!void {
             const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
             if (try collectionKind(doc, parent_index, 0) != .none) return error.ConflictingCollectionDeclarations;
         };
+        try validateCollectionMemberNames(doc, i);
         if (stringifierCount(doc, iface.name) > 1) return error.InvalidStringifier;
         if (iface.inheritance) |parent| {
             const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
@@ -1302,6 +1383,36 @@ test "validate async iterable, namespace and collection restrictions" {
     try std.testing.expectError(error.InvalidNamespaceMember, analyze(namespace_invalid));
     const collections_invalid = try parser.parseDocument(arena.allocator(), "interface X { iterable<long>; setlike<long>; }; ");
     try std.testing.expectError(error.MultipleCollectionDeclarations, analyze(collections_invalid));
+}
+
+test "validate generated collection member surfaces" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const valid = try parser.parseDocument(arena.allocator(), "interface IterableSurface { iterable<long>; static undefined values(); }; " ++
+        "interface AsyncSurface { async_iterable<long>(optional long limit); static undefined values(); }; " ++
+        "interface MapSurface { maplike<DOMString, long>; undefined clear(); undefined set(DOMString key, long value); }; " ++
+        "interface SetSurface { readonly setlike<long>; undefined clear(); }; ");
+    try analyze(valid);
+
+    const iterable_collision = try parser.parseDocument(arena.allocator(), "interface X { iterable<long>; undefined values(); }; ");
+    try std.testing.expectError(error.InvalidCollectionMember, analyze(iterable_collision));
+
+    const async_variadic = try parser.parseDocument(arena.allocator(), "interface X { async_iterable<long>(long... values); }; ");
+    try std.testing.expectError(error.InvalidAsyncIterableArguments, analyze(async_variadic));
+
+    const map_attribute = try parser.parseDocument(arena.allocator(), "interface X { maplike<DOMString, long>; attribute long entries; }; ");
+    try std.testing.expectError(error.InvalidCollectionMember, analyze(map_attribute));
+
+    const set_operation = try parser.parseDocument(arena.allocator(), "interface X { setlike<long>; undefined has(long value); }; ");
+    try std.testing.expectError(error.InvalidCollectionMember, analyze(set_operation));
+
+    const inherited_collision = try parser.parseDocument(arena.allocator(), "interface Parent { undefined keys(); }; interface Child : Parent { readonly maplike<DOMString, long>; }; ");
+    try std.testing.expectError(error.InvalidCollectionMember, analyze(inherited_collision));
+
+    const indexed_collision = try parser.parseDocument(arena.allocator(), "interface X { maplike<DOMString, long>; getter long (unsigned long index); }; ");
+    try std.testing.expectError(error.InvalidCollectionMember, analyze(indexed_collision));
 }
 
 test "validate namespace overloads and constant values" {

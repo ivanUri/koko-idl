@@ -226,7 +226,7 @@ pub const Module = struct {
     definitions: []const Definition = &.{},
 };
 
-pub const Error = semantic.Error || error{ OutOfMemory, UnsupportedType, InvalidDefinitionSequence };
+pub const Error = semantic.Error || error{ OutOfMemory, UnsupportedType, InvalidDefinitionSequence, InvalidSourceSpan };
 
 /// A small, deterministic content hash used for IR identities.
 ///
@@ -728,10 +728,116 @@ fn validateDefinitionSequence(doc: ast.Document) Error!void {
     };
 }
 
+fn validateSpan(span: ast.Span) Error!void {
+    // Source locations are retained by the lowered graph and consumed by
+    // diagnostics. Reject impossible metadata before any canonical nodes are
+    // allocated so a malformed hand-built AST cannot poison later passes.
+    // Some parser productions currently provide a start-only span and retain
+    // `end == 0` as the compatibility sentinel. Validate ordering whenever an
+    // end offset is actually present.
+    if (span.end != 0 and span.end < span.start) return error.InvalidSourceSpan;
+    // Zero is the intentional sentinel for nodes without parser-backed
+    // coordinates (for example hand-built AST fixtures). Once an offset is
+    // present, line and column must be populated as well.
+    if ((span.start != 0 or span.end != 0) and (span.line == 0 or span.column == 0)) return error.InvalidSourceSpan;
+}
+
+fn validateExtendedAttributeSpans(attributes: []const ast.ExtendedAttribute) Error!void {
+    for (attributes) |attribute| try validateSpan(attribute.span);
+}
+
+fn validateTypeSpans(ty: ast.Type) Error!void {
+    try validateSpan(ty.span);
+    try validateExtendedAttributeSpans(ty.extended_attributes);
+    for (ty.generic_args) |argument| try validateTypeSpans(argument);
+    for (ty.union_types) |member| try validateTypeSpans(member);
+}
+
+fn validateArgumentSpans(argument: ast.Argument) Error!void {
+    try validateSpan(argument.span);
+    try validateTypeSpans(argument.ty);
+    try validateExtendedAttributeSpans(argument.extended_attributes);
+}
+
+fn validateMemberSpans(member: ast.Member) Error!void {
+    switch (member) {
+        .attribute => |item| {
+            try validateSpan(item.span);
+            try validateTypeSpans(item.ty);
+            try validateExtendedAttributeSpans(item.extended_attributes);
+        },
+        .operation => |item| {
+            try validateSpan(item.span);
+            try validateTypeSpans(item.result);
+            try validateExtendedAttributeSpans(item.extended_attributes);
+            for (item.arguments) |argument| try validateArgumentSpans(argument);
+        },
+        .constant => |item| {
+            try validateSpan(item.span);
+            try validateTypeSpans(item.ty);
+            try validateExtendedAttributeSpans(item.extended_attributes);
+        },
+        .constructor => |item| {
+            try validateSpan(item.span);
+            try validateExtendedAttributeSpans(item.extended_attributes);
+            for (item.arguments) |argument| try validateArgumentSpans(argument);
+        },
+        .iterable => |item| {
+            try validateSpan(item.span);
+            try validateExtendedAttributeSpans(item.extended_attributes);
+            if (item.key) |key| try validateTypeSpans(key);
+            try validateTypeSpans(item.value);
+            for (item.arguments) |argument| try validateArgumentSpans(argument);
+        },
+        .maplike => |item| {
+            try validateSpan(item.span);
+            try validateExtendedAttributeSpans(item.extended_attributes);
+            try validateTypeSpans(item.key);
+            try validateTypeSpans(item.value);
+        },
+        .setlike => |item| {
+            try validateSpan(item.span);
+            try validateExtendedAttributeSpans(item.extended_attributes);
+            try validateTypeSpans(item.value);
+        },
+    }
+}
+
+fn validateSourceMetadata(doc: ast.Document) Error!void {
+    for (doc.interfaces) |item| {
+        try validateSpan(item.span);
+        try validateExtendedAttributeSpans(item.extended_attributes);
+        for (item.members) |member| try validateMemberSpans(member);
+    }
+    for (doc.dictionaries) |item| {
+        try validateExtendedAttributeSpans(item.extended_attributes);
+        for (item.members) |member| {
+            try validateSpan(member.span);
+            try validateTypeSpans(member.ty);
+            try validateExtendedAttributeSpans(member.extended_attributes);
+        }
+    }
+    for (doc.enumerations) |item| try validateExtendedAttributeSpans(item.extended_attributes);
+    for (doc.typedefs) |item| {
+        try validateTypeSpans(item.ty);
+        try validateExtendedAttributeSpans(item.extended_attributes);
+    }
+    for (doc.callbacks) |item| {
+        try validateTypeSpans(item.result);
+        try validateExtendedAttributeSpans(item.extended_attributes);
+        for (item.arguments) |argument| try validateArgumentSpans(argument);
+    }
+    for (doc.namespaces) |item| {
+        try validateExtendedAttributeSpans(item.extended_attributes);
+        for (item.members) |member| try validateMemberSpans(member);
+    }
+}
+
 /// Use an arena allocator and retain source bytes while this IR is live.
 /// The semantic analyzer runs before lowering; unsupported types are rejected.
 pub fn lower(allocator: std.mem.Allocator, doc: ast.Document) Error!Module {
     try semantic.analyze(doc);
+    try validateSourceMetadata(doc);
     try validateDefinitionSequence(doc);
     const interfaces = try allocator.alloc(Interface, doc.interfaces.len);
     for (doc.interfaces, 0..) |iface, i| {
@@ -1030,8 +1136,8 @@ test "stable type IDs include generic, nullable, union, and attribute metadata" 
 
     const source =
         "interface Types { " ++
-        "attribute Promise<long> longPromise; " ++
-        "attribute Promise<DOMString> stringPromise; " ++
+        "readonly attribute Promise<long> longPromise; " ++
+        "readonly attribute Promise<DOMString> stringPromise; " ++
         "attribute long nullableLong; " ++
         "attribute long? nullableLongValue; " ++
         "attribute (long or DOMString) firstUnion; " ++
@@ -1204,4 +1310,14 @@ test "materialize partial namespaces and dictionaries in source order" {
     try std.testing.expectEqual(@as(usize, 2), module.dictionaries[0].effective_members.len);
     try std.testing.expectEqualStrings("first", module.dictionaries[0].effective_members[0].name);
     try std.testing.expectEqualStrings("second", module.dictionaries[0].effective_members[1].name);
+}
+
+test "reject impossible source spans before lowering the graph" {
+    const interfaces = [_]ast.Interface{.{
+        .name = "Broken",
+        .members = &.{},
+        .span = .{ .start = 8, .end = 7, .line = 1, .column = 9 },
+    }};
+    const doc = ast.Document{ .interfaces = &interfaces };
+    try std.testing.expectError(error.InvalidSourceSpan, lower(std.testing.allocator, doc));
 }

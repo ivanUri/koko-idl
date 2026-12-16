@@ -4,7 +4,7 @@ const std = @import("std");
 const ast = @import("ast.zig");
 const ir = @import("ir.zig");
 
-pub const Error = ir.Error || error{ OutOfMemory, UnsupportedType, UnsupportedOverload, InvalidDefinitionSequence };
+pub const Error = ir.Error || error{ OutOfMemory, UnsupportedType, UnsupportedOverload, InvalidDefinitionSequence, InvalidParameterList };
 
 fn emit(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: []const u8) error{OutOfMemory}!void {
     try out.appendSlice(allocator, value);
@@ -103,14 +103,21 @@ fn emitIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: 
 /// earlier. Keep that source spelling inside a valid Zig identifier token.
 fn emitQuotedIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: []const u8) error{OutOfMemory}!void {
     try emit(out, allocator, "@\"");
-    for (value) |byte| switch (byte) {
-        '\\' => try emit(out, allocator, "\\\\"),
-        '"' => try emit(out, allocator, "\\\""),
-        '\n' => try emit(out, allocator, "\\n"),
-        '\r' => try emit(out, allocator, "\\r"),
-        '\t' => try emit(out, allocator, "\\t"),
-        else => try out.append(allocator, byte),
-    };
+    for (value) |byte| {
+        switch (byte) {
+            '\\' => try emit(out, allocator, "\\\\"),
+            '"' => try emit(out, allocator, "\\\""),
+            '\n' => try emit(out, allocator, "\\n"),
+            '\r' => try emit(out, allocator, "\\r"),
+            '\t' => try emit(out, allocator, "\\t"),
+            0...8, 11...12, 14...31, 127 => {
+                var encoded: [4]u8 = undefined;
+                const text = std.fmt.bufPrint(&encoded, "\\x{X:0>2}", .{byte}) catch return error.OutOfMemory;
+                try emit(out, allocator, text);
+            },
+            else => try out.append(allocator, byte),
+        }
+    }
     try emit(out, allocator, "\"");
 }
 
@@ -181,6 +188,7 @@ fn emitEnum(out: *std.ArrayList(u8), allocator: std.mem.Allocator, enumeration: 
     defer emitted_names.deinit();
     for (enumeration.values, 0..) |value, i| {
         if (i != 0) try emit(out, allocator, ", ");
+        if (value.len < 2 or value[0] != '"' or value[value.len - 1] != '"') return error.InvalidIdentifier;
         const name = if (value.len >= 2 and value[0] == '"' and value[value.len - 1] == '"') value[1 .. value.len - 1] else value;
         if (name.len == 0) return error.InvalidIdentifier;
         // Validate the generated field set too. This protects hand-built IR
@@ -636,6 +644,7 @@ fn validateDeclarationGraph(allocator: std.mem.Allocator, module: ir.Module) Err
 }
 
 fn validateType(module: ir.Module, ty: ir.Type) Error!void {
+    if (ty.kind == .undefined and ty.nullable) return error.UnsupportedType;
     switch (ty.kind) {
         .named => {
             if (ty.arguments.len != 0) return error.UnsupportedType;
@@ -662,9 +671,13 @@ fn validateType(module: ir.Module, ty: ir.Type) Error!void {
 }
 
 fn validateParameters(module: ir.Module, parameters: []const ir.Parameter) Error!void {
-    for (parameters) |parameter| {
+    for (parameters, 0..) |parameter, index| {
         try validateSourceIdentifier(parameter.name);
-        if (parameter.ty.kind == .undefined and !parameter.variadic) return error.UnsupportedType;
+        if (parameter.ty.kind == .undefined) return error.UnsupportedType;
+        if (parameter.variadic and (parameter.optional or index + 1 != parameters.len)) return error.InvalidParameterList;
+        for (parameters[0..index]) |previous| {
+            if (std.mem.eql(u8, previous.name, parameter.name)) return error.DuplicateDefinition;
+        }
         try validateType(module, parameter.ty);
     }
 }
@@ -717,6 +730,8 @@ fn validateModuleReferences(module: ir.Module) Error!void {
         for (members) |member| try validateMember(module, member);
     }
     for (module.includes) |include| {
+        try validateSourceIdentifier(include.target);
+        try validateSourceIdentifier(include.mixin);
         var target_is_interface = false;
         var mixin_is_valid = false;
         for (module.interfaces) |item| {
@@ -725,6 +740,15 @@ fn validateModuleReferences(module: ir.Module) Error!void {
         }
         if (!target_is_interface) return error.UnknownMixin;
         if (!mixin_is_valid) return error.InvalidIncludesTarget;
+    }
+    for (module.includes, 0..) |include, index| {
+        for (module.includes[0..index]) |previous| {
+            if (std.mem.eql(u8, previous.target, include.target) and std.mem.eql(u8, previous.mixin, include.mixin)) {
+                // A duplicate include would materialize the mixin twice and
+                // can change overload ordinals or create duplicate contracts.
+                return error.DuplicateDefinition;
+            }
+        }
     }
 }
 
@@ -1405,7 +1429,7 @@ test "emit bounded opaque Promise BufferSource and union contracts" {
     const doc = try parser.parseDocument(
         arena.allocator(),
         "interface OpaqueContracts { " ++
-            "attribute Promise<DOMString> pending; " ++
+            "readonly attribute Promise<DOMString> pending; " ++
             "readonly attribute (DOMString or BufferSource)? value; " ++
             "Promise<DOMString> fetch(BufferSource source, Uint8Array view); " ++
             "(DOMString or BufferSource)? choose((DOMString or ArrayBuffer) input); " ++
@@ -1777,4 +1801,58 @@ test "validate generated names across partial namespace declarations" {
         .interfaces = &.{},
         .namespaces = &namespaces,
     }));
+}
+
+test "reject duplicate includes before mixin materialization" {
+    const interfaces = [_]ir.Interface{
+        .{ .name = "Host", .members = &.{} },
+        .{ .name = "Extras", .members = &.{}, .mixin = true },
+    };
+    const includes = [_]ir.Include{
+        .{ .target = "Host", .mixin = "Extras" },
+        .{ .target = "Host", .mixin = "Extras" },
+    };
+    try std.testing.expectError(error.DuplicateDefinition, generateIR(std.testing.allocator, .{
+        .interfaces = &interfaces,
+        .includes = &includes,
+    }));
+}
+
+test "reject invalid parameter tails and duplicate generated parameter names" {
+    const long_type = ir.Type{ .kind = .long, .nullable = false, .name = "long" };
+    const invalid_tail = [_]ir.Parameter{
+        .{ .name = "rest", .ty = long_type, .variadic = true },
+        .{ .name = "after", .ty = long_type },
+    };
+    const tail_members = [_]ir.Member{.{ .operation = .{
+        .name = "call",
+        .result = long_type,
+        .parameters = &invalid_tail,
+    } }};
+    const tail_interfaces = [_]ir.Interface{.{ .name = "Tail", .members = &tail_members }};
+    try std.testing.expectError(error.InvalidParameterList, generateIR(std.testing.allocator, .{ .interfaces = &tail_interfaces }));
+
+    const duplicate_parameters = [_]ir.Parameter{
+        .{ .name = "value", .ty = long_type },
+        .{ .name = "value", .ty = long_type },
+    };
+    const duplicate_members = [_]ir.Member{.{ .operation = .{
+        .name = "call",
+        .result = long_type,
+        .parameters = &duplicate_parameters,
+    } }};
+    const duplicate_interfaces = [_]ir.Interface{.{ .name = "Duplicate", .members = &duplicate_members }};
+    try std.testing.expectError(error.DuplicateDefinition, generateIR(std.testing.allocator, .{ .interfaces = &duplicate_interfaces }));
+}
+
+test "escape control bytes in generated enum identifiers" {
+    const values = [_][]const u8{"\"a\x01b\""};
+    const enumerations = [_]ir.Enumeration{.{ .name = "Labels", .values = &values }};
+    const generated = try generateIR(std.testing.allocator, .{
+        .interfaces = &.{},
+        .enumerations = &enumerations,
+    });
+    defer std.testing.allocator.free(generated);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "@\"a\\x01b\"") != null);
+    try expectGeneratedZigCompiles(generated);
 }

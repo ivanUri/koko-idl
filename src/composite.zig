@@ -290,6 +290,16 @@ pub const DictionaryField = struct {
     destroy: ?DictionaryDestructor = null,
 };
 
+/// Optional host boundary for the dictionary conversion's ECMAScript
+/// ToObject step. Null and undefined still use empty-dictionary semantics;
+/// primitive values are boxed by this callback before member lookup. Keeping
+/// the capability local to the composite algorithm avoids silently routing
+/// dictionary conversion through the legacy string-only adapter contract.
+pub const DictionaryObjectAdapter = struct {
+    adapter: *const runtime.Adapter,
+    toObject: *const fn (userdata: *anyopaque, value: runtime.Value) Error!runtime.Value,
+};
+
 fn dictionaryFieldLess(_: void, left: DictionaryField, right: DictionaryField) bool {
     if (left.order_group != right.order_group) return left.order_group < right.order_group;
     return std.mem.lessThan(u8, left.name, right.name);
@@ -402,7 +412,22 @@ pub fn dictionary(
 ) Error!void {
     if (!dictionaryFieldsOrdered(fields)) return error.InvalidDictionaryOrder;
     for (fields) |field| if (field.destroy != null) return error.InvalidDictionaryCleanup;
-    return dictionaryImpl(adapter, input, context, fields, null);
+    return dictionaryImpl(adapter, input, context, fields, null, null);
+}
+
+/// Convert a dictionary with an explicit ECMAScript ToObject capability.
+/// The boxed result must be an object or function and is only borrowed for
+/// the duration of member conversion; the host controls its lifetime.
+pub fn dictionaryWithObjectConversion(
+    adapter: *const runtime.Adapter,
+    input: runtime.Value,
+    context: *anyopaque,
+    fields: []const DictionaryField,
+    object_adapter: *const DictionaryObjectAdapter,
+) Error!void {
+    if (!dictionaryFieldsOrdered(fields)) return error.InvalidDictionaryOrder;
+    for (fields) |field| if (field.destroy != null) return error.InvalidDictionaryCleanup;
+    return dictionaryImpl(adapter, input, context, fields, null, object_adapter);
 }
 
 /// Convert a dictionary with explicit, conversion-local ownership tracking.
@@ -419,7 +444,25 @@ pub fn dictionaryWithTransaction(
     if (transaction.current_field != null) return error.InvalidDictionaryCleanup;
     if (transaction.initialized.len < fields.len) return error.ResourceLimit;
     @memset(transaction.initialized[0..fields.len], false);
-    return dictionaryImpl(adapter, input, context, fields, transaction);
+    return dictionaryImpl(adapter, input, context, fields, transaction, null);
+}
+
+/// Transactional form of `dictionaryWithObjectConversion`. Any native state
+/// acquired by a field is rolled back through the same conversion-local
+/// transaction when boxing, lookup, conversion, or assignment fails.
+pub fn dictionaryWithTransactionAndObjectConversion(
+    adapter: *const runtime.Adapter,
+    input: runtime.Value,
+    context: *anyopaque,
+    fields: []const DictionaryField,
+    transaction: *DictionaryTransaction,
+    object_adapter: *const DictionaryObjectAdapter,
+) Error!void {
+    if (!dictionaryFieldsOrdered(fields)) return error.InvalidDictionaryOrder;
+    if (transaction.current_field != null) return error.InvalidDictionaryCleanup;
+    if (transaction.initialized.len < fields.len) return error.ResourceLimit;
+    @memset(transaction.initialized[0..fields.len], false);
+    return dictionaryImpl(adapter, input, context, fields, transaction, object_adapter);
 }
 
 fn dictionaryImpl(
@@ -428,10 +471,17 @@ fn dictionaryImpl(
     context: *anyopaque,
     fields: []const DictionaryField,
     transaction: ?*DictionaryTransaction,
+    object_adapter: ?*const DictionaryObjectAdapter,
 ) Error!void {
-    const input_kind = try adapter.typeOf(adapter.userdata, input);
+    var source = input;
+    const input_kind = try adapter.typeOf(adapter.userdata, source);
     const empty = input_kind == .undefined or input_kind == .null;
-    if (!empty and input_kind != .object and input_kind != .function) return error.TypeError;
+    if (!empty and input_kind != .object and input_kind != .function) {
+        const boxing = object_adapter orelse return error.TypeError;
+        if (boxing.adapter != adapter) return error.Unsupported;
+        source = try boxing.toObject(boxing.adapter.userdata, source);
+        if (!(try runtime.isObject(adapter, source))) return error.TypeError;
+    }
 
     defer if (transaction) |ledger| {
         ledger.current_field = null;
@@ -455,7 +505,7 @@ fn dictionaryImpl(
             }
             continue;
         }
-        try assignDictionaryProperty(adapter, input, context, field, index, transaction);
+        try assignDictionaryProperty(adapter, source, context, field, index, transaction);
     }
 }
 
@@ -1740,6 +1790,71 @@ test "dictionary conversion rejects primitive input and missing required members
     try std.testing.expectError(error.TypeError, dictionary(&adapter, .{ .handle = @ptrCast(&number) }, @ptrCast(&object), &field));
     const missing_adapter = runtime.Adapter{ .userdata = @ptrCast(&missing), .typeOf = Mock.typeOf, .toNumber = Mock.number, .toStringUtf16 = Mock.string, .get = Mock.get, .call = Mock.call };
     try std.testing.expectError(error.RequiredMemberMissing, dictionary(&missing_adapter, .{ .handle = @ptrCast(&missing) }, @ptrCast(&object), &field));
+}
+
+test "dictionary conversion boxes primitive input once before member lookup" {
+    const Cell = struct { kind: runtime.ValueKind, tag: u8 = 0 };
+    const State = struct {
+        primitive: Cell = .{ .kind = .number },
+        boxed: Cell = .{ .kind = .object },
+        member: Cell = .{ .kind = .number, .tag = 42 },
+        boxes: usize = 0,
+        gets: usize = 0,
+        assigned: u8 = 0,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, value: runtime.Value) runtime.Error!runtime.ValueKind {
+            const cell: *Cell = @ptrCast(@alignCast(value.handle));
+            return cell.kind;
+        }
+        fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(userdata: *anyopaque, object: runtime.Value, key: runtime.PropertyKey) runtime.Error!runtime.Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            if (!std.mem.eql(u8, key, "value") or object.handle != @as(*anyopaque, @ptrCast(&state.boxed))) return error.Exception;
+            state.gets += 1;
+            return .{ .handle = @ptrCast(&state.member) };
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn toObject(userdata: *anyopaque, value: runtime.Value) runtime.Error!runtime.Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            if (value.handle != @as(*anyopaque, @ptrCast(&state.primitive))) return error.Exception;
+            state.boxes += 1;
+            return .{ .handle = @ptrCast(&state.boxed) };
+        }
+        fn assign(context: *anyopaque, value: runtime.Value) Error!void {
+            const state: *State = @ptrCast(@alignCast(context));
+            state.assigned = (@as(*Cell, @ptrCast(@alignCast(value.handle)))).tag;
+        }
+    };
+
+    var state = State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    const fields = [_]DictionaryField{.{ .name = "value", .assign = Mock.assign }};
+    const boxing = DictionaryObjectAdapter{ .adapter = &adapter, .toObject = Mock.toObject };
+    try dictionaryWithObjectConversion(
+        &adapter,
+        .{ .handle = @ptrCast(&state.primitive) },
+        @ptrCast(&state),
+        &fields,
+        &boxing,
+    );
+    try std.testing.expectEqual(@as(usize, 1), state.boxes);
+    try std.testing.expectEqual(@as(usize, 1), state.gets);
+    try std.testing.expectEqual(@as(u8, 42), state.assigned);
 }
 
 test "null and undefined dictionary inputs use empty-dictionary semantics" {

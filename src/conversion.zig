@@ -169,11 +169,21 @@ pub fn interfaceValue(adapter: *const runtime.Adapter, value: runtime.Value, mat
     return value;
 }
 
-/// Callback interfaces and callback functions both require host callability;
-/// checking only ValueKind would incorrectly reject callable proxies and could
-/// incorrectly accept non-callable objects.
+/// Callback function conversion requires host callability; checking only
+/// ValueKind would incorrectly reject callable proxies and could incorrectly
+/// accept non-callable objects. Callback *interfaces* use object conversion
+/// instead: their members are invoked through the interface object and the
+/// object itself is not required to be callable.
 pub fn callbackFunctionValue(adapter: *const runtime.Adapter, value: runtime.Value) Error!runtime.Value {
     if (!(try runtime.isCallable(adapter, value))) return error.TypeError;
+    return value;
+}
+
+/// A callback interface is an object-valued interface. A function is also an
+/// object for this purpose, but an ordinary non-callable object must remain a
+/// valid callback-interface value.
+pub fn callbackInterfaceValue(adapter: *const runtime.Adapter, value: runtime.Value) Error!runtime.Value {
+    if (!(try runtime.isObject(adapter, value))) return error.TypeError;
     return value;
 }
 
@@ -269,6 +279,9 @@ pub const PromiseValue = struct {
 /// actual ArrayBuffer/ArrayBufferView classification and byte range.
 pub const BufferSourcePolicy = struct {
     allow_shared: bool = false,
+    /// Kept for source compatibility with early hosts. Detached backing
+    /// stores are never valid WebIDL BufferSource inputs, so this flag is
+    /// intentionally ignored by the conversion algorithm.
     allow_detached: bool = false,
 };
 
@@ -298,6 +311,11 @@ pub const TypeMappingCapabilities = struct {
     numeric: ?*const NumericCapabilities = null,
     object: ?*const ObjectCapabilities = null,
     undefined: ?*const UndefinedCapabilities = null,
+    /// Extended attributes such as LegacyNullToEmptyString affect the scalar
+    /// string conversion, not the target type itself. Carry the policy at
+    /// this capability boundary so generated mapping tables do not need a
+    /// second ad-hoc string dispatch path.
+    string_policy: strings.DomStringPolicy = .normal,
 };
 
 pub const TypeMappingValue = union(enum) {
@@ -330,7 +348,8 @@ pub fn bufferSourceValueWithPolicy(
     var source = try runtime.toBufferSource(adapter, value);
     errdefer runtime.releaseBufferSource(adapter, &source);
     if (source.shared and !policy.allow_shared) return error.TypeError;
-    if (source.detached and !policy.allow_detached) return error.TypeError;
+    _ = policy.allow_detached;
+    if (source.detached) return error.TypeError;
     return .{ .adapter = adapter, .source = source };
 }
 
@@ -854,16 +873,17 @@ pub fn mapValue(
             try numericValueWithCapabilities(numeric_capabilities, value, allocator, numeric)
         else
             try numericValue(adapter, value, numeric) },
-        .dom_string => .{ .string = try strings.stringValue(adapter, value, allocator, .dom_string) },
-        .usv_string => .{ .string = try strings.stringValue(adapter, value, allocator, .usv_string) },
-        .byte_string => .{ .string = try strings.stringValue(adapter, value, allocator, .byte_string) },
+        .dom_string => .{ .string = try strings.stringValueWithPolicy(adapter, value, allocator, .dom_string, capabilities.string_policy) },
+        .usv_string => .{ .string = try strings.stringValueWithPolicy(adapter, value, allocator, .usv_string, capabilities.string_policy) },
+        .byte_string => .{ .string = try strings.stringValueWithPolicy(adapter, value, allocator, .byte_string, capabilities.string_policy) },
         .object => .{ .value = if (capabilities.object) |object_capabilities|
             try objectValueWithCapabilities(object_capabilities, value)
         else
             try objectValue(adapter, value) },
         .symbol => .{ .value = try symbolValue(adapter, value) },
         .interface => |matches| .{ .value = try interfaceValue(adapter, value, matches) },
-        .callback_interface, .callback_function => .{ .value = try callbackFunctionValue(adapter, value) },
+        .callback_interface => .{ .value = try callbackInterfaceValue(adapter, value) },
+        .callback_function => .{ .value = try callbackFunctionValue(adapter, value) },
         .dictionary => .{ .value = if (capabilities.object) |object_capabilities|
             try dictionaryValueWithCapabilities(object_capabilities, value)
         else
@@ -1693,6 +1713,16 @@ test "general type mappings preserve identity and require explicit host capabili
     try std.testing.expectEqual(value.handle, (try callbackFunctionValue(&adapter, value)).handle);
     state.callable = false;
     try std.testing.expectError(error.TypeError, callbackFunctionValue(&adapter, value));
+    const mapping_capabilities = TypeMappingCapabilities{ .undefined = &undefined_capabilities };
+
+    // Callback interfaces are object-valued, not callable-valued. This
+    // distinction matters for ordinary callback-interface implementations
+    // whose methods are exposed as properties on a non-callable object.
+    state.kind = .object;
+    try std.testing.expectEqual(value.handle, (try callbackInterfaceValue(&adapter, value)).handle);
+    try std.testing.expectEqual(value.handle, (try mapValue(&adapter, value, std.testing.allocator, .callback_interface, &mapping_capabilities)).value.handle);
+    state.kind = .string;
+    try std.testing.expectError(error.TypeError, callbackInterfaceValue(&adapter, value));
 
     state.text = &.{ 'o', 'k' };
     const allowed = [_][]const u16{ &.{ 'n', 'o' }, &.{ 'o', 'k' } };
@@ -1705,7 +1735,6 @@ test "general type mappings preserve identity and require explicit host capabili
     state.kind = .string;
     try std.testing.expectError(error.Unsupported, dictionaryValue(&adapter, value));
 
-    const mapping_capabilities = TypeMappingCapabilities{ .undefined = &undefined_capabilities };
     var mapped_any = try mapValue(&adapter, value, std.testing.allocator, .any, &mapping_capabilities);
     defer mapped_any.deinit(std.testing.allocator, &adapter);
     try std.testing.expectEqual(value.handle, mapped_any.value.handle);
@@ -1720,6 +1749,12 @@ test "general type mappings preserve identity and require explicit host capabili
     var mapped_string = try mapValue(&adapter, value, std.testing.allocator, .dom_string, &mapping_capabilities);
     defer mapped_string.deinit(std.testing.allocator, &adapter);
     try std.testing.expectEqualSlices(u16, &.{ 'o', 'k' }, mapped_string.string.utf16);
+
+    state.kind = .null;
+    const legacy_mapping_capabilities = TypeMappingCapabilities{ .string_policy = .legacy_null_to_empty };
+    var mapped_legacy_string = try mapValue(&adapter, value, std.testing.allocator, .dom_string, &legacy_mapping_capabilities);
+    defer mapped_legacy_string.deinit(std.testing.allocator, &adapter);
+    try std.testing.expectEqual(@as(usize, 0), mapped_legacy_string.string.utf16.len);
 
     const mapped_allowed = [_][]const u16{&.{ 'o', 'k' }};
     var mapped_enum = try mapValue(&adapter, value, std.testing.allocator, .{ .enumeration = &mapped_allowed }, &mapping_capabilities);
@@ -2122,13 +2157,15 @@ test "buffer source policy rejects detached and shared storage before ownership 
     state.mode = 1;
     try std.testing.expectError(error.TypeError, bufferSourceValue(&adapter, value));
     try std.testing.expectEqual(@as(usize, 1), state.releases);
+    try std.testing.expectError(error.TypeError, bufferSourceValueWithPolicy(&adapter, value, .{ .allow_detached = true }));
+    try std.testing.expectEqual(@as(usize, 2), state.releases);
     state.mode = 2;
     try std.testing.expectError(error.TypeError, bufferSourceValue(&adapter, value));
-    try std.testing.expectEqual(@as(usize, 2), state.releases);
+    try std.testing.expectEqual(@as(usize, 3), state.releases);
     var shared = try bufferSourceValueWithPolicy(&adapter, value, .{ .allow_shared = true });
     defer shared.deinit();
     try std.testing.expect(shared.source.shared);
-    try std.testing.expectEqual(@as(usize, 2), state.releases);
+    try std.testing.expectEqual(@as(usize, 3), state.releases);
 }
 
 test "whatwg.algorithm_blocks.js-to-promise and whatwg.algorithm_blocks.js-to-buffer-source release owned results exactly once" {

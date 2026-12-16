@@ -101,7 +101,16 @@ fn emitType(out: *std.ArrayList(u8), allocator: std.mem.Allocator, ty: ir.Type) 
             try emitType(out, allocator, ty.arguments[0]);
             return;
         },
-        .promise, .record, .union_type => {
+        .record => {
+            if (ty.arguments.len != 2) return error.UnsupportedType;
+            try emit(out, allocator, "[]const struct { key: ");
+            try emitType(out, allocator, ty.arguments[0]);
+            try emit(out, allocator, ", value: ");
+            try emitType(out, allocator, ty.arguments[1]);
+            try emit(out, allocator, " }");
+            return;
+        },
+        .promise, .union_type => {
             // Runtime-owned values cross the generated contract through an
             // explicit opaque adapter handle; the compiler core stays engine-neutral.
             try emit(out, allocator, "*anyopaque");
@@ -388,6 +397,23 @@ test "emit explicit UTF-8 storage for string contracts" {
     const generated = try generate(std.testing.allocator, doc);
     defer std.testing.allocator.free(generated);
     try std.testing.expect(std.mem.indexOf(u8, generated, "[]const u8") != null);
+}
+
+test "emit records as deterministic standalone entry slices" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const doc = try parser.parseDocument(
+        arena.allocator(),
+        "interface X { attribute record<DOMString, sequence<long>> values; };",
+    );
+    const first = try generate(std.testing.allocator, doc);
+    defer std.testing.allocator.free(first);
+    const second = try generate(std.testing.allocator, doc);
+    defer std.testing.allocator.free(second);
+    try std.testing.expectEqualStrings(first, second);
+    try std.testing.expect(std.mem.indexOf(u8, first, "get_values = *const fn () []const struct { key: []const u8, value: []const i32 };") != null);
+    try expectGeneratedZigCompiles(first);
 }
 
 test "generate stable names for distinguishable overloads" {

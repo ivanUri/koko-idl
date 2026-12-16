@@ -3711,8 +3711,8 @@
         "line": 12280
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:namedPropertyDispatch",
+        "src/runtime.zig:legacyPreventExtensions"
       ],
       "tests": [
         "src/runtime.zig#tests",
@@ -4484,8 +4484,7 @@
         "line": 14160
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:legacyPreventExtensions"
       ],
       "tests": [
         "src/runtime.zig#legacy internal methods preserve boundaries, descriptor cleanup, key order, and promise object checks",
@@ -12724,8 +12723,7 @@
         "line": 14162
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:legacyPreventExtensions"
       ],
       "tests": [
         "src/runtime.zig#tests",

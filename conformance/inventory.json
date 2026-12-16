@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "scope": "Reviewed pinned structural WHATWG inventory plus preserved Gecko/bootstrap entries; no aggregate completion claim",
-  "audited_commit": "0e88a1a",
+  "audited_commit": "7885ac9",
   "sources": {
     "whatwg": {
       "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -20251,7 +20251,7 @@
         {
           "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d named property internal methods #L12621 #L12646 #L12778 preserve names, descriptors, deletion, and extensibility",
           "result": "PASS",
-          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 9241035: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d named property internal methods #L12621 #L12646 #L12778 preserve names, descriptors, deletion, and extensibility. The named-property dispatch path now verifies the same false PreventExtensions invariant."
+          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 7885ac9: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d named property internal methods #L12621 #L12646 #L12778 preserve names, descriptors, deletion, and extensibility. The legacy platform PreventExtensions algorithm returns false without consulting a host hook, so missing or throwing host capability cannot make the object non-extensible."
         }
       ],
       "package": "runtime",
@@ -21444,7 +21444,7 @@
         {
           "id": "src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup",
           "result": "PASS",
-          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 9241035: src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup. The host callback result is deliberately ignored and the runtime returns false, preserving the pinned Web IDL extensibility invariant."
+          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 7885ac9: src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup. The legacy platform PreventExtensions algorithm returns false without consulting a host hook, so missing or throwing host capability cannot make the object non-extensible."
         }
       ],
       "package": "runtime",
@@ -33645,7 +33645,7 @@
         {
           "id": "src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup",
           "result": "PASS",
-          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 9241035: src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup. The host callback result is deliberately ignored and the runtime returns false, preserving the pinned Web IDL extensibility invariant."
+          "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 7885ac9: src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup. The legacy platform PreventExtensions algorithm returns false without consulting a host hook, so missing or throwing host capability cannot make the object non-extensible."
         }
       ],
       "package": "runtime",

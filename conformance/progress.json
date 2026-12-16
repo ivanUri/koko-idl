@@ -18,8 +18,8 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "0e88a1a",
-      "scope_review": "Semantic batch covers primitive type names and categories, constant names/literals, legacy/exposure attribute applicability, buffer-interface classification, callback-only TreatNonCallableAsNull, LenientFloat, constructor/default/overload rules, callback/union/nullable matrices, collection contracts, all 81 Gecko fixture rows and LegacyOverrideBuiltIns/LegacyUnenumerableNamedProperties/LegacyWindowAlias. Semantic targeted suite 99/99; corpus 21 accepted / 55 rejected. Partial-interface attribute lookup for PutForwards is now directly tested across fragments."
+      "checkpoint": "7885ac9",
+      "scope_review": "Semantic batch covers primitive type names and categories, constant names/literals, legacy/exposure attribute applicability, buffer-interface classification, callback-only TreatNonCallableAsNull, LenientFloat, constructor/default/overload rules, callback/union/nullable matrices, collection contracts, all 81 Gecko fixture rows and LegacyOverrideBuiltIns/LegacyUnenumerableNamedProperties/LegacyWindowAlias. Semantic targeted suite 99/99; corpus 21 accepted / 55 rejected. Partial-interface lookup now scans all same-name fragments for PutForwards, indexed getters, writable attributes, unforgeable members and toJSON."
     },
     "conversion": {
       "status": "IN_PROGRESS",
@@ -39,7 +39,7 @@
     "runtime": {
       "status": "IN_PROGRESS",
       "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, partial unified legacy-property dispatch fallback to typed indexed/named capabilities, legacy platform and observable-array PreventExtensions false invariants, malformed host cleanup, observable-array traps, canonical legacy array-index recognition, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 53/53; composite 88/88.",
-      "checkpoint": "0e88a1a"
+      "checkpoint": "7885ac9"
     },
     "stability": {
       "status": "IN_PROGRESS",
@@ -1253,9 +1253,9 @@
     },
     "whatwg.sections.named-properties-object-preventextensions": {
       "status": "PASS",
-      "command": "zig test src/runtime.zig",
-      "commit": "9241035",
-      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 9241035: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d named property internal methods #L12621 #L12646 #L12778 preserve names, descriptors, deletion, and extensibility. The named-property dispatch path now verifies the same false PreventExtensions invariant."
+      "command": "zig test src/runtime.zig; zig test src/semantic.zig",
+      "commit": "7885ac9",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 7885ac9: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d named property internal methods #L12621 #L12646 #L12778 preserve names, descriptors, deletion, and extensibility. The legacy platform PreventExtensions algorithm returns false without consulting a host hook, so missing or throwing host capability cannot make the object non-extensible."
     },
     "whatwg.sections.js-constants": {
       "status": "PASS",
@@ -1511,9 +1511,9 @@
     },
     "whatwg.sections.legacy-platform-object-preventextensions": {
       "status": "PASS",
-      "command": "zig test src/runtime.zig",
-      "commit": "9241035",
-      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 9241035: src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup. The host callback result is deliberately ignored and the runtime returns false, preserving the pinned Web IDL extensibility invariant."
+      "command": "zig test src/runtime.zig; zig test src/semantic.zig",
+      "commit": "7885ac9",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 7885ac9: src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup. The legacy platform PreventExtensions algorithm returns false without consulting a host hook, so missing or throwing host capability cannot make the object non-extensible."
     },
     "whatwg.sections.legacy-platform-object-ownpropertykeys": {
       "status": "PASS",
@@ -3902,9 +3902,9 @@
     },
     "whatwg.algorithm_blocks.algorithm-line-14162": {
       "status": "PASS",
-      "command": "zig test src/runtime.zig",
-      "commit": "9241035",
-      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 9241035: src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup. The host callback result is deliberately ignored and the runtime returns false, preserving the pinned Web IDL extensibility invariant."
+      "command": "zig test src/runtime.zig; zig test src/semantic.zig",
+      "commit": "7885ac9",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 7885ac9: src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup. The legacy platform PreventExtensions algorithm returns false without consulting a host hook, so missing or throwing host capability cannot make the object non-extensible."
     },
     "whatwg.algorithm_blocks.algorithm-line-14182": {
       "status": "UNTESTED"

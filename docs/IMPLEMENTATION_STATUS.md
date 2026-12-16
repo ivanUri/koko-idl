@@ -52,6 +52,11 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   fixes PutForwards lookup across partial-interface fragments; targeted suites
   pass runtime `53/53` and semantic `99/99`, with `605 PASS`, `119 UNTESTED`,
   `0 FAIL` in the ledger.
+- Source checkpoint `7885ac9` makes legacy platform `[[PreventExtensions]]`
+  return `false` without consulting host state and extends semantic lookup
+  across all same-name partial-interface fragments; targeted suites pass
+  runtime `53/53` and semantic `99/99`. Existing evidence was refreshed, so
+  the ledger remains `605 PASS`, `119 UNTESTED`, `0 FAIL`.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a
   reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still

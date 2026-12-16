@@ -2,7 +2,7 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `0e88a1a`; metadata for this batch is recorded after direct evidence review.
+Latest implementation checkpoint: `7885ac9`; metadata for this batch is recorded after direct evidence review.
 
 ## Verified state
 
@@ -115,6 +115,11 @@ Latest implementation checkpoint: `0e88a1a`; metadata for this batch is recorded
 - `dcfce99`: correct callback-interface object conversion and callable dispatch with canonical `undefined` receiver, add realm-qualified simple/DOM/derived exception creation, and move six pinned runtime algorithm rows to PASS with direct `runtime.zig 52/52` evidence.
 - `28d82ee`: add the host-preserving `throwException` boundary and move the pinned throw-exception algorithm row to PASS with direct runtime evidence.
 - `0e88a1a`: implement canonical legacy array-index recognition and make semantic attribute lookup span partial-interface fragments; one new runtime row moved to PASS and three PutForwards rows were refreshed with direct evidence.
+- `7885ac9`: make legacy platform `[[PreventExtensions]]` return `false`
+  without consulting host state and extend semantic fragment lookup across
+  indexed getters, writable attributes, unforgeable members and `toJSON`;
+  targeted runtime `53/53` and semantic `99/99` pass. Existing evidence was
+  refreshed, so the ledger remains `605 PASS`, `119 UNTESTED`, `0 FAIL`.
 
 ## Remaining blockers / next work
 

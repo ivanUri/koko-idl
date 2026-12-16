@@ -38,8 +38,8 @@
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, malformed host cleanup, observable-array traps, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback boundaries, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 49/49; composite 88/88.",
-      "checkpoint": "61bbb2b"
+      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, legacy platform PreventExtensions false invariant, malformed host cleanup, observable-array traps, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback boundaries, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 49/49; composite 88/88.",
+      "checkpoint": "9241035"
     },
     "stability": {
       "status": "IN_PROGRESS",
@@ -1253,9 +1253,9 @@
     },
     "whatwg.sections.named-properties-object-preventextensions": {
       "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "84d95b4",
-      "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 84d95b4; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d named property internal methods #L12621 #L12646 #L12778 preserve names, descriptors, deletion, and extensibility."
+      "command": "zig test src/runtime.zig",
+      "commit": "9241035",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 9241035: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d named property internal methods #L12621 #L12646 #L12778 preserve names, descriptors, deletion, and extensibility. The named-property dispatch path now verifies the same false PreventExtensions invariant."
     },
     "whatwg.sections.js-constants": {
       "status": "PASS",
@@ -1511,9 +1511,9 @@
     },
     "whatwg.sections.legacy-platform-object-preventextensions": {
       "status": "PASS",
-      "command": "py conformance/workflow.py test",
-      "commit": "9626b77",
-      "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 45/45; strings 35/35; runtime 24/24; composite 49/49; IR 94/94; codegen 117/117; integrated zig build test 203/203. Direct test: src/runtime.zig#legacy internal methods preserve boundaries, descriptor cleanup, key order, and promise object checks."
+      "command": "zig test src/runtime.zig",
+      "commit": "9241035",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 9241035: src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup. The host callback result is deliberately ignored and the runtime returns false, preserving the pinned Web IDL extensibility invariant."
     },
     "whatwg.sections.legacy-platform-object-ownpropertykeys": {
       "status": "PASS",
@@ -3892,7 +3892,10 @@
       "status": "UNTESTED"
     },
     "whatwg.algorithm_blocks.algorithm-line-14162": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "9241035",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 9241035: src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup. The host callback result is deliberately ignored and the runtime returns false, preserving the pinned Web IDL extensibility invariant."
     },
     "whatwg.algorithm_blocks.algorithm-line-14182": {
       "status": "UNTESTED"

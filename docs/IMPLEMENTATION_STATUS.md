@@ -27,6 +27,9 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - Source checkpoint `61bbb2b` adds targeted runtime 49/49 coverage for
   partial unified maplike/setlike dispatch fallback; the ledger is `594 PASS`,
   `130 UNTESTED`, `0 FAIL`.
+- Source checkpoint `9241035` corrects the legacy platform `[[PreventExtensions]]`
+  invariant and refreshes its section evidence; the ledger is `595 PASS`,
+  `129 UNTESTED`, `0 FAIL`.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a
   reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still

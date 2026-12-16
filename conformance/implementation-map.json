@@ -4489,7 +4489,8 @@
       "tests": [
         "src/runtime.zig#legacy internal methods preserve boundaries, descriptor cleanup, key order, and promise object checks",
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -12725,7 +12726,8 @@
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

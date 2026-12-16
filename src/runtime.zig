@@ -230,10 +230,10 @@ pub const SecurityOperation = enum { method, getter, setter };
 /// exception additionally receives its name; both remain opaque host values.
 pub const ExceptionKind = enum { simple, dom_exception };
 
-/// A callback interface is an object whose declared operation is callable.
-/// The object itself remains the callback-interface value and is used as the
-/// receiver when the operation is invoked. Property lookup, callability, and
-/// cross-realm identity stay host-defined.
+/// A callback interface is an object-valued callback boundary. Conversion
+/// accepts every object; the declared operation is resolved only when a
+/// non-callable callback-interface object is invoked. Function objects bypass
+/// that lookup and are called directly.
 pub const CallbackInterfaceDescriptor = struct {
     operation: OwnPropertyKey,
 };
@@ -533,6 +533,10 @@ pub const Adapter = struct {
     /// explicit Unsupported; callers must not infer callability from a failed
     /// invocation.
     isCallable: ?*const fn (userdata: *anyopaque, value: Value) Error!bool = null,
+    /// Return the host's canonical undefined value for callback invocation.
+    /// The runtime never fabricates a null or object sentinel when a callback
+    /// interface function must receive `undefined` as its this value.
+    undefinedValue: ?*const fn (userdata: *anyopaque) Error!Value = null,
     /// Construct a value through the host's [[Construct]] operation. The host
     /// preserves constructor errors and the returned opaque value's lifetime.
     construct: ?*const fn (userdata: *anyopaque, constructor: Value, arguments: []const Value) Error!Value = null,
@@ -1147,24 +1151,25 @@ pub fn invokeLegacyCallbackInterfaceObject(
     return error.TypeError;
 }
 
-/// Convert a value to a callback interface by checking the declared operation
-/// without losing the original interface object. The operation property is
-/// released before returning, including when it is non-callable.
+/// Convert a value to a callback interface without probing its operation. Web
+/// IDL callback-interface conversion is an object conversion; operation lookup
+/// belongs to invocation and must not reject an ordinary object or trigger a
+/// getter during conversion.
 pub fn convertCallbackInterface(
     adapter: *const Adapter,
     value: Value,
     descriptor: CallbackInterfaceDescriptor,
 ) Error!Value {
     if (!(try isObject(adapter, value))) return error.TypeError;
-    var operation = try getProperty(adapter, value, descriptor.operation);
-    defer releasePropertyResult(adapter, &operation);
-    if (!(try isCallable(adapter, operation.value))) return error.TypeError;
+    _ = descriptor;
     return value;
 }
 
-/// Invoke a callback-interface operation with the interface object as the
-/// receiver. This deliberately performs a fresh lookup so replacement and
-/// proxy semantics remain observable at call time.
+/// Invoke a callback interface. Callable callback-interface objects are called
+/// directly with `undefined` as their receiver. Ordinary objects resolve the
+/// declared operation at call time and use the callback-interface object as
+/// its receiver; this preserves replacement, getter, proxy, and exception
+/// observability.
 pub fn invokeCallbackInterface(
     adapter: *const Adapter,
     callback_interface: Value,
@@ -1172,6 +1177,9 @@ pub fn invokeCallbackInterface(
     arguments: []const Value,
 ) Error!Value {
     if (!(try isObject(adapter, callback_interface))) return error.TypeError;
+    if (try isCallable(adapter, callback_interface)) {
+        return invoke(adapter, callback_interface, try undefinedValue(adapter), arguments);
+    }
     var operation = try getProperty(adapter, callback_interface, descriptor.operation);
     defer releasePropertyResult(adapter, &operation);
     if (!(try isCallable(adapter, operation.value))) return error.TypeError;
@@ -1516,6 +1524,14 @@ pub fn releasePropertyResult(adapter: *const Adapter, result: *PropertyResult) v
 pub fn isCallable(adapter: *const Adapter, value: Value) Error!bool {
     const check = adapter.isCallable orelse return error.Unsupported;
     return check(adapter.userdata, value);
+}
+
+/// Obtain the host's canonical undefined value for algorithms whose receiver
+/// is specified as JavaScript `undefined`. A missing capability is explicit
+/// Unsupported; no runtime-neutral sentinel is invented.
+pub fn undefinedValue(adapter: *const Adapter) Error!Value {
+    const get = adapter.undefinedValue orelse return error.Unsupported;
+    return get(adapter.userdata);
 }
 
 /// Invoke an opaque callable with an explicit receiver. This named helper
@@ -2481,6 +2497,35 @@ pub fn createException(
         },
     };
     const exception = try construct(adapter, constructor, argument_slice);
+    if (!(try isObject(adapter, exception))) return error.TypeError;
+    return exception;
+}
+
+/// Create a Web IDL exception through a realm-qualified host capability. This
+/// is the production path for DOMException and derived exception interfaces:
+/// the host resolves the constructor and initializes realm-bound ErrorData,
+/// Stack, prototype, name, and message state in `creation.realm`. The generic
+/// constructor helper above remains available for legacy hosts, but cannot
+/// claim this realm guarantee.
+pub fn createExceptionInRealm(
+    adapter: *const Adapter,
+    kind: ExceptionKind,
+    realm: Value,
+    type_identifier: PropertyKey,
+    message: Value,
+    name: ?PropertyKey,
+) Error!Value {
+    if (!(try isObject(adapter, realm))) return error.TypeError;
+    if (type_identifier.len == 0) return error.TypeError;
+    if (kind == .dom_exception and name == null) return error.TypeError;
+    const create = adapter.createExceptionObject orelse return error.Unsupported;
+    const exception = try create(adapter.userdata, .{
+        .kind = kind,
+        .realm = realm,
+        .type_identifier = type_identifier,
+        .message = message,
+        .name = name,
+    });
     if (!(try isObject(adapter, exception))) return error.TypeError;
     return exception;
 }
@@ -6687,7 +6732,7 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d callback interface
     try std.testing.expect(sameValue(state.object, try convertCallbackInterface(&adapter, state.object, descriptor)));
     const arguments = [_]Value{};
     try std.testing.expect(sameValue(state.result, try invokeCallbackInterface(&adapter, state.object, descriptor, &arguments)));
-    try std.testing.expectEqual(@as(usize, 2), state.releases);
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
     try std.testing.expectEqual(@as(usize, 1), state.calls);
     try std.testing.expect(sameValue(state.object, state.last_receiver.?));
 
@@ -6697,6 +6742,96 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d callback interface
     try std.testing.expect(sameValue(state.realm, state.last_new_target.?));
     try std.testing.expect(sameValue(state.global, try globalObject(&adapter)));
     try std.testing.expect(sameValue(state.realm, try realmOf(&adapter, state.object)));
+}
+
+test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7991-L8005 #L14653-L14701 #L14746 callback interface conversion defers lookup and callable objects bypass operation" {
+    const State = struct {
+        ordinary: Value,
+        callable: Value,
+        operation: Value,
+        undefined: Value,
+        result: Value,
+        property_calls: usize = 0,
+        calls: usize = 0,
+        last_function: ?Value = null,
+        last_receiver: ?Value = null,
+    };
+    const Host = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            const value_state = state(userdata);
+            if (sameValue(value, value_state.callable)) return .function;
+            if (sameValue(value, value_state.operation)) return .function;
+            if (sameValue(value, value_state.ordinary) or
+                sameValue(value, value_state.undefined) or sameValue(value, value_state.result)) return .object;
+            return .number;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn property(userdata: *anyopaque, _: Value, _: OwnPropertyKey) Error!PropertyResult {
+            const value_state = state(userdata);
+            value_state.property_calls += 1;
+            return .{ .value = value_state.operation };
+        }
+        fn callable(userdata: *anyopaque, value: Value) Error!bool {
+            const value_state = state(userdata);
+            return sameValue(value, value_state.callable) or sameValue(value, value_state.operation);
+        }
+        fn getUndefined(userdata: *anyopaque) Error!Value {
+            return state(userdata).undefined;
+        }
+        fn call(userdata: *anyopaque, function: Value, receiver: Value, _: []const Value) Error!Value {
+            const value_state = state(userdata);
+            value_state.calls += 1;
+            value_state.last_function = function;
+            value_state.last_receiver = receiver;
+            if (!sameValue(function, value_state.callable) and !sameValue(function, value_state.operation)) return error.TypeError;
+            return value_state.result;
+        }
+    };
+
+    var markers: [5]u8 = .{ 0, 1, 2, 3, 4 };
+    var state = State{
+        .ordinary = .{ .handle = @ptrCast(&markers[0]) },
+        .callable = .{ .handle = @ptrCast(&markers[1]) },
+        .operation = .{ .handle = @ptrCast(&markers[2]) },
+        .undefined = .{ .handle = @ptrCast(&markers[3]) },
+        .result = .{ .handle = @ptrCast(&markers[4]) },
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .getProperty = Host.property,
+        .call = Host.call,
+        .isCallable = Host.callable,
+        .undefinedValue = Host.getUndefined,
+    };
+    const descriptor = CallbackInterfaceDescriptor{ .operation = .{ .string = "handleEvent" } };
+
+    try std.testing.expect(sameValue(state.ordinary, try convertCallbackInterface(&adapter, state.ordinary, descriptor)));
+    try std.testing.expectEqual(@as(usize, 0), state.property_calls);
+    try std.testing.expect(sameValue(state.result, try invokeCallbackInterface(&adapter, state.ordinary, descriptor, &.{})));
+    try std.testing.expectEqual(@as(usize, 1), state.property_calls);
+    try std.testing.expect(sameValue(state.ordinary, state.last_receiver.?));
+
+    try std.testing.expect(sameValue(state.callable, try convertCallbackInterface(&adapter, state.callable, descriptor)));
+    try std.testing.expect(sameValue(state.result, try invokeCallbackInterface(&adapter, state.callable, descriptor, &.{})));
+    try std.testing.expectEqual(@as(usize, 1), state.property_calls);
+    try std.testing.expectEqual(@as(usize, 2), state.calls);
+    try std.testing.expect(sameValue(state.callable, state.last_function.?));
+    try std.testing.expect(sameValue(state.undefined, state.last_receiver.?));
 }
 
 test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L7250-L7276 #L14845-L14872 initial objects stay realm-local and namespace objects remain opaque" {
@@ -7063,6 +7198,82 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14891-L14938 #L15
     try std.testing.expectEqual(@as(usize, 2), state.last_argument_count);
     try std.testing.expect(sameValue(state.exception, try exceptionObject(&adapter, error.Exception)));
     try std.testing.expectError(error.Exception, getProperty(&adapter, state.exception, .{ .string = "valueOf" }));
+}
+
+test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14903-L14963 realm-qualified exception creation preserves simple, DOM, and derived constructor policy" {
+    const State = struct {
+        realm: Value,
+        message: Value,
+        exception: Value,
+        calls: usize = 0,
+        last_kind: ExceptionKind = .simple,
+        last_realm: ?Value = null,
+        last_type: PropertyKey = "",
+        last_message: ?Value = null,
+        last_name: ?PropertyKey = null,
+    };
+    const Host = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            const value_state = state(userdata);
+            if (sameValue(value, value_state.realm) or sameValue(value, value_state.message) or sameValue(value, value_state.exception)) return .object;
+            return .number;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn create(userdata: *anyopaque, creation: ExceptionCreation) Error!Value {
+            const value_state = state(userdata);
+            value_state.calls += 1;
+            value_state.last_kind = creation.kind;
+            value_state.last_realm = creation.realm;
+            value_state.last_type = creation.type_identifier;
+            value_state.last_message = creation.message;
+            value_state.last_name = creation.name;
+            return value_state.exception;
+        }
+    };
+
+    var markers: [4]u8 = .{ 0, 1, 2, 3 };
+    var state = State{
+        .realm = .{ .handle = @ptrCast(&markers[0]) },
+        .message = .{ .handle = @ptrCast(&markers[1]) },
+        .exception = .{ .handle = @ptrCast(&markers[2]) },
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .call = Host.call,
+        .createExceptionObject = Host.create,
+    };
+
+    try std.testing.expect(sameValue(state.exception, try createExceptionInRealm(&adapter, .dom_exception, state.realm, "DOMException", state.message, "NotFoundError")));
+    try std.testing.expectEqual(@as(usize, 1), state.calls);
+    try std.testing.expectEqual(ExceptionKind.dom_exception, state.last_kind);
+    try std.testing.expect(sameValue(state.realm, state.last_realm.?));
+    try std.testing.expectEqualStrings("DOMException", state.last_type);
+    try std.testing.expect(sameValue(state.message, state.last_message.?));
+    try std.testing.expectEqualStrings("NotFoundError", state.last_name.?);
+    try std.testing.expect(sameValue(state.exception, try createExceptionInRealm(&adapter, .dom_exception, state.realm, "NotFoundError", state.message, "NotFoundError")));
+    try std.testing.expectEqual(@as(usize, 2), state.calls);
+    try std.testing.expectEqualStrings("NotFoundError", state.last_type);
+    const primitive_realm = Value{ .handle = @ptrCast(&markers[3]) };
+    try std.testing.expectError(error.TypeError, createExceptionInRealm(&adapter, .simple, primitive_realm, "Error", state.message, null));
+    try std.testing.expectError(error.TypeError, createExceptionInRealm(&adapter, .dom_exception, state.realm, "DOMException", state.message, null));
 }
 
 test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9581-L9612 #L10805-L10815 extended and legacy extended attributes stay explicit host policy" {

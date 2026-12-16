@@ -20,8 +20,8 @@
       "status": "IN_PROGRESS",
       "checkpoint": {
         "status": "IN_PROGRESS",
-        "scope_review": "Dictionary trailing/default argument rules, typedef resolution, union any/overlap rejection, callback-vs-dictionary distinguishability, namespace overload/constant validation, non-nullable object defaults and a legacy extended-attribute applicability cluster are implemented and tested. Corpus: 21 accepted / 55 rejected; semantic suite: 60/60. Remaining semantic inventory stays UNTESTED.",
-        "checkpoint": "713d203"
+        "scope_review": "Dictionary trailing/default argument rules, typedef resolution, union any/overlap rejection, callback-vs-dictionary distinguishability, namespace overload/constant validation, non-nullable object defaults, legacy extended-attribute applicability and collection member-surface/async overload rules are implemented and tested. Corpus: 21 accepted / 55 rejected; semantic suite: 61/61. Remaining semantic inventory stays UNTESTED.",
+        "checkpoint": "28689fd"
       }
     },
     "conversion": {

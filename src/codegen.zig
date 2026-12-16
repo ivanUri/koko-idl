@@ -441,6 +441,51 @@ fn validateModuleSourceMetadata(module: ir.Module) Error!void {
     for (module.namespaces) |item| try validateDeclarationMetadata(item.source_order, item.source_orders, item.source_spans);
 }
 
+/// A source order is an absolute position in the complete top-level
+/// definition stream.  If a hand-built module supplies one position, every
+/// top-level declaration must supply a unique, contiguous position as well.
+/// Otherwise the emitter could silently fall back to kind-grouped output and
+/// publish an artifact whose manifest no longer describes the source graph.
+fn validateTopLevelSourceOrders(allocator: std.mem.Allocator, module: ir.Module) Error!void {
+    const total = module.interfaces.len + module.dictionaries.len + module.enumerations.len +
+        module.typedefs.len + module.callbacks.len + module.namespaces.len + module.includes.len;
+    if (total == 0) return;
+
+    var orders: std.ArrayList(usize) = .empty;
+    defer orders.deinit(allocator);
+
+    for (module.interfaces) |item| if (item.source_order) |order| try orders.append(allocator, order);
+    for (module.dictionaries) |item| if (item.source_order) |order| try orders.append(allocator, order);
+    for (module.enumerations) |item| if (item.source_order) |order| try orders.append(allocator, order);
+    for (module.typedefs) |item| if (item.source_order) |order| try orders.append(allocator, order);
+    for (module.callbacks) |item| if (item.source_order) |order| try orders.append(allocator, order);
+    for (module.namespaces) |item| if (item.source_order) |order| try orders.append(allocator, order);
+    for (module.includes) |item| if (item.source_order) |order| try orders.append(allocator, order);
+
+    if (orders.items.len == 0) return;
+    if (orders.items.len != total) return error.InvalidDefinitionSequence;
+
+    std.mem.sort(usize, orders.items, {}, struct {
+        fn lessThan(_: void, left: usize, right: usize) bool {
+            return left < right;
+        }
+    }.lessThan);
+    for (orders.items[1..], 1..) |order, index| {
+        if (order == orders.items[index - 1]) return error.InvalidDefinitionSequence;
+    }
+
+    // A parser-backed definition manifest establishes the complete absolute
+    // stream, so its positions must be exactly 0..N-1.  Hand-built modules
+    // may intentionally carry absolute positions from a larger source unit;
+    // uniqueness is still required, but contiguity cannot be inferred when
+    // the manifest itself is absent.
+    if (module.definitions.len != 0) {
+        for (orders.items, 0..) |order, index| {
+            if (order != index) return error.InvalidDefinitionSequence;
+        }
+    }
+}
+
 const GeneratedNames = struct {
     allocator: std.mem.Allocator,
     names: std.ArrayList([]const u8) = .empty,
@@ -641,6 +686,7 @@ fn validateDefinitionGraphs(allocator: std.mem.Allocator, module: ir.Module) Err
 fn validateDeclarationGraph(allocator: std.mem.Allocator, module: ir.Module) Error!void {
     try validateDefinitionSequence(allocator, module);
     try validateModuleSourceMetadata(module);
+    try validateTopLevelSourceOrders(allocator, module);
     var names = std.StringHashMap(u8).init(allocator);
     defer names.deinit();
 
@@ -1418,11 +1464,12 @@ const ManifestEntry = struct {
     kind: []const u8,
     name: []const u8,
     related: ?[]const u8,
+    id: u64,
     source_order: ?usize,
 };
 
-fn appendManifestEntry(entries: *std.ArrayList(ManifestEntry), allocator: std.mem.Allocator, kind: []const u8, name: []const u8, related: ?[]const u8, source_order: ?usize) Error!void {
-    try entries.append(allocator, .{ .kind = kind, .name = name, .related = related, .source_order = source_order });
+fn appendManifestEntry(entries: *std.ArrayList(ManifestEntry), allocator: std.mem.Allocator, kind: []const u8, name: []const u8, related: ?[]const u8, id: u64, source_order: ?usize) Error!void {
+    try entries.append(allocator, .{ .kind = kind, .name = name, .related = related, .id = id, .source_order = source_order });
 }
 
 fn collectManifestEntries(allocator: std.mem.Allocator, module: ir.Module) Error![]ManifestEntry {
@@ -1431,24 +1478,24 @@ fn collectManifestEntries(allocator: std.mem.Allocator, module: ir.Module) Error
 
     if (module.definitions.len != 0) {
         for (module.definitions) |definition| switch (definition) {
-            .interface => |item| try appendManifestEntry(&entries, allocator, "interface", item.name, null, item.source_order),
-            .dictionary => |item| try appendManifestEntry(&entries, allocator, "dictionary", item.name, null, item.source_order),
-            .enumeration => |item| try appendManifestEntry(&entries, allocator, "enum", item.name, null, item.source_order),
-            .typedef => |item| try appendManifestEntry(&entries, allocator, "typedef", item.name, null, item.source_order),
-            .callback => |item| try appendManifestEntry(&entries, allocator, "callback", item.name, null, item.source_order),
-            .namespace => |item| try appendManifestEntry(&entries, allocator, "namespace", item.name, null, item.source_order),
-            .include => |item| try appendManifestEntry(&entries, allocator, "include", item.target, item.mixin, item.source_order),
+            .interface => |item| try appendManifestEntry(&entries, allocator, "interface", item.name, null, item.id, item.source_order),
+            .dictionary => |item| try appendManifestEntry(&entries, allocator, "dictionary", item.name, null, item.id, item.source_order),
+            .enumeration => |item| try appendManifestEntry(&entries, allocator, "enum", item.name, null, item.id, item.source_order),
+            .typedef => |item| try appendManifestEntry(&entries, allocator, "typedef", item.name, null, item.id, item.source_order),
+            .callback => |item| try appendManifestEntry(&entries, allocator, "callback", item.name, null, item.id, item.source_order),
+            .namespace => |item| try appendManifestEntry(&entries, allocator, "namespace", item.name, null, item.id, item.source_order),
+            .include => |item| try appendManifestEntry(&entries, allocator, "include", item.target, item.mixin, item.id, item.source_order),
         };
         return entries.toOwnedSlice(allocator);
     }
 
-    for (module.interfaces) |item| try appendManifestEntry(&entries, allocator, "interface", item.name, null, item.source_order);
-    for (module.dictionaries) |item| try appendManifestEntry(&entries, allocator, "dictionary", item.name, null, item.source_order);
-    for (module.enumerations) |item| try appendManifestEntry(&entries, allocator, "enum", item.name, null, item.source_order);
-    for (module.typedefs) |item| try appendManifestEntry(&entries, allocator, "typedef", item.name, null, item.source_order);
-    for (module.callbacks) |item| try appendManifestEntry(&entries, allocator, "callback", item.name, null, item.source_order);
-    for (module.namespaces) |item| try appendManifestEntry(&entries, allocator, "namespace", item.name, null, item.source_order);
-    for (module.includes) |item| try appendManifestEntry(&entries, allocator, "include", item.target, item.mixin, item.source_order);
+    for (module.interfaces) |item| try appendManifestEntry(&entries, allocator, "interface", item.name, null, item.id, item.source_order);
+    for (module.dictionaries) |item| try appendManifestEntry(&entries, allocator, "dictionary", item.name, null, item.id, item.source_order);
+    for (module.enumerations) |item| try appendManifestEntry(&entries, allocator, "enum", item.name, null, item.id, item.source_order);
+    for (module.typedefs) |item| try appendManifestEntry(&entries, allocator, "typedef", item.name, null, item.id, item.source_order);
+    for (module.callbacks) |item| try appendManifestEntry(&entries, allocator, "callback", item.name, null, item.id, item.source_order);
+    for (module.namespaces) |item| try appendManifestEntry(&entries, allocator, "namespace", item.name, null, item.id, item.source_order);
+    for (module.includes) |item| try appendManifestEntry(&entries, allocator, "include", item.target, item.mixin, item.id, item.source_order);
 
     var complete = true;
     for (entries.items) |entry| if (entry.source_order == null) {
@@ -1469,7 +1516,7 @@ fn emitGeneratedManifest(out: *std.ArrayList(u8), allocator: std.mem.Allocator, 
     const entries = try collectManifestEntries(allocator, module);
     defer allocator.free(entries);
 
-    try emit(out, allocator, "pub const __koko_idl_manifest = [_]struct { kind: []const u8, name: []const u8, related: ?[]const u8, source_order: ?usize }{\n");
+    try emit(out, allocator, "pub const __koko_idl_manifest = [_]struct { kind: []const u8, name: []const u8, related: ?[]const u8, id: u64, source_order: ?usize }{\n");
     for (entries) |entry| {
         try emit(out, allocator, "    .{ .kind = ");
         try emitStringLiteral(out, allocator, entry.kind);
@@ -1477,6 +1524,10 @@ fn emitGeneratedManifest(out: *std.ArrayList(u8), allocator: std.mem.Allocator, 
         try emitStringLiteral(out, allocator, entry.name);
         try emit(out, allocator, ", .related = ");
         if (entry.related) |related| try emitStringLiteral(out, allocator, related) else try emit(out, allocator, "null");
+        try emit(out, allocator, ", .id = ");
+        const id_text = try std.fmt.allocPrint(allocator, "{d}", .{entry.id});
+        defer allocator.free(id_text);
+        try emit(out, allocator, id_text);
         try emit(out, allocator, ", .source_order = ");
         if (entry.source_order) |order| {
             const text = try std.fmt.allocPrint(allocator, "{d}", .{order});
@@ -2028,6 +2079,37 @@ test "reject source-order metadata drift before emitting a contract" {
     }));
 }
 
+test "reject partial, duplicate, and gapped top-level source metadata" {
+    const partial = [_]ir.Interface{
+        .{ .name = "First", .members = &.{}, .source_order = 0 },
+        .{ .name = "Second", .members = &.{} },
+    };
+    try std.testing.expectError(error.InvalidDefinitionSequence, generateIR(std.testing.allocator, .{
+        .interfaces = &partial,
+    }));
+
+    const duplicate = [_]ir.Interface{
+        .{ .name = "First", .members = &.{}, .source_order = 0 },
+        .{ .name = "Second", .members = &.{}, .source_order = 0 },
+    };
+    try std.testing.expectError(error.InvalidDefinitionSequence, generateIR(std.testing.allocator, .{
+        .interfaces = &duplicate,
+    }));
+
+    const gapped = [_]ir.Interface{
+        .{ .name = "First", .members = &.{}, .source_order = 0 },
+        .{ .name = "Second", .members = &.{}, .source_order = 2 },
+    };
+    const gapped_definitions = [_]ir.Definition{
+        .{ .interface = gapped[0] },
+        .{ .interface = gapped[1] },
+    };
+    try std.testing.expectError(error.InvalidDefinitionSequence, generateIR(std.testing.allocator, .{
+        .interfaces = &gapped,
+        .definitions = &gapped_definitions,
+    }));
+}
+
 test "reject generated member collisions and malformed source identifiers" {
     const long_type = ir.Type{ .kind = .long, .nullable = false, .name = "long" };
     const members = [_]ir.Member{
@@ -2409,6 +2491,7 @@ test "emit a deterministic source manifest with include relationships" {
         arena.allocator(),
         "interface mixin Extras {}; interface Host {}; Host includes Extras;",
     );
+    const lowered = try ir.lower(arena.allocator(), doc);
 
     const first = try generate(std.testing.allocator, doc);
     defer std.testing.allocator.free(first);
@@ -2424,6 +2507,9 @@ test "emit a deterministic source manifest with include relationships" {
     try std.testing.expect(extras < host);
     try std.testing.expect(host < include);
     try std.testing.expect(std.mem.indexOf(u8, first, ".source_order = 2") != null);
+    const stable_id = try std.fmt.allocPrint(std.testing.allocator, ".id = {d}", .{lowered.interfaces[0].id});
+    defer std.testing.allocator.free(stable_id);
+    try std.testing.expect(std.mem.indexOf(u8, first, stable_id) != null);
     try expectGeneratedZigCompiles(first);
 }
 

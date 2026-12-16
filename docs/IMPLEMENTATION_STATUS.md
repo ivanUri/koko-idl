@@ -14,7 +14,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - Latest full pinned workflow at integration checkpoint `9a3426f` passes grammar `312/312`, parser
   `31 accepted / 6 rejected`, semantic corpus `21 accepted / 55 rejected`,
   conversion `151/151`, strings `73/73`, runtime/composite `98/98`, IR
-  `121/121` and codegen `162/162` on Zig `0.17.1`.
+  `122/122` and codegen `163/163` on Zig `0.17.1`.
 - The current ledger is `647 PASS`, `77 UNTESTED`, `0 FAIL` across 724
   progress requirements. The remaining rows are not converted to PASS merely
   because an adapter symbol exists; runtime-engine synthesis and unverified
@@ -90,7 +90,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   `56/56`.
 - Source checkpoint `1df6dc8` emits deterministic identifiers for unnamed and
   special operations and rejects generated-name collisions; IR/codegen coverage
-  is `121/121` and `162/162`.
+  is `122/122` and `163/163`.
 - Metadata checkpoint `ba2c6cd` records two direct runtime boundary rows; the
   ledger is now `610 PASS`, `114 UNTESTED`, `0 FAIL`.
 - Source checkpoint `46145db` extends primitive-receiver rejection to unified

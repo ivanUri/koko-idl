@@ -39,7 +39,7 @@
     "runtime": {
       "status": "IN_PROGRESS",
       "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, partial unified legacy-property dispatch fallback to typed indexed/named capabilities, legacy platform and observable-array PreventExtensions false invariants, malformed host cleanup, observable-array traps, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 52/52; composite 88/88.",
-      "checkpoint": "dcfce99"
+      "checkpoint": "28d82ee"
     },
     "stability": {
       "status": "IN_PROGRESS",
@@ -4027,7 +4027,10 @@
       "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit dcfce99: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14903-L14963 realm-qualified exception creation preserves simple, DOM, and derived constructor policy. The callback path preserves object conversion, direct callable dispatch with canonical undefined receiver, legacy callback TypeError, and realm-qualified simple/DOM/derived exception construction."
     },
     "whatwg.algorithm_blocks.algorithm-line-14963": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "28d82ee",
+      "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 28d82ee: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14903-L14963 realm-qualified exception creation preserves simple, DOM, and derived constructor policy. throwException validates the exception object and delegates the abrupt completion to the host without replacing its identity."
     }
   }
 }

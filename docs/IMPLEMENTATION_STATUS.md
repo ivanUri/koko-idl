@@ -45,6 +45,9 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   realm-qualified simple/DOM/derived exception creation, and passes targeted
   runtime coverage `52/52`; the conformance ledger is `603 PASS`, `121
   UNTESTED`, `0 FAIL`.
+- Source checkpoint `28d82ee` adds the host-preserving `throwException`
+  boundary; targeted runtime coverage remains `52/52` and the ledger is
+  `604 PASS`, `120 UNTESTED`, `0 FAIL`.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a
   reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still

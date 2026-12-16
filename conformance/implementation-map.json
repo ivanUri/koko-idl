@@ -13189,12 +13189,13 @@
         "line": 14963
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:throwException",
+        "src/runtime.zig:Adapter.throwException"
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14903-L14963 realm-qualified exception creation preserves simple, DOM, and derived constructor policy"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     }

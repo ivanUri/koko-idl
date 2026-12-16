@@ -2,12 +2,12 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `dcfce99`; metadata for this batch is recorded after direct evidence review.
+Latest implementation checkpoint: `28d82ee`; metadata for this batch is recorded after direct evidence review.
 
 ## Verified state
 
 - Inventory keys: `724/724` preserved.
-- Status: `603 PASS`, `121 UNTESTED`, `0 FAIL` (`598` inventory rows verified; five inventory metadata requirements are included only in progress).
+- Status: `604 PASS`, `120 UNTESTED`, `0 FAIL` (`599` inventory rows verified; five inventory metadata requirements are included only in progress).
 - Grammar alternatives: `312/312` across `117` pinned WHATWG productions.
 - Parser reference corpus: `31 accepted / 6 rejected`.
 - Semantic reference corpus: `21 accepted / 55 rejected`; semantic suite `138/138`, with all 81 tracked Gecko fixture rows and three legacy named-property attribute rows covered by explicit diagnostics.
@@ -113,13 +113,14 @@ Latest implementation checkpoint: `dcfce99`; metadata for this batch is recorded
 - `32e096a`, `0eb11a8`: enforce and normalize the observable-array `preventExtensions` false invariant, including direct trap dispatch, and refresh its algorithm/section evidence.
 - `9ef01a2`, `96d1fbd`: harden floating-point normalization and repair seven stale pinned integer/float source anchors; direct conversion evidence covers ties-to-even, signed zero, restricted/unrestricted non-finite policy and Number construction.
 - `dcfce99`: correct callback-interface object conversion and callable dispatch with canonical `undefined` receiver, add realm-qualified simple/DOM/derived exception creation, and move six pinned runtime algorithm rows to PASS with direct `runtime.zig 52/52` evidence.
+- `28d82ee`: add the host-preserving `throwException` boundary and move the pinned throw-exception algorithm row to PASS with direct runtime evidence.
 
 ## Remaining blockers / next work
 
 - Semantic: remaining rows are the unverified WHATWG section/type/extended-attribute matrices; the tracked Gecko parser denominator is now complete.
 - Conversion: no rows remain UNTESTED in the current ledger. Scalar widths, float normalization, BigInt, reverse string ownership, async ownership, bounded BufferSource/materialization and selected Promise/nullable/record rules are covered; broader normative algorithm evidence remains open.
 - IR/codegen: no inventory rows are currently assigned. Stable IDs, typedef/reference resolution, callbacks/namespaces, mixed declaration ordering, inheritance/includes materialization, source spans, typed collection contracts and generated compilation are covered; full engine binding emission remains open.
-- Runtime: `68` rows remain UNTESTED; JavaScript-engine behavior is intentionally not claimed by the runtime-neutral adapter, including full construct semantics, namespace/exception objects and async Promise settlement despite the stateful map/set, named-property, callback-interface and platform-boundary contracts now covered.
+- Runtime: `67` rows remain UNTESTED; JavaScript-engine behavior is intentionally not claimed by the runtime-neutral adapter, including full construct semantics, namespace/exception objects and async Promise settlement despite the stateful map/set, named-property, callback-interface and platform-boundary contracts now covered.
 - No PASS was added for these blocked or partially covered areas.
 
 ## Reproduction

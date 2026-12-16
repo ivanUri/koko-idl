@@ -169,7 +169,7 @@ fn validateTypeImpl(doc: ast.Document, ty: ast.Type, depth: usize) Error!void {
 }
 
 fn validateType(doc: ast.Document, ty: ast.Type) Error!void {
-    try validateTypeExtendedAttributes(ty);
+    try validateTypeExtendedAttributes(doc, ty);
     const resolved = resolvedType(doc, ty, 0);
     if (resolved.nullable and equal(resolved.name, "undefined")) return error.InvalidNullableVoid;
     if (resolved.nullable and (equal(resolved.name, "any") or equal(resolved.name, "Promise") or
@@ -335,6 +335,22 @@ fn hasTypeExtendedAttribute(ty: ast.Type, name: []const u8) bool {
     return false;
 }
 
+fn knownExtendedAttribute(name: []const u8) bool {
+    // Keep this list closed.  An attribute which is not part of the pinned
+    // Web IDL vocabulary must not silently pass semantic analysis and later
+    // disappear in IR/code generation.  Constructor/Reflect/TreatNullAs are
+    // retained because the parser and Gecko corpus use these legacy spellings.
+    const names = [_][]const u8{
+        "AllowResizable",    "AllowShared",             "Clamp",                   "Constructor",            "CrossOriginIsolated",        "Default",
+        "EnforceRange",      "Exposed",                 "Global",                  "LegacyFactoryFunction",  "LegacyLenientSetter",        "LegacyLenientThis",
+        "LegacyNamespace",   "LegacyNoInterfaceObject", "LegacyNullToEmptyString", "LegacyOverrideBuiltIns", "LegacyTreatNonObjectAsNull", "LegacyUnenumerableNamedProperties",
+        "LegacyUnforgeable", "LegacyWindowAlias",       "NewObject",               "PutForwards",            "Reflect",                    "Replaceable",
+        "SameObject",        "SecureContext",           "TreatNullAs",             "Unscopable",
+    };
+    for (names) |candidate| if (equal(candidate, name)) return true;
+    return false;
+}
+
 fn validateLegacyNullToEmptyString(ty: ast.Type, attribute: ast.ExtendedAttribute) Error!void {
     if (attribute.value != null or attribute.arguments.len != 0 or ty.nullable or
         (!equal(ty.name, "DOMString") and !equal(ty.name, "USVString"))) return error.InvalidTypeExtendedAttribute;
@@ -351,18 +367,31 @@ fn validateLegacyTypeExtendedAttribute(ty: ast.Type, attribute: ast.ExtendedAttr
     }
 }
 
-fn validateTypeExtendedAttributesWithExtra(ty: ast.Type, extra: []const ast.ExtendedAttribute) Error!void {
+fn validateTypeExtendedAttributesWithExtra(doc: ast.Document, ty: ast.Type, extra: []const ast.ExtendedAttribute) Error!void {
     try validateExtendedAttributeMultiplicity(ty.extended_attributes);
     try validateExtendedAttributeMultiplicity(extra);
+    for (ty.extended_attributes) |attribute| if (!knownExtendedAttribute(attribute.name)) return error.InvalidTypeExtendedAttribute;
+    for (extra) |attribute| if (!knownExtendedAttribute(attribute.name)) return error.InvalidTypeExtendedAttribute;
     var clamp = false;
     var enforce_range = false;
-    const is_buffer_view = equal(ty.name, "DataView") or equal(ty.name, "ArrayBufferView") or
-        equal(ty.name, "Int8Array") or equal(ty.name, "Int16Array") or equal(ty.name, "Int32Array") or
-        equal(ty.name, "Uint8Array") or equal(ty.name, "Uint8ClampedArray") or equal(ty.name, "Uint16Array") or
-        equal(ty.name, "Uint32Array") or equal(ty.name, "BigInt64Array") or equal(ty.name, "BigUint64Array") or
-        equal(ty.name, "Float16Array") or equal(ty.name, "Float32Array") or equal(ty.name, "Float64Array");
-    const is_buffer_source = is_buffer_view or equal(ty.name, "ArrayBuffer") or equal(ty.name, "SharedArrayBuffer");
+    const resolved = resolvedType(doc, ty, 0);
+    const is_integer = isIntegerType(resolved.name);
+    const is_buffer_view = equal(resolved.name, "DataView") or equal(resolved.name, "ArrayBufferView") or
+        equal(resolved.name, "Int8Array") or equal(resolved.name, "Int16Array") or equal(resolved.name, "Int32Array") or
+        equal(resolved.name, "Uint8Array") or equal(resolved.name, "Uint8ClampedArray") or equal(resolved.name, "Uint16Array") or
+        equal(resolved.name, "Uint32Array") or equal(resolved.name, "BigInt64Array") or equal(resolved.name, "BigUint64Array") or
+        equal(resolved.name, "Float16Array") or equal(resolved.name, "Float32Array") or equal(resolved.name, "Float64Array");
+    const is_buffer_source = is_buffer_view or equal(resolved.name, "ArrayBuffer") or equal(resolved.name, "SharedArrayBuffer") or
+        equal(resolved.name, "BufferSource");
+    const allowed_type_attribute = struct {
+        fn check(attribute: ast.ExtendedAttribute) bool {
+            return equal(attribute.name, "AllowResizable") or equal(attribute.name, "AllowShared") or
+                equal(attribute.name, "Clamp") or equal(attribute.name, "EnforceRange") or
+                equal(attribute.name, "LegacyNullToEmptyString");
+        }
+    }.check;
     for (ty.extended_attributes) |attribute| {
+        if (!allowed_type_attribute(attribute)) return error.InvalidTypeExtendedAttribute;
         if (equal(attribute.name, "CrossOriginIsolated") or equal(attribute.name, "SecureContext")) {
             return error.InvalidTypeExtendedAttribute;
         } else if (equal(attribute.name, "LegacyNullToEmptyString") or
@@ -373,10 +402,10 @@ fn validateTypeExtendedAttributesWithExtra(ty: ast.Type, extra: []const ast.Exte
             try validateLegacyTypeExtendedAttribute(ty, attribute);
         } else if (equal(attribute.name, "Clamp")) {
             clamp = true;
-            if (attribute.value != null or attribute.arguments.len != 0 or !isIntegerType(ty.name)) return error.InvalidTypeExtendedAttribute;
+            if (attribute.value != null or attribute.arguments.len != 0 or !is_integer) return error.InvalidTypeExtendedAttribute;
         } else if (equal(attribute.name, "EnforceRange")) {
             enforce_range = true;
-            if (attribute.value != null or attribute.arguments.len != 0 or !isIntegerType(ty.name)) return error.InvalidTypeExtendedAttribute;
+            if (attribute.value != null or attribute.arguments.len != 0 or !is_integer) return error.InvalidTypeExtendedAttribute;
         } else if (equal(attribute.name, "AllowResizable")) {
             if (attribute.value != null or attribute.arguments.len != 0 or !is_buffer_source) return error.InvalidTypeExtendedAttribute;
         } else if (equal(attribute.name, "AllowShared")) {
@@ -384,6 +413,7 @@ fn validateTypeExtendedAttributesWithExtra(ty: ast.Type, extra: []const ast.Exte
         }
     }
     for (extra) |attribute| {
+        if (!allowed_type_attribute(attribute)) return error.InvalidTypeExtendedAttribute;
         if (equal(attribute.name, "CrossOriginIsolated") or equal(attribute.name, "SecureContext")) {
             return error.InvalidTypeExtendedAttribute;
         } else if (equal(attribute.name, "LegacyNullToEmptyString") or
@@ -394,10 +424,10 @@ fn validateTypeExtendedAttributesWithExtra(ty: ast.Type, extra: []const ast.Exte
             try validateLegacyTypeExtendedAttribute(ty, attribute);
         } else if (equal(attribute.name, "Clamp")) {
             clamp = true;
-            if (attribute.value != null or attribute.arguments.len != 0 or !isIntegerType(ty.name)) return error.InvalidTypeExtendedAttribute;
+            if (attribute.value != null or attribute.arguments.len != 0 or !is_integer) return error.InvalidTypeExtendedAttribute;
         } else if (equal(attribute.name, "EnforceRange")) {
             enforce_range = true;
-            if (attribute.value != null or attribute.arguments.len != 0 or !isIntegerType(ty.name)) return error.InvalidTypeExtendedAttribute;
+            if (attribute.value != null or attribute.arguments.len != 0 or !is_integer) return error.InvalidTypeExtendedAttribute;
         } else if (equal(attribute.name, "AllowResizable")) {
             if (attribute.value != null or attribute.arguments.len != 0 or !is_buffer_source) return error.InvalidTypeExtendedAttribute;
         } else if (equal(attribute.name, "AllowShared")) {
@@ -405,12 +435,12 @@ fn validateTypeExtendedAttributesWithExtra(ty: ast.Type, extra: []const ast.Exte
         }
     }
     if (clamp and enforce_range) return error.InvalidTypeExtendedAttribute;
-    for (ty.generic_args) |argument| try validateTypeExtendedAttributes(argument);
-    for (ty.union_types) |member| try validateTypeExtendedAttributes(member);
+    for (ty.generic_args) |argument| try validateTypeExtendedAttributes(doc, argument);
+    for (ty.union_types) |member| try validateTypeExtendedAttributes(doc, member);
 }
 
-fn validateTypeExtendedAttributes(ty: ast.Type) Error!void {
-    try validateTypeExtendedAttributesWithExtra(ty, &.{});
+fn validateTypeExtendedAttributes(doc: ast.Document, ty: ast.Type) Error!void {
+    try validateTypeExtendedAttributesWithExtra(doc, ty, &.{});
 }
 
 fn extendedAttribute(attrs: []const ast.ExtendedAttribute, name: []const u8) ?ast.ExtendedAttribute {
@@ -436,6 +466,7 @@ fn isSingletonExtendedAttribute(name: []const u8) bool {
 
 fn validateExtendedAttributeMultiplicity(attrs: []const ast.ExtendedAttribute) Error!void {
     for (attrs, 0..) |attribute, i| {
+        if (!knownExtendedAttribute(attribute.name)) return error.InvalidExtendedAttribute;
         if (!isSingletonExtendedAttribute(attribute.name)) continue;
         for (attrs[0..i]) |previous| if (equal(previous.name, attribute.name)) return error.InvalidExtendedAttribute;
     }
@@ -592,7 +623,29 @@ fn rejectNonInterfaceLegacyExtendedAttributes(attrs: []const ast.ExtendedAttribu
     for (attrs) |attribute| {
         if (equal(attribute.name, "LegacyNullToEmptyString") or
             equal(attribute.name, "LegacyOverrideBuiltIns") or
-            equal(attribute.name, "LegacyUnenumerableNamedProperties")) return error.InvalidExtendedAttribute;
+            equal(attribute.name, "LegacyUnenumerableNamedProperties") or
+            equal(attribute.name, "LegacyFactoryFunction") or equal(attribute.name, "LegacyNamespace") or
+            equal(attribute.name, "LegacyNoInterfaceObject") or equal(attribute.name, "LegacyWindowAlias") or
+            equal(attribute.name, "Constructor") or equal(attribute.name, "Reflect") or
+            equal(attribute.name, "TreatNullAs")) return error.InvalidExtendedAttribute;
+    }
+}
+
+fn validateInterfaceDefinitionAttributes(iface: ast.Interface) Error!void {
+    for (iface.extended_attributes) |attribute| {
+        const allowed = equal(attribute.name, "Exposed") or equal(attribute.name, "Global") or
+            equal(attribute.name, "SecureContext") or equal(attribute.name, "CrossOriginIsolated") or
+            equal(attribute.name, "Constructor") or equal(attribute.name, "LegacyFactoryFunction") or
+            equal(attribute.name, "LegacyNamespace") or equal(attribute.name, "LegacyNoInterfaceObject") or
+            equal(attribute.name, "LegacyOverrideBuiltIns") or equal(attribute.name, "LegacyUnenumerableNamedProperties") or
+            equal(attribute.name, "LegacyWindowAlias");
+        if (!allowed) return error.InvalidExtendedAttribute;
+        if (iface.callback and (equal(attribute.name, "Constructor") or equal(attribute.name, "LegacyFactoryFunction") or
+            equal(attribute.name, "LegacyNamespace") or equal(attribute.name, "LegacyNoInterfaceObject") or
+            equal(attribute.name, "LegacyWindowAlias"))) return error.InvalidExtendedAttribute;
+        if (iface.partial and (equal(attribute.name, "Constructor") or equal(attribute.name, "LegacyFactoryFunction") or
+            equal(attribute.name, "LegacyNamespace") or equal(attribute.name, "LegacyNoInterfaceObject") or
+            equal(attribute.name, "LegacyWindowAlias"))) return error.InvalidExtendedAttribute;
     }
 }
 
@@ -604,24 +657,15 @@ fn validateMemberAttributeTargets(attrs: []const ast.ExtendedAttribute, kind: Me
             equal(attribute.name, "Exposed") or equal(attribute.name, "SecureContext"))) true else switch (kind) {
             .attribute => equal(attribute.name, "SameObject") or equal(attribute.name, "LegacyLenientSetter") or
                 equal(attribute.name, "LegacyLenientThis") or equal(attribute.name, "PutForwards") or
-                equal(attribute.name, "Replaceable") or equal(attribute.name, "LegacyUnforgeable") or
+                equal(attribute.name, "Replaceable") or equal(attribute.name, "Reflect") or equal(attribute.name, "TreatNullAs") or
+                equal(attribute.name, "LegacyUnforgeable") or
                 equal(attribute.name, "Unscopable"),
             .operation => equal(attribute.name, "Default") or equal(attribute.name, "LegacyUnforgeable") or
-                equal(attribute.name, "NewObject") or equal(attribute.name, "Unscopable"),
+                equal(attribute.name, "LegacyLenientThis") or equal(attribute.name, "NewObject") or equal(attribute.name, "Unscopable"),
             .constant, .iterable => false,
             .constructor, .collection => false,
         };
-        if (!allowed and (equal(attribute.name, "CrossOriginIsolated") or equal(attribute.name, "Exposed") or
-            equal(attribute.name, "Global") or equal(attribute.name, "SecureContext") or
-            equal(attribute.name, "SameObject") or equal(attribute.name, "Default") or
-            equal(attribute.name, "NewObject") or equal(attribute.name, "PutForwards") or
-            equal(attribute.name, "Replaceable") or equal(attribute.name, "LegacyLenientSetter") or
-            equal(attribute.name, "LegacyLenientThis") or equal(attribute.name, "Unscopable") or
-            equal(attribute.name, "LegacyUnforgeable") or equal(attribute.name, "LegacyFactoryFunction") or
-            equal(attribute.name, "LegacyNamespace") or equal(attribute.name, "LegacyNoInterfaceObject") or
-            equal(attribute.name, "LegacyOverrideBuiltIns") or equal(attribute.name, "LegacyWindowAlias") or
-            equal(attribute.name, "LegacyTreatNonObjectAsNull") or equal(attribute.name, "LegacyNullToEmptyString")))
-            return error.InvalidExtendedAttribute;
+        if (!allowed) return error.InvalidExtendedAttribute;
     }
 }
 
@@ -958,7 +1002,8 @@ fn forwardedAttributeChainValid(doc: ast.Document, name: []const u8, member_name
 }
 
 fn validateOperationExtendedAttributes(doc: ast.Document, operation: ast.Operation) Error!void {
-    if (equal(operation.name, "toJSON") and (operation.arguments.len != 0 or !isJsonType(doc, operation.result, 0)))
+    if (equal(operation.name, "toJSON") and
+        (operation.static or operation.special != null or operation.arguments.len != 0 or !isJsonType(doc, operation.result, 0)))
         return error.InvalidOperation;
     if (extendedAttribute(operation.extended_attributes, "NewObject")) |new_object| {
         if (new_object.value != null or new_object.arguments.len != 0 or operation.static or operation.special != null) return error.InvalidExtendedAttribute;
@@ -977,6 +1022,9 @@ fn validateOperationExtendedAttributes(doc: ast.Document, operation: ast.Operati
     }
     if (extendedAttribute(operation.extended_attributes, "Unscopable")) |unscopable| {
         if (operation.static or operation.special != null or unscopable.value != null or unscopable.arguments.len != 0) return error.InvalidExtendedAttribute;
+    }
+    if (extendedAttribute(operation.extended_attributes, "LegacyLenientThis")) |lenient_this| {
+        if (operation.static or operation.special != null or lenient_this.value != null or lenient_this.arguments.len != 0) return error.InvalidExtendedAttribute;
     }
 }
 
@@ -1017,6 +1065,16 @@ fn validateAttributeExtendedAttributes(doc: ast.Document, attribute: ast.Attribu
     }
     if (extendedAttribute(attribute.extended_attributes, "LegacyUnforgeable")) |unforgeable| {
         if (attribute.static or namespace or unforgeable.value != null or unforgeable.arguments.len != 0) return error.InvalidExtendedAttribute;
+    }
+    if (attribute.stringifier and !attribute.readonly) return error.InvalidStringifier;
+    if (extendedAttribute(attribute.extended_attributes, "Reflect")) |reflect| {
+        if (reflect.value != null or reflect.arguments.len != 0 or attribute.static or namespace) return error.InvalidExtendedAttribute;
+    }
+    if (extendedAttribute(attribute.extended_attributes, "TreatNullAs")) |treat_null_as| {
+        if (treat_null_as.value == null or !equal(treat_null_as.value.?, "EmptyString") or
+            treat_null_as.arguments.len != 0 or attribute.static or namespace or attribute.ty.nullable or
+            (!equal(resolved.name, "DOMString") and !equal(resolved.name, "USVString") and !equal(resolved.name, "ByteString")))
+            return error.InvalidExtendedAttribute;
     }
 }
 
@@ -1214,7 +1272,7 @@ fn distinguishable(doc: ast.Document, a: ast.Operation, b: ast.Operation) bool {
 fn validateArguments(doc: ast.Document, args: []const ast.Argument) Error!void {
     for (args, 0..) |arg, i| {
         try validateType(doc, arg.ty);
-        try validateTypeExtendedAttributesWithExtra(arg.ty, arg.extended_attributes);
+        try validateTypeExtendedAttributesWithExtra(doc, arg.ty, arg.extended_attributes);
         try rejectNonArgumentExtendedAttributes(arg.extended_attributes);
         try validateObservableArrayUse(doc, arg.ty, false);
         if (typeContainsUndefinedResolved(doc, arg.ty, 0)) return error.InvalidUndefinedArgument;
@@ -1347,10 +1405,15 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member, allow_observa
 fn validateSpecialOperation(doc: ast.Document, operation: ast.Operation) Error!void {
     const special = operation.special orelse return;
     if (operation.static) return error.InvalidSpecialOperation;
-    if (equal(special, "stringifier")) return;
+    if (equal(special, "stringifier")) {
+        if (operation.arguments.len != 0 or
+            (!isResolvedTypeNamed(doc, operation.result, "DOMString") and !isResolvedTypeNamed(doc, operation.result, "USVString")))
+            return error.InvalidStringifier;
+        return;
+    }
     for (operation.arguments) |argument| if (argument.optional or argument.variadic) return error.InvalidSpecialOperation;
     if (equal(special, "getter")) {
-        if (operation.arguments.len != 1) return error.InvalidSpecialOperation;
+        if (operation.arguments.len != 1 or isResolvedTypeNamed(doc, operation.result, "undefined")) return error.InvalidSpecialOperation;
         const index_type = operation.arguments[0].ty;
         if (!isResolvedTypeNamed(doc, index_type, "unsigned long") and
             !isResolvedTypeNamed(doc, index_type, "DOMString")) return error.InvalidSpecialOperation;
@@ -1799,7 +1862,6 @@ fn validateGlobalInterface(doc: ast.Document, index: usize, iface: ast.Interface
         extendedAttribute(iface.extended_attributes, "LegacyOverrideBuiltIns") != null)
         return error.InvalidGlobalAttribute;
     if (iface.partial and !hasNamedPropertyGetter(doc, iface.members)) return error.InvalidGlobalAttribute;
-
     for (iface.members) |member| switch (member) {
         .constructor => return error.InvalidGlobalAttribute,
         .operation => |operation| if (operation.special) |special| {
@@ -2098,6 +2160,7 @@ pub fn analyze(doc: ast.Document) Error!void {
     try validatePartialGroups(doc);
     for (doc.typedefs) |item| if (try typedefReaches(doc, item.ty, item.name, 0)) return error.TypedefCycle;
     for (doc.interfaces, 0..) |iface, i| {
+        try validateInterfaceDefinitionAttributes(iface);
         try validateInterfaceLegacyExtendedAttributes(doc, iface);
         try validateLegacyInterfaceAttributes(doc, iface);
         try validateExposureAttributes(iface.extended_attributes, true, !iface.mixin);
@@ -2196,7 +2259,7 @@ pub fn analyze(doc: ast.Document) Error!void {
             try validateConditionalAttributeTarget(member.extended_attributes, false);
             try validateIdentifier(member.name, false);
             try validateType(doc, member.ty);
-            try validateTypeExtendedAttributesWithExtra(member.ty, member.extended_attributes);
+            try validateTypeExtendedAttributesWithExtra(doc, member.ty, member.extended_attributes);
             try validateObservableArrayUse(doc, member.ty, false);
             if (typeContainsUndefinedResolved(doc, member.ty, 0)) return error.InvalidUndefinedArgument;
             if (typeContainsNullableDictionary(doc, member.ty)) return error.InvalidNullableDictionary;
@@ -2227,6 +2290,10 @@ pub fn analyze(doc: ast.Document) Error!void {
         try validateConditionalAttributeTarget(item.extended_attributes, false);
         if (item.constructor and extendedAttribute(item.extended_attributes, "LegacyTreatNonObjectAsNull") != null)
             return error.InvalidExtendedAttribute;
+        if (extendedAttribute(item.extended_attributes, "LegacyTreatNonObjectAsNull")) |treat_non_object_as_null| {
+            if (treat_non_object_as_null.value != null or treat_non_object_as_null.arguments.len != 0)
+                return error.InvalidExtendedAttribute;
+        }
         try validateIdentifier(item.name, false);
         try validateType(doc, item.result);
         try validateObservableArrayUse(doc, item.result, false);
@@ -3310,4 +3377,59 @@ test "enforce value and pair iterable indexed-property contracts" {
     try std.testing.expectError(error.InvalidIterableDeclaration, analyze(pair_with_index));
     const valid_pair = try parser.parseDocument(arena.allocator(), "interface Pairs { iterable<DOMString, long>; }; ");
     try analyze(valid_pair);
+}
+
+test "large residual Gecko and WHATWG semantic matrix" {
+    const parser = @import("parser.zig");
+    const Case = struct { source: []const u8, accepted: bool, expected: ?Error = null };
+    const cases = [_]Case{
+        .{ .source = "[Exposed=Window] interface X {};", .accepted = true },
+        .{ .source = "[Constructor] interface X {};", .accepted = true },
+        .{ .source = "typedef long Count; interface X { undefined f([Clamp] Count value); };", .accepted = true },
+        .{ .source = "typedef unsigned long Count; interface X { undefined f([EnforceRange] Count value); };", .accepted = true },
+        .{ .source = "interface X { [Reflect] attribute DOMString title; };", .accepted = true },
+        .{ .source = "interface X { [TreatNullAs=EmptyString] attribute DOMString title; };", .accepted = true },
+        .{ .source = "[Exposed=Window, Global=Window] interface Window { getter any(DOMString name); };", .accepted = true },
+        .{ .source = "[Exposed=(Window,Worker), Global=(Window,Worker)] interface Window { getter any(DOMString name); };", .accepted = true },
+        .{ .source = "interface X { stringifier readonly attribute DOMString value; };", .accepted = true },
+        .{ .source = "[LegacyTreatNonObjectAsNull] callback Handler = undefined();", .accepted = true },
+        .{ .source = "interface X { [LegacyLenientThis] undefined call(); };", .accepted = true },
+        .{ .source = "[Bogus] interface X {};", .accepted = false, .expected = error.InvalidExtendedAttribute },
+        .{ .source = "[Default] interface X {};", .accepted = false, .expected = error.InvalidExtendedAttribute },
+        .{ .source = "[Reflect] interface X {};", .accepted = false, .expected = error.InvalidExtendedAttribute },
+        .{ .source = "[TreatNullAs=EmptyString] interface X {};", .accepted = false, .expected = error.InvalidExtendedAttribute },
+        .{ .source = "[Constructor] dictionary X {};", .accepted = false, .expected = error.InvalidExtendedAttribute },
+        .{ .source = "[LegacyNamespace=NS] dictionary X {};", .accepted = false, .expected = error.InvalidExtendedAttribute },
+        .{ .source = "interface X { undefined f([Clamp] DOMString value); };", .accepted = false, .expected = error.InvalidTypeExtendedAttribute },
+        .{ .source = "interface X { undefined f([Clamp, EnforceRange] long value); };", .accepted = false, .expected = error.InvalidTypeExtendedAttribute },
+        .{ .source = "interface X { undefined f([Clamp=foo] long value); };", .accepted = false, .expected = error.InvalidTypeExtendedAttribute },
+        .{ .source = "interface X { undefined f([AllowShared] long value); };", .accepted = false, .expected = error.InvalidTypeExtendedAttribute },
+        .{ .source = "interface X { [Reflect=foo] attribute DOMString title; };", .accepted = false, .expected = error.InvalidExtendedAttribute },
+        .{ .source = "interface X { [TreatNullAs=EmptyString] attribute DOMString? title; };", .accepted = false, .expected = error.InvalidExtendedAttribute },
+        .{ .source = "interface X { stringifier attribute DOMString value; };", .accepted = false, .expected = error.InvalidStringifier },
+        .{ .source = "[Global=Window] interface Window { getter any(DOMString name); };", .accepted = false, .expected = error.InvalidGlobalAttribute },
+        .{ .source = "[LegacyFactoryFunction] interface X {};", .accepted = false, .expected = error.InvalidExtendedAttribute },
+        .{ .source = "[LegacyWindowAlias=A] interface X {};", .accepted = false, .expected = error.InvalidExtendedAttribute },
+        .{ .source = "[LegacyNoInterfaceObject] interface X { constructor(); };", .accepted = false, .expected = error.InvalidExtendedAttribute },
+        .{ .source = "interface X { getter undefined(DOMString name); };", .accepted = false, .expected = error.InvalidSpecialOperation },
+        .{ .source = "interface X { stringifier DOMString stringify(long value); };", .accepted = false, .expected = error.InvalidStringifier },
+        .{ .source = "interface X { static object toJSON(); };", .accepted = false, .expected = error.InvalidOperation },
+        .{ .source = "interface X { [Reflect] undefined call(); };", .accepted = false, .expected = error.InvalidExtendedAttribute },
+        .{ .source = "interface X { [TreatNullAs=EmptyString] attribute long value; };", .accepted = false, .expected = error.InvalidExtendedAttribute },
+        .{ .source = "[LegacyTreatNonObjectAsNull=bad] callback Handler = undefined();", .accepted = false, .expected = error.InvalidExtendedAttribute },
+    };
+
+    for (cases) |case| {
+        var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+        defer arena.deinit();
+        const document = parser.parseDocument(arena.allocator(), case.source) catch |err| {
+            if (case.accepted) return err;
+            continue;
+        };
+        if (case.accepted) {
+            try analyze(document);
+        } else {
+            try std.testing.expectError(case.expected orelse error.InvalidExtendedAttribute, analyze(document));
+        }
+    }
 }

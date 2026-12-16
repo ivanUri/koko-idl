@@ -416,7 +416,6 @@ fn validateSourceIdentifier(name: []const u8) Error!void {
 /// emitting any bytes so a backend cannot publish an artifact whose diagnostic
 /// locations disagree with the lowered graph.
 fn validateDeclarationMetadata(source_order: ?usize, source_orders: []const usize, spans: []const ast.Span) Error!void {
-    _ = source_order;
     for (spans) |span| {
         if (span.end != 0 and span.end < span.start) return error.InvalidSourceSpan;
         if ((span.start != 0 or span.end != 0) and (span.line == 0 or span.column == 0)) return error.InvalidSourceSpan;
@@ -425,6 +424,16 @@ fn validateDeclarationMetadata(source_order: ?usize, source_orders: []const usiz
     if (source_orders.len > 1) {
         for (source_orders[1..], 1..) |order, index| {
             if (order <= source_orders[index - 1]) return error.InvalidDefinitionSequence;
+        }
+    }
+    if (source_order) |primary_order| {
+        if (source_orders.len != 0) {
+            var found = false;
+            for (source_orders) |order| if (order == primary_order) {
+                found = true;
+                break;
+            };
+            if (!found) return error.InvalidDefinitionSequence;
         }
     }
     if (spans.len > 1) {
@@ -502,6 +511,7 @@ const GeneratedNames = struct {
                 return error.DuplicateDefinition;
             }
         }
+        errdefer self.allocator.free(name);
         try self.names.append(self.allocator, name);
     }
 
@@ -2352,6 +2362,19 @@ test "reject incomplete or reordered declaration source metadata" {
     }));
 }
 
+test "reject a primary source order absent from merged metadata" {
+    const source_orders = [_]usize{ 1, 4 };
+    const interfaces = [_]ir.Interface{.{
+        .name = "Drifted",
+        .members = &.{},
+        .source_order = 2,
+        .source_orders = &source_orders,
+    }};
+    try std.testing.expectError(error.InvalidDefinitionSequence, generateIR(std.testing.allocator, .{
+        .interfaces = &interfaces,
+    }));
+}
+
 test "emit complete hand-built modules in source order when manifest is absent" {
     const long_type = ir.Type{ .kind = .long, .nullable = false, .name = "long" };
     const enum_values = [_][]const u8{"\"ready\""};
@@ -2518,4 +2541,38 @@ test "reject declarations colliding with generated manifest metadata" {
     try std.testing.expectError(error.DuplicateDefinition, generateIR(std.testing.allocator, .{
         .interfaces = &interfaces,
     }));
+}
+
+fn generatedCodeAllocationFailureScenario(allocator: std.mem.Allocator) !void {
+    const long_type = ir.Type{ .kind = .long, .nullable = false, .name = "long" };
+    const members = [_]ir.Member{
+        .{ .attribute = .{ .name = "value", .ty = long_type, .readonly = false } },
+        .{ .operation = .{ .name = "call", .result = long_type, .parameters = &.{} } },
+        .{ .iterable = .{ .value = long_type } },
+    };
+    const interfaces = [_]ir.Interface{.{ .name = "Host", .members = &members }};
+    const dictionaries = [_]ir.Dictionary{.{
+        .name = "Options",
+        .members = &[_]ir.DictionaryMember{.{ .name = "count", .ty = long_type, .required = false }},
+    }};
+    const enum_values = [_][]const u8{"\"ready\""};
+    const enumerations = [_]ir.Enumeration{.{ .name = "State", .values = &enum_values }};
+    const typedefs = [_]ir.Typedef{.{ .name = "Count", .ty = long_type }};
+    const callbacks = [_]ir.Callback{.{ .name = "Handler", .result = long_type, .parameters = &.{} }};
+    const namespace_members = [_]ir.Member{.{ .operation = .{ .name = "ping", .result = long_type, .parameters = &.{} } }};
+    const namespaces = [_]ir.Namespace{.{ .name = "Tools", .members = &namespace_members }};
+
+    const generated = try generateIR(allocator, .{
+        .interfaces = &interfaces,
+        .dictionaries = &dictionaries,
+        .enumerations = &enumerations,
+        .typedefs = &typedefs,
+        .callbacks = &callbacks,
+        .namespaces = &namespaces,
+    });
+    allocator.free(generated);
+}
+
+test "generateIR releases validation and manifest allocations on failure" {
+    try std.testing.checkAllAllocationFailures(std.testing.allocator, generatedCodeAllocationFailureScenario, .{});
 }

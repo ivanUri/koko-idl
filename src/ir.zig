@@ -500,6 +500,7 @@ fn lowerTypeResolved(
 /// cycle hidden below a generic or union must be rejected at the exact edge.
 fn lowerType(allocator: std.mem.Allocator, ty: ast.Type, typedefs: []const ast.Typedef) Error!Type {
     const resolving = try allocator.alloc(u8, typedefs.len);
+    defer allocator.free(resolving);
     @memset(resolving, 0);
     return lowerTypeResolved(allocator, ty, typedefs, resolving);
 }
@@ -770,10 +771,13 @@ fn collectInterfaceMetadata(allocator: std.mem.Allocator, declarations: []const 
     }
     const owned_attributes = try attributes.toOwnedSlice(allocator);
     errdefer allocator.free(owned_attributes);
+    const owned_spans = try spans.toOwnedSlice(allocator);
+    errdefer allocator.free(owned_spans);
+    const owned_orders = try orders.toOwnedSlice(allocator);
     return .{
         .extended_attributes = owned_attributes,
-        .spans = try spans.toOwnedSlice(allocator),
-        .source_orders = try orders.toOwnedSlice(allocator),
+        .spans = owned_spans,
+        .source_orders = owned_orders,
     };
 }
 
@@ -801,7 +805,10 @@ fn collectDictionaryMetadata(allocator: std.mem.Allocator, declarations: []const
             }
         }
     }
-    return .{ .extended_attributes = try attributes.toOwnedSlice(allocator), .spans = &.{}, .source_orders = try orders.toOwnedSlice(allocator) };
+    const owned_attributes = try attributes.toOwnedSlice(allocator);
+    errdefer allocator.free(owned_attributes);
+    const owned_orders = try orders.toOwnedSlice(allocator);
+    return .{ .extended_attributes = owned_attributes, .spans = &.{}, .source_orders = owned_orders };
 }
 
 fn collectNamespaceMetadata(allocator: std.mem.Allocator, declarations: []const ast.Namespace, name: []const u8, declaration_order: []const ast.Definition) Error!DeclarationMetadata {
@@ -828,7 +835,10 @@ fn collectNamespaceMetadata(allocator: std.mem.Allocator, declarations: []const 
             }
         }
     }
-    return .{ .extended_attributes = try attributes.toOwnedSlice(allocator), .spans = &.{}, .source_orders = try orders.toOwnedSlice(allocator) };
+    const owned_attributes = try attributes.toOwnedSlice(allocator);
+    errdefer allocator.free(owned_attributes);
+    const owned_orders = try orders.toOwnedSlice(allocator);
+    return .{ .extended_attributes = owned_attributes, .spans = &.{}, .source_orders = owned_orders };
 }
 
 /// The parser keeps both typed declaration arrays and a source-order manifest.
@@ -1577,4 +1587,48 @@ test "reject impossible source spans before lowering the graph" {
     }};
     const doc = ast.Document{ .interfaces = &interfaces };
     try std.testing.expectError(error.InvalidSourceSpan, lower(std.testing.allocator, doc));
+}
+
+test "lowerType releases typedef resolution state" {
+    const typedefs = [_]ast.Typedef{.{
+        .name = "Alias",
+        .ty = .{ .name = "long" },
+    }};
+    const lowered = try lowerType(std.testing.allocator, .{ .name = "Alias" }, &typedefs);
+    try std.testing.expectEqual(Kind.long, lowered.kind);
+    try std.testing.expectEqualStrings("Alias", lowered.reference.?);
+}
+
+fn metadataCollectionFailureScenario(allocator: std.mem.Allocator) !void {
+    const attributes = [_]ast.ExtendedAttribute{.{ .name = "Exposed", .value = "Window" }};
+    const interface = ast.Interface{
+        .name = "Host",
+        .members = &.{},
+        .extended_attributes = &attributes,
+        .span = .{ .start = 1, .end = 10, .line = 1, .column = 1 },
+    };
+    const interfaces = [_]ast.Interface{interface};
+    const interface_definitions = [_]ast.Definition{.{ .interface = interface }};
+    const interface_metadata = try collectInterfaceMetadata(allocator, &interfaces, "Host", &interface_definitions);
+    defer allocator.free(interface_metadata.extended_attributes);
+    defer allocator.free(interface_metadata.spans);
+    defer allocator.free(interface_metadata.source_orders);
+
+    const dictionary = ast.Dictionary{ .name = "Options", .members = &.{}, .extended_attributes = &attributes };
+    const dictionaries = [_]ast.Dictionary{dictionary};
+    const dictionary_definitions = [_]ast.Definition{.{ .dictionary = dictionary }};
+    const dictionary_metadata = try collectDictionaryMetadata(allocator, &dictionaries, "Options", &dictionary_definitions);
+    defer allocator.free(dictionary_metadata.extended_attributes);
+    defer allocator.free(dictionary_metadata.source_orders);
+
+    const namespace = ast.Namespace{ .name = "Tools", .members = &.{}, .extended_attributes = &attributes };
+    const namespaces = [_]ast.Namespace{namespace};
+    const namespace_definitions = [_]ast.Definition{.{ .namespace = namespace }};
+    const namespace_metadata = try collectNamespaceMetadata(allocator, &namespaces, "Tools", &namespace_definitions);
+    defer allocator.free(namespace_metadata.extended_attributes);
+    defer allocator.free(namespace_metadata.source_orders);
+}
+
+test "metadata collection releases transferred slices on allocation failure" {
+    try std.testing.checkAllAllocationFailures(std.testing.allocator, metadataCollectionFailureScenario, .{});
 }

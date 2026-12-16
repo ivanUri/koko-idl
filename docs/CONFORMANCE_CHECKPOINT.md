@@ -2,7 +2,7 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `89094d0`; checkpoint report commit: `39fd920`.
+Latest implementation checkpoint: `89094d0`; checkpoint report commit: `23a8c55`.
 
 ## Verified state
 
@@ -11,7 +11,7 @@ Latest implementation checkpoint: `89094d0`; checkpoint report commit: `39fd920`
 - Grammar alternatives: `312/312` across `117` pinned WHATWG productions.
 - Parser reference corpus: `31 accepted / 6 rejected`.
 - Semantic reference corpus: `21 accepted / 55 rejected`; semantic suite `59/59`.
-- Conversion runners: `conversion.zig 11/11`, `strings.zig 8/8`, `composite.zig 17/17`.
+- Conversion runners: `conversion.zig 11/11`, `strings.zig 8/8`, `composite.zig 19/19` (including bounded record-key contracts).
 - Runtime runner: `runtime.zig 4/4`, including iterator-close and exception identity contracts.
 - IR/codegen runners: `ir.zig 64/64`, `codegen.zig 69/69`, including generated-Zig compilation.
 - Full workflow: `validate` and `test` pass with the pinned Zig `0.17.1` toolchain.
@@ -35,6 +35,7 @@ Latest implementation checkpoint: `89094d0`; checkpoint report commit: `39fd920`
 - `8162b33`: preserve conversion cleanup ownership and original errors.
 - `2621ff7`: preserve runtime iterator-close and exception contracts.
 - `89094d0`: compile deterministic generated-Zig codegen fixtures.
+- `faac5cb`: add bounded record-key enumeration/lifetime contracts with cleanup tests.
 
 ## Remaining blockers / next work
 

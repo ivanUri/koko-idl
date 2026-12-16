@@ -28,7 +28,7 @@
       "status": "IN_PROGRESS",
       "checkpoint": {
         "status": "IN_PROGRESS",
-        "scope_review": "Scalar conversion has adapter-backed numeric and string entry points; cleanup-aware dictionary/sequence conversion and runtime exception/iterator contracts are covered by independent Zig runners: conversion 11/11, strings 8/8, composite 17/17. The wider conversion inventory remains UNTESTED; union/record/buffer/promise algorithms are not claimed.",
+        "scope_review": "Scalar conversion has adapter-backed numeric and string entry points; cleanup-aware dictionary/sequence and bounded record-key contracts plus runtime exception/iterator contracts are covered by independent Zig runners: conversion 11/11, strings 8/8, composite 19/19. The wider conversion inventory remains UNTESTED; record value conversion, union/buffer/promise algorithms are not claimed.",
         "checkpoint": "8162b33"
       }
     },

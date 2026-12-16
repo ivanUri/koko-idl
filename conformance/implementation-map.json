@@ -12691,12 +12691,13 @@
         "line": 14087
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:legacyDefineOwnProperty",
+        "src/runtime.zig:requireObject"
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG legacy and observable internal methods reject primitive targets before host dispatch"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12743,12 +12744,13 @@
         "line": 14182
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:legacyOwnPropertyKeys",
+        "src/runtime.zig:requireObject"
       ],
       "tests": [
         "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime WHATWG legacy and observable internal methods reject primitive targets before host dispatch"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

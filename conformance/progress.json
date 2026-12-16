@@ -38,8 +38,8 @@
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, partial unified legacy-property dispatch fallback to typed indexed/named capabilities, legacy platform and observable-array PreventExtensions false invariants, malformed host cleanup, observable-array traps, canonical legacy array-index recognition, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 53/53; composite 88/88. Visibility-aware legacy GetOwnProperty dispatch now covers both ordinary and ignoreNamedProps branches with descriptor validation and cleanup. Legacy [[Set]] now preserves Receiver identity, prioritizes typed setters, and falls back to generic [[Set]] only for the exact receiver. Callback constructor boundaries now validate object/constructor status and reject malformed primitive construction results.",
-      "checkpoint": "e23396c"
+      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, partial unified legacy-property dispatch fallback to typed indexed/named capabilities, legacy platform and observable-array PreventExtensions false invariants, malformed host cleanup, observable-array traps, canonical legacy array-index recognition, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 53/53; composite 88/88. Visibility-aware legacy GetOwnProperty dispatch now covers both ordinary and ignoreNamedProps branches with descriptor validation and cleanup. Legacy [[Set]] now preserves Receiver identity, prioritizes typed setters, and falls back to generic [[Set]] only for the exact receiver. Callback constructor boundaries now validate object/constructor status and reject malformed primitive construction results. Primitive targets are rejected before legacy DefineOwnProperty and OwnPropertyKeys host dispatch; full engine-defined synthesis and ordering remain outside this adapter evidence.",
+      "checkpoint": "1df6dc8"
     },
     "stability": {
       "status": "IN_PROGRESS",
@@ -3895,7 +3895,10 @@
       "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit d096daf: src/runtime.zig#runtime WHATWG #L14065 legacy Set preserves Receiver and canonical generic fallback. When O and Receiver are identical, typed indexed/named setters take precedence; otherwise the runtime uses generic [[Set]] with a canonical String key. A distinct Receiver remains explicit Unsupported without the host's full receiver-aware hook."
     },
     "whatwg.algorithm_blocks.algorithm-line-14087": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/runtime.zig",
+      "commit": "1df6dc8",
+      "evidence": "Pinned Zig 0.17.1 targeted runtime test passed at source commit 1df6dc8: src/runtime.zig#runtime WHATWG legacy and observable internal methods reject primitive targets before host dispatch. The generated internal-method boundary rejects primitive targets before any host callback is invoked; the test does not claim host-defined property synthesis, ordering, or engine behavior."
     },
     "whatwg.algorithm_blocks.algorithm-line-14126": {
       "status": "PASS",
@@ -3910,7 +3913,10 @@
       "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 7885ac9: src/runtime.zig#runtime WHATWG #L14162 legacy platform PreventExtensions stays extensible while preserving boundaries and cleanup. The legacy platform PreventExtensions algorithm returns false without consulting a host hook, so missing or throwing host capability cannot make the object non-extensible."
     },
     "whatwg.algorithm_blocks.algorithm-line-14182": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe test src/runtime.zig",
+      "commit": "1df6dc8",
+      "evidence": "Pinned Zig 0.17.1 targeted runtime test passed at source commit 1df6dc8: src/runtime.zig#runtime WHATWG legacy and observable internal methods reject primitive targets before host dispatch. The generated internal-method boundary rejects primitive targets before any host callback is invoked; the test does not claim host-defined property synthesis, ordering, or engine behavior."
     },
     "whatwg.algorithm_blocks.algorithm-line-14205": {
       "status": "PASS",

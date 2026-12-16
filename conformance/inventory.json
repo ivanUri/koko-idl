@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "scope": "Reviewed pinned structural WHATWG inventory plus preserved Gecko/bootstrap entries; no aggregate completion claim",
-  "audited_commit": "a4e18ef",
+  "audited_commit": "1df6dc8",
   "sources": {
     "whatwg": {
       "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -33574,10 +33574,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG legacy and observable internal methods reject primitive targets before host dispatch",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 targeted runtime test passed at source commit 1df6dc8: src/runtime.zig#runtime WHATWG legacy and observable internal methods reject primitive targets before host dispatch. The generated internal-method boundary rejects primitive targets before any host callback is invoked; the test does not claim host-defined property synthesis, ordering, or engine behavior."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -33649,10 +33652,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG legacy and observable internal methods reject primitive targets before host dispatch",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 targeted runtime test passed at source commit 1df6dc8: src/runtime.zig#runtime WHATWG legacy and observable internal methods reject primitive targets before host dispatch. The generated internal-method boundary rejects primitive targets before any host callback is invoked; the test does not claim host-defined property synthesis, ordering, or engine behavior."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",

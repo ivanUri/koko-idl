@@ -15,6 +15,23 @@ pub const OwnPropertyKey = union(enum) {
     symbol: Value,
 };
 
+pub const BufferSourceKind = enum { array_buffer, array_buffer_view };
+
+/// A host-provided byte range for Web IDL `ArrayBuffer`/`ArrayBufferView`
+/// conversion. `bytes` is the accessible range, not a copy owned by this
+/// layer. A host must keep it valid for the declared lifetime and use `release`
+/// to unpin or free host storage when the caller is finished.
+pub const BufferSource = struct {
+    kind: BufferSourceKind,
+    bytes: []u8,
+    byte_offset: usize = 0,
+    byte_length: usize = 0,
+    lifetime: Lifetime = .borrowed,
+    detached: bool = false,
+    shared: bool = false,
+    release: ?*const fn (userdata: *anyopaque, source: *const BufferSource) void = null,
+};
+
 /// The ordered result of an adapter's [[OwnPropertyKeys]] operation. Unless a
 /// release hook is supplied, the keys are borrowed and must be consumed before
 /// another adapter operation can invalidate them. A release hook is called at
@@ -52,6 +69,10 @@ pub const Adapter = struct {
     /// return both String and Symbol keys without deduplicating or reordering
     /// them in this layer. Missing host capability is explicit Unsupported.
     ownPropertyKeys: ?*const fn (userdata: *anyopaque, object: Value) Error!OwnPropertyKeys = null,
+    /// Return a byte range for an ArrayBuffer or ArrayBufferView. The callback
+    /// must preserve detached/shared state and the lifetime needed to keep the
+    /// range valid. Missing host capability is explicit Unsupported.
+    bufferSource: ?*const fn (userdata: *anyopaque, value: Value) Error!BufferSource = null,
 };
 
 /// A borrowed value remains valid only until the adapter operation returns.
@@ -98,6 +119,50 @@ pub fn ownPropertyKeys(adapter: *const Adapter, object: Value) Error!OwnProperty
 pub fn releaseOwnPropertyKeys(adapter: *const Adapter, keys: *OwnPropertyKeys) void {
     if (keys.release) |release| release(adapter.userdata, keys.keys);
     keys.* = .{ .keys = &.{} };
+}
+
+/// Check the bounded invariants of a host-provided byte range. Detached
+/// sources intentionally remain representable, but cannot expose bytes. An
+/// ArrayBuffer has no view offset; an ArrayBufferView may have one even when
+/// its current byte length is zero.
+pub fn validateBufferSource(source: BufferSource) Error!void {
+    if (source.detached) {
+        if (source.bytes.len != 0 or source.byte_length != 0) return error.TypeError;
+        return;
+    }
+    if (source.bytes.len != source.byte_length) return error.TypeError;
+    if (source.kind == .array_buffer and source.byte_offset != 0) return error.TypeError;
+    if (source.byte_offset > std.math.maxInt(usize) - source.byte_length) return error.TypeError;
+}
+
+/// Convert through the host's bounded BufferSource capability without
+/// guessing whether an opaque value is an ArrayBuffer or a view. A malformed
+/// result is released before its error is returned; a valid result remains
+/// owned by the caller until `releaseBufferSource` is called.
+pub fn toBufferSource(adapter: *const Adapter, value: Value) Error!BufferSource {
+    const convert = adapter.bufferSource orelse return error.Unsupported;
+    var source = try convert(adapter.userdata, value);
+    errdefer releaseBufferSource(adapter, &source);
+    try validateBufferSource(source);
+    return source;
+}
+
+/// Release a host-provided BufferSource at most once and clear the descriptor
+/// so deferred cleanup cannot release the same backing store twice.
+pub fn releaseBufferSource(adapter: *const Adapter, source: *BufferSource) void {
+    const release = source.release;
+    source.release = null;
+    if (release) |cleanup| cleanup(adapter.userdata, source);
+    source.* = .{
+        .kind = .array_buffer,
+        .bytes = &.{},
+        .byte_offset = 0,
+        .byte_length = 0,
+        .lifetime = .borrowed,
+        .detached = true,
+        .shared = false,
+        .release = null,
+    };
 }
 
 pub fn getIterator(adapter: *const Adapter, value: Value) Error!Value {
@@ -340,6 +405,216 @@ test "own property keys report unsupported capability and release once" {
     try std.testing.expectEqual(@as(usize, 1), state.released);
     try std.testing.expectEqual(@as(usize, 1), state.released_len);
     try std.testing.expectEqual(@as(usize, 0), result.keys.len);
+}
+
+test "buffer source preserves view metadata, lifetime, sharing, and one-shot cleanup" {
+    const State = struct {
+        calls: usize = 0,
+        releases: usize = 0,
+        released_length: usize = 0,
+        source: BufferSource,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn buffer(userdata: *anyopaque, _: Value) Error!BufferSource {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.calls += 1;
+            return state.source;
+        }
+        fn release(userdata: *anyopaque, source: *const BufferSource) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.releases += 1;
+            state.released_length = source.byte_length;
+        }
+    };
+
+    var bytes = [_]u8{ 1, 2, 3, 4 };
+    var state = State{ .source = .{
+        .kind = .array_buffer_view,
+        .bytes = &bytes,
+        .byte_offset = 8,
+        .byte_length = bytes.len,
+        .lifetime = .shared,
+        .shared = true,
+        .release = Mock.release,
+    } };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .bufferSource = Mock.buffer,
+    };
+
+    var result = try toBufferSource(&adapter, .{ .handle = @ptrCast(&state) });
+    try std.testing.expectEqual(@as(usize, 1), state.calls);
+    try std.testing.expectEqual(BufferSourceKind.array_buffer_view, result.kind);
+    try std.testing.expectEqualSlices(u8, &bytes, result.bytes);
+    try std.testing.expectEqual(@as(usize, 8), result.byte_offset);
+    try std.testing.expectEqual(@as(usize, 4), result.byte_length);
+    try std.testing.expectEqual(Lifetime.shared, result.lifetime);
+    try std.testing.expect(result.shared);
+    try std.testing.expect(!result.detached);
+
+    releaseBufferSource(&adapter, &result);
+    releaseBufferSource(&adapter, &result);
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+    try std.testing.expectEqual(@as(usize, 4), state.released_length);
+    try std.testing.expect(result.detached);
+    try std.testing.expectEqual(@as(usize, 0), result.bytes.len);
+    try std.testing.expectEqual(@as(usize, 0), result.byte_length);
+}
+
+test "buffer source keeps detached state representable and cleans malformed results" {
+    const State = struct {
+        releases: usize = 0,
+        source: BufferSource,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn buffer(userdata: *anyopaque, _: Value) Error!BufferSource {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return state.source;
+        }
+        fn release(userdata: *anyopaque, _: *const BufferSource) void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.releases += 1;
+        }
+    };
+
+    var bytes = [_]u8{ 9, 8 };
+    var state = State{ .source = .{
+        .kind = .array_buffer_view,
+        .bytes = &bytes,
+        .byte_length = bytes.len,
+        .detached = true,
+        .release = Mock.release,
+    } };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .bufferSource = Mock.buffer,
+    };
+
+    try std.testing.expectError(error.TypeError, toBufferSource(&adapter, .{ .handle = @ptrCast(&state) }));
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+
+    state.source = .{
+        .kind = .array_buffer_view,
+        .bytes = &.{},
+        .byte_offset = 12,
+        .byte_length = 0,
+        .lifetime = .engine_managed,
+        .detached = true,
+        .shared = true,
+        .release = Mock.release,
+    };
+    var detached = try toBufferSource(&adapter, .{ .handle = @ptrCast(&state) });
+    try std.testing.expect(detached.detached);
+    try std.testing.expect(detached.shared);
+    try std.testing.expectEqual(Lifetime.engine_managed, detached.lifetime);
+    try std.testing.expectEqual(@as(usize, 12), detached.byte_offset);
+    releaseBufferSource(&adapter, &detached);
+    try std.testing.expectEqual(@as(usize, 2), state.releases);
+}
+
+test "buffer source reports unsupported capability and preserves exception identity" {
+    const State = struct {
+        calls: usize = 0,
+        exception_calls: usize = 0,
+        exception: Value,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn buffer(userdata: *anyopaque, _: Value) Error!BufferSource {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.calls += 1;
+            return error.Exception;
+        }
+        fn exception(userdata: *anyopaque) ?Value {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.exception_calls += 1;
+            return state.exception;
+        }
+    };
+
+    var marker: u8 = 0;
+    var state = State{ .exception = .{ .handle = @ptrCast(&marker) } };
+    const base = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    try std.testing.expectError(error.Unsupported, toBufferSource(&base, .{ .handle = @ptrCast(&state) }));
+    try std.testing.expectEqual(@as(usize, 0), state.calls);
+
+    const failing = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .bufferSource = Mock.buffer,
+        .exceptionValue = Mock.exception,
+    };
+    try std.testing.expectError(error.Exception, toBufferSource(&failing, .{ .handle = @ptrCast(&state) }));
+    const observation = observeException(&failing, error.Exception);
+    try std.testing.expectEqual(error.Exception, observation.code);
+    try std.testing.expectEqual(@intFromPtr(state.exception.handle), @intFromPtr(observation.value.?.handle));
+    try std.testing.expectEqual(@as(usize, 1), state.calls);
+    try std.testing.expectEqual(@as(usize, 1), state.exception_calls);
 }
 
 test "iterator close reports missing return without treating it as adapter failure" {

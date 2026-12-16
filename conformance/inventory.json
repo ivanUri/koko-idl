@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "scope": "Reviewed pinned structural WHATWG inventory plus preserved Gecko/bootstrap entries; no aggregate completion claim",
-  "audited_commit": "2a914ef",
+  "audited_commit": "04ed831",
   "sources": {
     "whatwg": {
       "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -24498,11 +24498,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime whatwg.js_type_mapping_sections.js-promise-examples creates and settles capabilities exactly once",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 tests passed at source commit 04ed831: src/runtime.zig#runtime whatwg.js_type_mapping_sections.js-promise-examples creates and settles capabilities exactly once."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REQUIREMENT",
@@ -31213,11 +31215,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.js-promise-examples and CrossOriginIsolated/Default examples preserve binding constraints",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 tests passed at source commit 04ed831: src/semantic.zig#whatwg.js-promise-examples and CrossOriginIsolated/Default examples preserve binding constraints."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -31238,11 +31242,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.js-promise-examples and CrossOriginIsolated/Default examples preserve binding constraints",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 tests passed at source commit 04ed831: src/semantic.zig#whatwg.js-promise-examples and CrossOriginIsolated/Default examples preserve binding constraints."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -31263,11 +31269,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.js-promise-examples and CrossOriginIsolated/Default examples preserve binding constraints",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 tests passed at source commit 04ed831: src/semantic.zig#whatwg.js-promise-examples and CrossOriginIsolated/Default examples preserve binding constraints."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -31288,11 +31296,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/conversion.zig#tests",
-        "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/semantic.zig#whatwg.js-promise-examples and CrossOriginIsolated/Default examples preserve binding constraints",
+          "result": "PASS",
+          "evidence": "Direct targeted Zig 0.17.1 tests passed at source commit 04ed831: src/semantic.zig#whatwg.js-promise-examples and CrossOriginIsolated/Default examples preserve binding constraints."
+        }
       ],
       "package": "conversion",
       "review": "NORMATIVE_REVIEW_REQUIRED",

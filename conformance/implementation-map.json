@@ -6486,7 +6486,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/runtime.zig#runtime whatwg.js_type_mapping_sections.js-promise-examples creates and settles capabilities exactly once"
       ],
       "review": "NORMATIVE_REQUIREMENT"
     },
@@ -10979,7 +10980,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/semantic.zig#whatwg.js-promise-examples and CrossOriginIsolated/Default examples preserve binding constraints"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -10998,7 +11000,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/semantic.zig#whatwg.js-promise-examples and CrossOriginIsolated/Default examples preserve binding constraints"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -11017,7 +11020,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/semantic.zig#whatwg.js-promise-examples and CrossOriginIsolated/Default examples preserve binding constraints"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -11036,7 +11040,8 @@
       "tests": [
         "src/conversion.zig#tests",
         "src/strings.zig#tests",
-        "src/composite.zig#tests"
+        "src/composite.zig#tests",
+        "src/semantic.zig#whatwg.js-promise-examples and CrossOriginIsolated/Default examples preserve binding constraints"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

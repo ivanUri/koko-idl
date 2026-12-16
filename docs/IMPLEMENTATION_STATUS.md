@@ -1,4 +1,4 @@
-# Implementation status — 2026-12-16
+# Implementation status — 2026-12-17
 
 ## Scope and interpretation
 
@@ -14,9 +14,11 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - A pinned WebIDL2.js parser smoke corpus is verified (31 accepted, 6 rejected);
   full WebIDL2.js/WPT differential coverage and V8 execution are not yet claimed.
   The pinned Linux parser fuzz smoke passed in GitHub Actions run 44.
-- The pinned conformance workflow passes grammar 312/312, semantic 138/138,
+- The prior pinned conformance workflow passes grammar 312/312, semantic 138/138,
   conversion 137/137, strings 62/62, runtime 46/46, composite 88/88,
-  IR 118/118 and codegen 157/157 at source checkpoint `2a914ef`.
+  IR 118/118 and codegen 157/157. The current source checkpoint `04ed831`
+  additionally passes targeted runtime 47/47 and semantic 98/98, including
+  host-created Promise capability settlement and CrossOriginIsolated/Default examples.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a
   reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still

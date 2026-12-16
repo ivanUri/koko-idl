@@ -18,12 +18,12 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "Large batch 2a914ef: semantic typedef/async-sequence validation retained; suite 138/138; ledger 556 PASS, 168 UNTESTED.",
+      "checkpoint": "Large batch 04ed831: CrossOriginIsolated and Default binding examples validated; suite 138/138; ledger 561 PASS, 163 UNTESTED.",
       "scope_review": "Semantic batch covers primitive constant names/literals, legacy/exposure attribute applicability, buffer-interface classification, callback-only TreatNonCallableAsNull, LenientFloat, constructor/default/overload rules, callback/union/nullable matrices, collection contracts, all 81 Gecko fixture rows and LegacyOverrideBuiltIns/LegacyUnenumerableNamedProperties/LegacyWindowAlias. Semantic suite 137/137; corpus 21 accepted / 55 rejected."
     },
     "conversion": {
       "status": "IN_PROGRESS",
-      "checkpoint": "Large batch 2144bfb: detached/shared/resizable BufferSource, materialization and bounded numeric rows mapped; conversion 137/137, strings 62/62, composite 86/86.",
+      "checkpoint": "Large batch 04ed831: Promise example capability evidence mapped; conversion 137/137, strings 62/62, composite 86/86.",
       "scope_review": "Conversion batch covers unified type mapping, BigInt canonicalization, string policies including USVString reverse conversion, Promise/BufferSource ownership, detached/shared/resizable policy, property-result cleanup, reverse rollback order, async close exception identity, union no-retry, record snapshot/key cleanup, bounded BufferSource arithmetic and FrozenArray/ObservableArray materialization. Conversion 137/137, strings 62/62, composite 86/86."
     },
     "ir": {
@@ -38,8 +38,8 @@
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, malformed host cleanup, observable-array traps, special default/toJSON/stringifier dispatch, legacy prototype ownership, named-property internal methods, callback boundaries, realm/environment, security, overload, factory, iterator, namespace, exception and platform materialization contracts. Runtime 46/46; composite 88/88.",
-      "checkpoint": "2a914ef"
+      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, malformed host cleanup, observable-array traps, special default/toJSON/stringifier dispatch, legacy prototype ownership, named-property internal methods, callback boundaries, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 47/47; composite 88/88.",
+      "checkpoint": "04ed831"
     },
     "stability": {
       "status": "IN_PROGRESS",
@@ -2062,7 +2062,10 @@
       "evidence": "Full pinned Zig 0.17.1 workflow passed at source commit 9626b77: parser 31 accepted / 6 rejected; grammar 312/312; semantic corpus 21 accepted / 55 rejected; conversion 74/74; strings 44/44; runtime 30/30; composite 55/55; IR 103/103; codegen 130/130; integrated zig build test passed. Direct focused test: src/runtime.zig#promise observation preserves rejection identity and is one-shot."
     },
     "whatwg.js_type_mapping_sections.js-promise-examples": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig; zig test src/semantic.zig",
+      "commit": "04ed831",
+      "evidence": "Direct targeted Zig 0.17.1 tests passed at source commit 04ed831: src/runtime.zig#runtime whatwg.js_type_mapping_sections.js-promise-examples creates and settles capabilities exactly once."
     },
     "whatwg.js_type_mapping_sections.js-union": {
       "status": "PASS",
@@ -3400,16 +3403,28 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 2144bfb; direct test: src/conversion.zig#WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L8884 keeps modulo and Clamp behavior distinct."
     },
     "whatwg.algorithm_blocks.algorithm-line-8920": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig; zig test src/semantic.zig",
+      "commit": "04ed831",
+      "evidence": "Direct targeted Zig 0.17.1 tests passed at source commit 04ed831: src/semantic.zig#whatwg.js-promise-examples and CrossOriginIsolated/Default examples preserve binding constraints."
     },
     "whatwg.algorithm_blocks.algorithm-line-8927": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig; zig test src/semantic.zig",
+      "commit": "04ed831",
+      "evidence": "Direct targeted Zig 0.17.1 tests passed at source commit 04ed831: src/semantic.zig#whatwg.js-promise-examples and CrossOriginIsolated/Default examples preserve binding constraints."
     },
     "whatwg.algorithm_blocks.algorithm-line-8960": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig; zig test src/semantic.zig",
+      "commit": "04ed831",
+      "evidence": "Direct targeted Zig 0.17.1 tests passed at source commit 04ed831: src/semantic.zig#whatwg.js-promise-examples and CrossOriginIsolated/Default examples preserve binding constraints."
     },
     "whatwg.algorithm_blocks.algorithm-line-8996": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig; zig test src/semantic.zig",
+      "commit": "04ed831",
+      "evidence": "Direct targeted Zig 0.17.1 tests passed at source commit 04ed831: src/semantic.zig#whatwg.js-promise-examples and CrossOriginIsolated/Default examples preserve binding constraints."
     },
     "whatwg.algorithm_blocks.js-to-union": {
       "status": "PASS",

@@ -80,6 +80,7 @@
     "interface InvalidAnyUnion { attribute (any or DOMString) value; };",
     "dictionary Options { DOMString value; }; [LegacyTreatNonObjectAsNull] callback Handler = undefined(); typedef (Handler or Options) InvalidUnion;",
     "namespace N { undefined f(long value); undefined f(long other); };",
-    "namespace N { const octet version = -1; };"
+    "namespace N { const octet version = -1; };",
+    "dictionary InvalidObjectDefault { object value = null; };"
   ]
 }

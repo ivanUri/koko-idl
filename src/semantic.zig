@@ -685,7 +685,7 @@ fn dictionaryNamed(doc: ast.Document, name: []const u8) bool {
 
 fn defaultMatchesType(doc: ast.Document, ty: ast.Type, value: []const u8, depth: usize) bool {
     if (depth > doc.typedefs.len + 1) return false;
-    if (equal(value, "null")) return ty.nullable or equal(ty.name, "any") or equal(ty.name, "object");
+    if (equal(value, "null")) return ty.nullable or equal(ty.name, "any");
     if (typedefIndex(doc, ty.name)) |index| return defaultMatchesType(doc, doc.typedefs[index].ty, value, depth + 1);
     if (ty.union_types.len != 0) {
         for (ty.union_types) |member| if (defaultMatchesType(doc, member, value, depth + 1)) return true;
@@ -1166,6 +1166,8 @@ test "validate special literals and constants" {
     try std.testing.expectError(error.InvalidConstantValue, analyze(invalid));
     const restricted_special = try parser.parseDocument(arena.allocator(), "interface Numbers { const double a = -Infinity; }; ");
     try std.testing.expectError(error.InvalidConstantValue, analyze(restricted_special));
+    const non_nullable_object = try parser.parseDocument(arena.allocator(), "dictionary Options { object value = null; }; ");
+    try std.testing.expectError(error.InvalidDictionaryDefault, analyze(non_nullable_object));
 }
 
 test "reject out of range integer defaults and constants" {

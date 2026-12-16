@@ -160,6 +160,21 @@ fn emitOperationIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator
     }
 }
 
+fn emitParameterType(out: *std.ArrayList(u8), allocator: std.mem.Allocator, parameter: ir.Parameter) Error!void {
+    if (parameter.variadic) {
+        try emit(out, allocator, "[]const ");
+    } else if (parameter.optional) {
+        try emit(out, allocator, "?");
+    }
+    try emitType(out, allocator, parameter.ty);
+}
+
+fn emitParameter(out: *std.ArrayList(u8), allocator: std.mem.Allocator, parameter: ir.Parameter) Error!void {
+    try emitIdentifier(out, allocator, parameter.name);
+    try emit(out, allocator, ": ");
+    try emitParameterType(out, allocator, parameter);
+}
+
 fn emitNamespace(out: *std.ArrayList(u8), allocator: std.mem.Allocator, namespace: ir.Namespace) Error!void {
     try emit(out, allocator, "pub const ");
     try emitIdentifier(out, allocator, namespace.name);
@@ -185,9 +200,7 @@ fn emitNamespace(out: *std.ArrayList(u8), allocator: std.mem.Allocator, namespac
             try emit(out, allocator, " = *const fn (");
             for (op.parameters, 0..) |parameter, i| {
                 if (i != 0) try emit(out, allocator, ", ");
-                try emitIdentifier(out, allocator, parameter.name);
-                try emit(out, allocator, ": ");
-                try emitType(out, allocator, parameter.ty);
+                try emitParameter(out, allocator, parameter);
             }
             try emit(out, allocator, ") ");
             try emitType(out, allocator, op.result);
@@ -280,10 +293,8 @@ pub fn generateIR(allocator: std.mem.Allocator, doc: ir.Module) Error![]u8 {
                     try emit(&out, allocator, " = *const fn (");
                     for (op.parameters, 0..) |arg, i| {
                         if (i != 0) try emit(&out, allocator, ", ");
-                        try emitIdentifier(&out, allocator, arg.name);
-                        try emit(&out, allocator, ": ");
-                        if (arg.ty.kind == .undefined) return error.UnsupportedType;
-                        try emitType(&out, allocator, arg.ty);
+                        if (arg.ty.kind == .undefined and !arg.variadic) return error.UnsupportedType;
+                        try emitParameter(&out, allocator, arg);
                     }
                     try emit(&out, allocator, ") ");
                     try emitType(&out, allocator, op.result);
@@ -302,9 +313,7 @@ pub fn generateIR(allocator: std.mem.Allocator, doc: ir.Module) Error![]u8 {
                     try emit(&out, allocator, "    pub const init = *const fn (");
                     for (constructor.parameters, 0..) |parameter, i| {
                         if (i != 0) try emit(&out, allocator, ", ");
-                        try emitIdentifier(&out, allocator, parameter.name);
-                        try emit(&out, allocator, ": ");
-                        try emitType(&out, allocator, parameter.ty);
+                        try emitParameter(&out, allocator, parameter);
                     }
                     try emit(&out, allocator, ") void;\n");
                 },
@@ -335,9 +344,7 @@ pub fn generateIR(allocator: std.mem.Allocator, doc: ir.Module) Error![]u8 {
         try emit(&out, allocator, " = *const fn (");
         for (callback.parameters, 0..) |parameter, i| {
             if (i != 0) try emit(&out, allocator, ", ");
-            try emitIdentifier(&out, allocator, parameter.name);
-            try emit(&out, allocator, ": ");
-            try emitType(&out, allocator, parameter.ty);
+            try emitParameter(&out, allocator, parameter);
         }
         try emit(&out, allocator, ") ");
         try emitType(&out, allocator, callback.result);
@@ -411,4 +418,94 @@ test "merge partial declarations into one native contract" {
     try std.testing.expect(std.mem.indexOf(u8, generated, "pub const second = *const fn") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, "pub const ping = *const fn") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, "pub const pong = *const fn") != null);
+}
+
+fn expectGeneratedZigCompiles(generated: []const u8) !void {
+    var temporary = std.testing.tmpDir(.{});
+    defer temporary.cleanup();
+    try temporary.dir.writeFile(std.testing.io, .{ .sub_path = "generated.zig", .data = generated });
+
+    const result = try std.process.run(std.testing.allocator, std.testing.io, .{
+        .argv = &.{ "zig", "test", "generated.zig" },
+        .cwd = .{ .dir = temporary.dir },
+        .stdout_limit = .limited(1024 * 1024),
+        .stderr_limit = .limited(1024 * 1024),
+    });
+    defer std.testing.allocator.free(result.stdout);
+    defer std.testing.allocator.free(result.stderr);
+
+    switch (result.term) {
+        .exited => |code| {
+            if (code != 0) {
+                std.debug.print("generated Zig failed to compile:\n{s}\n", .{result.stderr});
+                return error.TestUnexpectedResult;
+            }
+        },
+        else => return error.TestUnexpectedResult,
+    }
+}
+
+test "generateIR fixture is deterministic and compiles as standalone Zig" {
+    const long_type = ir.Type{ .kind = .long, .nullable = false, .name = "long" };
+    const string_type = ir.Type{ .kind = .dom_string, .nullable = false, .name = "DOMString" };
+    const options_type = ir.Type{ .kind = .named, .nullable = false, .name = "Options" };
+
+    const dictionary_members = [_]ir.DictionaryMember{
+        .{ .name = "fn", .ty = long_type, .required = false, .default_value = "42" },
+        .{ .name = "label", .ty = string_type, .required = false },
+    };
+    const enum_values = [_][]const u8{ "\"red\"", "\"class\"" };
+    const interface_members = [_]ir.Member{
+        .{ .attribute = .{ .name = "value", .ty = long_type, .readonly = false } },
+        .{ .constant = .{ .name = "max", .ty = long_type, .value = "42" } },
+        .{ .operation = .{
+            .name = "sum",
+            .result = long_type,
+            .parameters = &[_]ir.Parameter{
+                .{ .name = "seed", .ty = long_type, .optional = true, .default_value = "0" },
+                .{ .name = "parts", .ty = string_type, .variadic = true },
+            },
+        } },
+        .{ .operation = .{
+            .name = "lookup",
+            .result = options_type,
+            .parameters = &[_]ir.Parameter{.{ .name = "key", .ty = long_type }},
+        } },
+        .{ .operation = .{
+            .name = "lookup",
+            .result = options_type,
+            .parameters = &[_]ir.Parameter{.{ .name = "key", .ty = string_type }},
+        } },
+        .{ .constructor = .{ .parameters = &[_]ir.Parameter{.{ .name = "options", .ty = options_type, .optional = true }} } },
+        .{ .iterable = .{ .value = string_type, .async = true } },
+        .{ .maplike = .{ .key = string_type, .value = long_type } },
+        .{ .setlike = .{ .value = string_type } },
+    };
+    const callback_parameters = [_]ir.Parameter{.{ .name = "options", .ty = options_type, .optional = true }};
+    const namespace_members = [_]ir.Member{.{ .operation = .{ .name = "ping", .result = .{ .kind = .undefined, .nullable = false, .name = "undefined" }, .parameters = &.{} } }};
+    const interfaces = [_]ir.Interface{.{ .name = "Widget", .members = &interface_members }};
+    const dictionaries = [_]ir.Dictionary{.{ .name = "Options", .members = &dictionary_members }};
+    const enumerations = [_]ir.Enumeration{.{ .name = "Color", .values = &enum_values }};
+    const typedefs = [_]ir.Typedef{.{ .name = "Count", .ty = long_type }};
+    const callbacks = [_]ir.Callback{.{ .name = "Notifier", .result = .{ .kind = .undefined, .nullable = false, .name = "undefined" }, .parameters = &callback_parameters }};
+    const namespaces = [_]ir.Namespace{.{ .name = "Global", .members = &namespace_members }};
+    const module = ir.Module{
+        .interfaces = &interfaces,
+        .dictionaries = &dictionaries,
+        .enumerations = &enumerations,
+        .typedefs = &typedefs,
+        .callbacks = &callbacks,
+        .namespaces = &namespaces,
+    };
+
+    const first = try generateIR(std.testing.allocator, module);
+    defer std.testing.allocator.free(first);
+    const second = try generateIR(std.testing.allocator, module);
+    defer std.testing.allocator.free(second);
+    try std.testing.expectEqualStrings(first, second);
+    try std.testing.expect(std.mem.indexOf(u8, first, "seed: ?i32") != null);
+    try std.testing.expect(std.mem.indexOf(u8, first, "parts: []const []const u8") != null);
+    try std.testing.expect(std.mem.indexOf(u8, first, "lookup_overload_1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, first, "@\"fn\": i32") != null);
+    try expectGeneratedZigCompiles(first);
 }

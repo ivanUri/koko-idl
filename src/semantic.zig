@@ -337,6 +337,59 @@ fn validateExposureAttributes(attrs: []const ast.ExtendedAttribute, allow_expose
     try validateNoArgumentExtendedAttributes(attrs);
 }
 
+fn extendedAttributeSame(left: ?ast.ExtendedAttribute, right: ?ast.ExtendedAttribute) bool {
+    if (left == null or right == null) return left == null and right == null;
+    const a = left.?;
+    const b = right.?;
+    if (a.value == null or b.value == null) {
+        if (a.value != null or b.value != null) return false;
+    } else if (!equal(a.value.?, b.value.?)) return false;
+    if (a.arguments.len != b.arguments.len) return false;
+    for (a.arguments, b.arguments) |left_argument, right_argument| {
+        if (!equal(left_argument, right_argument)) return false;
+    }
+    return true;
+}
+
+fn validateOverloadExtendedAttributes(left: []const ast.ExtendedAttribute, right: []const ast.ExtendedAttribute) Error!void {
+    if (!extendedAttributeSame(extendedAttribute(left, "Exposed"), extendedAttribute(right, "Exposed")))
+        return error.InvalidExposedAttribute;
+    if (!extendedAttributeSame(extendedAttribute(left, "SecureContext"), extendedAttribute(right, "SecureContext")) or
+        !extendedAttributeSame(extendedAttribute(left, "CrossOriginIsolated"), extendedAttribute(right, "CrossOriginIsolated")))
+        return error.InvalidExtendedAttribute;
+}
+
+fn exposureContains(attribute: ast.ExtendedAttribute, name: []const u8) bool {
+    if (attribute.value) |value| return equal(value, "*") or equal(value, name);
+    for (attribute.arguments) |argument| if (equal(argument, name)) return true;
+    return false;
+}
+
+fn validateMemberExposureSubset(owner: []const ast.ExtendedAttribute, members: []const ast.Member, skip_mixin: bool) Error!void {
+    if (skip_mixin) return;
+    const owner_exposure = extendedAttribute(owner, "Exposed");
+    for (members) |member| {
+        const attributes = switch (member) {
+            .attribute => |item| item.extended_attributes,
+            .operation => |item| item.extended_attributes,
+            .constant => |item| item.extended_attributes,
+            .constructor => |item| item.extended_attributes,
+            .iterable => |item| item.extended_attributes,
+            .maplike => |item| item.extended_attributes,
+            .setlike => |item| item.extended_attributes,
+        };
+        const member_exposure = extendedAttribute(attributes, "Exposed") orelse continue;
+        const parent = owner_exposure orelse return error.InvalidExposedAttribute;
+        if (member_exposure.value) |value| {
+            if (equal(value, "*")) {
+                if (parent.value == null or !equal(parent.value.?, "*")) return error.InvalidExposedAttribute;
+            } else if (!exposureContains(parent, value)) return error.InvalidExposedAttribute;
+        } else {
+            for (member_exposure.arguments) |argument| if (!exposureContains(parent, argument)) return error.InvalidExposedAttribute;
+        }
+    }
+}
+
 fn validateNoArgumentExtendedAttributes(attrs: []const ast.ExtendedAttribute) Error!void {
     for (attrs) |attribute| {
         if (equal(attribute.name, "CrossOriginIsolated") or equal(attribute.name, "SecureContext") or
@@ -630,7 +683,10 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member, allow_observa
             if (!equal(member.name(), previous.name())) continue;
             switch (member) {
                 .operation => |operation| switch (previous) {
-                    .operation => |old| if (!distinguishable(doc, operation, old)) return error.InvalidOverload,
+                    .operation => |old| {
+                        if (!distinguishable(doc, operation, old)) return error.InvalidOverload;
+                        try validateOverloadExtendedAttributes(operation.extended_attributes, old.extended_attributes);
+                    },
                     else => return error.DuplicateMember,
                 },
                 else => return error.DuplicateMember,
@@ -948,7 +1004,13 @@ fn validatePartialGroups(doc: ast.Document) Error!void {
             for (iface.members) |member| for (previous.members) |old| if (equal(member.name(), old.name())) {
                 switch (member) {
                     .operation => |op| switch (old) {
-                        .operation => |old_op| if (distinguishable(doc, op, old_op)) continue,
+                        .operation => |old_op| {
+                            if (distinguishable(doc, op, old_op)) {
+                                try validateOverloadExtendedAttributes(op.extended_attributes, old_op.extended_attributes);
+                                continue;
+                            }
+                            return error.InvalidOverload;
+                        },
                         else => {},
                     },
                     else => {},
@@ -981,6 +1043,32 @@ fn hasAncestor(doc: ast.Document, start: usize, target: []const u8, depth: usize
     if (equal(parent, target)) return true;
     const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
     return hasAncestor(doc, parent_index, target, depth + 1);
+}
+
+fn validateGlobalInterface(doc: ast.Document, index: usize, iface: ast.Interface) Error!void {
+    const global = extendedAttribute(iface.extended_attributes, "Global") orelse return;
+    if (iface.mixin or iface.callback or global.value == null and global.arguments.len == 0 or
+        extendedAttribute(iface.extended_attributes, "LegacyFactoryFunction") != null or
+        extendedAttribute(iface.extended_attributes, "LegacyOverrideBuiltIns") != null)
+        return error.InvalidGlobalAttribute;
+    if (iface.partial and !hasNamedPropertyGetter(iface.members)) return error.InvalidGlobalAttribute;
+
+    for (iface.members) |member| switch (member) {
+        .constructor => return error.InvalidGlobalAttribute,
+        .operation => |operation| if (operation.special) |special| {
+            if (equal(special, "setter") or equal(special, "deleter") or
+                (equal(special, "getter") and operation.arguments.len == 1 and
+                    equal(operation.arguments[0].ty.name, "unsigned long"))) return error.InvalidGlobalAttribute;
+        },
+        else => {},
+    };
+
+    if (try hasInterfaceAncestorExtendedAttribute(doc, index, "LegacyOverrideBuiltIns", 0))
+        return error.InvalidGlobalAttribute;
+    for (doc.interfaces, 0..) |_, candidate_index| {
+        if (candidate_index == index) continue;
+        if (try hasAncestor(doc, candidate_index, iface.name, 0)) return error.InvalidGlobalAttribute;
+    }
 }
 
 fn directCollectionInfo(members: []const ast.Member) CollectionInfo {
@@ -1051,8 +1139,9 @@ fn collectionMemberConflicts(info: CollectionInfo, member: ast.Member) bool {
 }
 
 fn validateCollectionMemberNames(doc: ast.Document, start: usize) Error!void {
-    const info = try collectionInfo(doc, start, 0);
-    if (info.kind == .none) return;
+    const direct = directCollectionInfo(doc.interfaces[start].members);
+    if (direct.kind == .none) return;
+    const info = direct;
 
     var current = start;
     var depth: usize = 0;
@@ -1166,6 +1255,8 @@ pub fn analyze(doc: ast.Document) Error!void {
             if (equal(iface.name, previous.name) and !iface.partial and !previous.partial) return error.DuplicateInterface;
         }
         try validateMembers(doc, iface.members, !iface.mixin);
+        try validateMemberExposureSubset(iface.extended_attributes, iface.members, iface.mixin);
+        try validateGlobalInterface(doc, i, iface);
         try validateSpecialOperationSet(iface.members);
         var collections: usize = 0;
         var has_iterable = false;
@@ -1273,6 +1364,7 @@ pub fn analyze(doc: ast.Document) Error!void {
         if (extendedAttribute(item.extended_attributes, "LegacyTreatNonObjectAsNull") != null) return error.InvalidExtendedAttribute;
         try validateIdentifier(item.name, false);
         try validateNamespaceMembers(doc, item.members);
+        try validateMemberExposureSubset(item.extended_attributes, item.members, false);
     }
     for (doc.includes) |item| {
         const target_index = interfaceIndex(doc, item.target) orelse return error.UnknownMixin;
@@ -1465,6 +1557,51 @@ test "validate generated collection member surfaces" {
 
     const indexed_collision = try parser.parseDocument(arena.allocator(), "interface X { maplike<DOMString, long>; getter long (unsigned long index); }; ");
     try std.testing.expectError(error.InvalidCollectionMember, analyze(indexed_collision));
+
+    const inherited_member = try parser.parseDocument(arena.allocator(), "interface Parent { maplike<DOMString, long>; }; interface Child : Parent { undefined entries(); }; ");
+    try analyze(inherited_member);
+
+    const inherited_mixin_member = try parser.parseDocument(arena.allocator(), "interface Parent { maplike<DOMString, long>; }; interface mixin M { undefined entries(); }; interface Child : Parent {}; Child includes M; ");
+    try analyze(inherited_mixin_member);
+}
+
+test "validate global interface structural restrictions" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const valid = try parser.parseDocument(arena.allocator(), "[Global=Window, Exposed=Window] interface Window { getter any(DOMString name); }; ");
+    try analyze(valid);
+
+    const named_setter = try parser.parseDocument(arena.allocator(), "[Global=Window, Exposed=Window] interface Window { getter any(DOMString name); setter undefined(DOMString name, any value); }; ");
+    try std.testing.expectError(error.InvalidGlobalAttribute, analyze(named_setter));
+    const indexed_getter = try parser.parseDocument(arena.allocator(), "[Global=Window, Exposed=Window] interface Window { getter any(unsigned long index); }; ");
+    try std.testing.expectError(error.InvalidGlobalAttribute, analyze(indexed_getter));
+    const constructor = try parser.parseDocument(arena.allocator(), "[Global=Window, Exposed=Window] interface Window { constructor(); }; ");
+    try std.testing.expectError(error.InvalidGlobalAttribute, analyze(constructor));
+    const descendant = try parser.parseDocument(arena.allocator(), "[Global=Window, Exposed=Window] interface Window {}; interface Child : Window {}; ");
+    try std.testing.expectError(error.InvalidGlobalAttribute, analyze(descendant));
+    const inherited_override = try parser.parseDocument(arena.allocator(), "[LegacyOverrideBuiltIns, Exposed=Window] interface Parent { getter any(DOMString name); }; [Global=Window, Exposed=Window] interface Window : Parent {}; ");
+    try std.testing.expectError(error.InvalidGlobalAttribute, analyze(inherited_override));
+    const partial_without_getter = try parser.parseDocument(arena.allocator(), "interface Window {}; [Global=Window, Exposed=Window] partial interface Window { undefined f(); }; ");
+    try std.testing.expectError(error.InvalidGlobalAttribute, analyze(partial_without_getter));
+}
+
+test "validate exposure subsets and overload attribute consistency" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const valid = try parser.parseDocument(arena.allocator(), "[Exposed=(Window,Worker)] interface X { [Exposed=(Window,Worker)] undefined f(long value); [Exposed=(Window,Worker)] undefined f(DOMString value); }; ");
+    try analyze(valid);
+    const missing_owner = try parser.parseDocument(arena.allocator(), "interface X { [Exposed=Window] undefined f(); }; ");
+    try std.testing.expectError(error.InvalidExposedAttribute, analyze(missing_owner));
+    const outside_owner = try parser.parseDocument(arena.allocator(), "[Exposed=Window] interface X { [Exposed=Worker] undefined f(); }; ");
+    try std.testing.expectError(error.InvalidExposedAttribute, analyze(outside_owner));
+    const mismatched_overload = try parser.parseDocument(arena.allocator(), "[Exposed=(Window,Worker)] interface X { [Exposed=Window] undefined f(long value); [Exposed=Worker] undefined f(DOMString value); }; ");
+    try std.testing.expectError(error.InvalidExposedAttribute, analyze(mismatched_overload));
+    const mismatched_secure = try parser.parseDocument(arena.allocator(), "[Exposed=Window] interface X { [SecureContext] undefined f(long value); undefined f(DOMString value); }; ");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(mismatched_secure));
 }
 
 test "validate namespace overloads and constant values" {

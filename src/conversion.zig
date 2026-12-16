@@ -8,9 +8,9 @@ pub const Mode = enum { modulo, clamp, enforce_range };
 pub const Error = runtime.Error;
 
 /// The integer targets covered by the Web IDL numeric conversion matrix.
-/// `long long` targets intentionally retain the specification's safe Number
-/// bounds for `clamp` and `enforce_range`; the adapter exposes ECMAScript
-/// Numbers, not an exact arbitrary-precision integer.
+/// The adapter exposes ECMAScript Numbers, so arbitrary-precision BigInt is
+/// rejected explicitly, while binary64 integers representable at the 64-bit
+/// boundaries are still converted by the Web IDL algorithms.
 pub const IntegerTarget = enum {
     byte,
     octet,
@@ -53,9 +53,17 @@ pub const NumericValue = union(enum) {
     unrestricted_double: f64,
 };
 
+/// The current adapter exposes `ToNumber` but no `ToBigInt`/`ToNumeric`
+/// capability.  Refuse BigInt before asking the host for a Number so a host
+/// cannot accidentally narrow an arbitrary-precision value through f64.
+fn rejectUnsupportedNumericKind(adapter: *const runtime.Adapter, value: runtime.Value) Error!void {
+    if (try adapter.typeOf(adapter.userdata, value) == .bigint) return error.Unsupported;
+}
+
 /// Applies ECMAScript ToNumber through the runtime-neutral adapter, then runs
 /// the pinned WebIDL integer conversion algorithm.
 pub fn integerValue(comptime T: type, adapter: *const runtime.Adapter, value: runtime.Value, mode: Mode) Error!T {
+    try rejectUnsupportedNumericKind(adapter, value);
     return integer(T, try runtime.toNumber(adapter, value), mode);
 }
 
@@ -82,20 +90,30 @@ pub fn integer(comptime T: type, x: f64, mode: Mode) Error!T {
         const low: U = @intCast(magnitude & @as(u64, std.math.maxInt(U)));
         return @bitCast(if (raw >> 63 != 0) @as(U, 0) -% low else low);
     }
-    const hi: f64 = if (info.bits == 64) 9007199254740991 else @floatFromInt(std.math.maxInt(T));
-    const lo: f64 = if (info.signedness == .unsigned) 0 else if (info.bits == 64) -9007199254740991 else @floatFromInt(std.math.minInt(T));
+    // The adapter exposes ECMAScript Number values, but every binary64
+    // integer up to 2^64 is still exactly representable.  Do not restrict
+    // 64-bit conversion to the unrelated 2^53 safe-integer limit: that would
+    // reject values which Web IDL can convert exactly (for example 2^63).
+    // The exclusive upper boundary is used for the 64-bit types because
+    // maxInt(i64) and maxInt(u64) round to 2^63 and 2^64 respectively.
+    const is_signed = info.signedness == .signed;
+    const is_wide = info.bits == 64;
+    const hi: f64 = if (is_wide) (if (is_signed) 0x1p63 else 0x1p64) else @floatFromInt(std.math.maxInt(T));
+    const lo: f64 = if (!is_signed) 0 else @floatFromInt(std.math.minInt(T));
     if (mode == .enforce_range) {
         if (!std.math.isFinite(x)) return error.TypeError;
-        const n = @trunc(x);
-        if (n < lo or n > hi) return error.TypeError;
-        return @intFromFloat(n);
+        if (x < lo or (if (is_wide) x >= hi else x > hi)) return error.TypeError;
+        return @intFromFloat(@trunc(x));
     }
     if (std.math.isNan(x)) return 0;
+    if (is_wide and x >= hi) return std.math.maxInt(T);
     const bounded = @max(lo, @min(hi, x));
     const base = @floor(bounded);
     const delta = bounded - base;
-    const integral: i64 = @intFromFloat(base);
-    return @intFromFloat(if (delta > 0.5 or (delta == 0.5 and integral & 1 != 0)) base + 1 else base);
+    const integral = @trunc(base);
+    const is_odd = @floor(integral / 2.0) * 2.0 != integral;
+    const rounded = if (delta > 0.5 or (delta == 0.5 and is_odd)) base + 1 else base;
+    return @intFromFloat(rounded);
 }
 
 pub fn floating(comptime T: type, x: f64, restricted: bool) Error!T {
@@ -113,6 +131,7 @@ pub fn floating(comptime T: type, x: f64, restricted: bool) Error!T {
 /// Applies ECMAScript ToNumber through the adapter before converting to a
 /// restricted or unrestricted WebIDL floating-point value.
 pub fn floatingValue(comptime T: type, adapter: *const runtime.Adapter, value: runtime.Value, restricted: bool) Error!T {
+    try rejectUnsupportedNumericKind(adapter, value);
     return floating(T, try runtime.toNumber(adapter, value), restricted);
 }
 
@@ -120,6 +139,7 @@ pub fn floatingValue(comptime T: type, adapter: *const runtime.Adapter, value: r
 /// `ToNumber` is sampled exactly once, then the selected Web IDL algorithm is
 /// applied without consulting or retaining any engine-specific state.
 pub fn numericValue(adapter: *const runtime.Adapter, value: runtime.Value, target: NumericTarget) Error!NumericValue {
+    try rejectUnsupportedNumericKind(adapter, value);
     const x = try runtime.toNumber(adapter, value);
     return switch (target) {
         .integer => |config| switch (config.target) {
@@ -156,8 +176,19 @@ test "clamp ties and enforce range" {
     try std.testing.expectEqual(@as(i16, -2), try integer(i16, -2.5, .clamp));
     try std.testing.expectEqual(@as(i16, 4), try integer(i16, 3.5, .clamp));
     try std.testing.expectEqual(@as(u8, 255), try integer(u8, 999, .clamp));
-    try std.testing.expectError(error.TypeError, integer(u64, 0x1p53, .enforce_range));
+    try std.testing.expectEqual(@as(u64, 0x1p53), try integer(u64, 0x1p53, .enforce_range));
     try std.testing.expectError(error.TypeError, integer(i8, 128, .enforce_range));
+    try std.testing.expectError(error.TypeError, integer(i8, 127.5, .enforce_range));
+    try std.testing.expectError(error.TypeError, integer(u8, -0.5, .enforce_range));
+}
+
+test "64-bit integer conversion uses the representable Number boundary" {
+    try std.testing.expectEqual(std.math.maxInt(i64), try integer(i64, 0x1p63, .clamp));
+    try std.testing.expectError(error.TypeError, integer(i64, 0x1p63, .enforce_range));
+    try std.testing.expectEqual(std.math.minInt(i64), try integer(i64, -0x1p63, .enforce_range));
+    try std.testing.expectEqual(std.math.maxInt(u64), try integer(u64, 0x1p64, .clamp));
+    try std.testing.expectError(error.TypeError, integer(u64, 0x1p64, .enforce_range));
+    try std.testing.expectEqual(@as(u64, 0x1p64 - 0x1p11), try integer(u64, 0x1p64 - 0x1p11, .enforce_range));
 }
 
 test "integer modes cover every WebIDL width" {
@@ -264,6 +295,45 @@ test "adapter conversion preserves runtime exceptions" {
         .call = Mock.call,
     };
     try std.testing.expectError(error.Exception, integerValue(i8, &adapter, .{ .handle = undefined }, .modulo));
+}
+
+test "BigInt conversion is explicit Unsupported and never narrowed through ToNumber" {
+    const Mock = struct {
+        const State = struct { number_calls: u32 = 0 };
+
+        fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+            return .bigint;
+        }
+        fn number(userdata: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.number_calls += 1;
+            return 1;
+        }
+        fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+            return error.Unsupported;
+        }
+    };
+
+    var state = Mock.State{};
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+    };
+    const value = runtime.Value{ .handle = @ptrCast(&state) };
+    try std.testing.expectError(error.Unsupported, integerValue(i32, &adapter, value, .modulo));
+    try std.testing.expectError(error.Unsupported, floatingValue(f64, &adapter, value, false));
+    try std.testing.expectError(error.Unsupported, numericValue(&adapter, value, .{ .floating = .double }));
+    try std.testing.expectEqual(@as(u32, 0), state.number_calls);
 }
 
 test "numeric matrix preserves negative zero, NaN policy, and all scalar targets" {

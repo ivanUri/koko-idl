@@ -272,3 +272,21 @@ test "string matrix preserves adapter exceptions" {
     };
     try std.testing.expectError(error.Exception, stringValue(&adapter, .{ .handle = undefined }, std.testing.allocator, .dom_string));
 }
+
+test "StringValue cleanup is idempotent for owned UTF-16 and byte results" {
+    var utf16 = StringValue{ .utf16 = try std.testing.allocator.dupe(u16, &.{ 0x41, 0x00 }) };
+    releaseStringValue(std.testing.allocator, &utf16);
+    releaseStringValue(std.testing.allocator, &utf16);
+    switch (utf16) {
+        .utf16 => |value| try std.testing.expectEqual(@as(usize, 0), value.len),
+        else => return error.TestUnexpectedResult,
+    }
+
+    var bytes = StringValue{ .bytes = try std.testing.allocator.dupe(u8, &.{ 0, 255 }) };
+    releaseStringValue(std.testing.allocator, &bytes);
+    releaseStringValue(std.testing.allocator, &bytes);
+    switch (bytes) {
+        .utf16 => |value| try std.testing.expectEqual(@as(usize, 0), value.len),
+        else => return error.TestUnexpectedResult,
+    }
+}

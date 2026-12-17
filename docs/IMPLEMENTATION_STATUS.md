@@ -11,9 +11,9 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - Local verification uses Zig 0.17.1 on Windows x86_64; current CI is pinned to the same toolchain.
 - Debug, ReleaseSafe, ReleaseFast and ReleaseSmall unit tests pass locally; the direct Zig test suite passes and calculator/web-platform generated contracts compile locally.
 - Strict formatting passes locally after the parser/AST expansion.
-- Latest full pinned workflow at integration checkpoint `f184f1f` passes grammar `312/312`, parser
+- Latest full pinned workflow at integration checkpoint `3e2d75b` passes grammar `312/312`, parser
   `31 accepted / 6 rejected`, semantic corpus `21 accepted / 55 rejected`,
-  conversion `151/151`, strings `73/73`, runtime/composite `106/106`, IR
+  conversion `151/151`, strings `73/73`, runtime/composite `107/107`, IR
   `125/125` and codegen `167/167` on Zig `0.17.1`.
 - The current ledger is `697 PASS`, `27 UNTESTED`, `0 FAIL` across 724
   progress requirements. The remaining rows are not converted to PASS merely
@@ -149,6 +149,9 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   iterable validation and add a QuotaExceededError serialization contract;
   semantic targeted coverage remains `104/104`, runtime is `65/65`, and two
   runtime rows moved to PASS. The ledger is `697 PASS`, `27 UNTESTED`, `0 FAIL`.
+- Source checkpoint `3e2d75b` enforces numeric-index-before-named ordering for
+  legacy `[[OwnPropertyKeys]]` while preserving sparse indices and cleanup;
+  runtime targeted coverage remains `65/65`, and full workflow regression passes.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a
   reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still

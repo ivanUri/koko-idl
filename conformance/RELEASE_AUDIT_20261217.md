@@ -178,6 +178,8 @@ runtime-neutral executable binding ABI, and the `binding_codegen` wrapper
 backend. The batch was committed and pushed as `839f750` and checkpointed in
 `progress.json` at `a0cfea2`; the stability cache-execution fix was pushed as
 `2ae27c4` and documented at `03b0549`.
+The follow-up overload batch was pushed as `baf65d8` and checkpointed at
+`2c9a11e`.
 
 Observed evidence for the continuation:
 

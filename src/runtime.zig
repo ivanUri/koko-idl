@@ -167,6 +167,28 @@ pub const InitialObjectDescriptor = struct {
     identifier: PropertyKey = "",
 };
 
+/// A realm-local property installed while defining the global object. The
+/// caller supplies references in the binding's required order (derived
+/// interfaces after their bases); this layer creates each value in `realm`
+/// and leaves the host's DefineMethodProperty descriptor policy intact.
+pub const GlobalPropertyReferenceKind = enum {
+    interface_object,
+    legacy_factory_function,
+    legacy_callback_interface_object,
+    namespace_object,
+};
+
+pub const GlobalPropertyReference = struct {
+    identifier: PropertyKey,
+    kind: GlobalPropertyReferenceKind,
+};
+
+pub const GlobalProperty = struct {
+    identifier: PropertyKey,
+    kind: GlobalPropertyReferenceKind,
+    value: Value,
+};
+
 /// A namespace member is passed to the host's namespace-definition hook after
 /// the realm-local namespace object has been obtained. The member value is
 /// already the host-created function/accessor/constant/interface object; this
@@ -677,6 +699,10 @@ pub const Adapter = struct {
     /// accessor/constant rules. LegacyNamespace interface aliases are explicit
     /// member kinds rather than string-property guesses.
     defineNamespaceMember: ?*const fn (userdata: *anyopaque, namespace_object: Value, member: NamespaceMember) Error!void = null,
+    /// Define one realm-local global property reference. The host applies the
+    /// JavaScript binding's DefineMethodProperty attributes; this package only
+    /// supplies the value created by `getInitialObject` in the requested realm.
+    defineGlobalProperty: ?*const fn (userdata: *anyopaque, global_object: Value, property: GlobalProperty) Error!void = null,
     /// Resolve an exception constructor/creation policy in a particular realm.
     /// The host remains responsible for current-realm intrinsics and native
     /// Error/DOMException representation.
@@ -1906,6 +1932,176 @@ pub fn createNamespaceObject(
         try define(adapter.userdata, object, member);
     }
     return object;
+}
+
+fn initialObjectKind(kind: GlobalPropertyReferenceKind) InitialObjectKind {
+    return switch (kind) {
+        .interface_object => .interface_object,
+        .legacy_factory_function => .legacy_factory_function,
+        .legacy_callback_interface_object => .legacy_callback_interface_object,
+        .namespace_object => .namespace_object,
+    };
+}
+
+/// Define the realm's global property references from the JavaScript binding
+/// algorithm. The list is intentionally supplied in binding order: sorting
+/// requires the compiler's complete interface inheritance graph, while this
+/// runtime-neutral package must not invent one from opaque identifiers.
+///
+/// Each value is obtained through `initialObject`, so a host cannot accidentally
+/// install a constructor, callback-interface object, or namespace from another
+/// realm. The host callback remains responsible for DefineMethodProperty's
+/// attributes, including non-enumerability and replacement behavior.
+pub fn defineGlobalPropertyReferences(
+    adapter: *const Adapter,
+    realm: Value,
+    references: []const GlobalPropertyReference,
+) Error!void {
+    if (!(try isObject(adapter, realm))) return error.TypeError;
+    const global = try globalObject(adapter);
+    const global_realm = try realmOf(adapter, global);
+    if (!sameValue(global_realm, realm)) return error.TypeError;
+    const define = adapter.defineGlobalProperty orelse return error.Unsupported;
+
+    for (references) |reference| {
+        if (reference.identifier.len == 0) return error.TypeError;
+        const value = try initialObject(adapter, realm, .{
+            .kind = initialObjectKind(reference.kind),
+            .identifier = reference.identifier,
+        });
+        try define(adapter.userdata, global, .{
+            .identifier = reference.identifier,
+            .kind = reference.kind,
+            .value = value,
+        });
+    }
+}
+
+test "runtime WHATWG #L12033 #L12676 #L12692 realm-local global references preserve creation order and identity" {
+    const State = struct {
+        realm: Value,
+        other_realm: Value,
+        global: Value,
+        interface_object: Value,
+        factory_function: Value,
+        callback_interface: Value,
+        namespace_object: Value,
+        initial_calls: usize = 0,
+        definitions: usize = 0,
+        wrong_global_realm: bool = false,
+        wrong_initial_realm: bool = false,
+        primitive_initial: bool = false,
+        seen: [8]GlobalProperty = undefined,
+        seen_initial_kinds: [8]InitialObjectKind = undefined,
+    };
+    const Mock = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            const current = state(userdata);
+            if (current.primitive_initial and sameValue(value, current.namespace_object)) return .number;
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn global(userdata: *anyopaque) Error!Value {
+            return state(userdata).global;
+        }
+        fn realm(userdata: *anyopaque, value: Value) Error!Value {
+            const current = state(userdata);
+            if (sameValue(value, current.global) and current.wrong_global_realm) return current.other_realm;
+            if (current.wrong_initial_realm and !sameValue(value, current.global)) return current.other_realm;
+            return current.realm;
+        }
+        fn initial(userdata: *anyopaque, _: Value, descriptor: InitialObjectDescriptor) Error!Value {
+            const current = state(userdata);
+            current.seen_initial_kinds[current.initial_calls] = descriptor.kind;
+            current.initial_calls += 1;
+            return switch (descriptor.kind) {
+                .interface_object => current.interface_object,
+                .legacy_factory_function => current.factory_function,
+                .legacy_callback_interface_object => current.callback_interface,
+                .namespace_object => current.namespace_object,
+                else => error.TypeError,
+            };
+        }
+        fn define(userdata: *anyopaque, global_object: Value, property: GlobalProperty) Error!void {
+            const current = state(userdata);
+            if (!sameValue(global_object, current.global)) return error.TypeError;
+            current.seen[current.definitions] = property;
+            current.definitions += 1;
+        }
+    };
+
+    var realm_marker: u8 = 0;
+    var other_realm_marker: u8 = 0;
+    var global_marker: u8 = 0;
+    var interface_marker: u8 = 0;
+    var factory_marker: u8 = 0;
+    var callback_marker: u8 = 0;
+    var namespace_marker: u8 = 0;
+    const realm = Value{ .handle = @ptrCast(&realm_marker) };
+    const other_realm = Value{ .handle = @ptrCast(&other_realm_marker) };
+    var state = State{
+        .realm = realm,
+        .other_realm = other_realm,
+        .global = .{ .handle = @ptrCast(&global_marker) },
+        .interface_object = .{ .handle = @ptrCast(&interface_marker) },
+        .factory_function = .{ .handle = @ptrCast(&factory_marker) },
+        .callback_interface = .{ .handle = @ptrCast(&callback_marker) },
+        .namespace_object = .{ .handle = @ptrCast(&namespace_marker) },
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .getGlobalObject = Mock.global,
+        .getRealm = Mock.realm,
+        .getInitialObject = Mock.initial,
+        .defineGlobalProperty = Mock.define,
+    };
+    const references = [_]GlobalPropertyReference{
+        .{ .identifier = "Base", .kind = .interface_object },
+        .{ .identifier = "Legacy", .kind = .legacy_factory_function },
+        .{ .identifier = "Callbacks", .kind = .legacy_callback_interface_object },
+        .{ .identifier = "Namespace", .kind = .namespace_object },
+    };
+
+    try defineGlobalPropertyReferences(&adapter, realm, &references);
+    try std.testing.expectEqual(@as(usize, 4), state.initial_calls);
+    try std.testing.expectEqual(@as(usize, 4), state.definitions);
+    try std.testing.expectEqual(InitialObjectKind.interface_object, state.seen_initial_kinds[0]);
+    try std.testing.expectEqual(InitialObjectKind.legacy_factory_function, state.seen_initial_kinds[1]);
+    try std.testing.expectEqual(InitialObjectKind.legacy_callback_interface_object, state.seen_initial_kinds[2]);
+    try std.testing.expectEqual(InitialObjectKind.namespace_object, state.seen_initial_kinds[3]);
+    try std.testing.expectEqual(GlobalPropertyReferenceKind.interface_object, state.seen[0].kind);
+    try std.testing.expect(sameValue(state.seen[1].value, state.factory_function));
+    try std.testing.expectEqualStrings("Namespace", state.seen[3].identifier);
+
+    state.wrong_global_realm = true;
+    try std.testing.expectError(error.TypeError, defineGlobalPropertyReferences(&adapter, realm, &references));
+    try std.testing.expectEqual(@as(usize, 4), state.definitions);
+    state.wrong_global_realm = false;
+    state.wrong_initial_realm = true;
+    try std.testing.expectError(error.TypeError, defineGlobalPropertyReferences(&adapter, realm, &references));
+    try std.testing.expectEqual(@as(usize, 5), state.initial_calls);
+    try std.testing.expectEqual(@as(usize, 4), state.definitions);
+    try std.testing.expectError(error.TypeError, defineGlobalPropertyReferences(&adapter, realm, &[_]GlobalPropertyReference{.{ .identifier = "", .kind = .interface_object }}));
 }
 
 /// Request the host-created DOMException prototype. Its Error.prototype parent,

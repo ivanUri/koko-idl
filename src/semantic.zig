@@ -651,6 +651,36 @@ fn exposureContains(attribute: ast.ExtendedAttribute, name: []const u8) bool {
     return false;
 }
 
+fn exposureIsSubset(child: ast.ExtendedAttribute, parent: ast.ExtendedAttribute) bool {
+    if (parent.value) |parent_value| if (equal(parent_value, "*")) return true;
+    if (child.value) |child_value| {
+        return !equal(child_value, "*") and exposureContains(parent, child_value);
+    }
+    for (child.arguments) |argument| if (!exposureContains(parent, argument)) return false;
+    return child.arguments.len != 0;
+}
+
+fn primaryInterfaceAttributes(doc: ast.Document, name: []const u8) []const ast.ExtendedAttribute {
+    for (doc.interfaces) |candidate| {
+        if (equal(candidate.name, name) and !candidate.partial) return candidate.extended_attributes;
+    }
+    return &.{};
+}
+
+fn validatePartialInterfaceExposure(doc: ast.Document, iface: ast.Interface) Error!void {
+    if (!iface.partial) return;
+    const partial_exposure = extendedAttribute(iface.extended_attributes, "Exposed") orelse return;
+    // This compiler keeps the existing engine-neutral convention that an
+    // omitted primary [Exposed] is an unconstrained host contract. In that
+    // convention there is no finite set against which a partial can be
+    // compared, so leave the check to the later member/host validation.
+    const primary_exposure = extendedAttribute(primaryInterfaceAttributes(doc, iface.name), "Exposed") orelse return;
+    // WHATWG Web IDL @99ebca57cfef5f0e751c4171e46bff011b52278d, #L9178-L9183:
+    // a partial interface's own exposure set must be a subset of its original
+    // interface's exposure set.
+    if (!exposureIsSubset(partial_exposure, primary_exposure)) return error.InvalidExposedAttribute;
+}
+
 fn validateMemberExposureSubset(owner: []const ast.ExtendedAttribute, members: []const ast.Member, skip_mixin: bool) Error!void {
     if (skip_mixin) return;
     const owner_exposure = extendedAttribute(owner, "Exposed");
@@ -2430,7 +2460,17 @@ pub fn analyze(doc: ast.Document) Error!void {
         try validateMembers(doc, iface.members, !iface.mixin);
         try validateLegacyUnforgeableRules(doc, iface);
         try validateConditionalMemberConflicts(iface.extended_attributes, iface.members);
-        try validateMemberExposureSubset(iface.extended_attributes, iface.members, iface.mixin);
+        try validatePartialInterfaceExposure(doc, iface);
+        const member_owner = if (iface.partial and extendedAttribute(iface.extended_attributes, "Exposed") == null)
+            primaryInterfaceAttributes(doc, iface.name)
+        else
+            iface.extended_attributes;
+        // WHATWG Web IDL @99ebca57cfef5f0e751c4171e46bff011b52278d, #L9185-L9192:
+        // a mixin member's own exposure set is also constrained by the mixin's
+        // own exposure set. The host-interface intersection is a later binding
+        // concern; skipping this local declaration check would accept invalid
+        // mixin declarations.
+        try validateMemberExposureSubset(member_owner, iface.members, false);
         try validateGlobalInterface(doc, i, iface);
         try validateSpecialOperationSet(doc, iface.members);
         const declarations = collectionDeclarations(doc, iface.name);
@@ -2827,6 +2867,34 @@ test "validate exposure subsets and overload attribute consistency" {
     try std.testing.expectError(error.InvalidExtendedAttribute, analyze(mismatched_secure));
 }
 
+test "validate partial and mixin exposure sets at the declaration boundary" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const valid_partial = try parser.parseDocument(arena.allocator(), "[Exposed=(Window,Worker)] interface Surface {}; " ++
+        "partial interface Surface { [Exposed=Window] undefined paint(); }; ");
+    try analyze(valid_partial);
+
+    const valid_partial_owner = try parser.parseDocument(arena.allocator(), "[Exposed=Window] interface Surface {}; " ++
+        "partial interface Surface { [Exposed=Window] undefined paint(); }; ");
+    try analyze(valid_partial_owner);
+
+    const invalid_partial_owner = try parser.parseDocument(arena.allocator(), "[Exposed=Window] interface Surface {}; " ++
+        "[Exposed=Worker] partial interface Surface { undefined paint(); }; ");
+    try std.testing.expectError(error.InvalidExposedAttribute, analyze(invalid_partial_owner));
+
+    const invalid_partial_member = try parser.parseDocument(arena.allocator(), "[Exposed=Window] interface Surface {}; " ++
+        "partial interface Surface { [Exposed=Worker] undefined paint(); }; ");
+    try std.testing.expectError(error.InvalidExposedAttribute, analyze(invalid_partial_member));
+
+    const valid_mixin = try parser.parseDocument(arena.allocator(), "[Exposed=(Window,Worker)] interface mixin SurfaceMixin { [Exposed=Window] undefined paint(); }; ");
+    try analyze(valid_mixin);
+
+    const invalid_mixin = try parser.parseDocument(arena.allocator(), "[Exposed=Window] interface mixin SurfaceMixin { [Exposed=Worker] undefined paint(); }; ");
+    try std.testing.expectError(error.InvalidExposedAttribute, analyze(invalid_mixin));
+}
+
 test "validate namespace overloads and constant values" {
     const parser = @import("parser.zig");
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
@@ -3047,9 +3115,11 @@ test "validate exposure attribute forms" {
     defer arena.deinit();
     const valid = try parser.parseDocument(
         arena.allocator(),
-        "[Exposed=Window] interface X {}; [Exposed=(Window,Worker)] interface Y {}; [Exposed=*] interface Z {}; [Exposed=Window, Global=(Window,Worker)] interface GlobalInterface {}; [Exposed=Window] interface mixin M { [Exposed=Worker] undefined f(); }; ",
+        "[Exposed=Window] interface X {}; [Exposed=(Window,Worker)] interface Y {}; [Exposed=*] interface Z {}; [Exposed=Window, Global=(Window,Worker)] interface GlobalInterface {}; ",
     );
     try analyze(valid);
+    const invalid_mixin_member_exposure = try parser.parseDocument(arena.allocator(), "[Exposed=Window] interface mixin M { [Exposed=Worker] undefined f(); }; ");
+    try std.testing.expectError(error.InvalidExposedAttribute, analyze(invalid_mixin_member_exposure));
     const duplicate = try parser.parseDocument(arena.allocator(), "[Exposed=(Window,Window)] interface X {}; ");
     try std.testing.expectError(error.InvalidExposedAttribute, analyze(duplicate));
     const invalid_wildcard = try parser.parseDocument(arena.allocator(), "[Global=*] interface X {}; ");

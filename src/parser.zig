@@ -307,6 +307,7 @@ const Parser = struct {
         try self.expect("(");
         var args: std.ArrayList(ast.Argument) = .empty;
         while (!self.matches(")")) {
+            const argument_start = ast.Span{ .start = self.current.offset, .line = self.current.line, .column = self.current.column };
             const extended_attributes = try self.parseExtendedAttributes();
             const optional = self.matches("optional");
             if (optional) try self.take();
@@ -319,6 +320,7 @@ const Parser = struct {
                 try self.take();
                 arg.default_value = try self.defaultValue();
             }
+            arg.span = self.finishSpan(argument_start);
             try args.append(self.allocator, arg);
             if (!self.matches(",")) break;
             try self.take();
@@ -726,6 +728,7 @@ test "source spans cover every AST boundary without trailing trivia" {
     try std.testing.expectEqualStrings("DOMString", source[doc.interfaces[0].members[0].attribute.ty.span.start..doc.interfaces[0].members[0].attribute.ty.span.end]);
     try std.testing.expectEqualStrings("undefined op(optional[Clamp]long x=1);", source[doc.interfaces[0].members[1].operation.span.start..doc.interfaces[0].members[1].operation.span.end]);
     try std.testing.expectEqualStrings("[Clamp]long", source[doc.interfaces[0].members[1].operation.arguments[0].ty.span.start..doc.interfaces[0].members[1].operation.arguments[0].ty.span.end]);
+    try std.testing.expectEqualStrings("optional[Clamp]long x=1", source[doc.interfaces[0].members[1].operation.arguments[0].span.start..doc.interfaces[0].members[1].operation.arguments[0].span.end]);
     try std.testing.expectEqualStrings("const long C=1;", source[doc.interfaces[0].members[2].constant.span.start..doc.interfaces[0].members[2].constant.span.end]);
     try std.testing.expectEqualStrings("constructor(optional DOMString name);", source[doc.interfaces[0].members[3].constructor.span.start..doc.interfaces[0].members[3].constructor.span.end]);
     try std.testing.expectEqualStrings("iterable<DOMString>;", source[doc.interfaces[0].members[4].iterable.span.start..doc.interfaces[0].members[4].iterable.span.end]);

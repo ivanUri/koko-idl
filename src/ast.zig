@@ -30,6 +30,8 @@ pub const Argument = struct {
     variadic: bool = false,
     default_value: ?[]const u8 = null,
     extended_attributes: []const ExtendedAttribute = &.{},
+    // Covers the complete argument declaration, including its optional
+    // extended attributes and default value, but not surrounding trivia.
     span: Span = .{},
 };
 

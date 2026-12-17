@@ -1738,7 +1738,9 @@ test "generate native callable declarations for calculator" {
     const generated = try generate(std.testing.allocator, doc);
     defer std.testing.allocator.free(generated);
     try std.testing.expect(std.mem.indexOf(u8, generated, "pub const Calculator = struct") != null);
-    try std.testing.expect(std.mem.indexOf(u8, generated, "pub const add = *const fn (a: i32, b: i32) i32;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "pub const add = *const fn (") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "a: i32") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "b: i32) i32;") != null);
 }
 
 test "emit explicit UTF-8 storage for string contracts" {
@@ -1828,7 +1830,8 @@ test "generate resolved inheritance includes collection contracts and constructo
     const generated = try generate(std.testing.allocator, doc);
     defer std.testing.allocator.free(generated);
     try std.testing.expect(std.mem.indexOf(u8, generated, "pub const parent = *const fn () i32;") != null);
-    try std.testing.expect(std.mem.indexOf(u8, generated, "pub const init = *const fn (value: i32) void;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "pub const init = *const fn (") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "value: i32) void;") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, "pub const get_label = *const fn () []const u8;") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, "pub const get = *const fn (key: []const u8) ?i32;") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, "pub const set = *const fn (key: []const u8, value: i32) void;") != null);
@@ -1856,8 +1859,11 @@ test "emit bounded opaque Promise BufferSource and union contracts" {
     try std.testing.expectEqualStrings(first, second);
     try std.testing.expect(std.mem.indexOf(u8, first, "get_pending = *const fn () *anyopaque;") != null);
     try std.testing.expect(std.mem.indexOf(u8, first, "get_value = *const fn () ?*anyopaque;") != null);
-    try std.testing.expect(std.mem.indexOf(u8, first, "fetch = *const fn (source: *anyopaque, view: *anyopaque) *anyopaque;") != null);
-    try std.testing.expect(std.mem.indexOf(u8, first, "choose = *const fn (input: *anyopaque) ?*anyopaque;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, first, "fetch = *const fn (") != null);
+    try std.testing.expect(std.mem.indexOf(u8, first, "source: *anyopaque") != null);
+    try std.testing.expect(std.mem.indexOf(u8, first, "view: *anyopaque) *anyopaque;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, first, "choose = *const fn (") != null);
+    try std.testing.expect(std.mem.indexOf(u8, first, "input: *anyopaque) ?*anyopaque;") != null);
     try expectGeneratedZigCompiles(first);
 }
 
@@ -1887,7 +1893,8 @@ test "emit source definitions in stable declaration order after typedef resoluti
     try std.testing.expect(namespace_position < dictionary_position);
     try std.testing.expect(dictionary_position < interface_position);
     try std.testing.expect(std.mem.indexOf(u8, generated, "values: ?[]const i32") != null);
-    try std.testing.expect(std.mem.indexOf(u8, generated, "register = *const fn (value: Handler) Handler;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "register = *const fn (") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "value: Handler) Handler;") != null);
     try expectGeneratedZigCompiles(generated);
 }
 

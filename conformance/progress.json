@@ -18,8 +18,8 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "d705f22",
-      "scope_review": "Semantic batch covers primitive type names and categories, constant names/literals, legacy/exposure attribute applicability, buffer-interface classification, callback-only TreatNonCallableAsNull, LenientFloat, constructor/default/overload rules, callback/union/nullable matrices, collection contracts, all 81 Gecko fixture rows and LegacyOverrideBuiltIns/LegacyUnenumerableNamedProperties/LegacyWindowAlias. Semantic targeted suite 99/99; corpus 21 accepted / 55 rejected. Partial-interface lookup now scans all same-name fragments for PutForwards, indexed getters, writable attributes, unforgeable members and toJSON. Collection declarations and generated member/operation checks now aggregate same-name partial-interface fragments and source-order-independent inheritance. Semantic algorithm batch: flattened nested-union members and nullable-member counts now follow the pinned WHATWG rules; included interface mixins contribute to toJSON classification; string and ByteString token boundaries are validated. Direct batch evidence covers union flattening/counting and annotated-type association. Literal/overload batch directly covers integer base/range, decimal lexical/range and float overflow, UTF-8/ByteString scalar boundaries, and effective overload-shape validation. Exact JavaScript numeric rounding and runtime dispatch remain outside this semantic evidence. A labeled section behavior matrix now directly verifies 27 normative declaration/type/member clusters; prose-only sections, exception/DOMException definitions not represented by the current AST, and JavaScript method-step algorithms remain explicit. Names, extensibility and privacy/security scope anchors now have labeled direct behavior cases; prose-only and AST-unsupported exception anchors remain unverified. Parser/AST source-span batch now records exact spans for definitions, members, types, dictionary members and extended attributes without trailing trivia; Argument.span remains intentionally unchanged."
+      "checkpoint": "aeb8aa5",
+      "scope_review": "Semantic batch covers primitive type names and categories, constant names/literals, legacy/exposure attribute applicability, buffer-interface classification, callback-only TreatNonCallableAsNull, LenientFloat, constructor/default/overload rules, callback/union/nullable matrices, collection contracts, all 81 Gecko fixture rows and LegacyOverrideBuiltIns/LegacyUnenumerableNamedProperties/LegacyWindowAlias. Semantic targeted suite 103/103; corpus 21 accepted / 55 rejected. Partial-interface lookup now scans all same-name fragments for PutForwards, indexed getters, writable attributes, unforgeable members and toJSON. Collection declarations and generated member/operation checks now aggregate same-name partial-interface fragments and source-order-independent inheritance. Semantic algorithm batch: flattened nested-union members and nullable-member counts now follow the pinned WHATWG rules; included interface mixins contribute to toJSON classification; string and ByteString token boundaries are validated. Direct batch evidence covers union flattening/counting and annotated-type association. Literal/overload batch directly covers integer base/range, decimal lexical/range and float overflow, UTF-8/ByteString scalar boundaries, and effective overload-shape validation. Exact JavaScript numeric rounding and runtime dispatch remain outside this semantic evidence. A labeled section behavior matrix now directly verifies 27 normative declaration/type/member clusters; prose-only sections, exception/DOMException definitions not represented by the current AST, and JavaScript method-step algorithms remain explicit. Names, extensibility and privacy/security scope anchors now have labeled direct behavior cases; prose-only and AST-unsupported exception anchors remain unverified. Parser/AST source-span batch now records exact spans for definitions, members, types, dictionary members and extended attributes without trailing trivia; Argument.span is now retained through parser and generated-contract metadata. Effective exposure subset validation covers primary/partial interfaces; mixin member exposure remains deferred to the include target boundary."
     },
     "conversion": {
       "status": "DONE",
@@ -38,8 +38,8 @@
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, partial unified legacy-property dispatch fallback to typed indexed/named capabilities, legacy platform and observable-array PreventExtensions false invariants, malformed host cleanup, observable-array traps, canonical legacy array-index recognition, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 56/56; composite 98/98. Visibility-aware legacy GetOwnProperty dispatch now covers both ordinary and ignoreNamedProps branches with descriptor validation and cleanup. Legacy [[Set]] now preserves Receiver identity, prioritizes typed indexed/named setters, and falls back to generic [[Set]] only for the exact receiver. Callback constructor boundaries now validate object/constructor status and reject malformed primitive construction results. Primitive targets are rejected before legacy DefineOwnProperty, OwnPropertyKeys, observable-array and unified keyed-collection host dispatch; full engine-defined synthesis, ordering and mutation remain outside this adapter evidence. Runtime internal-method batch adds direct primitive-receiver rejection for ordinary/legacy/collection/iterator boundaries, realm identity validation for created exceptions, and direct maplike/setlike method dispatch evidence; evidence remains limited to the runtime-neutral adapter contract.",
-      "checkpoint": "d705f22"
+      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, partial unified legacy-property dispatch fallback to typed indexed/named capabilities, legacy platform and observable-array PreventExtensions false invariants, malformed host cleanup, observable-array traps, canonical legacy array-index recognition, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 56/56; composite 98/98. Visibility-aware legacy GetOwnProperty dispatch now covers both ordinary and ignoreNamedProps branches with descriptor validation and cleanup. Legacy [[Set]] now preserves Receiver identity, prioritizes typed indexed/named setters, and falls back to generic [[Set]] only for the exact receiver. Callback constructor boundaries now validate object/constructor status and reject malformed primitive construction results. Primitive targets are rejected before legacy DefineOwnProperty, OwnPropertyKeys, observable-array and unified keyed-collection host dispatch; full engine-defined synthesis, ordering and mutation remain outside this adapter evidence. Runtime internal-method batch adds direct primitive-receiver rejection for ordinary/legacy/collection/iterator boundaries, realm identity validation for created exceptions, and direct maplike/setlike method dispatch evidence; evidence remains limited to the runtime-neutral adapter contract. Legacy/observable internal-method batch validates named-property visibility, global SetPrototypeOf shape, indexed/length descriptor invariants and malformed-trap cleanup; host backing-list mutation and full engine prototype policy remain outside this adapter evidence. Legacy/observable internal-method batch validates named-property visibility, global SetPrototypeOf shape, indexed/length descriptor invariants and malformed-trap cleanup; host backing-list mutation and full engine prototype policy remain outside this adapter evidence.",
+      "checkpoint": "b2fde68"
     },
     "stability": {
       "status": "IN_PROGRESS",
@@ -4081,7 +4081,10 @@
       "status": "UNTESTED"
     },
     "whatwg.algorithm_blocks.algorithm-line-13996": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "b2fde68",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit b2fde68; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L13996 #L14225 #L14306 #L14530 #L14549 #L14572 #L14590 legacy and observable array invariants stay explicit at the adapter boundary. global platform SetPrototypeOf validates prototype shape and host ownership. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis or backing-list mutation."
     },
     "whatwg.algorithm_blocks.algorithm-line-14054": {
       "status": "PASS",
@@ -4126,7 +4129,10 @@
       "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit 0e88a1a: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14205-L14221 canonical legacy array-index names preserve boundaries. The helper accepts only canonical non-negative decimal array-index names below 2^32-1 and rejects symbols, -0, non-canonical spellings, and the length sentinel."
     },
     "whatwg.algorithm_blocks.algorithm-line-14225": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "b2fde68",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit b2fde68; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L13996 #L14225 #L14306 #L14530 #L14549 #L14572 #L14590 legacy and observable array invariants stay explicit at the adapter boundary. legacy named-property visibility preserves the explicit policy boundary. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis or backing-list mutation."
     },
     "whatwg.algorithm_blocks.algorithm-line-14264": {
       "status": "UNTESTED"
@@ -4192,10 +4198,16 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 8484ea5; direct test: src/runtime.zig#runtime large batch observable array traps validate shapes and clean malformed keys."
     },
     "whatwg.algorithm_blocks.algorithm-line-14572": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "b2fde68",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit b2fde68; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L13996 #L14225 #L14306 #L14530 #L14549 #L14572 #L14590 legacy and observable array invariants stay explicit at the adapter boundary. observable-array indexed descriptor invariants reject malformed traps and clean results. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis or backing-list mutation."
     },
     "whatwg.algorithm_blocks.algorithm-line-14590": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "b2fde68",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit b2fde68; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L13996 #L14225 #L14306 #L14530 #L14549 #L14572 #L14590 legacy and observable array invariants stay explicit at the adapter boundary. observable-array length descriptor invariants reject malformed traps and clean results. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis or backing-list mutation."
     },
     "whatwg.algorithm_blocks.algorithm-line-14632": {
       "status": "UNTESTED"

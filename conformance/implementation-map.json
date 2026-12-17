@@ -12685,8 +12685,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L13996 #L14225 #L14306 #L14530 #L14549 #L14572 #L14590 legacy and observable array invariants stay explicit at the adapter boundary"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12825,8 +12824,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L13996 #L14225 #L14306 #L14530 #L14549 #L14572 #L14590 legacy and observable array invariants stay explicit at the adapter boundary"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -13047,8 +13045,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L13996 #L14225 #L14306 #L14530 #L14549 #L14572 #L14590 legacy and observable array invariants stay explicit at the adapter boundary"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -13064,8 +13061,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L13996 #L14225 #L14306 #L14530 #L14549 #L14572 #L14590 legacy and observable array invariants stay explicit at the adapter boundary"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "scope": "Reviewed pinned structural WHATWG inventory plus preserved Gecko/bootstrap entries; no aggregate completion claim",
-  "audited_commit": "d705f22",
+  "audited_commit": "aeb8aa5",
   "sources": {
     "whatwg": {
       "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -33737,10 +33737,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L13996 #L14225 #L14306 #L14530 #L14549 #L14572 #L14590 legacy and observable array invariants stay explicit at the adapter boundary",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit b2fde68; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L13996 #L14225 #L14306 #L14530 #L14549 #L14572 #L14590 legacy and observable array invariants stay explicit at the adapter boundary. global platform SetPrototypeOf validates prototype shape and host ownership. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis or backing-list mutation."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -33942,10 +33945,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L13996 #L14225 #L14306 #L14530 #L14549 #L14572 #L14590 legacy and observable array invariants stay explicit at the adapter boundary",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit b2fde68; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L13996 #L14225 #L14306 #L14530 #L14549 #L14572 #L14590 legacy and observable array invariants stay explicit at the adapter boundary. legacy named-property visibility preserves the explicit policy boundary. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis or backing-list mutation."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -34268,10 +34274,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L13996 #L14225 #L14306 #L14530 #L14549 #L14572 #L14590 legacy and observable array invariants stay explicit at the adapter boundary",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit b2fde68; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L13996 #L14225 #L14306 #L14530 #L14549 #L14572 #L14590 legacy and observable array invariants stay explicit at the adapter boundary. observable-array indexed descriptor invariants reject malformed traps and clean results. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis or backing-list mutation."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -34291,10 +34300,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L13996 #L14225 #L14306 #L14530 #L14549 #L14572 #L14590 legacy and observable array invariants stay explicit at the adapter boundary",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit b2fde68; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L13996 #L14225 #L14306 #L14530 #L14549 #L14572 #L14590 legacy and observable array invariants stay explicit at the adapter boundary. observable-array length descriptor invariants reject malformed traps and clean results. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis or backing-list mutation."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",

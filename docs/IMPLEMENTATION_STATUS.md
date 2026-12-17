@@ -11,11 +11,11 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - Local verification uses Zig 0.17.1 on Windows x86_64; current CI is pinned to the same toolchain.
 - Debug, ReleaseSafe, ReleaseFast and ReleaseSmall unit tests pass locally; the direct Zig test suite passes and calculator/web-platform generated contracts compile locally.
 - Strict formatting passes locally after the parser/AST expansion.
-- Latest full pinned workflow at integration checkpoint `a32a6cd` passes grammar `312/312`, parser
+- Latest full pinned workflow at integration checkpoint `aeb8aa5` passes grammar `312/312`, parser
   `31 accepted / 6 rejected`, semantic corpus `21 accepted / 55 rejected`,
-  conversion `151/151`, strings `73/73`, runtime/composite `98/98`, IR
-  `122/122` and codegen `163/163` on Zig `0.17.1`.
-- The current ledger is `678 PASS`, `46 UNTESTED`, `0 FAIL` across 724
+  conversion `151/151`, strings `73/73`, runtime/composite `100/100`, IR
+  `124/124` and codegen `165/165` on Zig `0.17.1`.
+- The current ledger is `682 PASS`, `42 UNTESTED`, `0 FAIL` across 724
   progress requirements. The remaining rows are not converted to PASS merely
   because an adapter symbol exists; runtime-engine synthesis and unverified
   semantic section/algorithm anchors remain explicit blockers.
@@ -112,6 +112,16 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   preserves complete AST source spans. Targeted parser `26/26`, semantic
   `102/102` and runtime `57/57` pass; 31 direct runtime rows moved to PASS,
   leaving `678 PASS`, `46 UNTESTED`, `0 FAIL`.
+- Source checkpoint `d691571` hardens legacy visibility/descriptor/prototype and
+  observable-array descriptor invariants; `e5d361c` enforces effective exposure
+  subsets and completes argument spans; `b2fde68` keeps generated signatures
+  stable with parameter metadata. Targeted semantic `103/103`, runtime `58/58`
+  and `zig build test` `371/371` pass. Four runtime rows moved to PASS, leaving
+  `682 PASS`, `42 UNTESTED`, `0 FAIL`.
+- Source checkpoint `aeb8aa5` keeps mixin member exposure deferred to the
+  including interface while enforcing primary/partial interface subsets. The
+  pinned semantic corpus remains `21 accepted / 55 rejected` and the semantic
+  suite remains `103/103`.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a
   reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still

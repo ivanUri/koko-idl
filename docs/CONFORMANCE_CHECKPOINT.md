@@ -2,20 +2,20 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `d705f22`; source batches are `4f8180a`, `b3d44ab` and `d705f22`, with metadata recorded after direct evidence review.
+Latest implementation checkpoint: `aeb8aa5`; source batches are `d691571`, `e5d361c`, `b2fde68` and `aeb8aa5`, with metadata recorded after direct evidence review.
 
 ## Verified state
 
 - Inventory keys: `724/724` preserved.
-- Status: `678 PASS`, `46 UNTESTED`, `0 FAIL` (`673` inventory rows verified; five inventory metadata requirements are included only in progress).
+- Status: `682 PASS`, `42 UNTESTED`, `0 FAIL` (`677` inventory rows verified; five inventory metadata requirements are included only in progress).
 - Grammar alternatives: `312/312` across `117` pinned WHATWG productions.
 - Parser reference corpus: `31 accepted / 6 rejected`.
-- Semantic reference corpus: `21 accepted / 55 rejected`; semantic suite `102/102`, with all 81 tracked Gecko fixture rows, flattened nested-union/nullable-member rules, included-mixin toJSON classification, ByteString scalar boundaries, 30 labeled section behavior cases and source-span boundaries covered by explicit diagnostics.
+- Semantic reference corpus: `21 accepted / 55 rejected`; semantic suite `103/103`, with all 81 tracked Gecko fixture rows, flattened nested-union/nullable-member rules, included-mixin toJSON classification, ByteString scalar boundaries, exposure-subset rules with mixin/include ownership boundaries, 30 labeled section behavior cases and source-span boundaries covered by explicit diagnostics.
 - Conversion runners: `conversion.zig 151/151`, `strings.zig 73/73`, `composite.zig 98/98` (including detached/shared/resizable BufferSource algorithms, reverse string mappings, canonical BigInt views, rollback ownership, unified mappings, property-result lifetime, transactional cleanup, async sequence ownership, FrozenArray/ObservableArray materialization and the native UTF-8/WTF-8 boundary).
-- Runtime runner: `runtime.zig 57/57`, including canonical legacy array-index recognition, stateful maplike/setlike method contracts, partial unified-dispatch fallback to typed collection capabilities, partial legacy-property dispatch fallback to typed indexed/named capabilities, legacy `[[Set]]` Receiver handling and generic fallback, callback-constructor object/result validation, primitive receiver rejection before ordinary/legacy/collection/iterator internal-method dispatch, realm identity validation for created exceptions, the legacy platform and observable-array `[[PreventExtensions]]` false invariants, LegacyLenientSetter/LegacyLenientThis receiver policies, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability boundaries.
+- Runtime runner: `runtime.zig 58/58`, including canonical legacy array-index recognition, stateful maplike/setlike method contracts, partial unified-dispatch fallback to typed collection capabilities, partial legacy-property dispatch fallback to typed indexed/named capabilities, legacy `[[Set]]` Receiver handling and generic fallback, callback-constructor object/result validation, primitive receiver rejection before ordinary/legacy/collection/iterator internal-method dispatch, realm identity validation for created exceptions, legacy named-property visibility/descriptor and global `SetPrototypeOf` boundaries, observable-array indexed/length descriptor invariants and malformed-trap cleanup, the legacy platform and observable-array `[[PreventExtensions]]` false invariants, LegacyLenientSetter/LegacyLenientThis receiver policies, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability boundaries.
 - IR/codegen runners: `ir.zig 122/122`, `codegen.zig 163/163`, including stable IDs for all top-level declaration kinds, deterministic source manifests, byte escaping, source-span/order validation, unnamed/special operation identifiers, typedef/reference resolution, callbacks/namespaces, inheritance/includes materialization, graph-cycle validation, allocation-failure cleanup and generated-Zig compilation.
 - Stability: `fuzz.zig 260/260`; deterministic stress covered 2,000 malformed inputs and 256 mutations, with allocation-failure cleanup, independent differential matrix and reproducible ReleaseFast benchmark checksums. Native coverage-guided fuzzing remains unsupported by Zig on Windows.
-- Last full workflow: `validate` and `test` passed at integration checkpoint `a32a6cd` with Zig `0.17.1`; the workflow covered grammar `312/312`, parser `31 accepted / 6 rejected`, semantic `21 accepted / 55 rejected`, conversion `151/151`, strings `73/73`, runtime/composite `98/98`, IR `122/122` and codegen `163/163`.
+- Last full workflow: `validate` and `test` passed at integration checkpoint `aeb8aa5` with Zig `0.17.1`; the workflow covered malformed stress `2000`, mutation corpus `256`, grammar `312/312`, parser `31 accepted / 6 rejected`, semantic `21 accepted / 55 rejected`, conversion `151/151`, strings `73/73`, runtime/composite `100/100`, IR `124/124` and codegen `165/165`.
 - `koko-core` was not built.
 
 ## Batches completed
@@ -172,6 +172,18 @@ Latest implementation checkpoint: `d705f22`; source batches are `4f8180a`, `b3d4
   members and extended attributes; targeted parser `26/26`, semantic `102/102`,
   runtime `57/57`; 31 direct runtime algorithm rows moved to PASS, giving
   `678 PASS`, `46 UNTESTED`, `0 FAIL`.
+- `d691571`: harden legacy visibility, `DefineOwnProperty`, `OwnPropertyKeys`,
+  `SetPrototypeOf` and observable-array indexed/length descriptor invariants;
+  targeted runtime `58/58`.
+- `e5d361c`: enforce effective exposure subsets for partial interfaces and
+  interface mixins; semantic targeted suite `103/103`.
+- `b2fde68`: preserve parameter source-span metadata in generated contracts
+  while keeping signature assertions stable; `zig build test` passes `371/371`.
+  Four runtime algorithm rows moved to PASS, giving `682 PASS`, `42 UNTESTED`,
+  `0 FAIL`.
+- `aeb8aa5`: preserve the distinction between primary/partial interface exposure
+  and mixin member exposure, keeping the include target responsible for the
+  final intersection; full pinned workflow passed after the correction.
 
 ## Remaining blockers / next work
 
@@ -182,7 +194,7 @@ Latest implementation checkpoint: `d705f22`; source batches are `4f8180a`, `b3d4
   semantics. The tracked Gecko parser denominator is complete.
 - Conversion: no rows remain UNTESTED in the current ledger. Scalar widths, float normalization, BigInt, reverse string ownership, async ownership, bounded BufferSource/materialization and selected Promise/nullable/record rules are covered; broader normative algorithm evidence remains open.
 - IR/codegen: no inventory rows are currently assigned. Stable IDs, typedef/reference resolution, callbacks/namespaces, mixed declaration ordering, inheritance/includes materialization, source spans, typed collection contracts and generated compilation are covered; full engine binding emission remains open.
-- Runtime: `30` rows remain UNTESTED; JavaScript-engine behavior is intentionally not claimed by the runtime-neutral adapter, including full construct semantics, namespace/exception objects, observable host synthesis/order and async Promise settlement despite the stateful map/set, named-property, callback-interface and platform-boundary contracts now covered.
+- Runtime: `26` rows remain UNTESTED; JavaScript-engine behavior is intentionally not claimed by the runtime-neutral adapter, including full construct semantics, namespace/exception objects, observable host synthesis/order, backing-list mutation/conversion and async Promise settlement despite the stateful map/set, named-property, callback-interface and platform-boundary contracts now covered.
 - No PASS was added for these blocked or partially covered areas.
 
 ## Reproduction

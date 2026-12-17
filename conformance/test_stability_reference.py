@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Run the stability gates independently from the Zig implementation tests.
+
+This harness deliberately treats the Zig tests and benchmark as external
+processes.  It verifies the real exit status, runs the same failure-sensitive
+cases in two optimization modes, and repeats the benchmark to check that its
+semantic checksums are reproducible.  Timing values are observed, but are not
+used as a correctness oracle because scheduler noise is expected.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+
+ROOT = Path(__file__).resolve().parent.parent
+PINNED_ZIG = ROOT.parent / ".tools" / "zig-x86_64-windows-0.17.1" / "zig.exe"
+EXPECTED_STAGES = {
+    "parse",
+    "semantic",
+    "conversion",
+    "ir_lower",
+    "codegen",
+    "runtime_adapter_dispatch",
+}
+SUMMARY_PATTERNS = {
+    "malformed": re.compile(
+        r"malformed-stress iterations=(?P<iterations>\d+) "
+        r"accepted=(?P<accepted>\d+) rejected=(?P<rejected>\d+) "
+        r"digest=(?P<digest>\d+)"
+    ),
+    "mutation": re.compile(
+        r"mutation-corpus cases=(?P<cases>\d+) "
+        r"accepted=(?P<accepted>\d+) rejected=(?P<rejected>\d+) "
+        r"digest=(?P<digest>\d+)"
+    ),
+}
+
+
+def zig_path() -> Path:
+    configured = os.environ.get("KOKO_ZIG")
+    candidates = [Path(configured)] if configured else []
+    candidates.extend((PINNED_ZIG, Path(shutil.which("zig") or "")))
+    for candidate in candidates:
+        if candidate and candidate.is_file():
+            version = subprocess.run(
+                [str(candidate), "version"],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+            if version.returncode == 0 and version.stdout.strip() == "0.17.1":
+                return candidate.resolve()
+    raise SystemExit(
+        "Zig 0.17.1 is required; set KOKO_ZIG or install "
+        f"{PINNED_ZIG}"
+    )
+
+
+def run(zig: Path, args: list[str], timeout: int = 180) -> str:
+    environment = os.environ.copy()
+    environment["PATH"] = str(zig.parent) + os.pathsep + environment.get("PATH", "")
+    result = subprocess.run(
+        [str(zig), *args],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=environment,
+        timeout=timeout,
+    )
+    output = result.stdout + result.stderr
+    if result.returncode:
+        tail = output[-4000:]
+        raise AssertionError(
+            f"command failed ({result.returncode}): {args}\n{tail}"
+        )
+    return output
+
+
+def parse_summary(output: str, name: str) -> dict[str, int]:
+    match = SUMMARY_PATTERNS[name].search(output)
+    if match is None:
+        raise AssertionError(f"missing {name} stability summary in Zig output")
+    summary = {key: int(value) for key, value in match.groupdict().items()}
+    if name == "malformed":
+        if summary["iterations"] < 1000 or summary["rejected"] == 0:
+            raise AssertionError(f"malformed stress was too small: {summary}")
+    else:
+        if summary["cases"] < 128 or summary["rejected"] == 0:
+            raise AssertionError(f"mutation corpus was too small: {summary}")
+    return summary
+
+
+def require_test_marker(output: str, marker: str) -> None:
+    if marker not in output:
+        raise AssertionError(f"requested Zig test did not run: {marker}")
+
+
+def run_failure_sensitive_matrix(zig: Path) -> tuple[dict[str, int], dict[str, int]]:
+    modes = ("Debug", "ReleaseSafe")
+    summaries: dict[str, dict[str, int]] = {}
+    for mode in modes:
+        stress = run(
+            zig,
+            [
+                "test",
+                "src/fuzz.zig",
+                "-O",
+                mode,
+                "--test-filter",
+                "deterministic malformed-input stress",
+            ],
+        )
+        require_test_marker(output=stress, marker="fuzz.test.deterministic malformed-input stress")
+        summaries[f"{mode}:malformed"] = parse_summary(stress, "malformed")
+
+        mutation = run(
+            zig,
+            [
+                "test",
+                "src/fuzz.zig",
+                "-O",
+                mode,
+                "--test-filter",
+                "deterministic mutation corpus",
+            ],
+        )
+        require_test_marker(output=mutation, marker="fuzz.test.deterministic mutation corpus")
+        summaries[f"{mode}:mutation"] = parse_summary(mutation, "mutation")
+
+        for test_filter, marker in (
+            (
+                "fuzz lexer parser and semantic analyzer",
+                "fuzz.test.fuzz lexer parser and semantic analyzer",
+            ),
+            (
+                "full compiler pipeline releases allocations",
+                "fuzz.test.full compiler pipeline releases allocations",
+            ),
+            (
+                "reference differential matrix",
+                "fuzz.test.reference differential matrix",
+            ),
+        ):
+            output = run(
+                zig,
+                [
+                    "test",
+                    "src/fuzz.zig",
+                    "-O",
+                    mode,
+                    "--test-filter",
+                    test_filter,
+                ],
+            )
+            require_test_marker(output=output, marker=marker)
+
+    if summaries["Debug:malformed"] != summaries["ReleaseSafe:malformed"]:
+        raise AssertionError("malformed stress classification changed by optimization")
+    if summaries["Debug:mutation"] != summaries["ReleaseSafe:mutation"]:
+        raise AssertionError("mutation classification changed by optimization")
+    return summaries["Debug:malformed"], summaries["Debug:mutation"]
+
+
+def parse_benchmark(output: str) -> dict:
+    for line in reversed(output.splitlines()):
+        candidate = line.strip()
+        if candidate.startswith("{") and '"schema"' in candidate:
+            return json.loads(candidate)
+    raise AssertionError("benchmark did not emit a JSON result")
+
+
+def run_reproducible_benchmark(zig: Path) -> dict:
+    first = parse_benchmark(run(zig, ["build", "bench", "-Doptimize=ReleaseFast"]))
+    second = parse_benchmark(run(zig, ["build", "bench", "-Doptimize=ReleaseFast"]))
+    if first["schema"] != "koko-idl-stability-v2":
+        raise AssertionError(f"unexpected benchmark schema: {first.get('schema')}")
+    if first["zig"] != "0.17.1" or second["zig"] != "0.17.1":
+        raise AssertionError("benchmark did not use Zig 0.17.1")
+    if first["iterations"] != 1000 or first["samples"] != 7:
+        raise AssertionError("benchmark workload is not the configured stability workload")
+    if first["input_checksum"] != second["input_checksum"]:
+        raise AssertionError("benchmark input checksum changed between runs")
+    for stage in EXPECTED_STAGES:
+        if stage not in first["stages"] or stage not in second["stages"]:
+            raise AssertionError(f"benchmark missing stage: {stage}")
+        first_stage = first["stages"][stage]
+        second_stage = second["stages"][stage]
+        for key in (
+            "median_elapsed_ns",
+            "median_ns_per_iteration",
+            "min_elapsed_ns",
+            "max_elapsed_ns",
+            "checksum",
+        ):
+            if not isinstance(first_stage.get(key), int) or first_stage[key] < 0:
+                raise AssertionError(f"invalid {stage}.{key}: {first_stage.get(key)}")
+        if first_stage["checksum"] != second_stage["checksum"]:
+            raise AssertionError(f"{stage} checksum changed between benchmark runs")
+        if first_stage["min_elapsed_ns"] > first_stage["max_elapsed_ns"]:
+            raise AssertionError(f"invalid timing range for {stage}")
+    return first
+
+
+def main() -> None:
+    zig = zig_path()
+    malformed, mutation = run_failure_sensitive_matrix(zig)
+    benchmark = run_reproducible_benchmark(zig)
+    print(
+        "stability reference checks passed: "
+        f"zig={zig} matrix=Debug,ReleaseSafe "
+        f"malformed={malformed['iterations']} "
+        f"mutation={mutation['cases']} "
+        f"benchmark_runs=2 stages={len(benchmark['stages'])}"
+    )
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (AssertionError, OSError, subprocess.SubprocessError, json.JSONDecodeError) as error:
+        print(str(error), file=sys.stderr)
+        raise SystemExit(1)

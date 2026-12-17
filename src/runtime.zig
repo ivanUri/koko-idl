@@ -1938,7 +1938,9 @@ test "runtime WHATWG legacy OwnPropertyKeys keeps strings before symbols and rel
         object: Value,
         valid: []const OwnPropertyKey,
         malformed: []const OwnPropertyKey,
+        malformed_after_named: []const OwnPropertyKey,
         use_malformed: bool = false,
+        malformed_mode: u8 = 0,
         releases: usize = 0,
     };
     const Mock = struct {
@@ -1963,7 +1965,7 @@ test "runtime WHATWG legacy OwnPropertyKeys keeps strings before symbols and rel
         fn keys(userdata: *anyopaque, _: Value) Error!OwnPropertyKeys {
             const current = state(userdata);
             return .{
-                .keys = if (current.use_malformed) current.malformed else current.valid,
+                .keys = if (!current.use_malformed) current.valid else if (current.malformed_mode == 0) current.malformed else current.malformed_after_named,
                 .release = release,
             };
         }
@@ -1978,15 +1980,25 @@ test "runtime WHATWG legacy OwnPropertyKeys keeps strings before symbols and rel
     const symbol = Value{ .handle = @ptrCast(&symbol_marker) };
     const valid = [_]OwnPropertyKey{
         .{ .string = "1" },
+        .{ .string = "7" },
         .{ .string = "named" },
         .{ .symbol = symbol },
     };
     const malformed = [_]OwnPropertyKey{
-        .{ .string = "named" },
-        .{ .symbol = symbol },
-        .{ .string = "late-string" },
+        .{ .string = "7" },
+        .{ .string = "1" },
     };
-    var state = State{ .object = object, .valid = &valid, .malformed = &malformed };
+    const malformed_after_named = [_]OwnPropertyKey{
+        .{ .string = "1" },
+        .{ .string = "named" },
+        .{ .string = "7" },
+    };
+    var state = State{
+        .object = object,
+        .valid = &valid,
+        .malformed = &malformed,
+        .malformed_after_named = &malformed_after_named,
+    };
     var adapter = Adapter{
         .userdata = @ptrCast(&state),
         .typeOf = Mock.typeOf,
@@ -1999,10 +2011,13 @@ test "runtime WHATWG legacy OwnPropertyKeys keeps strings before symbols and rel
 
     var keys = try legacyOwnPropertyKeys(&adapter, object);
     defer releaseOwnPropertyKeys(&adapter, &keys);
-    try std.testing.expectEqual(@as(usize, 3), keys.keys.len);
+    try std.testing.expectEqual(@as(usize, 4), keys.keys.len);
     state.use_malformed = true;
     try std.testing.expectError(error.TypeError, legacyOwnPropertyKeys(&adapter, object));
     try std.testing.expectEqual(@as(usize, 1), state.releases);
+    state.malformed_mode = 1;
+    try std.testing.expectError(error.TypeError, legacyOwnPropertyKeys(&adapter, object));
+    try std.testing.expectEqual(@as(usize, 2), state.releases);
 }
 
 /// Release a generic property result at most once. Clearing the release hook
@@ -2637,9 +2652,25 @@ fn validOwnPropertyKeys(keys: []const OwnPropertyKey) bool {
 fn validLegacyOwnPropertyKeys(keys: []const OwnPropertyKey) bool {
     if (!validOwnPropertyKeys(keys)) return false;
     var saw_symbol = false;
+    var saw_non_index_string = false;
+    var previous_index: u32 = 0;
+    var have_previous_index = false;
     for (keys) |key| {
         switch (key) {
-            .string => if (saw_symbol) return false,
+            .string => {
+                if (saw_symbol) return false;
+                if (legacyArrayIndexValue(key)) |index| {
+                    // Legacy indexed properties are emitted before named
+                    // properties and in ascending order. Sparse indices are
+                    // valid; only their relative order is constrained here.
+                    if (saw_non_index_string) return false;
+                    if (have_previous_index and index <= previous_index) return false;
+                    previous_index = index;
+                    have_previous_index = true;
+                } else {
+                    saw_non_index_string = true;
+                }
+            },
             .symbol => saw_symbol = true,
         }
     }

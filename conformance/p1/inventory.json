@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "scope": "P1 normalized capability inventory; independent compiler, host and engine responsibilities are separated",
-  "generated_at": "2026-12-17T12:19:20+00:00",
-  "audited_commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+  "generated_at": "2026-12-17T12:20:59+00:00",
+  "audited_commit": "56a9c101f01312f0fdadc2c9592df6cea24aab1c",
   "source_pins": {
     "whatwg": {
       "repository": "https://github.com/whatwg/webidl.git",
@@ -506,6 +506,12 @@
       "bytes": 788
     },
     {
+      "path": "conformance/p1/checkpoints.json",
+      "repository": "koko-idl",
+      "sha256": "3f08bcc755a448b6e2bbffb692d92c18f1b69424c8387a5d26f5305b9b608767",
+      "bytes": 501
+    },
+    {
       "path": "conformance/p1/core-parity.json",
       "repository": "koko-idl",
       "sha256": "c9facc47fc247418f633870653c28472b06db46fe7b03d6722ecafeb85ca6c05",
@@ -520,14 +526,26 @@
     {
       "path": "conformance/p1/inventory.json",
       "repository": "koko-idl",
-      "sha256": "a6281c9d681416a90b286d195c4a9af0ba5f26a6a8b0c9d21d61bc48bbe04301",
-      "bytes": 119776
+      "sha256": "67aec145e99d0988b4fbe5b8dfa3323e89992056eddb1a7ff808776acc0616b7",
+      "bytes": 119777
     },
     {
       "path": "conformance/p1/progress.json",
       "repository": "koko-idl",
       "sha256": "b4930d15d7bf270a97c2765692b405f52c83c5a70e827ee760ba66d64e6d4621",
       "bytes": 37019
+    },
+    {
+      "path": "conformance/p1/report.json",
+      "repository": "koko-idl",
+      "sha256": "bf74465ef47211c4cc713029d2777b6aa3b8363bac3d5d8db941be624c296956",
+      "bytes": 4100
+    },
+    {
+      "path": "conformance/p1/scope-changes.json",
+      "repository": "koko-idl",
+      "sha256": "8a0f5ea1398c76ce326203a8fe6d33757293e540b7294d47a33f0c9c3043597f",
+      "bytes": 414
     },
     {
       "path": "conformance/p1/sources.json",

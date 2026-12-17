@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "P1 normalized capability inventory; independent compiler, host and engine responsibilities are separated",
-  "audited_commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+  "audited_commit": "56a9c101f01312f0fdadc2c9592df6cea24aab1c",
   "packages": {
     "canonical_ir": {
       "status": "DONE",

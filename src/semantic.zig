@@ -1537,6 +1537,17 @@ fn validateArguments(doc: ast.Document, args: []const ast.Argument) Error!void {
     }
 }
 
+fn validateOperationOverloadPair(doc: ast.Document, operation: ast.Operation, previous: ast.Operation) Error!void {
+    if (operation.static != previous.static) return;
+    // Getter/setter/deleter/stringifier declarations use the unnamed member
+    // slot. Different special-operation slots are intentionally independent,
+    // just as they are in one declaration's member list.
+    if (operation.special != null and previous.special != null and
+        !equal(operation.special.?, previous.special.?)) return;
+    if (!distinguishable(doc, operation, previous)) return error.InvalidOverload;
+    try validateOverloadExtendedAttributes(operation.extended_attributes, previous.extended_attributes);
+}
+
 fn operationNameConflictAllowed(left: ast.Operation, right: ast.Operation) bool {
     // Static and instance operations live on different JavaScript objects and
     // may share an identifier.  Operations in the same dispatch surface must
@@ -1633,8 +1644,7 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member, allow_observa
                         // and deleter intentionally have the same key shape).
                         if (operation.special != null and old.special != null and
                             !equal(operation.special.?, old.special.?)) continue;
-                        if (!distinguishable(doc, operation, old)) return error.InvalidOverload;
-                        try validateOverloadExtendedAttributes(operation.extended_attributes, old.extended_attributes);
+                        try validateOperationOverloadPair(doc, operation, old);
                     },
                     else => return error.DuplicateMember,
                 },
@@ -1683,45 +1693,48 @@ fn validateSpecialOperation(doc: ast.Document, operation: ast.Operation) Error!v
     }
 }
 
-fn validateSpecialOperationSet(doc: ast.Document, members: []const ast.Member) Error!void {
+fn validateSpecialOperationSet(doc: ast.Document, name: []const u8) Error!void {
     var getter_indexed = false;
     var getter_named = false;
     var setter_indexed = false;
     var setter_named = false;
     var named_deleter = false;
     var legacy_caller = false;
-    for (members) |member| {
-        const operation = switch (member) {
-            .operation => |item| item,
-            else => continue,
-        };
-        const special = operation.special orelse continue;
-        if (equal(special, "stringifier")) continue;
-        if (equal(special, "legacycaller")) {
-            if (legacy_caller) return error.DuplicateSpecialOperation;
-            legacy_caller = true;
-            continue;
-        }
-        const indexed = isResolvedTypeNamed(doc, operation.arguments[0].ty, "unsigned long");
-        if (equal(special, "getter")) {
-            if (indexed) {
-                if (getter_indexed) return error.DuplicateSpecialOperation;
-                getter_indexed = true;
-            } else {
-                if (getter_named) return error.DuplicateSpecialOperation;
-                getter_named = true;
+    for (doc.interfaces) |fragment| {
+        if (!equal(fragment.name, name)) continue;
+        for (fragment.members) |member| {
+            const operation = switch (member) {
+                .operation => |item| item,
+                else => continue,
+            };
+            const special = operation.special orelse continue;
+            if (equal(special, "stringifier")) continue;
+            if (equal(special, "legacycaller")) {
+                if (legacy_caller) return error.DuplicateSpecialOperation;
+                legacy_caller = true;
+                continue;
             }
-        } else if (equal(special, "setter")) {
-            if (indexed) {
-                if (setter_indexed) return error.DuplicateSpecialOperation;
-                setter_indexed = true;
-            } else {
-                if (setter_named) return error.DuplicateSpecialOperation;
-                setter_named = true;
+            const indexed = isResolvedTypeNamed(doc, operation.arguments[0].ty, "unsigned long");
+            if (equal(special, "getter")) {
+                if (indexed) {
+                    if (getter_indexed) return error.DuplicateSpecialOperation;
+                    getter_indexed = true;
+                } else {
+                    if (getter_named) return error.DuplicateSpecialOperation;
+                    getter_named = true;
+                }
+            } else if (equal(special, "setter")) {
+                if (indexed) {
+                    if (setter_indexed) return error.DuplicateSpecialOperation;
+                    setter_indexed = true;
+                } else {
+                    if (setter_named) return error.DuplicateSpecialOperation;
+                    setter_named = true;
+                }
+            } else if (equal(special, "deleter")) {
+                if (named_deleter) return error.DuplicateSpecialOperation;
+                named_deleter = true;
             }
-        } else if (equal(special, "deleter")) {
-            if (named_deleter) return error.DuplicateSpecialOperation;
-            named_deleter = true;
         }
     }
     if ((setter_indexed and !getter_indexed) or (setter_named and !getter_named) or (named_deleter and !getter_named)) return error.MissingSpecialGetter;
@@ -2121,10 +2134,15 @@ fn validatePartialGroups(doc: ast.Document) Error!void {
                     .operation => |op| switch (old) {
                         .operation => |old_op| {
                             if (operationNameConflictAllowed(op, old_op)) continue;
-                            // WHATWG keeps an effective overload set within a
-                            // single interface definition; splitting the set
-                            // across partial fragments is not permitted.
-                            return error.InvalidOverload;
+                            if (op.special != null or old_op.special != null) continue;
+                            // Partial declarations are merged into one
+                            // interface before computing the effective
+                            // overload set. Distinguishable overloads may
+                            // therefore be split across fragments, while
+                            // duplicate signatures and inconsistent exposure
+                            // attributes remain invalid.
+                            try validateOperationOverloadPair(doc, op, old_op);
+                            continue;
                         },
                         else => {},
                     },
@@ -2526,7 +2544,7 @@ pub fn analyze(doc: ast.Document) Error!void {
         // boundary instead of rejecting valid standalone mixin declarations.
         try validateMemberExposureSubset(member_owner, iface.members, iface.mixin);
         try validateGlobalInterface(doc, i, iface);
-        try validateSpecialOperationSet(doc, iface.members);
+        try validateSpecialOperationSet(doc, iface.name);
         const declarations = collectionDeclarations(doc, iface.name);
         const collections = declarations.count;
         const has_iterable = declarations.has_iterable;
@@ -3105,6 +3123,32 @@ test "validate special operation signatures and uniqueness" {
     try std.testing.expectError(error.MissingSpecialGetter, analyze(setter_without_getter));
 }
 
+test "merge partial interface overload and special-operation sets" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const valid_overloads = try parser.parseDocument(arena.allocator(), "interface Split { undefined select(long value); }; " ++
+        "partial interface Split { undefined select(DOMString value); }; ");
+    try analyze(valid_overloads);
+
+    const duplicate_overload = try parser.parseDocument(arena.allocator(), "interface Split { undefined select(long value); }; " ++
+        "partial interface Split { undefined select(long other); }; ");
+    try std.testing.expectError(error.InvalidOverload, analyze(duplicate_overload));
+
+    const cross_fragment_pair = try parser.parseDocument(arena.allocator(), "interface Indexed { getter DOMString (unsigned long index); }; " ++
+        "partial interface Indexed { setter undefined (unsigned long index, DOMString value); }; ");
+    try analyze(cross_fragment_pair);
+
+    const duplicate_getter = try parser.parseDocument(arena.allocator(), "interface Indexed { getter DOMString (unsigned long index); }; " ++
+        "partial interface Indexed { getter DOMString (unsigned long other); }; ");
+    try std.testing.expectError(error.DuplicateSpecialOperation, analyze(duplicate_getter));
+
+    const duplicate_to_json = try parser.parseDocument(arena.allocator(), "interface Json { object toJSON(); }; " ++
+        "partial interface Json { object toJSON(); }; ");
+    try std.testing.expectError(error.InvalidOverload, analyze(duplicate_to_json));
+}
+
 test "validate numeric annotated type attributes" {
     const parser = @import("parser.zig");
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
@@ -3495,7 +3539,7 @@ test "run pinned overload and target applicability matrix" {
         .{ .source = "interface X { undefined f(long value); undefined f(bigint value); };", .accepted = false },
         .{ .source = "interface X { Promise<long> f(long value); undefined f(DOMString value); };", .accepted = false },
         .{ .source = "interface X { constructor(optional long value); constructor(long value); };", .accepted = false },
-        .{ .source = "interface X { undefined f(long value); }; partial interface X { undefined f(DOMString value); };", .accepted = false },
+        .{ .source = "interface X { undefined f(long value); }; partial interface X { undefined f(DOMString value); };", .accepted = true },
         .{ .source = "interface X {}; partial interface X { constructor(); };", .accepted = false },
         .{ .source = "interface A { [PutForwards=b] readonly attribute B b; }; interface B { [PutForwards=a] readonly attribute A a; };", .accepted = false },
         .{ .source = "interface X { attribute (long or DOMString) value; };", .accepted = true },

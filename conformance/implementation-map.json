@@ -4876,8 +4876,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14903-L14963 realm-qualified exception creation preserves simple, DOM, and derived constructor policy"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -12086,8 +12085,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG platform internal-method cluster rejects primitive receivers before host dispatch"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12154,8 +12152,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG platform internal-method cluster rejects primitive receivers before host dispatch"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12188,8 +12185,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12906-L12974 #L14705-L14735 default iterators and legacy callback interface objects preserve boundaries"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12239,8 +12235,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG platform internal-method cluster rejects primitive receivers before host dispatch"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12256,8 +12251,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG platform internal-method cluster rejects primitive receivers before host dispatch"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12273,8 +12267,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12290,8 +12283,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12307,8 +12299,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12324,8 +12315,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12341,8 +12331,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12358,8 +12347,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12375,8 +12363,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12392,8 +12379,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12409,8 +12395,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12426,8 +12411,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12443,8 +12427,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12460,8 +12443,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12477,8 +12459,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12494,8 +12475,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12511,8 +12491,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12528,8 +12507,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12545,8 +12523,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12562,8 +12539,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12579,8 +12555,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12596,8 +12571,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12613,8 +12587,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12630,8 +12603,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12647,8 +12619,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12664,8 +12635,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -13199,8 +13169,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG platform internal-method cluster rejects primitive receivers before host dispatch"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

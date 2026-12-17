@@ -18,8 +18,8 @@
     },
     "semantic": {
       "status": "IN_PROGRESS",
-      "checkpoint": "c0cf4ae",
-      "scope_review": "Semantic batch covers primitive type names and categories, constant names/literals, legacy/exposure attribute applicability, buffer-interface classification, callback-only TreatNonCallableAsNull, LenientFloat, constructor/default/overload rules, callback/union/nullable matrices, collection contracts, all 81 Gecko fixture rows and LegacyOverrideBuiltIns/LegacyUnenumerableNamedProperties/LegacyWindowAlias. Semantic targeted suite 99/99; corpus 21 accepted / 55 rejected. Partial-interface lookup now scans all same-name fragments for PutForwards, indexed getters, writable attributes, unforgeable members and toJSON. Collection declarations and generated member/operation checks now aggregate same-name partial-interface fragments and source-order-independent inheritance. Semantic algorithm batch: flattened nested-union members and nullable-member counts now follow the pinned WHATWG rules; included interface mixins contribute to toJSON classification; string and ByteString token boundaries are validated. Direct batch evidence covers union flattening/counting and annotated-type association. Literal/overload batch directly covers integer base/range, decimal lexical/range and float overflow, UTF-8/ByteString scalar boundaries, and effective overload-shape validation. Exact JavaScript numeric rounding and runtime dispatch remain outside this semantic evidence. A labeled section behavior matrix now directly verifies 27 normative declaration/type/member clusters; prose-only sections, exception/DOMException definitions not represented by the current AST, and JavaScript method-step algorithms remain explicit. Names, extensibility and privacy/security scope anchors now have labeled direct behavior cases; prose-only and AST-unsupported exception anchors remain unverified."
+      "checkpoint": "d705f22",
+      "scope_review": "Semantic batch covers primitive type names and categories, constant names/literals, legacy/exposure attribute applicability, buffer-interface classification, callback-only TreatNonCallableAsNull, LenientFloat, constructor/default/overload rules, callback/union/nullable matrices, collection contracts, all 81 Gecko fixture rows and LegacyOverrideBuiltIns/LegacyUnenumerableNamedProperties/LegacyWindowAlias. Semantic targeted suite 99/99; corpus 21 accepted / 55 rejected. Partial-interface lookup now scans all same-name fragments for PutForwards, indexed getters, writable attributes, unforgeable members and toJSON. Collection declarations and generated member/operation checks now aggregate same-name partial-interface fragments and source-order-independent inheritance. Semantic algorithm batch: flattened nested-union members and nullable-member counts now follow the pinned WHATWG rules; included interface mixins contribute to toJSON classification; string and ByteString token boundaries are validated. Direct batch evidence covers union flattening/counting and annotated-type association. Literal/overload batch directly covers integer base/range, decimal lexical/range and float overflow, UTF-8/ByteString scalar boundaries, and effective overload-shape validation. Exact JavaScript numeric rounding and runtime dispatch remain outside this semantic evidence. A labeled section behavior matrix now directly verifies 27 normative declaration/type/member clusters; prose-only sections, exception/DOMException definitions not represented by the current AST, and JavaScript method-step algorithms remain explicit. Names, extensibility and privacy/security scope anchors now have labeled direct behavior cases; prose-only and AST-unsupported exception anchors remain unverified. Parser/AST source-span batch now records exact spans for definitions, members, types, dictionary members and extended attributes without trailing trivia; Argument.span remains intentionally unchanged."
     },
     "conversion": {
       "status": "DONE",
@@ -38,8 +38,8 @@
     },
     "runtime": {
       "status": "IN_PROGRESS",
-      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, partial unified legacy-property dispatch fallback to typed indexed/named capabilities, legacy platform and observable-array PreventExtensions false invariants, malformed host cleanup, observable-array traps, canonical legacy array-index recognition, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 56/56; composite 98/98. Visibility-aware legacy GetOwnProperty dispatch now covers both ordinary and ignoreNamedProps branches with descriptor validation and cleanup. Legacy [[Set]] now preserves Receiver identity, prioritizes typed indexed/named setters, and falls back to generic [[Set]] only for the exact receiver. Callback constructor boundaries now validate object/constructor status and reject malformed primitive construction results. Primitive targets are rejected before legacy DefineOwnProperty, OwnPropertyKeys, observable-array and unified keyed-collection host dispatch; full engine-defined synthesis, ordering and mutation remain outside this adapter evidence.",
-      "checkpoint": "46145db"
+      "scope_review": "Runtime batch covers stateful maplike/setlike method results, ordering, receiver/callback identity and cleanup, partial unified-dispatch fallback to typed collection capabilities, partial unified legacy-property dispatch fallback to typed indexed/named capabilities, legacy platform and observable-array PreventExtensions false invariants, malformed host cleanup, observable-array traps, canonical legacy array-index recognition, special default/toJSON/stringifier dispatch, LegacyLenientSetter/LegacyLenientThis receiver policies, legacy prototype ownership, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability contracts. Runtime 56/56; composite 98/98. Visibility-aware legacy GetOwnProperty dispatch now covers both ordinary and ignoreNamedProps branches with descriptor validation and cleanup. Legacy [[Set]] now preserves Receiver identity, prioritizes typed indexed/named setters, and falls back to generic [[Set]] only for the exact receiver. Callback constructor boundaries now validate object/constructor status and reject malformed primitive construction results. Primitive targets are rejected before legacy DefineOwnProperty, OwnPropertyKeys, observable-array and unified keyed-collection host dispatch; full engine-defined synthesis, ordering and mutation remain outside this adapter evidence. Runtime internal-method batch adds direct primitive-receiver rejection for ordinary/legacy/collection/iterator boundaries, realm identity validation for created exceptions, and direct maplike/setlike method dispatch evidence; evidence remains limited to the runtime-neutral adapter contract.",
+      "checkpoint": "d705f22"
     },
     "stability": {
       "status": "IN_PROGRESS",
@@ -1690,7 +1690,10 @@
       "evidence": "Pinned Zig 0.17.1 full workflow passed at source commit 920f7d0; direct test: src/runtime.zig#runtime large batch callback and operation dispatch preserve exception identity."
     },
     "whatwg.sections.js-DOMException-specialness": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14903-L14963 realm-qualified exception creation preserves simple, DOM, and derived constructor policy. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.sections.js-exception-objects": {
       "status": "PASS",
@@ -3880,7 +3883,10 @@
       "status": "UNTESTED"
     },
     "whatwg.algorithm_blocks.algorithm-line-12665": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG platform internal-method cluster rejects primitive receivers before host dispatch. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-12676": {
       "status": "UNTESTED"
@@ -3892,13 +3898,19 @@
       "status": "UNTESTED"
     },
     "whatwg.algorithm_blocks.algorithm-line-12824": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG platform internal-method cluster rejects primitive receivers before host dispatch. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-12947": {
       "status": "UNTESTED"
     },
     "whatwg.algorithm_blocks.algorithm-line-12974": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L12906-L12974 #L14705-L14735 default iterators and legacy callback interface objects preserve boundaries. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13009": {
       "status": "UNTESTED"
@@ -3907,82 +3919,160 @@
       "status": "UNTESTED"
     },
     "whatwg.algorithm_blocks.algorithm-line-13147": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG platform internal-method cluster rejects primitive receivers before host dispatch. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13236": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG platform internal-method cluster rejects primitive receivers before host dispatch. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13331": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13351": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13380": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13398": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13417": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13436": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13459": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13482": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13507": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13537": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13568": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13603": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13623": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13651": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13679": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13698": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13721": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13746": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13775": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13804": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13826": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13831": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13849": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13858": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d maplike #L13321 #L13373 #L13391 #L13410 #L13452 #L13475 #L13498 #L13528 #L13559 and setlike #L13594 #L13644 #L13663 #L13672 #L13714 #L13737 #L13766 #L13795 methods preserve observable results, order, receiver identity, callback arguments, and cleanup. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-13912": {
       "status": "UNTESTED"
@@ -4135,7 +4225,10 @@
       "evidence": "Direct targeted Zig 0.17.1 runtime test passed at source commit e23396c: src/runtime.zig#runtime WHATWG #L14809 callback constructor validates constructor and result boundaries. The boundary rejects primitive constructors, rejects a host-reported non-constructor, accepts an object result from a valid constructor, and rejects malformed primitive results."
     },
     "whatwg.algorithm_blocks.algorithm-line-14857": {
-      "status": "UNTESTED"
+      "status": "PASS",
+      "command": "zig test src/runtime.zig",
+      "commit": "d705f22",
+      "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit d705f22; direct test: src/runtime.zig#runtime WHATWG platform internal-method cluster rejects primitive receivers before host dispatch. Evidence is limited to the runtime-neutral adapter contract and does not claim engine-defined JavaScript synthesis."
     },
     "whatwg.algorithm_blocks.algorithm-line-14903": {
       "status": "PASS",

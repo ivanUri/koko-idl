@@ -1218,22 +1218,26 @@ pub fn invokeCallbackInterface(
 /// deliberately rejects `-0`, leading zeroes, exponent/decimal spellings, and
 /// the array-length sentinel 2^32-1 without allocating or coercing through a
 /// host Number conversion.
-pub fn isLegacyArrayIndex(key: OwnPropertyKey) bool {
+fn legacyArrayIndexValue(key: OwnPropertyKey) ?u32 {
     const name = switch (key) {
         .string => |value| value,
-        .symbol => return false,
+        .symbol => return null,
     };
-    if (name.len == 0 or std.mem.eql(u8, name, "-0")) return false;
-    if (name.len > 1 and name[0] == '0') return false;
+    if (name.len == 0 or std.mem.eql(u8, name, "-0")) return null;
+    if (name.len > 1 and name[0] == '0') return null;
     var index: u64 = 0;
     for (name) |character| {
-        if (character < '0' or character > '9') return false;
+        if (character < '0' or character > '9') return null;
         const digit = @as(u64, character - '0');
-        if (index > 0xFFFF_FFFE / 10) return false;
+        if (index > 0xFFFF_FFFE / 10) return null;
         index = index * 10 + digit;
-        if (index >= 0xFFFF_FFFF) return false;
+        if (index >= 0xFFFF_FFFF) return null;
     }
-    return true;
+    return @intCast(index);
+}
+
+pub fn isLegacyArrayIndex(key: OwnPropertyKey) bool {
+    return legacyArrayIndexValue(key) != null;
 }
 
 test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14205-L14221 canonical legacy array-index names preserve boundaries" {
@@ -2133,6 +2137,25 @@ fn validOwnPropertyKeys(keys: []const OwnPropertyKey) bool {
     return true;
 }
 
+/// Observable-array `ownKeys` must expose the dense backing-list indices first
+/// and in ascending order. The host still owns the backing list and any
+/// ordinary target keys; this check only enforces the invariant that is
+/// observable at the proxy boundary. Once a non-index key is present, a later
+/// index would violate the array target's own-key ordering.
+fn validObservableArrayOwnPropertyKeys(keys: []const OwnPropertyKey) bool {
+    var expected_index: u32 = 0;
+    var saw_non_index = false;
+    for (keys) |key| {
+        if (legacyArrayIndexValue(key)) |index| {
+            if (saw_non_index or index != expected_index) return false;
+            expected_index += 1;
+        } else {
+            saw_non_index = true;
+        }
+    }
+    return true;
+}
+
 fn validCollectionItems(kind: KeyedCollectionKind, iteration: KeyedCollectionIteration, entries: []const KeyedCollectionEntry) bool {
     _ = iteration;
     if (kind == .setlike) {
@@ -2329,7 +2352,7 @@ pub fn observableArrayDispatch(
             else => return error.TypeError,
         },
         .own_keys => switch (result) {
-            .keys => |keys| if (!validOwnPropertyKeys(keys.keys)) return error.TypeError,
+            .keys => |keys| if (!validOwnPropertyKeys(keys.keys) or !validObservableArrayOwnPropertyKeys(keys.keys)) return error.TypeError,
             else => return error.TypeError,
         },
     }
@@ -2374,10 +2397,38 @@ pub fn observableArraySet(adapter: *const Adapter, object: Value, key: OwnProper
 }
 
 pub fn observableArrayDeleteProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey) Error!bool {
+    try requireInternalObject(adapter, object);
+    // The proxy target's length property is non-configurable. The observable
+    // array algorithm therefore rejects deletion before consulting host code.
+    if (switch (key) {
+        .string => |name| std.mem.eql(u8, name, "length"),
+        .symbol => false,
+    }) return false;
     return observableArrayBooleanTrap(adapter, object, .delete_property, .{ .key = key });
 }
 
 pub fn observableArrayDefineProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey, descriptor: PropertyDescriptor) Error!bool {
+    try requireInternalObject(adapter, object);
+    // Indexed and `length` properties have fixed data-descriptor invariants
+    // in the observable-array exotic object. These checks are deliberately
+    // local: the host still performs conversion and backing-list mutation.
+    const special = switch (key) {
+        .string => |name| if (std.mem.eql(u8, name, "length")) @as(u8, 1) else if (isLegacyArrayIndex(key)) @as(u8, 2) else @as(u8, 0),
+        .symbol => @as(u8, 0),
+    };
+    if (special != 0) {
+        // IsAccessorDescriptor returns true when either accessor field is
+        // present; the Web IDL trap returns false without invoking the host.
+        if (descriptor.getter != null or descriptor.setter != null) return false;
+        if (special == 1) {
+            if (descriptor.configurable == true or descriptor.enumerable == true or descriptor.writable == false) return false;
+        } else {
+            if (descriptor.configurable == false or descriptor.enumerable == false or descriptor.writable == false) return false;
+        }
+        // A descriptor with no value leaves the backing list unchanged and is
+        // accepted by the observable-array trap without a host mutation call.
+        if (descriptor.value == null) return true;
+    }
     try validatePropertyDescriptor(adapter, descriptor);
     return observableArrayBooleanTrap(adapter, object, .define_property, .{ .key = key, .descriptor = descriptor });
 }
@@ -6157,6 +6208,171 @@ test "runtime WHATWG #L14549 observable array preventExtensions stays extensible
     state.duplicate = true;
     try std.testing.expectError(error.TypeError, observableArrayOwnPropertyKeys(&adapter, object));
     try std.testing.expectEqual(@as(usize, 1), state.releases);
+}
+
+test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L13996 #L14225 #L14306 #L14530 #L14549 #L14572 #L14590 legacy and observable array invariants stay explicit at the adapter boundary" {
+    const State = struct {
+        object: Value,
+        primitive: Value,
+        value: Value,
+        prototype: Value,
+        legacy_keys: []const OwnPropertyKey,
+        observable_keys: []const OwnPropertyKey,
+        malformed_observable_keys: []const OwnPropertyKey,
+        visibility_calls: usize = 0,
+        define_calls: usize = 0,
+        prototype_calls: usize = 0,
+        trap_calls: usize = 0,
+        releases: usize = 0,
+        malformed: bool = false,
+        last_override_built_ins: bool = false,
+        last_prototype: ?Value = null,
+    };
+    const Mock = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            return if (sameValue(value, state(userdata).primitive)) .number else .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn visibility(userdata: *anyopaque, _: Value, name: PropertyKey, options: LegacyPlatformObjectOptions) Error!bool {
+            const value_state = state(userdata);
+            value_state.visibility_calls += 1;
+            value_state.last_override_built_ins = options.override_built_ins;
+            return options.supports_named and std.mem.eql(u8, name, "visible");
+        }
+        fn descriptor(userdata: *anyopaque, _: Value, _: OwnPropertyKey, _: bool) Error!PropertyDescriptorResult {
+            const value_state = state(userdata);
+            return .{
+                .found = true,
+                .descriptor = .{ .value = value_state.value, .writable = true },
+                .release = releaseDescriptor,
+            };
+        }
+        fn releaseDescriptor(userdata: *anyopaque, _: *const PropertyDescriptorResult) void {
+            state(userdata).releases += 1;
+        }
+        fn define(userdata: *anyopaque, _: Value, _: OwnPropertyKey, _: PropertyDescriptor) Error!bool {
+            state(userdata).define_calls += 1;
+            return true;
+        }
+        fn keys(userdata: *anyopaque, _: Value) Error!OwnPropertyKeys {
+            const value_state = state(userdata);
+            return .{
+                .keys = value_state.legacy_keys,
+                .release = releaseKeys,
+            };
+        }
+        fn releaseKeys(userdata: *anyopaque, _: []const OwnPropertyKey) void {
+            state(userdata).releases += 1;
+        }
+        fn setPrototype(userdata: *anyopaque, _: Value, prototype: ?Value) Error!bool {
+            const value_state = state(userdata);
+            value_state.prototype_calls += 1;
+            value_state.last_prototype = prototype;
+            return true;
+        }
+        fn observableDispatch(userdata: *anyopaque, _: Value, trap: ObservableArrayTrap, _: ObservableArrayTrapArguments) Error!ObservableArrayTrapResult {
+            const value_state = state(userdata);
+            value_state.trap_calls += 1;
+            return switch (trap) {
+                .define_property, .delete_property => .{ .boolean = true },
+                .own_keys => .{ .keys = .{
+                    .keys = if (value_state.malformed) value_state.malformed_observable_keys else value_state.observable_keys,
+                    .release = releaseKeys,
+                } },
+                else => .{ .boolean = true },
+            };
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var primitive_marker: u8 = 0;
+    var value_marker: u8 = 0;
+    var prototype_marker: u8 = 0;
+    const object = Value{ .handle = @ptrCast(&object_marker) };
+    const primitive = Value{ .handle = @ptrCast(&primitive_marker) };
+    const value = Value{ .handle = @ptrCast(&value_marker) };
+    const prototype = Value{ .handle = @ptrCast(&prototype_marker) };
+    const legacy_keys = [_]OwnPropertyKey{ .{ .string = "0" }, .{ .string = "name" } };
+    const observable_keys = [_]OwnPropertyKey{ .{ .string = "0" }, .{ .string = "1" }, .{ .string = "length" }, .{ .string = "name" } };
+    const malformed_observable_keys = [_]OwnPropertyKey{ .{ .string = "0" }, .{ .string = "length" }, .{ .string = "1" } };
+    var state_value = State{
+        .object = object,
+        .primitive = primitive,
+        .value = value,
+        .prototype = prototype,
+        .legacy_keys = &legacy_keys,
+        .observable_keys = &observable_keys,
+        .malformed_observable_keys = &malformed_observable_keys,
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state_value),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .legacyNamedPropertyVisibility = Mock.visibility,
+        .legacyGetOwnPropertyWithVisibility = Mock.descriptor,
+        .legacyDefineOwnProperty = Mock.define,
+        .legacyOwnPropertyKeys = Mock.keys,
+        .legacySetPrototypeOf = Mock.setPrototype,
+        .observableArrayDispatch = Mock.observableDispatch,
+    };
+
+    const options = LegacyPlatformObjectOptions{ .supports_named = true, .override_built_ins = true };
+    try std.testing.expect(try legacyNamedPropertyVisible(&adapter, object, "visible", options));
+    try std.testing.expectEqual(@as(usize, 1), state_value.visibility_calls);
+    try std.testing.expect(state_value.last_override_built_ins);
+    try std.testing.expect(!try legacyNamedPropertyVisible(&adapter, object, "hidden", options));
+
+    var descriptor = try legacyGetOwnPropertyIgnoringNamed(&adapter, object, .{ .string = "visible" }, true);
+    releasePropertyDescriptorResult(&adapter, &descriptor);
+    try std.testing.expect(try legacyDefineOwnProperty(&adapter, object, .{ .string = "visible" }, .{ .value = value }));
+    try std.testing.expectEqual(@as(usize, 1), state_value.define_calls);
+    var legacy_keys_result = try legacyOwnPropertyKeys(&adapter, object);
+    releaseOwnPropertyKeys(&adapter, &legacy_keys_result);
+    try std.testing.expect(try legacySetPrototypeOf(&adapter, object, null));
+    try std.testing.expect(try legacySetPrototypeOf(&adapter, object, prototype));
+    try std.testing.expectError(error.TypeError, legacySetPrototypeOf(&adapter, object, primitive));
+    try std.testing.expectEqual(@as(usize, 2), state_value.prototype_calls);
+    try std.testing.expect(sameValue(state_value.last_prototype.?, prototype));
+
+    try std.testing.expect(!try observableArrayDefineProperty(&adapter, object, .{ .string = "0" }, .{ .getter = value }));
+    try std.testing.expect(!try observableArrayDefineProperty(&adapter, object, .{ .string = "0" }, .{ .configurable = false }));
+    try std.testing.expect(!try observableArrayDefineProperty(&adapter, object, .{ .string = "0" }, .{ .enumerable = false }));
+    try std.testing.expect(!try observableArrayDefineProperty(&adapter, object, .{ .string = "0" }, .{ .writable = false }));
+    try std.testing.expect(try observableArrayDefineProperty(&adapter, object, .{ .string = "0" }, .{}));
+    try std.testing.expect(try observableArrayDefineProperty(&adapter, object, .{ .string = "0" }, .{ .value = value }));
+    try std.testing.expect(!try observableArrayDefineProperty(&adapter, object, .{ .string = "length" }, .{ .configurable = true }));
+    try std.testing.expect(!try observableArrayDefineProperty(&adapter, object, .{ .string = "length" }, .{ .enumerable = true }));
+    try std.testing.expect(!try observableArrayDefineProperty(&adapter, object, .{ .string = "length" }, .{ .writable = false }));
+    try std.testing.expect(try observableArrayDefineProperty(&adapter, object, .{ .string = "length" }, .{}));
+    try std.testing.expect(try observableArrayDefineProperty(&adapter, object, .{ .string = "length" }, .{ .value = value }));
+    try std.testing.expect(!try observableArrayDeleteProperty(&adapter, object, .{ .string = "length" }));
+    try std.testing.expectError(error.TypeError, observableArrayDeleteProperty(&adapter, primitive, .{ .string = "length" }));
+    try std.testing.expectError(error.TypeError, observableArrayDefineProperty(&adapter, primitive, .{ .string = "0" }, .{}));
+    try std.testing.expectEqual(@as(usize, 2), state_value.trap_calls);
+
+    var observable_keys_result = try observableArrayOwnPropertyKeys(&adapter, object);
+    releaseOwnPropertyKeys(&adapter, &observable_keys_result);
+    state_value.malformed = true;
+    try std.testing.expectError(error.TypeError, observableArrayOwnPropertyKeys(&adapter, object));
+    try std.testing.expectEqual(@as(usize, 4), state_value.releases);
 }
 
 test "runtime large batch callback and operation dispatch preserve exception identity" {

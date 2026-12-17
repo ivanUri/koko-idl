@@ -2156,6 +2156,24 @@ fn validObservableArrayOwnPropertyKeys(keys: []const OwnPropertyKey) bool {
     return true;
 }
 
+/// Validate the fixed descriptor shapes exposed by an observable array's
+/// target. The host still supplies the value and backing-list length; this
+/// layer enforces only the non-configurable `length` descriptor and the
+/// writable/enumerable/configurable data descriptors for dense indices.
+fn validateObservableArrayDescriptor(key: OwnPropertyKey, descriptor: PropertyDescriptor) Error!void {
+    const kind = switch (key) {
+        .string => |name| if (std.mem.eql(u8, name, "length")) @as(u8, 1) else if (isLegacyArrayIndex(key)) @as(u8, 2) else @as(u8, 0),
+        .symbol => @as(u8, 0),
+    };
+    if (kind == 0) return;
+    if (descriptor.getter != null or descriptor.setter != null or descriptor.value == null) return error.TypeError;
+    if (kind == 1) {
+        if (descriptor.configurable != false or descriptor.enumerable != false or descriptor.writable != true) return error.TypeError;
+    } else if (descriptor.configurable != true or descriptor.enumerable != true or descriptor.writable != true) {
+        return error.TypeError;
+    }
+}
+
 fn validCollectionItems(kind: KeyedCollectionKind, iteration: KeyedCollectionIteration, entries: []const KeyedCollectionEntry) bool {
     _ = iteration;
     if (kind == .setlike) {
@@ -2347,7 +2365,10 @@ pub fn observableArrayDispatch(
         .get_own_property_descriptor => switch (result) {
             .descriptor => |descriptor| {
                 if (descriptor.found != (descriptor.descriptor != null)) return error.TypeError;
-                if (descriptor.descriptor) |value| try validatePropertyDescriptor(adapter, value);
+                if (descriptor.descriptor) |value| {
+                    try validatePropertyDescriptor(adapter, value);
+                    try validateObservableArrayDescriptor(arguments.key.?, value);
+                }
             },
             else => return error.TypeError,
         },
@@ -6225,6 +6246,7 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L13996 #L14225 #L1
         trap_calls: usize = 0,
         releases: usize = 0,
         malformed: bool = false,
+        malformed_descriptor: bool = false,
         last_override_built_ins: bool = false,
         last_prototype: ?Value = null,
     };
@@ -6285,11 +6307,44 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L13996 #L14225 #L1
             value_state.last_prototype = prototype;
             return true;
         }
-        fn observableDispatch(userdata: *anyopaque, _: Value, trap: ObservableArrayTrap, _: ObservableArrayTrapArguments) Error!ObservableArrayTrapResult {
+        fn observableDispatch(userdata: *anyopaque, _: Value, trap: ObservableArrayTrap, arguments: ObservableArrayTrapArguments) Error!ObservableArrayTrapResult {
             const value_state = state(userdata);
             value_state.trap_calls += 1;
             return switch (trap) {
                 .define_property, .delete_property => .{ .boolean = true },
+                .get_own_property_descriptor => .{ .descriptor = blk: {
+                    const key = arguments.key.?;
+                    var result_descriptor: PropertyDescriptor = undefined;
+                    if (value_state.malformed_descriptor) {
+                        result_descriptor = .{
+                            .value = value_state.value,
+                            .writable = true,
+                            .enumerable = false,
+                            .configurable = false,
+                        };
+                    } else {
+                        result_descriptor = switch (key) {
+                            .string => |name| if (std.mem.eql(u8, name, "length")) .{
+                                .value = value_state.value,
+                                .writable = true,
+                                .enumerable = false,
+                                .configurable = false,
+                            } else .{
+                                .value = value_state.value,
+                                .writable = true,
+                                .enumerable = true,
+                                .configurable = true,
+                            },
+                            .symbol => .{
+                                .value = value_state.value,
+                                .writable = true,
+                                .enumerable = true,
+                                .configurable = true,
+                            },
+                        };
+                    }
+                    break :blk .{ .found = true, .descriptor = result_descriptor, .release = releaseDescriptor };
+                } },
                 .own_keys => .{ .keys = .{
                     .keys = if (value_state.malformed) value_state.malformed_observable_keys else value_state.observable_keys,
                     .release = releaseKeys,
@@ -6368,11 +6423,22 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L13996 #L14225 #L1
     try std.testing.expectError(error.TypeError, observableArrayDefineProperty(&adapter, primitive, .{ .string = "0" }, .{}));
     try std.testing.expectEqual(@as(usize, 2), state_value.trap_calls);
 
+    var length_descriptor = try observableArrayGetOwnPropertyDescriptor(&adapter, object, .{ .string = "length" });
+    try std.testing.expectEqual(false, length_descriptor.descriptor.?.enumerable.?);
+    try std.testing.expectEqual(false, length_descriptor.descriptor.?.configurable.?);
+    releasePropertyDescriptorResult(&adapter, &length_descriptor);
+    var index_descriptor = try observableArrayGetOwnPropertyDescriptor(&adapter, object, .{ .string = "0" });
+    try std.testing.expectEqual(true, index_descriptor.descriptor.?.enumerable.?);
+    try std.testing.expectEqual(true, index_descriptor.descriptor.?.configurable.?);
+    releasePropertyDescriptorResult(&adapter, &index_descriptor);
+    state_value.malformed_descriptor = true;
+    try std.testing.expectError(error.TypeError, observableArrayGetOwnPropertyDescriptor(&adapter, object, .{ .string = "0" }));
+
     var observable_keys_result = try observableArrayOwnPropertyKeys(&adapter, object);
     releaseOwnPropertyKeys(&adapter, &observable_keys_result);
     state_value.malformed = true;
     try std.testing.expectError(error.TypeError, observableArrayOwnPropertyKeys(&adapter, object));
-    try std.testing.expectEqual(@as(usize, 4), state_value.releases);
+    try std.testing.expectEqual(@as(usize, 7), state_value.releases);
 }
 
 test "runtime large batch callback and operation dispatch preserve exception identity" {

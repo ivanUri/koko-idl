@@ -140,6 +140,34 @@ pub const OperationDescriptor = struct {
     security_identifier: ?PropertyKey = null,
 };
 
+/// The executable boundary used by generated interface operations.  When an
+/// interface identifier is present, the receiver goes through the Web IDL
+/// implementation check before property lookup.  Otherwise the operation is
+/// still restricted to an object receiver; generated code must not dispatch a
+/// method by accidentally boxing a primitive in the host.
+pub const BindingOperationDescriptor = struct {
+    interface_identifier: ?PropertyKey = null,
+    operation: OperationDescriptor,
+    returns_promise: bool = false,
+};
+
+/// A generated binding call either returns the opaque host value directly or
+/// returns a host-owned Promise resolution.  The runtime-neutral layer never
+/// schedules jobs or inspects a promise; callers release the latter with
+/// `releaseBindingCallResult` when the generated binding is done with it.
+pub const BindingCallResult = union(enum) {
+    value: Value,
+    promise: PromiseResolution,
+};
+
+/// Generated callback descriptors select ordinary callback-function dispatch
+/// or callback-interface dispatch.  The latter intentionally defers operation
+/// lookup until invocation, preserving replacement/getter/proxy visibility.
+pub const BindingCallbackDescriptor = struct {
+    callback_interface: ?CallbackInterfaceDescriptor = null,
+    returns_promise: bool = false,
+};
+
 /// The subset of interface metadata needed by the default `toJSON` algorithm.
 /// The compiler supplies the inheritance stack in derived-to-base order; the
 /// runtime walks it backwards, matching the specification's stack-pop order.
@@ -1293,6 +1321,7 @@ pub fn getConstant(adapter: *const Adapter, object: Value, key: OwnPropertyKey) 
 /// as receiver. The property result is released after the call, including
 /// when callability or invocation fails.
 pub fn invokeProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey, arguments: []const Value) Error!Value {
+    try requireInternalObject(adapter, object);
     var property = try getProperty(adapter, object, key);
     defer releasePropertyResult(adapter, &property);
     if (!try isCallable(adapter, property.value)) return error.TypeError;
@@ -1376,6 +1405,7 @@ pub fn invokePropertyOverload(
     candidates: []const OverloadCandidate,
     arguments: []const Value,
 ) Error!Value {
+    try requireInternalObject(adapter, object);
     var property = try getProperty(adapter, object, key);
     defer releasePropertyResult(adapter, &property);
     return invokeOverload(adapter, property.value, object, candidates, arguments);
@@ -1390,8 +1420,301 @@ pub fn invokeOperation(
     operation: OperationDescriptor,
     arguments: []const Value,
 ) Error!Value {
+    try requireInternalObject(adapter, object);
     if (operation.security_identifier) |identifier| try performSecurityCheck(adapter, object, identifier, .method);
     return invokePropertyOverload(adapter, object, operation.key, operation.candidates, arguments);
+}
+
+fn bindingOperationName(operation: OperationDescriptor) Error!PropertyKey {
+    if (operation.security_identifier) |identifier| {
+        if (identifier.len == 0) return error.TypeError;
+        return identifier;
+    }
+    return switch (operation.key) {
+        .string => |identifier| if (identifier.len != 0) identifier else error.TypeError,
+        .symbol => error.TypeError,
+    };
+}
+
+/// Execute one generated interface operation, including receiver identity,
+/// implementation/security checks, overload dispatch, and optional Promise
+/// wrapping.  The operation descriptor is copied before the implementation
+/// check so its security check is not performed twice after that check has
+/// already validated the receiver.
+pub fn invokeBindingOperation(
+    adapter: *const Adapter,
+    receiver: Value,
+    descriptor: BindingOperationDescriptor,
+    arguments: []const Value,
+) Error!BindingCallResult {
+    var operation = descriptor.operation;
+    var target = receiver;
+    if (descriptor.interface_identifier) |interface_identifier| {
+        if (interface_identifier.len == 0) return error.TypeError;
+        const operation_name = try bindingOperationName(operation);
+        target = try implementationCheck(
+            adapter,
+            receiver,
+            interface_identifier,
+            operation_name,
+            .method,
+        );
+        operation.security_identifier = null;
+    } else {
+        try requireInternalObject(adapter, receiver);
+    }
+
+    const value = try invokeOperation(adapter, target, operation, arguments);
+    if (descriptor.returns_promise) return .{ .promise = try resolvePromise(adapter, value) };
+    return .{ .value = value };
+}
+
+/// Execute a generated callback boundary and optionally adopt its result as a
+/// host Promise.  Callback functions receive the explicit `this_value`; a
+/// callback-interface descriptor defers operation lookup to
+/// `invokeCallbackInterface`, so the callback object remains the receiver for
+/// non-callable callback-interface objects.
+pub fn invokeBindingCallback(
+    adapter: *const Adapter,
+    callback: Value,
+    this_value: Value,
+    descriptor: BindingCallbackDescriptor,
+    arguments: []const Value,
+) Error!BindingCallResult {
+    const value = if (descriptor.callback_interface) |callback_interface| blk: {
+        break :blk try invokeCallbackInterface(adapter, callback, callback_interface, arguments);
+    } else try invokeCallback(adapter, callback, this_value, arguments);
+    if (descriptor.returns_promise) return .{ .promise = try resolvePromise(adapter, value) };
+    return .{ .value = value };
+}
+
+test "runtime adapter generated binding batch preserves receiver descriptors callbacks promises and exceptions" {
+    const State = struct {
+        object: Value,
+        primitive: Value,
+        function: Value,
+        callback_object: Value,
+        callback_method: Value,
+        result: Value,
+        promise: Value,
+        exception: Value,
+        get_calls: usize = 0,
+        property_releases: usize = 0,
+        descriptor_calls: usize = 0,
+        descriptor_releases: usize = 0,
+        promise_resolves: usize = 0,
+        promise_releases: usize = 0,
+        calls: usize = 0,
+        security_checks: usize = 0,
+        platform_checks: usize = 0,
+        interface_checks: usize = 0,
+        throw_calls: usize = 0,
+        last_this: ?Value = null,
+        thrown: ?Value = null,
+        fail_calls: bool = false,
+    };
+    const Host = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            const current = state(userdata);
+            if (sameValue(value, current.primitive)) return .number;
+            if (sameValue(value, current.function) or sameValue(value, current.callback_method)) return .function;
+            return .object;
+        }
+
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+
+        fn getProperty(userdata: *anyopaque, _: Value, key: OwnPropertyKey) Error!PropertyResult {
+            const current = state(userdata);
+            current.get_calls += 1;
+            const name = switch (key) {
+                .string => |value| value,
+                .symbol => return error.TypeError,
+            };
+            const value = if (std.mem.eql(u8, name, "run"))
+                current.function
+            else if (std.mem.eql(u8, name, "handle"))
+                current.callback_method
+            else
+                return error.TypeError;
+            return .{ .value = value, .release = releaseProperty };
+        }
+
+        fn releaseProperty(userdata: *anyopaque, _: *const PropertyResult) void {
+            state(userdata).property_releases += 1;
+        }
+
+        fn getOwnPropertyDescriptor(userdata: *anyopaque, _: Value, _: OwnPropertyKey) Error!PropertyDescriptorResult {
+            const current = state(userdata);
+            current.descriptor_calls += 1;
+            return .{
+                .found = true,
+                .descriptor = .{ .getter = current.function },
+                .release = releaseDescriptor,
+            };
+        }
+
+        fn releaseDescriptor(userdata: *anyopaque, _: *const PropertyDescriptorResult) void {
+            state(userdata).descriptor_releases += 1;
+        }
+
+        fn call(userdata: *anyopaque, function: Value, this_value: Value, _: []const Value) Error!Value {
+            const current = state(userdata);
+            if (!sameValue(function, current.function) and !sameValue(function, current.callback_method)) return error.TypeError;
+            current.calls += 1;
+            current.last_this = this_value;
+            if (current.fail_calls) return error.Exception;
+            return current.result;
+        }
+
+        fn isCallable(userdata: *anyopaque, value: Value) Error!bool {
+            const current = state(userdata);
+            return sameValue(value, current.function) or sameValue(value, current.callback_method);
+        }
+
+        fn isPlatformObject(userdata: *anyopaque, value: Value) Error!bool {
+            const current = state(userdata);
+            current.platform_checks += 1;
+            return sameValue(value, current.object);
+        }
+
+        fn implementsInterface(userdata: *anyopaque, object: Value, identifier: PropertyKey) Error!bool {
+            const current = state(userdata);
+            current.interface_checks += 1;
+            return sameValue(object, current.object) and std.mem.eql(u8, identifier, "Widget");
+        }
+
+        fn securityCheck(userdata: *anyopaque, object: Value, identifier: PropertyKey, operation: SecurityOperation) Error!void {
+            const current = state(userdata);
+            if (!sameValue(object, current.object) or !std.mem.eql(u8, identifier, "run") or operation != .method) return error.TypeError;
+            current.security_checks += 1;
+        }
+
+        fn promiseResolve(userdata: *anyopaque, value: Value) Error!PromiseResolution {
+            const current = state(userdata);
+            if (!sameValue(value, current.result)) return error.TypeError;
+            current.promise_resolves += 1;
+            return .{ .promise = current.promise, .release = releasePromise };
+        }
+
+        fn releasePromise(userdata: *anyopaque, _: *const PromiseResolution) void {
+            state(userdata).promise_releases += 1;
+        }
+
+        fn exceptionValue(userdata: *anyopaque) ?Value {
+            return state(userdata).exception;
+        }
+
+        fn throwException(userdata: *anyopaque, exception: Value) Error!void {
+            const current = state(userdata);
+            if (!sameValue(exception, current.exception)) return error.TypeError;
+            current.throw_calls += 1;
+            current.thrown = exception;
+        }
+    };
+
+    var markers: [8]u8 = undefined;
+    var state = State{
+        .object = .{ .handle = @ptrCast(&markers[0]) },
+        .primitive = .{ .handle = @ptrCast(&markers[1]) },
+        .function = .{ .handle = @ptrCast(&markers[2]) },
+        .callback_object = .{ .handle = @ptrCast(&markers[3]) },
+        .callback_method = .{ .handle = @ptrCast(&markers[4]) },
+        .result = .{ .handle = @ptrCast(&markers[5]) },
+        .promise = .{ .handle = @ptrCast(&markers[6]) },
+        .exception = .{ .handle = @ptrCast(&markers[7]) },
+    };
+    var adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .getProperty = Host.getProperty,
+        .getOwnPropertyDescriptor = Host.getOwnPropertyDescriptor,
+        .call = Host.call,
+        .isCallable = Host.isCallable,
+        .isPlatformObject = Host.isPlatformObject,
+        .implementsInterface = Host.implementsInterface,
+        .securityCheck = Host.securityCheck,
+        .promiseResolve = Host.promiseResolve,
+        .exceptionValue = Host.exceptionValue,
+        .throwException = Host.throwException,
+    };
+
+    const candidates = [_]OverloadCandidate{.{ .min_arguments = 0, .max_arguments = 0, .specificity = 1 }};
+    const operation = BindingOperationDescriptor{
+        .interface_identifier = "Widget",
+        .operation = .{
+            .key = .{ .string = "run" },
+            .candidates = &candidates,
+            .security_identifier = "run",
+        },
+        .returns_promise = true,
+    };
+    var operation_result = try invokeBindingOperation(&adapter, state.object, operation, &.{});
+    switch (operation_result) {
+        .value => return error.TestUnexpectedResult,
+        .promise => |resolution| try std.testing.expect(sameValue(resolution.promise, state.promise)),
+    }
+    try std.testing.expectEqual(@as(usize, 1), state.platform_checks);
+    try std.testing.expectEqual(@as(usize, 1), state.interface_checks);
+    try std.testing.expectEqual(@as(usize, 1), state.security_checks);
+    try std.testing.expectEqual(@as(usize, 1), state.get_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.calls);
+    try std.testing.expect(sameValue(state.last_this.?, state.object));
+    try std.testing.expectEqual(@as(usize, 1), state.property_releases);
+    try std.testing.expectEqual(@as(usize, 1), state.promise_resolves);
+    releaseBindingCallResult(&adapter, &operation_result);
+    try std.testing.expectEqual(@as(usize, 1), state.promise_releases);
+
+    const ordinary_operation = OperationDescriptor{
+        .key = .{ .string = "run" },
+        .candidates = &candidates,
+    };
+    try std.testing.expectError(error.TypeError, invokeOperation(&adapter, state.primitive, ordinary_operation, &.{}));
+    try std.testing.expectEqual(@as(usize, 1), state.get_calls);
+
+    const callback_descriptor = BindingCallbackDescriptor{
+        .callback_interface = .{ .operation = .{ .string = "handle" } },
+    };
+    var callback_result = try invokeBindingCallback(&adapter, state.callback_object, state.object, callback_descriptor, &.{});
+    switch (callback_result) {
+        .value => |value| try std.testing.expect(sameValue(value, state.result)),
+        .promise => return error.TestUnexpectedResult,
+    }
+    try std.testing.expect(sameValue(state.last_this.?, state.callback_object));
+    try std.testing.expectEqual(@as(usize, 2), state.property_releases);
+    releaseBindingCallResult(&adapter, &callback_result);
+
+    var descriptor = try getOwnPropertyDescriptor(&adapter, state.object, .{ .string = "run" });
+    try std.testing.expect(descriptor.found);
+    try std.testing.expect(descriptor.descriptor != null);
+    releasePropertyDescriptorResult(&adapter, &descriptor);
+    try std.testing.expectEqual(@as(usize, 1), state.descriptor_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.descriptor_releases);
+
+    state.fail_calls = true;
+    try std.testing.expectError(error.Exception, invokeBindingOperation(&adapter, state.object, .{ .operation = ordinary_operation }, &.{}));
+    const observed = observeException(&adapter, error.Exception);
+    try std.testing.expect(sameValue(observed.value.?, state.exception));
+    try std.testing.expect(sameValue(try exceptionObject(&adapter, error.Exception), state.exception));
+    try throwException(&adapter, state.exception);
+    try std.testing.expectEqual(@as(usize, 1), state.throw_calls);
+    try std.testing.expect(sameValue(state.thrown.?, state.exception));
 }
 
 /// Invoke a Web IDL operation whose declaration carries a special generated
@@ -3361,6 +3684,17 @@ pub fn releasePromiseResolution(adapter: *const Adapter, resolution: *PromiseRes
     const release = resolution.release;
     resolution.release = null;
     if (release) |cleanup| cleanup(adapter.userdata, resolution);
+}
+
+/// Release the host-owned portion of a generated binding result.  Immediate
+/// values are opaque handles and have no runtime-neutral cleanup; Promise
+/// results retain the ordinary one-shot PromiseResolution cleanup contract.
+pub fn releaseBindingCallResult(adapter: *const Adapter, result: *BindingCallResult) void {
+    switch (result.*) {
+        .value => {},
+        .promise => |*resolution| releasePromiseResolution(adapter, resolution),
+    }
+    result.* = .{ .value = undefined };
 }
 
 /// Resolve an arbitrary value through the host's native Promise capability.

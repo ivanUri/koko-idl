@@ -141,6 +141,10 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   Codegen targeted coverage is `167/167`; IR targeted coverage is `125/125`.
   The ledger is `692 PASS`, `32
   UNTESTED`, `0 FAIL`.
+- Source checkpoint `ad000df` adds USVString surrogate replacement, ordered
+  default-toJSON inheritance collection, and async iterator ongoing/finished
+  state transitions; runtime targeted coverage is `64/64`, with three runtime
+  rows moved to PASS. The ledger is `695 PASS`, `29 UNTESTED`, `0 FAIL`.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a
   reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still

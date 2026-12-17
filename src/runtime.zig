@@ -2,7 +2,7 @@
 //! No JavaScript engine types or ownership rules are embedded here.
 const std = @import("std");
 
-pub const Error = error{ TypeError, Exception, OutOfMemory, Unsupported, RequiredMemberMissing };
+pub const Error = error{ TypeError, RangeError, Exception, OutOfMemory, Unsupported, RequiredMemberMissing };
 pub const ValueKind = enum { undefined, null, boolean, number, bigint, string, object, function, symbol };
 pub const Value = struct { handle: *anyopaque };
 pub const PropertyKey = []const u8;
@@ -265,6 +265,34 @@ pub const ExceptionCreation = struct {
     type_identifier: PropertyKey,
     message: Value,
     name: ?PropertyKey = null,
+};
+
+/// The two Web IDL-specific internal slots carried by QuotaExceededError.
+/// `null` is observable state, not a missing host capability: both slots are
+/// initially null and are serialized as null when they remain unset.
+pub const QuotaExceededErrorState = struct {
+    quota: ?f64 = null,
+    requested: ?f64 = null,
+};
+
+/// The opaque result of the base DOMException serialization steps. The host
+/// owns the payload and may retain it only for the declared lifetime. This
+/// layer never assumes that the serialized representation is a JavaScript
+/// object or invents a structured-clone format.
+pub const SerializedDomException = struct {
+    payload: Value,
+    lifetime: Lifetime = .borrowed,
+    release: ?*const fn (userdata: *anyopaque, serialized: *const SerializedDomException) void = null,
+};
+
+/// The serialized shape produced by QuotaExceededError's serialization
+/// steps: the base DOMException payload plus the two nullable numeric slots.
+/// The payload remains host-owned until `releaseQuotaExceededSerialization`
+/// is called.
+pub const QuotaExceededErrorSerialization = struct {
+    dom_exception: SerializedDomException,
+    quota: ?f64 = null,
+    requested: ?f64 = null,
 };
 
 /// The three function-object categories accepted by Web IDL's security-check
@@ -744,6 +772,17 @@ pub const Adapter = struct {
     /// The host remains responsible for current-realm intrinsics and native
     /// Error/DOMException representation.
     createExceptionObject: ?*const fn (userdata: *anyopaque, creation: ExceptionCreation) Error!Value = null,
+    /// Run the host's DOMException serialization/deserialization steps. These
+    /// hooks are intentionally separate from JavaScript property access: a
+    /// structured-clone payload is host-defined and must not be synthesized
+    /// by the runtime-neutral layer.
+    serializeDomException: ?*const fn (userdata: *anyopaque, value: Value) Error!SerializedDomException = null,
+    deserializeDomException: ?*const fn (userdata: *anyopaque, payload: Value, value: Value) Error!void = null,
+    /// Read and write the two QuotaExceededError internal slots. Hosts that
+    /// expose these capabilities must preserve null versus numeric state and
+    /// the exact exception object identity.
+    getQuotaExceededErrorState: ?*const fn (userdata: *anyopaque, value: Value) Error!QuotaExceededErrorState = null,
+    setQuotaExceededErrorState: ?*const fn (userdata: *anyopaque, value: Value, state: QuotaExceededErrorState) Error!void = null,
     /// Legacy named-property visibility and the ignoreNamedProps branch of
     /// LegacyPlatformObjectGetOwnProperty are distinct host algorithms.
     legacyNamedPropertyVisibility: ?*const fn (userdata: *anyopaque, object: Value, name: PropertyKey, options: LegacyPlatformObjectOptions) Error!bool = null,
@@ -3481,6 +3520,71 @@ pub fn createExceptionInRealm(
     const associated_realm = try realmOf(adapter, exception);
     if (!sameValue(associated_realm, realm)) return error.TypeError;
     return exception;
+}
+
+/// Validate the cross-field invariant required by the QuotaExceededError
+/// constructor and serialization format. The comparison intentionally uses
+/// Web IDL's ordinary numeric ordering: NaN is not less than zero and does
+/// not make the two-slot ordering check fire.
+pub fn validateQuotaExceededErrorState(state: QuotaExceededErrorState) Error!void {
+    if (state.quota) |quota| if (quota < 0) return error.RangeError;
+    if (state.requested) |requested| if (requested < 0) return error.RangeError;
+    if (state.quota) |quota| if (state.requested) |requested| if (requested < quota) return error.RangeError;
+}
+
+/// Run the pinned QuotaExceededError serialization steps. The base
+/// DOMException payload is produced first; only then are the nullable quota
+/// and requested slots read, so a failed base serialization cannot leak a
+/// partially assembled result.
+pub fn serializeQuotaExceededError(
+    adapter: *const Adapter,
+    value: Value,
+) Error!QuotaExceededErrorSerialization {
+    try requireInternalObject(adapter, value);
+    const serialize = adapter.serializeDomException orelse return error.Unsupported;
+    const get_state = adapter.getQuotaExceededErrorState orelse return error.Unsupported;
+    const base = try serialize(adapter.userdata, value);
+    errdefer if (base.release) |release| release(adapter.userdata, &base);
+    const state = try get_state(adapter.userdata, value);
+    try validateQuotaExceededErrorState(state);
+    return .{
+        .dom_exception = base,
+        .quota = state.quota,
+        .requested = state.requested,
+    };
+}
+
+/// Release a serialized QuotaExceededError payload at most once. Numeric
+/// slots are copied values and need no host cleanup; only the base
+/// DOMException serialization can carry host-owned storage.
+pub fn releaseQuotaExceededSerialization(
+    adapter: *const Adapter,
+    serialization: *QuotaExceededErrorSerialization,
+) void {
+    if (serialization.dom_exception.release) |release| {
+        release(adapter.userdata, &serialization.dom_exception);
+    }
+    serialization.* = .{ .dom_exception = .{ .payload = undefined } };
+}
+
+/// Run the pinned QuotaExceededError deserialization steps. The base
+/// DOMException payload is applied before the two internal slots, matching the
+/// specification and making the host's object identity explicit.
+pub fn deserializeQuotaExceededError(
+    adapter: *const Adapter,
+    serialization: *const QuotaExceededErrorSerialization,
+    value: Value,
+) Error!void {
+    try requireInternalObject(adapter, value);
+    const deserialize = adapter.deserializeDomException orelse return error.Unsupported;
+    const set_state = adapter.setQuotaExceededErrorState orelse return error.Unsupported;
+    const state = QuotaExceededErrorState{
+        .quota = serialization.quota,
+        .requested = serialization.requested,
+    };
+    try validateQuotaExceededErrorState(state);
+    try deserialize(adapter.userdata, serialization.dom_exception.payload, value);
+    try set_state(adapter.userdata, value, state);
 }
 
 test "adapter contract keeps object inspection runtime-neutral" {
@@ -9188,4 +9292,127 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L11964 #L12023 #L
     try std.testing.expect(iterator.is_finished);
     try std.testing.expectEqual(AsyncIteratorStepDisposition.finished, try beginDefaultAsyncIteratorOperation(&adapter, &iterator, second));
     try std.testing.expectError(error.TypeError, beginDefaultAsyncIteratorOperation(&adapter, &iterator, state.primitive));
+}
+
+test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots" {
+    const State = struct {
+        object: Value,
+        primitive: Value,
+        payload: Value,
+        stored: QuotaExceededErrorState = .{},
+        order: [4]u8 = undefined,
+        order_len: usize = 0,
+        serialize_calls: usize = 0,
+        deserialize_calls: usize = 0,
+        set_calls: usize = 0,
+        release_calls: usize = 0,
+
+        fn push(self: *@This(), marker: u8) void {
+            self.order[self.order_len] = marker;
+            self.order_len += 1;
+        }
+    };
+    const Host = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            return if (sameValue(value, state(userdata).primitive)) .number else .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn serialize(userdata: *anyopaque, value: Value) Error!SerializedDomException {
+            const current = state(userdata);
+            if (!sameValue(value, current.object)) return error.TypeError;
+            current.serialize_calls += 1;
+            current.push('S');
+            return .{ .payload = current.payload, .lifetime = .owned, .release = release };
+        }
+        fn release(userdata: *anyopaque, _: *const SerializedDomException) void {
+            state(userdata).release_calls += 1;
+        }
+        fn getState(userdata: *anyopaque, value: Value) Error!QuotaExceededErrorState {
+            const current = state(userdata);
+            if (!sameValue(value, current.object)) return error.TypeError;
+            current.push('G');
+            return current.stored;
+        }
+        fn deserialize(userdata: *anyopaque, payload: Value, value: Value) Error!void {
+            const current = state(userdata);
+            if (!sameValue(payload, current.payload) or !sameValue(value, current.object)) return error.TypeError;
+            current.deserialize_calls += 1;
+            current.push('D');
+        }
+        fn setState(userdata: *anyopaque, value: Value, next: QuotaExceededErrorState) Error!void {
+            const current = state(userdata);
+            if (!sameValue(value, current.object)) return error.TypeError;
+            current.set_calls += 1;
+            current.push('T');
+            current.stored = next;
+        }
+    };
+
+    var markers: [4]u8 = undefined;
+    var state = State{
+        .object = .{ .handle = @ptrCast(&markers[0]) },
+        .primitive = .{ .handle = @ptrCast(&markers[1]) },
+        .payload = .{ .handle = @ptrCast(&markers[2]) },
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .call = Host.call,
+        .serializeDomException = Host.serialize,
+        .deserializeDomException = Host.deserialize,
+        .getQuotaExceededErrorState = Host.getState,
+        .setQuotaExceededErrorState = Host.setState,
+    };
+
+    state.stored = .{ .quota = 10, .requested = 20 };
+    var serialized = try serializeQuotaExceededError(&adapter, state.object);
+    try std.testing.expectEqual(@as(?f64, 10), serialized.quota);
+    try std.testing.expectEqual(@as(?f64, 20), serialized.requested);
+    try std.testing.expect(sameValue(state.payload, serialized.dom_exception.payload));
+    try std.testing.expectEqualSlices(u8, "SG", state.order[0..state.order_len]);
+    releaseQuotaExceededSerialization(&adapter, &serialized);
+    releaseQuotaExceededSerialization(&adapter, &serialized);
+    try std.testing.expectEqual(@as(usize, 1), state.release_calls);
+
+    state.order_len = 0;
+    try deserializeQuotaExceededError(&adapter, &.{
+        .dom_exception = .{ .payload = state.payload },
+        .quota = null,
+        .requested = 7,
+    }, state.object);
+    try std.testing.expectEqualSlices(u8, "DT", state.order[0..state.order_len]);
+    try std.testing.expectEqual(@as(?f64, null), state.stored.quota);
+    try std.testing.expectEqual(@as(?f64, 7), state.stored.requested);
+
+    state.order_len = 0;
+    state.stored = .{ .quota = 10, .requested = 9 };
+    try std.testing.expectError(error.RangeError, serializeQuotaExceededError(&adapter, state.object));
+    try std.testing.expectEqual(@as(usize, 2), state.release_calls);
+    try std.testing.expectEqualSlices(u8, "SG", state.order[0..state.order_len]);
+    try std.testing.expectError(error.RangeError, deserializeQuotaExceededError(&adapter, &.{
+        .dom_exception = .{ .payload = state.payload },
+        .quota = 10,
+        .requested = 9,
+    }, state.object));
+    try std.testing.expectEqual(@as(usize, 1), state.deserialize_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.set_calls);
+    try std.testing.expectError(error.TypeError, serializeQuotaExceededError(&adapter, state.primitive));
+    try std.testing.expectError(error.RangeError, validateQuotaExceededErrorState(.{ .quota = -1 }));
 }

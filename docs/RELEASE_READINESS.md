@@ -32,3 +32,11 @@ WebIDL-conformant or browser-runtime complete.
 4. Pinned WebIDL2.js/WebRef/WPT runs, minimized fuzz corpus and coverage report,
    plus allocation-failure tests for all conversion paths.
 
+## Automated stability gate
+
+GitHub Actions runs `conformance/test_stability_reference.py` in the separate
+`stability-reference` job with Zig 0.17.1. The gate compares Debug/ReleaseSafe
+failure classifications and two ReleaseFast benchmark runs, including the
+workload metadata, complete stage set, input checksum, stage checksums, and
+suite checksum. Missing tools, failed subprocesses, or nondeterminism fail the
+job with a diagnostic; they are not reported as PASS.

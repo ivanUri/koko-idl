@@ -182,14 +182,19 @@ def parse_benchmark(output: str) -> dict:
 def run_reproducible_benchmark(zig: Path) -> dict:
     first = parse_benchmark(run(zig, ["build", "bench", "-Doptimize=ReleaseFast"]))
     second = parse_benchmark(run(zig, ["build", "bench", "-Doptimize=ReleaseFast"]))
-    if first["schema"] != "koko-idl-stability-v2":
-        raise AssertionError(f"unexpected benchmark schema: {first.get('schema')}")
-    if first["zig"] != "0.17.1" or second["zig"] != "0.17.1":
-        raise AssertionError("benchmark did not use Zig 0.17.1")
-    if first["iterations"] != 1000 or first["samples"] != 7:
-        raise AssertionError("benchmark workload is not the configured stability workload")
-    if first["input_checksum"] != second["input_checksum"]:
-        raise AssertionError("benchmark input checksum changed between runs")
+    for key, expected in (("schema", "koko-idl-stability-v2"), ("zig", "0.17.1")):
+        if first.get(key) != expected or second.get(key) != expected:
+            raise AssertionError(f"benchmark {key} mismatch: first={first.get(key)!r} second={second.get(key)!r}")
+    for key, expected in (("iterations", 1000), ("samples", 7)):
+        if first.get(key) != expected or second.get(key) != expected:
+            raise AssertionError(f"benchmark workload mismatch for {key}: first={first.get(key)!r} second={second.get(key)!r}")
+    for key in ("input_bytes", "input_checksum", "suite_checksum"):
+        if not isinstance(first.get(key), int) or first[key] < 0:
+            raise AssertionError(f"invalid benchmark {key}: {first.get(key)!r}")
+        if first.get(key) != second.get(key):
+            raise AssertionError(f"benchmark {key} changed between runs")
+    if set(first.get("stages", {})) != EXPECTED_STAGES or set(second.get("stages", {})) != EXPECTED_STAGES:
+        raise AssertionError("benchmark stage set changed or is incomplete")
     for stage in EXPECTED_STAGES:
         if stage not in first["stages"] or stage not in second["stages"]:
             raise AssertionError(f"benchmark missing stage: {stage}")

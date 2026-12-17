@@ -64,6 +64,18 @@ jobs:
       - name: Coverage-guided parser smoke
         run: zig build test -Dllvm=true --fuzz=10K
 
+  stability-reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+      - name: Stability reference gate
+        run: python3 conformance/test_stability_reference.py
+
   native-windows:
     runs-on: windows-latest
     timeout-minutes: 15

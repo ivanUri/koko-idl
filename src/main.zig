@@ -12,7 +12,8 @@ fn usage() void {
             "  koko-idl parse <file.idl>\n" ++
             "  koko-idl inspect <file.idl>\n" ++
             "  koko-idl dump-ir <file.idl>\n" ++
-            "  koko-idl generate <file.idl> <output.zig>\n" ++
+            "  koko-idl generate <file.idl> [more.idl ...] <output.zig>\n" ++
+            "  koko-idl generate-bindings <file.idl> [more.idl ...] <output.zig>\n" ++
             "  koko-idl version | help\n",
         .{},
     );
@@ -64,6 +65,64 @@ fn validate(init: std.process.Init, allocator: std.mem.Allocator, paths: []const
     }
 }
 
+fn generate(init: std.process.Init, allocator: std.mem.Allocator, paths: []const []const u8, output_path: []const u8) !void {
+    var arena = std.heap.ArenaAllocator.init(allocator);
+    defer arena.deinit();
+    var inputs: std.ArrayList(idl.compiler.Input) = .empty;
+    var sources: std.ArrayList([]u8) = .empty;
+    defer {
+        for (sources.items) |source| allocator.free(source);
+        sources.deinit(allocator);
+        inputs.deinit(allocator);
+    }
+    for (paths) |path| {
+        const source = try std.Io.Dir.cwd().readFileAlloc(init.io, path, allocator, .limited(64 * 1024 * 1024));
+        try sources.append(allocator, source);
+        try inputs.append(allocator, .{ .path = path, .source = source });
+    }
+    var report = idl.diagnostic.Report.init(allocator);
+    defer report.deinit();
+    const module = idl.compiler.compileIR(arena.allocator(), inputs.items, &report) catch |err| {
+        const diagnostics = try report.toJson(allocator);
+        defer allocator.free(diagnostics);
+        std.debug.print("generation failed: {s}\n{s}\n", .{ @errorName(err), diagnostics });
+        return err;
+    };
+    const output = try idl.codegen.generateIR(allocator, module);
+    defer allocator.free(output);
+    try std.Io.Dir.cwd().writeFile(init.io, .{ .sub_path = output_path, .data = output });
+    std.debug.print("Generated {s} from {d} IDL fragments\n", .{ output_path, paths.len });
+}
+
+fn generateBindings(init: std.process.Init, allocator: std.mem.Allocator, paths: []const []const u8, output_path: []const u8) !void {
+    var arena = std.heap.ArenaAllocator.init(allocator);
+    defer arena.deinit();
+    var inputs: std.ArrayList(idl.compiler.Input) = .empty;
+    var sources: std.ArrayList([]u8) = .empty;
+    defer {
+        for (sources.items) |source| allocator.free(source);
+        sources.deinit(allocator);
+        inputs.deinit(allocator);
+    }
+    for (paths) |path| {
+        const source = try std.Io.Dir.cwd().readFileAlloc(init.io, path, allocator, .limited(64 * 1024 * 1024));
+        try sources.append(allocator, source);
+        try inputs.append(allocator, .{ .path = path, .source = source });
+    }
+    var report = idl.diagnostic.Report.init(allocator);
+    defer report.deinit();
+    const module = idl.compiler.compileIR(arena.allocator(), inputs.items, &report) catch |err| {
+        const diagnostics = try report.toJson(allocator);
+        defer allocator.free(diagnostics);
+        std.debug.print("binding generation failed: {s}\n{s}\n", .{ @errorName(err), diagnostics });
+        return err;
+    };
+    const output = try idl.binding_codegen.generateIR(allocator, module, "src/binding.zig");
+    defer allocator.free(output);
+    try std.Io.Dir.cwd().writeFile(init.io, .{ .sub_path = output_path, .data = output });
+    std.debug.print("Generated executable binding wrappers {s} from {d} IDL fragments\n", .{ output_path, paths.len });
+}
+
 pub fn main(init: std.process.Init) !void {
     const allocator = std.heap.page_allocator;
     const args = try init.minimal.args.toSlice(allocator);
@@ -86,6 +145,15 @@ pub fn main(init: std.process.Init) !void {
     if (args.len < 3) {
         usage();
         return error.InvalidArguments;
+    }
+
+    if (std.mem.eql(u8, args[1], "generate")) {
+        if (args.len < 4) return error.InvalidArguments;
+        return generate(init, allocator, args[2 .. args.len - 1], args[args.len - 1]);
+    }
+    if (std.mem.eql(u8, args[1], "generate-bindings")) {
+        if (args.len < 4) return error.InvalidArguments;
+        return generateBindings(init, allocator, args[2 .. args.len - 1], args[args.len - 1]);
     }
 
     const dump_json = std.mem.eql(u8, args[1], "dump-ir") and args.len == 4 and std.mem.eql(u8, args[2], "--json");
@@ -118,14 +186,6 @@ pub fn main(init: std.process.Init) !void {
         for (module.enumerations) |item| std.debug.print("enum {s} ({d} values)\n", .{ item.name, item.values.len });
         for (module.dictionaries) |item| std.debug.print("dictionary {s} ({d} members)\n", .{ item.name, item.members.len });
         for (module.interfaces) |item| std.debug.print("interface {s} ({d} members)\n", .{ item.name, item.members.len });
-        return;
-    }
-    if (std.mem.eql(u8, args[1], "generate")) {
-        if (args.len != 4) return error.InvalidArguments;
-        const output = try idl.codegen.generate(allocator, loaded.document);
-        defer allocator.free(output);
-        try std.Io.Dir.cwd().writeFile(init.io, .{ .sub_path = args[3], .data = output });
-        std.debug.print("Generated {s}\n", .{args[3]});
         return;
     }
     usage();

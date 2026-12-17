@@ -8,8 +8,8 @@ source bytes
   -> AST (arena-owned arrays, source-backed names)
   -> semantic analyzer (symbols, references, invariants)
   -> canonical IR (typed backend input)
-  -> Zig contract generator / inspection
-  -> engine-neutral runtime/composite policies
+  -> Zig contract generator / executable binding wrapper generator
+  -> engine-neutral binding ABI / runtime/composite policies
 ```
 
 The compiler core has no dependency on V8, Node.js, DOM objects, or `koko-core`.
@@ -30,3 +30,11 @@ typedefs, namespaces and iterable metadata. Promise, record, union, object and
 buffer values use explicit opaque adapter handles in the current contract
 backend; this is an ABI boundary, not a claim that the compiler implements
 engine-specific ECMAScript conversion.
+
+`binding_codegen` is a deliberately narrower backend than the contract
+generator. It emits factories and call entry points backed by `binding.Binding`;
+the host supplies native callbacks and conversion operations. This makes the
+generated path executable and testable without importing a JavaScript engine,
+while keeping V8-specific receiver, realm, prototype and garbage-collection
+behavior in the adapter. Unsupported IDL shapes fail code generation rather
+than silently becoming no-op wrappers.

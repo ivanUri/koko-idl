@@ -4,6 +4,7 @@ const ast = @import("ast.zig");
 const parser = @import("parser.zig");
 const semantic = @import("semantic.zig");
 const diagnostic = @import("diagnostic.zig");
+const ir = @import("ir.zig");
 
 pub const Input = struct {
     path: []const u8,
@@ -30,7 +31,7 @@ pub const Compilation = struct {
     symbols: []const Symbol,
     dependencies: []const Dependency,
 };
-pub const Error = parser.Error || semantic.Error || error{OutOfMemory};
+pub const Error = parser.Error || semantic.Error || ir.Error || error{OutOfMemory};
 
 fn hash(kind: SymbolKind, name: []const u8) u64 {
     var result: u64 = 14695981039346656037;
@@ -211,6 +212,17 @@ pub fn compile(allocator: std.mem.Allocator, inputs: []const Input, report: *dia
     return .{ .document = document, .symbols = try symbols.toOwnedSlice(allocator), .dependencies = dependency_items };
 }
 
+/// Compile a set of IDL fragments directly into the canonical backend IR.
+///
+/// The returned module borrows the caller-provided allocator-owned source
+/// graph. This is the integration boundary for code generators: consumers do
+/// not need to re-parse or re-analyze the AST, and the same semantic/IR
+/// validation path is used by the CLI and library callers.
+pub fn compileIR(allocator: std.mem.Allocator, inputs: []const Input, report: *diagnostic.Report) Error!ir.Module {
+    const compilation = try compile(allocator, inputs, report);
+    return ir.lower(allocator, compilation.document);
+}
+
 test "compile multiple files with cross-file references and stable symbols" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
@@ -241,4 +253,20 @@ test "compile reports malformed source with a path and location" {
     try std.testing.expectError(error.UnexpectedToken, compile(arena.allocator(), &inputs, &report));
     try std.testing.expectEqual(@as(usize, 1), report.items.items.len);
     try std.testing.expectEqualStrings("broken.idl", report.items.items[0].path.?);
+}
+
+test "compileIR exposes one canonical module for multi-file input" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    var report = diagnostic.Report.init(arena.allocator());
+    const inputs = [_]Input{
+        .{ .path = "api.idl", .source = "interface Child : Base { Base parent(); };" },
+        .{ .path = "base.idl", .source = "interface Base {};" },
+    };
+    const module = try compileIR(arena.allocator(), &inputs, &report);
+    try std.testing.expectEqual(@as(usize, 2), module.interfaces.len);
+    try std.testing.expectEqualStrings("Child", module.interfaces[0].name);
+    try std.testing.expectEqualStrings("Base", module.interfaces[1].name);
+    try std.testing.expect(module.interfaces[0].inheritance != null);
+    try std.testing.expectEqual(@as(usize, 0), report.items.items.len);
 }

@@ -333,12 +333,13 @@ fn emitDictionary(out: *std.ArrayList(u8), allocator: std.mem.Allocator, diction
     for (dictionary.members) |member| {
         try emitMemberSourceMetadata(out, allocator, member.span, "    ");
         try emitExtendedAttributeComments(out, allocator, member.extended_attributes, "    ");
-        try emit(out, allocator, "    ");
         if (member.default_value) |default_value| {
+            try emit(out, allocator, "    ");
             try emit(out, allocator, "// idl-default=");
             try emitCommentToken(out, allocator, default_value);
             try emit(out, allocator, "\n");
         }
+        try emit(out, allocator, "    ");
         try emitIdentifier(out, allocator, member.name);
         try emit(out, allocator, ": ");
         try emitOptionalType(out, allocator, member.ty, !member.required);

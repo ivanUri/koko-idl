@@ -1,0 +1,51 @@
+{
+  "whatwg": {
+    "repository": "https://github.com/whatwg/webidl.git",
+    "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+    "content_lock": null,
+    "status": "PINNED",
+    "note": "P0 WHATWG structural pin."
+  },
+  "gecko": {
+    "repository": "https://github.com/mozilla-firefox/firefox.git",
+    "commit": "e2c6354c87ff8366ceaea959a7726221ca630341",
+    "content_lock": null,
+    "status": "PINNED",
+    "note": "P0 Gecko reference pin; Gecko is not the normative authority."
+  },
+  "chromium": {
+    "repository": "https://chromium.googlesource.com/chromium/src.git",
+    "commit": "6058f1126da77b5ea995ee87c8c1d0b3ca9d180e",
+    "content_lock": null,
+    "status": "REVISION_LOCKED_ONLY",
+    "note": "Resolved from refs/heads/main on 2026-12-17; no full checkout/tree lock is present locally."
+  },
+  "webref": {
+    "repository": "https://github.com/w3c/webref.git",
+    "commit": "fbf4756ee9a95eedf4ef55a3286b6f8b1c7d8731",
+    "content_lock": "git-tree-sha1:8c6e2999f447b521d76e501744df82741761393f",
+    "status": "PINNED",
+    "note": "Core manifest lock."
+  },
+  "wpt": {
+    "repository": "https://github.com/web-platform-tests/wpt.git",
+    "commit": "8443715216f9912d4269ee388b216f279a308a1f",
+    "content_lock": "git-tree-sha1:bb6415406318b053352c8a4507e120d45bf8c3e3",
+    "status": "PINNED_SMOKE_ONLY",
+    "note": "Core WebIDL smoke manifest; not full WPT conformance."
+  },
+  "webidl2": {
+    "repository": "https://github.com/w3c/webidl2.js.git",
+    "commit": "e6d8ab852ec4e76596f6e308eb7f2efc8b613bfd",
+    "content_lock": null,
+    "status": "PINNED_REFERENCE",
+    "note": "Version 24.5.0 bundle referenced by koko-core; tooling/reference only."
+  },
+  "koko-core": {
+    "repository": "local sibling checkout",
+    "commit": "1921dc28a91e22722d02b853260889c759c39e30",
+    "content_lock": null,
+    "status": "READ_ONLY_PINNED",
+    "note": "Read-only parity source; no build or test."
+  }
+}

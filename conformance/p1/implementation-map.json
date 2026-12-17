@@ -1,0 +1,1540 @@
+{
+  "schema_version": 1,
+  "requirements": {
+    "P1-CANON-001": {
+      "package": "canonical_ir",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-interfaces",
+          "role": "normative"
+        },
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/scripts/web_idl/idl_compiler.py",
+          "anchor": "_IRBuilder",
+          "role": "reference"
+        }
+      ],
+      "implementation": [
+        "src/ir.zig:stableInterfaceId",
+        "src/ir.zig:lower"
+      ],
+      "tests": [
+        "py -3 conformance/test_ir_codegen_reference.py"
+      ],
+      "acceptance": [
+        "The same pinned inputs produce byte-identical output.",
+        "The result is independent of declaration input order where the standard permits it."
+      ],
+      "dependencies": [],
+      "status": "VERIFIED"
+    },
+    "P1-CANON-002": {
+      "package": "canonical_ir",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-interfaces",
+          "role": "normative"
+        },
+        {
+          "source_id": "gecko",
+          "path": "dom/bindings/parser/WebIDL.py",
+          "anchor": "Parser",
+          "role": "reference"
+        }
+      ],
+      "implementation": [
+        "src/compiler.zig:compileIR",
+        "src/ir.zig:lower"
+      ],
+      "tests": [
+        "zig test src/compiler.zig"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-CANON-001"
+      ],
+      "status": "VERIFIED"
+    },
+    "P1-CANON-003": {
+      "package": "canonical_ir",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-partial",
+          "role": "normative"
+        },
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/scripts/web_idl/idl_compiler.py",
+          "anchor": "compilation phases",
+          "role": "reference"
+        }
+      ],
+      "implementation": [
+        "src/ir.zig:materializeInterfaces",
+        "src/ir.zig:appendInterfaceMembers"
+      ],
+      "tests": [
+        "zig test src/ir.zig"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-CANON-001"
+      ],
+      "status": "VERIFIED"
+    },
+    "P1-CANON-004": {
+      "package": "canonical_ir",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-source-text",
+          "role": "normative"
+        },
+        {
+          "source_id": "gecko",
+          "path": "dom/bindings/parser/WebIDL.py",
+          "anchor": "source locations",
+          "role": "reference"
+        }
+      ],
+      "implementation": [
+        "src/ir.zig:validateSourceMetadata",
+        "src/ir.zig:validateSpan"
+      ],
+      "tests": [
+        "zig test src/ir.zig"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-CANON-001"
+      ],
+      "status": "VERIFIED"
+    },
+    "P1-TYPE--001": {
+      "package": "type_mapping",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-type-mapping",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLInteger.zig",
+          "anchor": "integer conversion",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/conversion.zig:integerValue",
+        "src/conversion.zig:floatingValue"
+      ],
+      "tests": [
+        "py -3 conformance/test_conversion_reference.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [],
+      "status": "VERIFIED"
+    },
+    "P1-TYPE--002": {
+      "package": "type_mapping",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-to-string",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLString.zig",
+          "anchor": "string conversion",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/strings.zig",
+        "src/conversion.zig:mapValue"
+      ],
+      "tests": [
+        "py -3 conformance/test_conversion_reference.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [],
+      "status": "VERIFIED"
+    },
+    "P1-TYPE--003": {
+      "package": "type_mapping",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-union",
+          "role": "normative"
+        },
+        {
+          "source_id": "gecko",
+          "path": "dom/bindings/Codegen.py",
+          "anchor": "union conversion",
+          "role": "reference"
+        }
+      ],
+      "implementation": [
+        "src/conversion.zig:nullableValue",
+        "src/conversion.zig:unionValue",
+        "src/ir.zig:lowerType"
+      ],
+      "tests": [
+        "py -3 conformance/test_conversion_reference.py",
+        "zig test src/semantic.zig"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [],
+      "status": "VERIFIED"
+    },
+    "P1-TYPE--004": {
+      "package": "type_mapping",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-sequence",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLDictionary.zig",
+          "anchor": "dictionary conversion",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/conversion.zig:sequenceValue",
+        "src/conversion.zig:recordValue",
+        "src/conversion.zig:mapValue"
+      ],
+      "tests": [
+        "py -3 conformance/test_conversion_reference.py",
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [],
+      "status": "PARTIAL"
+    },
+    "P1-CODEG-001": {
+      "package": "codegen",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-interfaces",
+          "role": "normative"
+        },
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/scripts/bind_gen",
+          "anchor": "code generation",
+          "role": "reference"
+        }
+      ],
+      "implementation": [
+        "src/codegen.zig:generate",
+        "src/codegen.zig:renderZigMetadata"
+      ],
+      "tests": [
+        "py -3 conformance/test_ir_codegen_reference.py"
+      ],
+      "acceptance": [
+        "The same pinned inputs produce byte-identical output.",
+        "The result is independent of declaration input order where the standard permits it."
+      ],
+      "dependencies": [
+        "P1-CANON-001",
+        "P1-TYPE--001"
+      ],
+      "status": "IMPLEMENTED"
+    },
+    "P1-CODEG-002": {
+      "package": "codegen",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-constructors",
+          "role": "normative"
+        },
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/scripts/bind_gen",
+          "anchor": "V8 bindings generator",
+          "role": "reference"
+        }
+      ],
+      "implementation": [
+        "src/binding_codegen.zig:generateIR",
+        "src/binding.zig:Binding"
+      ],
+      "tests": [
+        "py -3 conformance/test_binding_codegen.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-CANON-001",
+        "P1-TYPE--001"
+      ],
+      "status": "VERIFIED"
+    },
+    "P1-CODEG-003": {
+      "package": "codegen",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-types",
+          "role": "normative"
+        },
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/scripts/web_idl",
+          "anchor": "validation",
+          "role": "reference"
+        }
+      ],
+      "implementation": [
+        "src/binding_codegen.zig:conversionKind",
+        "src/binding_codegen.zig:UnsupportedBindingType"
+      ],
+      "tests": [
+        "zig test src/binding_codegen.zig"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-CODEG-001"
+      ],
+      "status": "IMPLEMENTED"
+    },
+    "P1-CODEG-004": {
+      "package": "codegen",
+      "source": [
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/scripts/bind_gen",
+          "anchor": "generated output",
+          "role": "reference"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/bindings/generate.mjs",
+          "anchor": "generated metadata",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/main.zig:generate-bindings",
+        "conformance/test_binding_codegen.py"
+      ],
+      "tests": [
+        "py -3 conformance/test_binding_codegen.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-CODEG-002"
+      ],
+      "status": "VERIFIED"
+    },
+    "P1-OVERL-001": {
+      "package": "overload",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-overloading",
+          "role": "normative"
+        },
+        {
+          "source_id": "gecko",
+          "path": "dom/bindings/Codegen.py",
+          "anchor": "overload set",
+          "role": "reference"
+        }
+      ],
+      "implementation": [
+        "src/semantic.zig:validateOverloads",
+        "src/binding.zig:selectMethod"
+      ],
+      "tests": [
+        "zig test src/semantic.zig",
+        "zig test src/binding.zig"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-TYPE--003"
+      ],
+      "status": "VERIFIED"
+    },
+    "P1-OVERL-002": {
+      "package": "overload",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-overloading",
+          "role": "normative"
+        },
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/scripts/web_idl/idl_compiler.py",
+          "anchor": "partial propagation",
+          "role": "reference"
+        }
+      ],
+      "implementation": [
+        "src/ir.zig:materializeInterfaces",
+        "src/binding.zig:selectMethod"
+      ],
+      "tests": [
+        "zig test src/ir.zig",
+        "zig test src/binding.zig"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-CANON-003"
+      ],
+      "status": "VERIFIED"
+    },
+    "P1-OVERL-003": {
+      "package": "overload",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#dfn-overload-resolution",
+          "role": "normative"
+        },
+        {
+          "source_id": "gecko",
+          "path": "dom/bindings/Codegen.py",
+          "anchor": "overload resolution",
+          "role": "reference"
+        }
+      ],
+      "implementation": [
+        "src/binding.zig:selectMethod",
+        "src/semantic.zig:validateOverloads"
+      ],
+      "tests": [
+        "zig test src/binding.zig"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-TYPE--003"
+      ],
+      "status": "VERIFIED"
+    },
+    "P1-OVERL-004": {
+      "package": "overload",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-overloading",
+          "role": "normative"
+        },
+        {
+          "source_id": "gecko",
+          "path": "dom/bindings/parser/WebIDL.py",
+          "anchor": "overload validation",
+          "role": "reference"
+        }
+      ],
+      "implementation": [
+        "src/binding.zig:ambiguous overload",
+        "src/semantic.zig:validateOverloads"
+      ],
+      "tests": [
+        "zig test src/binding.zig",
+        "zig test src/semantic.zig"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-OVERL-001"
+      ],
+      "status": "VERIFIED"
+    },
+    "P1-OBJEC-001": {
+      "package": "object_binding",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-this",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/bridge.zig",
+          "anchor": "receiver checks",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/binding.zig:validateReceiver"
+      ],
+      "tests": [
+        "zig test src/binding.zig"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-TYPE--002"
+      ],
+      "status": "VERIFIED"
+    },
+    "P1-OBJEC-002": {
+      "package": "object_binding",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-constructors",
+          "role": "normative"
+        },
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/scripts/bind_gen",
+          "anchor": "constructor generation",
+          "role": "reference"
+        }
+      ],
+      "implementation": [
+        "src/binding.zig:callConstructor",
+        "src/binding_codegen.zig:emitInterface"
+      ],
+      "tests": [
+        "py -3 conformance/test_binding_codegen.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-CODEG-002"
+      ],
+      "status": "VERIFIED"
+    },
+    "P1-OBJEC-003": {
+      "package": "object_binding",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-attributes",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLDictionary.zig",
+          "anchor": "property conversion",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/binding.zig:callGetter",
+        "src/binding.zig:callSetter"
+      ],
+      "tests": [
+        "zig test src/binding.zig",
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-TYPE--002"
+      ],
+      "status": "VERIFIED"
+    },
+    "P1-OBJEC-004": {
+      "package": "object_binding",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-operations",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/Caller.zig",
+          "anchor": "exception boundary",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/binding.zig:callMethod",
+        "src/runtime.zig:Error"
+      ],
+      "tests": [
+        "zig test src/binding.zig",
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-OBJEC-001"
+      ],
+      "status": "VERIFIED"
+    },
+    "P1-RUNTI-001": {
+      "package": "runtime",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-type-mapping",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/Caller.zig",
+          "anchor": "caller contract",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/runtime.zig:Adapter",
+        "src/conversion.zig:TypeMappingCapabilities"
+      ],
+      "tests": [
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-TYPE--001"
+      ],
+      "status": "VERIFIED"
+    },
+    "P1-RUNTI-002": {
+      "package": "runtime",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-operations",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/bridge.zig",
+          "anchor": "exception boundary",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/runtime.zig",
+        "src/composite.zig"
+      ],
+      "tests": [
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-RUNTI-001"
+      ],
+      "status": "VERIFIED"
+    },
+    "P1-RUNTI-003": {
+      "package": "runtime",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-iterable",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLSequence.zig",
+          "anchor": "iterator close",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/composite.zig:sequence",
+        "src/conversion.zig:AsyncSequence"
+      ],
+      "tests": [
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-TYPE--004"
+      ],
+      "status": "PARTIAL"
+    },
+    "P1-RUNTI-004": {
+      "package": "runtime",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-exposure-set",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/bindings/ApiRegistry.zig",
+          "anchor": "registration",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/runtime.zig:Realm",
+        "src/runtime.zig:PlatformObject"
+      ],
+      "tests": [
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "acceptance": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "dependencies": [
+        "P1-OBJEC-001"
+      ],
+      "status": "BLOCKED"
+    },
+    "P1-MEMOR-001": {
+      "package": "memory",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-type-mapping",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/Local.zig",
+          "anchor": "handle ownership",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/conversion.zig:CleanupTransaction",
+        "src/binding.zig:releaseNativeValue"
+      ],
+      "tests": [
+        "py -3 conformance/test_conversion_reference.py",
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-TYPE--004"
+      ],
+      "status": "VERIFIED"
+    },
+    "P1-MEMOR-002": {
+      "package": "memory",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-sequence",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLCallback.zig",
+          "anchor": "callback lifetime",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/conversion.zig:CleanupTransaction",
+        "src/composite.zig"
+      ],
+      "tests": [
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-MEMOR-001"
+      ],
+      "status": "VERIFIED"
+    },
+    "P1-MEMOR-003": {
+      "package": "memory",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-dictionary",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLDictionary.zig",
+          "anchor": "allocation",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/conversion.zig:recordValueWithDestroy",
+        "src/ir.zig:materializeInterfaces"
+      ],
+      "tests": [
+        "py -3 conformance/test_p1_stability.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-TYPE--004"
+      ],
+      "status": "VERIFIED"
+    },
+    "P1-MEMOR-004": {
+      "package": "memory",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-callback-functions",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLCallback.zig",
+          "anchor": "borrowed handles",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/conversion.zig:PromiseValue",
+        "src/conversion.zig:releaseNumericValue"
+      ],
+      "tests": [
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-MEMOR-001"
+      ],
+      "status": "PARTIAL"
+    },
+    "P1-ASYNC-001": {
+      "package": "async",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-promise",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/PromiseResolver.zig",
+          "anchor": "promise capability",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/conversion.zig:PromiseValue",
+        "src/runtime.zig:Promise"
+      ],
+      "tests": [
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "acceptance": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "dependencies": [
+        "P1-RUNTI-001"
+      ],
+      "status": "PARTIAL"
+    },
+    "P1-ASYNC-002": {
+      "package": "async",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-async-iterable",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/EventLoop.zig",
+          "anchor": "async scheduling",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/conversion.zig:AsyncSequence",
+        "src/runtime.zig:AsyncIterator"
+      ],
+      "tests": [
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "acceptance": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "dependencies": [
+        "P1-RUNTI-003"
+      ],
+      "status": "PARTIAL"
+    },
+    "P1-ASYNC-003": {
+      "package": "async",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-promise",
+          "role": "normative"
+        },
+        {
+          "source_id": "gecko",
+          "path": "dom/bindings/Codegen.py",
+          "anchor": "promise return",
+          "role": "reference"
+        }
+      ],
+      "implementation": [
+        "src/runtime.zig",
+        "src/conversion.zig:CleanupTransaction"
+      ],
+      "tests": [
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "acceptance": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "dependencies": [
+        "P1-ASYNC-001"
+      ],
+      "status": "BLOCKED"
+    },
+    "P1-ASYNC-004": {
+      "package": "async",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-queue-a-microtask",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/EventLoop.zig",
+          "anchor": "scheduler",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/runtime.zig:Adapter"
+      ],
+      "tests": [
+        "conformance/test_p1_stability.py#real-engine"
+      ],
+      "acceptance": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "dependencies": [
+        "P1-ASYNC-001"
+      ],
+      "status": "MISSING"
+    },
+    "P1-V8-AD-001": {
+      "package": "v8_adapter",
+      "source": [
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/scripts/bind_gen",
+          "anchor": "V8 bridge",
+          "role": "reference"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/bridge.zig",
+          "anchor": "V8 bridge",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/runtime.zig:Adapter"
+      ],
+      "tests": [
+        "conformance/test_p1_stability.py#real-engine"
+      ],
+      "acceptance": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "dependencies": [],
+      "status": "NOT_APPLICABLE"
+    },
+    "P1-V8-AD-002": {
+      "package": "v8_adapter",
+      "source": [
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/core/v8",
+          "anchor": "handle ownership",
+          "role": "reference"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/Local.zig",
+          "anchor": "persistent handles",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/runtime.zig:Realm"
+      ],
+      "tests": [
+        "conformance/test_p1_stability.py#real-engine"
+      ],
+      "acceptance": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "dependencies": [],
+      "status": "NOT_APPLICABLE"
+    },
+    "P1-V8-AD-003": {
+      "package": "v8_adapter",
+      "source": [
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/scripts/bind_gen",
+          "anchor": "exception bridge",
+          "role": "reference"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/Caller.zig",
+          "anchor": "exception bridge",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/runtime.zig:Error"
+      ],
+      "tests": [
+        "conformance/test_p1_stability.py#real-engine"
+      ],
+      "acceptance": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "dependencies": [],
+      "status": "NOT_APPLICABLE"
+    },
+    "P1-V8-AD-004": {
+      "package": "v8_adapter",
+      "source": [
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/core/v8",
+          "anchor": "generated bindings",
+          "role": "reference"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/bindings/ApiRegistry.zig",
+          "anchor": "registration",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/binding_codegen.zig:generateIR"
+      ],
+      "tests": [
+        "conformance/test_p1_stability.py#real-engine"
+      ],
+      "acceptance": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "dependencies": [
+        "P1-CODEG-002"
+      ],
+      "status": "BLOCKED"
+    },
+    "P1-CORE--001": {
+      "package": "core_parity",
+      "source": [
+        {
+          "source_id": "webref",
+          "path": "ed/idl",
+          "anchor": "locked WebRef corpus",
+          "role": "corpus"
+        },
+        {
+          "source_id": "webidl2",
+          "path": "third_party/webidl2/lib/webidl2.js",
+          "anchor": "parser",
+          "role": "parser-reference"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/webidl/upstream-parser.mjs",
+          "anchor": "adapter",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "docs/FEATURE_PARITY_MATRIX.md",
+        "conformance/inventory.json"
+      ],
+      "tests": [
+        "py -3 -m unittest conformance/test_p1_inventory.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [],
+      "status": "PARTIAL"
+    },
+    "P1-CORE--002": {
+      "package": "core_parity",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/bindings/generate.mjs",
+          "anchor": "binding metadata",
+          "role": "core-reference"
+        },
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/scripts/bind_gen",
+          "anchor": "metadata",
+          "role": "reference"
+        }
+      ],
+      "implementation": [
+        "src/ir.zig",
+        "src/binding_codegen.zig",
+        "docs/FEATURE_PARITY_MATRIX.md"
+      ],
+      "tests": [
+        "py -3 -m unittest conformance/test_p1_inventory.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-CANON-001"
+      ],
+      "status": "PARTIAL"
+    },
+    "P1-CORE--003": {
+      "package": "core_parity",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLInteger.zig",
+          "anchor": "conversion",
+          "role": "core-reference"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "WEBIDL_CORE_HANDOFF.md",
+          "anchor": "contract",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/conversion.zig",
+        "docs/FEATURE_PARITY_MATRIX.md"
+      ],
+      "tests": [
+        "py -3 conformance/test_conversion_reference.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-TYPE--001"
+      ],
+      "status": "PARTIAL"
+    },
+    "P1-CORE--004": {
+      "package": "core_parity",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/bridge.zig",
+          "anchor": "runtime adapter",
+          "role": "core-reference"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/README.md",
+          "anchor": "adapter boundary",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/runtime.zig",
+        "docs/FEATURE_PARITY_MATRIX.md"
+      ],
+      "tests": [
+        "py -3 -m unittest conformance/test_p1_inventory.py"
+      ],
+      "acceptance": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "dependencies": [
+        "P1-RUNTI-001"
+      ],
+      "status": "BLOCKED"
+    },
+    "P1-CONFO-001": {
+      "package": "conformance",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-grammar",
+          "role": "normative"
+        },
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-conversions",
+          "role": "normative"
+        }
+      ],
+      "implementation": [
+        "conformance/inventory.json",
+        "conformance/spec-inventory.json",
+        "conformance/implementation-map.json"
+      ],
+      "tests": [
+        "py -3 conformance/test_grammar_alternatives.py",
+        "py -3 conformance/test_p1_inventory.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [],
+      "status": "VERIFIED"
+    },
+    "P1-CONFO-002": {
+      "package": "conformance",
+      "source": [
+        {
+          "source_id": "gecko",
+          "path": "dom/bindings/parser",
+          "anchor": "parser",
+          "role": "reference"
+        },
+        {
+          "source_id": "gecko",
+          "path": "dom/bindings/parser/tests",
+          "anchor": "reference tests",
+          "role": "reference"
+        },
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-grammar",
+          "role": "normative"
+        }
+      ],
+      "implementation": [
+        "conformance/inventory.json",
+        "conformance/semantic-reference-cases.json"
+      ],
+      "tests": [
+        "py -3 conformance/test_semantic_reference.py",
+        "py -3 conformance/test_p1_inventory.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-CONFO-001"
+      ],
+      "status": "PARTIAL"
+    },
+    "P1-CONFO-003": {
+      "package": "conformance",
+      "source": [
+        {
+          "source_id": "wpt",
+          "path": "webidl/idlharness.any.html",
+          "anchor": "idlharness",
+          "role": "test"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/wpt/webidl-smoke.json",
+          "anchor": "WPT lock",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "conformance/test_p1_stability.py",
+        "docs/FEATURE_PARITY_MATRIX.md"
+      ],
+      "tests": [
+        "conformance/test_p1_stability.py#real-engine"
+      ],
+      "acceptance": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "dependencies": [],
+      "status": "BLOCKED"
+    },
+    "P1-CONFO-004": {
+      "package": "conformance",
+      "source": [
+        {
+          "source_id": "wpt",
+          "path": "webidl",
+          "anchor": "test corpus",
+          "role": "test"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/differential",
+          "anchor": "normalization",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "conformance/release_gate.py",
+        "conformance/test_p1_stability.py"
+      ],
+      "tests": [
+        "py -3 conformance/test_p1_stability.py"
+      ],
+      "acceptance": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "dependencies": [],
+      "status": "BLOCKED"
+    },
+    "P1-STABI-001": {
+      "package": "stability",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-grammar",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/tests",
+          "anchor": "deterministic tests",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/fuzz.zig",
+        "conformance/test_p1_stability.py"
+      ],
+      "tests": [
+        "py -3 conformance/test_p1_stability.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-CONFO-001"
+      ],
+      "status": "VERIFIED"
+    },
+    "P1-STABI-002": {
+      "package": "stability",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-grammar",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/tests",
+          "anchor": "stability",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/fuzz.zig",
+        "conformance/test_p1_stability.py"
+      ],
+      "tests": [
+        "py -3 conformance/test_p1_stability.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-STABI-001"
+      ],
+      "status": "PARTIAL"
+    },
+    "P1-STABI-003": {
+      "package": "stability",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-type-mapping",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/tests",
+          "anchor": "allocation",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "src/conversion.zig:CleanupTransaction",
+        "src/composite.zig"
+      ],
+      "tests": [
+        "py -3 conformance/test_p1_stability.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-MEMOR-003"
+      ],
+      "status": "VERIFIED"
+    },
+    "P1-STABI-004": {
+      "package": "stability",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-grammar",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/README.md",
+          "anchor": "CI",
+          "role": "core-reference"
+        }
+      ],
+      "implementation": [
+        "tools/benchmark.zig",
+        ".github/workflows/conformance.yml"
+      ],
+      "tests": [
+        "py -3 conformance/test_p1_stability.py",
+        "py -3 -m unittest conformance/test_p1_inventory.py"
+      ],
+      "acceptance": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "dependencies": [
+        "P1-STABI-001"
+      ],
+      "status": "VERIFIED"
+    }
+  }
+}

@@ -12,6 +12,10 @@ jobs:
       - run: python3 conformance/workflow.py validate
       - run: python3 conformance/workflow.py status
       - run: python3 conformance/workflow.py next
+      - name: P1 inventory integrity
+        run: python3 conformance/p1/workflow_p1.py validate
+      - name: P1 inventory tests
+        run: python3 -m unittest conformance/test_p1_inventory.py -v
       - name: Release ledger structural gate
         run: python3 conformance/release_gate.py
       - name: Release ledger unit test

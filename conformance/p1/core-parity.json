@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "core_commit": "1921dc28a91e22722d02b853260889c759c39e30",
+  "rows": [
+    {
+      "id": "P1-CORE--001",
+      "group": "Core Parity",
+      "koko_idl": [
+        "docs/FEATURE_PARITY_MATRIX.md",
+        "conformance/inventory.json"
+      ],
+      "koko_core": [
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/webidl/upstream-parser.mjs",
+          "anchor": "adapter",
+          "role": "core-reference"
+        }
+      ],
+      "status": "PARTIAL",
+      "gate": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "blocker": null
+    },
+    {
+      "id": "P1-CORE--002",
+      "group": "Core Parity",
+      "koko_idl": [
+        "src/ir.zig",
+        "src/binding_codegen.zig",
+        "docs/FEATURE_PARITY_MATRIX.md"
+      ],
+      "koko_core": [
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/bindings/generate.mjs",
+          "anchor": "binding metadata",
+          "role": "core-reference"
+        }
+      ],
+      "status": "PARTIAL",
+      "gate": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "blocker": null
+    },
+    {
+      "id": "P1-CORE--003",
+      "group": "Core Parity",
+      "koko_idl": [
+        "src/conversion.zig",
+        "docs/FEATURE_PARITY_MATRIX.md"
+      ],
+      "koko_core": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLInteger.zig",
+          "anchor": "conversion",
+          "role": "core-reference"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "WEBIDL_CORE_HANDOFF.md",
+          "anchor": "contract",
+          "role": "core-reference"
+        }
+      ],
+      "status": "PARTIAL",
+      "gate": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "blocker": null
+    },
+    {
+      "id": "P1-CORE--004",
+      "group": "Core Parity",
+      "koko_idl": [
+        "src/runtime.zig",
+        "docs/FEATURE_PARITY_MATRIX.md"
+      ],
+      "koko_core": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/bridge.zig",
+          "anchor": "runtime adapter",
+          "role": "core-reference"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/README.md",
+          "anchor": "adapter boundary",
+          "role": "core-reference"
+        }
+      ],
+      "status": "BLOCKED",
+      "gate": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "blocker": "Parity is mapped, but native core/V8 execution is intentionally outside this standalone repository."
+    }
+  ]
+}

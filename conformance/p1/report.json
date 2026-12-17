@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-17T12:19:22+00:00",
+  "audited_commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+  "inventory": 48,
+  "status": {
+    "BLOCKED": 6,
+    "FAILED": 0,
+    "IMPLEMENTED": 2,
+    "MISSING": 1,
+    "NOT_APPLICABLE": 3,
+    "PARTIAL": 10,
+    "STUB": 0,
+    "VERIFIED": 26
+  },
+  "groups": {
+    "Canonical IR": {
+      "total": 4,
+      "status": {
+        "VERIFIED": 4
+      },
+      "verified": [
+        "P1-CANON-001",
+        "P1-CANON-002",
+        "P1-CANON-003",
+        "P1-CANON-004"
+      ],
+      "remaining": []
+    },
+    "Type Mapping": {
+      "total": 4,
+      "status": {
+        "PARTIAL": 1,
+        "VERIFIED": 3
+      },
+      "verified": [
+        "P1-TYPE--001",
+        "P1-TYPE--002",
+        "P1-TYPE--003"
+      ],
+      "remaining": [
+        "P1-TYPE--004"
+      ]
+    },
+    "Codegen": {
+      "total": 4,
+      "status": {
+        "IMPLEMENTED": 2,
+        "VERIFIED": 2
+      },
+      "verified": [
+        "P1-CODEG-002",
+        "P1-CODEG-004"
+      ],
+      "remaining": [
+        "P1-CODEG-001",
+        "P1-CODEG-003"
+      ]
+    },
+    "Overload": {
+      "total": 4,
+      "status": {
+        "VERIFIED": 4
+      },
+      "verified": [
+        "P1-OVERL-001",
+        "P1-OVERL-002",
+        "P1-OVERL-003",
+        "P1-OVERL-004"
+      ],
+      "remaining": []
+    },
+    "Object Binding": {
+      "total": 4,
+      "status": {
+        "VERIFIED": 4
+      },
+      "verified": [
+        "P1-OBJEC-001",
+        "P1-OBJEC-002",
+        "P1-OBJEC-003",
+        "P1-OBJEC-004"
+      ],
+      "remaining": []
+    },
+    "Runtime": {
+      "total": 4,
+      "status": {
+        "BLOCKED": 1,
+        "PARTIAL": 1,
+        "VERIFIED": 2
+      },
+      "verified": [
+        "P1-RUNTI-001",
+        "P1-RUNTI-002"
+      ],
+      "remaining": [
+        "P1-RUNTI-003",
+        "P1-RUNTI-004"
+      ]
+    },
+    "Memory": {
+      "total": 4,
+      "status": {
+        "PARTIAL": 1,
+        "VERIFIED": 3
+      },
+      "verified": [
+        "P1-MEMOR-001",
+        "P1-MEMOR-002",
+        "P1-MEMOR-003"
+      ],
+      "remaining": [
+        "P1-MEMOR-004"
+      ]
+    },
+    "Async": {
+      "total": 4,
+      "status": {
+        "BLOCKED": 1,
+        "MISSING": 1,
+        "PARTIAL": 2
+      },
+      "verified": [],
+      "remaining": [
+        "P1-ASYNC-001",
+        "P1-ASYNC-002",
+        "P1-ASYNC-003",
+        "P1-ASYNC-004"
+      ]
+    },
+    "V8 Adapter": {
+      "total": 4,
+      "status": {
+        "BLOCKED": 1,
+        "NOT_APPLICABLE": 3
+      },
+      "verified": [],
+      "remaining": [
+        "P1-V8-AD-004"
+      ]
+    },
+    "Core Parity": {
+      "total": 4,
+      "status": {
+        "BLOCKED": 1,
+        "PARTIAL": 3
+      },
+      "verified": [],
+      "remaining": [
+        "P1-CORE--001",
+        "P1-CORE--002",
+        "P1-CORE--003",
+        "P1-CORE--004"
+      ]
+    },
+    "Conformance": {
+      "total": 4,
+      "status": {
+        "BLOCKED": 2,
+        "PARTIAL": 1,
+        "VERIFIED": 1
+      },
+      "verified": [
+        "P1-CONFO-001"
+      ],
+      "remaining": [
+        "P1-CONFO-002",
+        "P1-CONFO-003",
+        "P1-CONFO-004"
+      ]
+    },
+    "Stability": {
+      "total": 4,
+      "status": {
+        "PARTIAL": 1,
+        "VERIFIED": 3
+      },
+      "verified": [
+        "P1-STABI-001",
+        "P1-STABI-003",
+        "P1-STABI-004"
+      ],
+      "remaining": [
+        "P1-STABI-002"
+      ]
+    }
+  },
+  "source_pins": {
+    "whatwg": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+    "gecko": "e2c6354c87ff8366ceaea959a7726221ca630341",
+    "chromium": "6058f1126da77b5ea995ee87c8c1d0b3ca9d180e",
+    "webref": "fbf4756ee9a95eedf4ef55a3286b6f8b1c7d8731",
+    "wpt": "8443715216f9912d4269ee388b216f279a308a1f",
+    "webidl2": "e6d8ab852ec4e76596f6e308eb7f2efc8b613bfd",
+    "koko-core": "1921dc28a91e22722d02b853260889c759c39e30"
+  },
+  "errors": []
+}

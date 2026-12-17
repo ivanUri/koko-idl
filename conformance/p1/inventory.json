@@ -1,0 +1,2984 @@
+{
+  "schema_version": 1,
+  "scope": "P1 normalized capability inventory; independent compiler, host and engine responsibilities are separated",
+  "generated_at": "2026-12-17T12:19:20+00:00",
+  "audited_commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+  "source_pins": {
+    "whatwg": {
+      "repository": "https://github.com/whatwg/webidl.git",
+      "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
+      "content_lock": null,
+      "status": "PINNED",
+      "note": "P0 WHATWG structural pin."
+    },
+    "gecko": {
+      "repository": "https://github.com/mozilla-firefox/firefox.git",
+      "commit": "e2c6354c87ff8366ceaea959a7726221ca630341",
+      "content_lock": null,
+      "status": "PINNED",
+      "note": "P0 Gecko reference pin; Gecko is not the normative authority."
+    },
+    "chromium": {
+      "repository": "https://chromium.googlesource.com/chromium/src.git",
+      "commit": "6058f1126da77b5ea995ee87c8c1d0b3ca9d180e",
+      "content_lock": null,
+      "status": "REVISION_LOCKED_ONLY",
+      "note": "Resolved from refs/heads/main on 2026-12-17; no full checkout/tree lock is present locally."
+    },
+    "webref": {
+      "repository": "https://github.com/w3c/webref.git",
+      "commit": "fbf4756ee9a95eedf4ef55a3286b6f8b1c7d8731",
+      "content_lock": "git-tree-sha1:8c6e2999f447b521d76e501744df82741761393f",
+      "status": "PINNED",
+      "note": "Core manifest lock."
+    },
+    "wpt": {
+      "repository": "https://github.com/web-platform-tests/wpt.git",
+      "commit": "8443715216f9912d4269ee388b216f279a308a1f",
+      "content_lock": "git-tree-sha1:bb6415406318b053352c8a4507e120d45bf8c3e3",
+      "status": "PINNED_SMOKE_ONLY",
+      "note": "Core WebIDL smoke manifest; not full WPT conformance."
+    },
+    "webidl2": {
+      "repository": "https://github.com/w3c/webidl2.js.git",
+      "commit": "e6d8ab852ec4e76596f6e308eb7f2efc8b613bfd",
+      "content_lock": null,
+      "status": "PINNED_REFERENCE",
+      "note": "Version 24.5.0 bundle referenced by koko-core; tooling/reference only."
+    },
+    "koko-core": {
+      "repository": "local sibling checkout",
+      "commit": "1921dc28a91e22722d02b853260889c759c39e30",
+      "content_lock": null,
+      "status": "READ_ONLY_PINNED",
+      "note": "Read-only parity source; no build or test."
+    }
+  },
+  "source_scan": [
+    {
+      "path": "src/ast.zig",
+      "repository": "koko-idl",
+      "sha256": "a9ac40b7bd730c8ffb548a89a131c75268d384f471cb4534a725e18b8782f1aa",
+      "bytes": 5172
+    },
+    {
+      "path": "src/binding.zig",
+      "repository": "koko-idl",
+      "sha256": "087e4e4ab8ea62460efb3dab3364f0b9c1bf01bc89acd8ea1944f844cbb48379",
+      "bytes": 26518
+    },
+    {
+      "path": "src/binding_codegen.zig",
+      "repository": "koko-idl",
+      "sha256": "75cc6124820bbffb8ab7f67a9b1e211a9171f701a5122efdfbfe9f6907529c29",
+      "bytes": 16335
+    },
+    {
+      "path": "src/codegen.zig",
+      "repository": "koko-idl",
+      "sha256": "643319c80c8660085caad7b0396b87cbc88d7afa4782c41f0dfabd97c6a69c03",
+      "bytes": 140551
+    },
+    {
+      "path": "src/compiler.zig",
+      "repository": "koko-idl",
+      "sha256": "053c8d73c31e25db43568311305448a7414d7d1c70a3ce7e865c83217b06afdf",
+      "bytes": 14489
+    },
+    {
+      "path": "src/composite.zig",
+      "repository": "koko-idl",
+      "sha256": "8148582b855270b5678ed648ea8544ec486df34a749a7e006890d637a3cc2307",
+      "bytes": 143944
+    },
+    {
+      "path": "src/conversion.zig",
+      "repository": "koko-idl",
+      "sha256": "da08c08879f9ea4f1bae3b40b991eba2f4264251109ac7c74d162438c00872ff",
+      "bytes": 150435
+    },
+    {
+      "path": "src/diagnostic.zig",
+      "repository": "koko-idl",
+      "sha256": "d3f7329c7af020267d6283a414275e501a7c84b995b9cc81026d663e1e310fb9",
+      "bytes": 4376
+    },
+    {
+      "path": "src/fuzz.zig",
+      "repository": "koko-idl",
+      "sha256": "e911c0f29a9abb103252c43d5b24c0158ae8a882607cbeaffec5d9bb27e19997",
+      "bytes": 27575
+    },
+    {
+      "path": "src/ir.zig",
+      "repository": "koko-idl",
+      "sha256": "bbfa482bada487334095b196d4ef5477cfd92c4a1bef921a0aa6e3cab2551d68",
+      "bytes": 76311
+    },
+    {
+      "path": "src/lexer.zig",
+      "repository": "koko-idl",
+      "sha256": "156522c2180caf747c37d86d083a78268b3e3f6a17d29adf4b04eed6a4b576e5",
+      "bytes": 8246
+    },
+    {
+      "path": "src/main.zig",
+      "repository": "koko-idl",
+      "sha256": "4ff26d6637e27f19a2e1a17ed1cb17ddad1d7c30db18cc6ad27c4f011c071de4",
+      "bytes": 9401
+    },
+    {
+      "path": "src/parser.zig",
+      "repository": "koko-idl",
+      "sha256": "61869ee92c9c95a98afc5867a79a25130f023fd838543126c0bd8c31d6dbfaa1",
+      "bytes": 49999
+    },
+    {
+      "path": "src/root.zig",
+      "repository": "koko-idl",
+      "sha256": "f168e68886f690a7257dcc32a33f39f4849f1f5637c6f1c350855814ec0de5a1",
+      "bytes": 1117
+    },
+    {
+      "path": "src/runtime.zig",
+      "repository": "koko-idl",
+      "sha256": "3757bc74954d9e7cbd85cb42ff9b1647d8084592b9be7056d5153d705ad54286",
+      "bytes": 472897
+    },
+    {
+      "path": "src/semantic.zig",
+      "repository": "koko-idl",
+      "sha256": "5b4b236af65d1b4fcf496efed52fb074cb6f191242cfe99e90f4ee8c4a851241",
+      "bytes": 278068
+    },
+    {
+      "path": "src/strings.zig",
+      "repository": "koko-idl",
+      "sha256": "ce2a963ffb28ae6fa5769938031621658db81eb36279471ac68b7c836cdabbaf",
+      "bytes": 33267
+    },
+    {
+      "path": "conformance/generate_grammar_cases.py",
+      "repository": "koko-idl",
+      "sha256": "f5635e3416172a64de5f238141eb003b163539b091c9f5cd61a357e9867623ae",
+      "bytes": 5978
+    },
+    {
+      "path": "conformance/p1/audit_p1_inventory.py",
+      "repository": "koko-idl",
+      "sha256": "beecc9b5400d52982740e2a1d155340152d60bf383b3ca2d9c085fdca55faafc",
+      "bytes": 5515
+    },
+    {
+      "path": "conformance/p1/extract_p1_inventory.py",
+      "repository": "koko-idl",
+      "sha256": "60e9ce2aac34c0dd9464be28fbc2a1d9ee18305af9ae8d311bee268e8f3da646",
+      "bytes": 33482
+    },
+    {
+      "path": "conformance/p1/workflow_p1.py",
+      "repository": "koko-idl",
+      "sha256": "d4aec5f24fb19da76cf19339996da9939223353615d86d58a2d04b8443b7c77e",
+      "bytes": 6089
+    },
+    {
+      "path": "conformance/record_batch_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "cd86eaa34efd5f7b6f8f5caa35d32c1922b8b2d2d2af52d56fe837901a97e37c",
+      "bytes": 4778
+    },
+    {
+      "path": "conformance/record_checkpoint_04ed831_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "747d626d624af454a982cccf4ebdf288a480550c7d9378d88e4674ed3bd91ff9",
+      "bytes": 3211
+    },
+    {
+      "path": "conformance/record_checkpoint_0e88a1a_partial_array_index_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "b265af4c2cf5a5259b60c1facda20f346e01e57f0bc7499ecdf5c86fd4538691",
+      "bytes": 4377
+    },
+    {
+      "path": "conformance/record_checkpoint_1df6dc8_internal_method_boundaries.py",
+      "repository": "koko-idl",
+      "sha256": "20d1a505a45146e16f9d9f02d889c205feadb43dea8aac3e38572d9ec1fa6768",
+      "bytes": 3345
+    },
+    {
+      "path": "conformance/record_checkpoint_2144bfb_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "c8ff55b8f8bba4e1eecaa299ae1336d30ed6426bfc6bae1ba976084a014ca215",
+      "bytes": 7196
+    },
+    {
+      "path": "conformance/record_checkpoint_28d82ee_exception_throw_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "922bad8c9d477909dfe8d71fbfc980ce8c52137d53b9a00f1bcc6a46d9f7db67",
+      "bytes": 2688
+    },
+    {
+      "path": "conformance/record_checkpoint_2a914ef_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "e628f909bc4b6c4a48c17afef84a44a213508dcf695fbe77ee28abf51cef834d",
+      "bytes": 3819
+    },
+    {
+      "path": "conformance/record_checkpoint_32e096a_observable_prevent_extensions_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "751d12dc20974350a258fd1903ca0adde387e4e50a444e54ddfc6632445b64f9",
+      "bytes": 2438
+    },
+    {
+      "path": "conformance/record_checkpoint_376cbc4_legacy_dispatch_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "f3bec050347cc4adb627fbdc8cf6a25d7dcadc631ef9b85116722729ae8a6ab7",
+      "bytes": 2512
+    },
+    {
+      "path": "conformance/record_checkpoint_589fabc_legacy_getownproperty_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "4618fd0cea6a1dc6ceca85f8a0f269e94d9b64aba3d6374c0daadfcabadfb51b",
+      "bytes": 3280
+    },
+    {
+      "path": "conformance/record_checkpoint_5f07258_type_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "2afe0bb95aeb20e142e24dab44fa67fdf765bb74c946c1d87cca34cdac530b58",
+      "bytes": 2970
+    },
+    {
+      "path": "conformance/record_checkpoint_61bbb2b_collection_dispatch_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "9727575898b3736750e0255872074316b990699de9ba01d4f33789ed001c3cb5",
+      "bytes": 2951
+    },
+    {
+      "path": "conformance/record_checkpoint_7211513_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "2386cbece6a9c26f760c91f32e701b762ce0be323d4d67d4b7b8fa8ce8e1e9a9",
+      "bytes": 4832
+    },
+    {
+      "path": "conformance/record_checkpoint_7885ac9_fragment_prevent_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "d944a46b9eb2aa6ebf87cf4fe2b5128c2547f2858fd2c7f61db3ae1b4bb978a3",
+      "bytes": 4056
+    },
+    {
+      "path": "conformance/record_checkpoint_8434c60_lenient_attribute_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "145baada713bf693bbef378c8eed8124dd1d3c977034f3cdf1232d260e12e71d",
+      "bytes": 2376
+    },
+    {
+      "path": "conformance/record_checkpoint_84d95b4_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "d2e06cc132ac79366059e32e7091684c6e3eb507c2fa05a0cc135654797afa1e",
+      "bytes": 9004
+    },
+    {
+      "path": "conformance/record_checkpoint_9241035_legacy_prevent_extensions_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "2935812f28637eac7b226246c44be0245c36f6db877fea3867795b0f02fc1561",
+      "bytes": 3490
+    },
+    {
+      "path": "conformance/record_checkpoint_96d1fbd_float_conformance_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "79efd27c60f2f9a4218ef15ad4605c571a6b9a0b550beeed968ba86194c0c03e",
+      "bytes": 5987
+    },
+    {
+      "path": "conformance/record_checkpoint_a4e18ef_partial_collection_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "e1013517bead07ca6f7addc2947e3632b995fdd73352871c5a4d83470d7c3485",
+      "bytes": 3546
+    },
+    {
+      "path": "conformance/record_checkpoint_d096daf_legacy_set_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "64b043cfa08ccc4afcd1e3054acda3c731fbc01f98bc3a816dd1471695eee762",
+      "bytes": 3106
+    },
+    {
+      "path": "conformance/record_checkpoint_dcfce99_callback_exception_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "a24d151e9d354b088516e49e299538ec46fbba8f28a3279c5d448e740e78117b",
+      "bytes": 4715
+    },
+    {
+      "path": "conformance/record_checkpoint_e23396c_callback_constructor_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "76cbc5c81a39f8c290dadbd0d47fa53ac6cc985665e831b7e3d6012ef75f7aa2",
+      "bytes": 2839
+    },
+    {
+      "path": "conformance/record_checkpoint_f77c760_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "1c70613e12087925c74e118de794c3179b4d0b7d6fb16107411d89541db1cefc",
+      "bytes": 5361
+    },
+    {
+      "path": "conformance/record_large_batch_evidence.py",
+      "repository": "koko-idl",
+      "sha256": "a4a1cede9804d876564e477c3b4a6c52c72a7e342008427bf7563b93f9db095c",
+      "bytes": 8462
+    },
+    {
+      "path": "conformance/record_runtime_global_invariants_batch_20261217.py",
+      "repository": "koko-idl",
+      "sha256": "7662e36744fcc7dbec85225723222c609ec7c96c6cac7fdaa6403996a92c5a1b",
+      "bytes": 3378
+    },
+    {
+      "path": "conformance/record_runtime_internal_batch_20261217.py",
+      "repository": "koko-idl",
+      "sha256": "7b8c955a4cb920481861b09b5e329f81236469b02c07755387c34e6ef4ffbedd",
+      "bytes": 6850
+    },
+    {
+      "path": "conformance/record_runtime_iterator_protocol_batch_20261217.py",
+      "repository": "koko-idl",
+      "sha256": "7a899dc5fa322d9ec35f247fea8bd0ff7ebdad2171850983eedc3b25afddba2e",
+      "bytes": 3619
+    },
+    {
+      "path": "conformance/record_runtime_legacy_observable_batch_20261217.py",
+      "repository": "koko-idl",
+      "sha256": "39aed607c1a3d0f120b1da89053cb2f2162c95db6ecbe26a12fc4bea8db6b5e1",
+      "bytes": 3319
+    },
+    {
+      "path": "conformance/record_runtime_quota_serialization_batch_20261217.py",
+      "repository": "koko-idl",
+      "sha256": "d4ea0059604c0b94d7ac694ebf26dd942aedd0e28d28ba129f25aa2687e22fb5",
+      "bytes": 3217
+    },
+    {
+      "path": "conformance/record_runtime_string_json_async_batch_20261217.py",
+      "repository": "koko-idl",
+      "sha256": "0751743dc1f434ed8565a1f126d5a709dcbabc90c480163da243be85a3d3dfd9",
+      "bytes": 3769
+    },
+    {
+      "path": "conformance/record_semantic_algorithm_batch_2110322.py",
+      "repository": "koko-idl",
+      "sha256": "47ffe00347a1552de2d89a107d52afb6f45534f2211c85fead6473f6e82d4261",
+      "bytes": 3999
+    },
+    {
+      "path": "conformance/record_semantic_domexception_batch_20261217.py",
+      "repository": "koko-idl",
+      "sha256": "1467300b9aa79d41ef81807d3edebc2ceade9372133e7102b571d375420f7eee",
+      "bytes": 3177
+    },
+    {
+      "path": "conformance/record_semantic_literal_overload_batch_6caa4cb.py",
+      "repository": "koko-idl",
+      "sha256": "44e5ebf5477894a44f93ace756bd5aabeb01a0b11bda6822ff6e0ac934ef8739",
+      "bytes": 4227
+    },
+    {
+      "path": "conformance/record_semantic_scope_batch_c0cf4ae.py",
+      "repository": "koko-idl",
+      "sha256": "de096844f8aaac056eba4c24265ff3727d6a8442d006f0c2eea9ebb15fb629b3",
+      "bytes": 3632
+    },
+    {
+      "path": "conformance/record_semantic_section_matrix_5104a34.py",
+      "repository": "koko-idl",
+      "sha256": "e793975a94635e4218796b92fc1a90c977b43b9ff1d83a28e45353269d6d8f89",
+      "bytes": 4397
+    },
+    {
+      "path": "conformance/release_gate.py",
+      "repository": "koko-idl",
+      "sha256": "2729d8352f3f6c0685e98d950c538a7cb915d80b3dc33b624a997db417f65e7a",
+      "bytes": 5039
+    },
+    {
+      "path": "conformance/report.py",
+      "repository": "koko-idl",
+      "sha256": "0f4372d4e6370ac497efa2c9adaa6974289bf10421ff11d539b9eba2223308e8",
+      "bytes": 1141
+    },
+    {
+      "path": "conformance/test_binding_codegen.py",
+      "repository": "koko-idl",
+      "sha256": "19727ec534753985246ad941a7c6d4abfa6f4fcfe0b1d52c871263b91c1e1402",
+      "bytes": 6211
+    },
+    {
+      "path": "conformance/test_conversion_reference.py",
+      "repository": "koko-idl",
+      "sha256": "331c2d32b9a3d29ae19c90275b3874b0239d4b8b65a8f8cdd7837ba0f3ac8b0d",
+      "bytes": 707
+    },
+    {
+      "path": "conformance/test_grammar_alternatives.py",
+      "repository": "koko-idl",
+      "sha256": "bcc0f486fd57f366345287893d1ea89d549787f907bd6852678ca39218de117d",
+      "bytes": 1990
+    },
+    {
+      "path": "conformance/test_inventory.py",
+      "repository": "koko-idl",
+      "sha256": "00565986ec5690a162727a8dc01919b8f735bdd9dca78062db8e7b661794932f",
+      "bytes": 2516
+    },
+    {
+      "path": "conformance/test_ir_codegen_reference.py",
+      "repository": "koko-idl",
+      "sha256": "e84e5c49332c2df87032eb20d8c15d731d8cba1dd95947df7699ca359183da4e",
+      "bytes": 707
+    },
+    {
+      "path": "conformance/test_p1_inventory.py",
+      "repository": "koko-idl",
+      "sha256": "57ac643153b4d2eae59274bd4f11ce83126cb9959624ee916ab12ee4c669d733",
+      "bytes": 3536
+    },
+    {
+      "path": "conformance/test_p1_stability.py",
+      "repository": "koko-idl",
+      "sha256": "680c1459dd90a1fa600dad420e3e67a8e003b30e56177f9d0a9b350f2e6f8b05",
+      "bytes": 8113
+    },
+    {
+      "path": "conformance/test_parser_reference.py",
+      "repository": "koko-idl",
+      "sha256": "137512f0b3da056e8f965dc375441713bcb7889ca2bab6a3e57bf93034d4f6da",
+      "bytes": 1706
+    },
+    {
+      "path": "conformance/test_release_gate.py",
+      "repository": "koko-idl",
+      "sha256": "1869c43a82cb648dda1f91bb577cf538b73beacc1f220048c74458e9eea2baea",
+      "bytes": 802
+    },
+    {
+      "path": "conformance/test_runtime_reference.py",
+      "repository": "koko-idl",
+      "sha256": "1f8c12be4541d50f6ed609ca0433a55f29acd41802e7500faa17798de7763c90",
+      "bytes": 712
+    },
+    {
+      "path": "conformance/test_semantic_reference.py",
+      "repository": "koko-idl",
+      "sha256": "4b2c0ee751db0b83d1107d70dce3bd2e6c0145b495ad8004bb24cbc969f11d39",
+      "bytes": 1491
+    },
+    {
+      "path": "conformance/test_stability_reference.py",
+      "repository": "koko-idl",
+      "sha256": "293ad803784cb372e896a13c1028654bfe980c10e2f5896d323f547cb7a54214",
+      "bytes": 11353
+    },
+    {
+      "path": "conformance/workflow.py",
+      "repository": "koko-idl",
+      "sha256": "a04e0f90deb8bd8a04565da24f68f56cd8d9bb2578a1638805513cb1e7ea1adc",
+      "bytes": 5288
+    },
+    {
+      "path": "conformance/grammar-alternative-cases.json",
+      "repository": "koko-idl",
+      "sha256": "94288dd97bf22c1880619ced35ccbf5303ef8472e17893ca2f31c15d921a09c1",
+      "bytes": 65964
+    },
+    {
+      "path": "conformance/implementation-map.json",
+      "repository": "koko-idl",
+      "sha256": "1498e92600355c9e8ae1ded45024d2d2b09c40cb85c6025f5dafaad2c280e5ff",
+      "bytes": 533514
+    },
+    {
+      "path": "conformance/inventory.json",
+      "repository": "koko-idl",
+      "sha256": "39d80f71d57cc8cb22fefd4da504f32021f4bc6c74b8c72ac77a0c21e0c7eb66",
+      "bytes": 1514323
+    },
+    {
+      "path": "conformance/p1/baseline.lock.json",
+      "repository": "koko-idl",
+      "sha256": "4457d8da406ab3b4dc868c36eb390d61a86c412f8a84d5b23f6b946434e18a53",
+      "bytes": 788
+    },
+    {
+      "path": "conformance/p1/core-parity.json",
+      "repository": "koko-idl",
+      "sha256": "c9facc47fc247418f633870653c28472b06db46fe7b03d6722ecafeb85ca6c05",
+      "bytes": 3120
+    },
+    {
+      "path": "conformance/p1/implementation-map.json",
+      "repository": "koko-idl",
+      "sha256": "9f153768433bcd4b6e604e93865e3debfe311231499c5e89a424b6fe64caf06c",
+      "bytes": 44478
+    },
+    {
+      "path": "conformance/p1/inventory.json",
+      "repository": "koko-idl",
+      "sha256": "a6281c9d681416a90b286d195c4a9af0ba5f26a6a8b0c9d21d61bc48bbe04301",
+      "bytes": 119776
+    },
+    {
+      "path": "conformance/p1/progress.json",
+      "repository": "koko-idl",
+      "sha256": "b4930d15d7bf270a97c2765692b405f52c83c5a70e827ee760ba66d64e6d4621",
+      "bytes": 37019
+    },
+    {
+      "path": "conformance/p1/sources.json",
+      "repository": "koko-idl",
+      "sha256": "35862046c472b12af30ece622456abf620fe7657156a966506100a3cd0646bf7",
+      "bytes": 1983
+    },
+    {
+      "path": "conformance/p1/test-evidence.json",
+      "repository": "koko-idl",
+      "sha256": "c31a63f192fc229a84b83a95e0cf3f811d4d55c0bb724e79d4b11ddad5057141",
+      "bytes": 5892
+    },
+    {
+      "path": "conformance/p1/work-packages.json",
+      "repository": "koko-idl",
+      "sha256": "3993180bb28401ddfc329ea8e5d31f6b9def59474b3bb6e49f4bbf63f2729a17",
+      "bytes": 2920
+    },
+    {
+      "path": "conformance/parser-reference-cases.json",
+      "repository": "koko-idl",
+      "sha256": "861fdd4fc4c1e4d67da57e6ffa47931cce4b5439c40cac3e30c29218900514a3",
+      "bytes": 3375
+    },
+    {
+      "path": "conformance/progress.json",
+      "repository": "koko-idl",
+      "sha256": "bf8881f128ecba142ba4fe9d27e829b5dcc47dc67a84c0bc2bfe6f05e4a4e967",
+      "bytes": 390676
+    },
+    {
+      "path": "conformance/semantic-reference-cases.json",
+      "repository": "koko-idl",
+      "sha256": "a0165c3b0d715e35543230f9c25f8880a4cc08b9504664dfba728cdde991e194",
+      "bytes": 7885
+    },
+    {
+      "path": "conformance/spec-inventory.json",
+      "repository": "koko-idl",
+      "sha256": "9dd51ba6ee436e072792eca783515f59944d29ce5d15d61a8982f39ca8b20833",
+      "bytes": 120221
+    },
+    {
+      "path": "conformance/work-packages.json",
+      "repository": "koko-idl",
+      "sha256": "36c953f743c0cff2888911dfc97f47a704860ef2c67929e78095456c529ec9dc",
+      "bytes": 3543
+    },
+    {
+      "path": "conformance/INVENTORY_REVIEW.md",
+      "repository": "koko-idl",
+      "sha256": "1d7abda1cb141cb0433ad828577fb7727885640e47b5aaa717305ede8afa01b8",
+      "bytes": 1372
+    },
+    {
+      "path": "conformance/PARSER_REFERENCE.md",
+      "repository": "koko-idl",
+      "sha256": "1182a88e8e1d6721c91459fb3e23cfdb7f0f406625a07b38232b899dc082e8ac",
+      "bytes": 727
+    },
+    {
+      "path": "conformance/README.md",
+      "repository": "koko-idl",
+      "sha256": "fe239b6facef58b27bc77f3eff08259c1b4d9403538c0e95e0812c1bc6e8d1c8",
+      "bytes": 2137
+    },
+    {
+      "path": "conformance/RELEASE_AUDIT_20261217.md",
+      "repository": "koko-idl",
+      "sha256": "e16f73ed5c349a634911cfb61f80dc9c7b076e9bde3f9ff37ac5ed0223aea5ad",
+      "bytes": 9979
+    },
+    {
+      "path": "conformance/SEMANTIC_REFERENCE.md",
+      "repository": "koko-idl",
+      "sha256": "2f321e096730945eda146c9d285616fe93da73886e788037a0f6cebb319cdae4",
+      "bytes": 595
+    },
+    {
+      "path": "conformance/SPEC_INVENTORY.md",
+      "repository": "koko-idl",
+      "sha256": "78df6ca82f5fc9f0969fc5418f38a782ba93a49e3f9e31a149968c2bb6be4fc0",
+      "bytes": 93648
+    },
+    {
+      "path": "compatibility/webidl/audit-model.mjs",
+      "repository": "koko-core",
+      "sha256": "31b5a9e1cc5ea3efad680382e3b52ca26909f011e5e02b018be0f6414cb4215d",
+      "bytes": 3450
+    },
+    {
+      "path": "compatibility/webidl/audit.mjs",
+      "repository": "koko-core",
+      "sha256": "ed77d1f5a4f4c2f815b4ee9118471bc13032b0ba10fd7725e924df350afa2afa",
+      "bytes": 4009
+    },
+    {
+      "path": "compatibility/webidl/binding-cases.mjs",
+      "repository": "koko-core",
+      "sha256": "f5a1185be304476d0a268073e8eccb25003e376a9468c09a3ecbcdabf6b59237",
+      "bytes": 2781
+    },
+    {
+      "path": "compatibility/webidl/binding-metadata.mjs",
+      "repository": "koko-core",
+      "sha256": "efa5c0be91a5165ca8c63edbd34d43794d5e02bcbae66eddebae8cd4c872c0f6",
+      "bytes": 3544
+    },
+    {
+      "path": "compatibility/webidl/exposure.mjs",
+      "repository": "koko-core",
+      "sha256": "2b450cd592140a8859d5b26853f6c9765a6c909faad6afb2887b6cc03c06b7d6",
+      "bytes": 824
+    },
+    {
+      "path": "compatibility/webidl/inventory.mjs",
+      "repository": "koko-core",
+      "sha256": "c0b7033e34a9f30a48a55b72aea714c4964fd0eb0a067fcab6de3bdee3f6f97a",
+      "bytes": 2929
+    },
+    {
+      "path": "compatibility/webidl/parser.mjs",
+      "repository": "koko-core",
+      "sha256": "49bff55cc38a154e074bc83570cf76c1644285364a96383d1affd69d134ec4ff",
+      "bytes": 15620
+    },
+    {
+      "path": "compatibility/webidl/resolver.mjs",
+      "repository": "koko-core",
+      "sha256": "cd0a2197fae5a60ce7a99553c73bc8d35bed82eb59705c4c8942fe545fcfe938",
+      "bytes": 5033
+    },
+    {
+      "path": "compatibility/webidl/type-system.mjs",
+      "repository": "koko-core",
+      "sha256": "7aead7aff453664af226622a0622237a5c600196863b4cb6d89571eca5a9d229",
+      "bytes": 1888
+    },
+    {
+      "path": "compatibility/webidl/upstream-parser.mjs",
+      "repository": "koko-core",
+      "sha256": "00179c8011a9462e604f4a6a6d0d1681e2afefefa0eabf9e678fea16110e5b3d",
+      "bytes": 6659
+    },
+    {
+      "path": "compatibility/bindings/generate.mjs",
+      "repository": "koko-core",
+      "sha256": "5b9e066a2ac460b25b98668ed6830a1c772cce898a2877490dc8e10e7361235f",
+      "bytes": 8834
+    },
+    {
+      "path": "compatibility/bindings/policy.json",
+      "repository": "koko-core",
+      "sha256": "9af418c5774a68f5b0712a88ed2d21f27ebe5895335f2cbb09d86852d644b46a",
+      "bytes": 2301
+    }
+  ],
+  "groups": [
+    "Canonical IR",
+    "Type Mapping",
+    "Codegen",
+    "Overload",
+    "Object Binding",
+    "Runtime",
+    "Memory",
+    "Async",
+    "V8 Adapter",
+    "Core Parity",
+    "Conformance",
+    "Stability"
+  ],
+  "entries": [
+    {
+      "id": "P1-CANON-001",
+      "group": "Canonical IR",
+      "requirement": "Stable identity and declaration order for every top-level definition",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-interfaces",
+          "role": "normative"
+        },
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/scripts/web_idl/idl_compiler.py",
+          "anchor": "_IRBuilder",
+          "role": "reference"
+        }
+      ],
+      "dependencies": [],
+      "acceptance_criteria": [
+        "The same pinned inputs produce byte-identical output.",
+        "The result is independent of declaration input order where the standard permits it."
+      ],
+      "implementation_mapping": [
+        "src/ir.zig:stableInterfaceId",
+        "src/ir.zig:lower"
+      ],
+      "tests": [
+        "py -3 conformance/test_ir_codegen_reference.py"
+      ],
+      "evidence_key": "ir",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_ir_codegen_reference.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=f0021166d791b1eb91f9048ccaf6bfdfa9b8983d74e0e9fc4f3f0d1b5c5bbe77; output_tail=ource spans and ignores comments...OK\n165/169 lexer.test.scanner rejects incomplete tokens...OK\n166/169 lexer.test.scanner handles WebIDL numeric forms, ellipsis and strings...OK\n167/169 lexer.test.scanner uses lexical longest-match boundaries...OK\n168/169 lexer.test.scanner follows whitespace, string and other productions...OK\n169/169 diagnostic.test.diagnostics serialize deterministically as JSON...OK\nAll 169 tests passed.\nIR/codegen reference tests passed: metadata and generated Zig contract",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:16:25+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-CANON-002",
+      "group": "Canonical IR",
+      "requirement": "Multi-file symbol and type-reference resolution",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-interfaces",
+          "role": "normative"
+        },
+        {
+          "source_id": "gecko",
+          "path": "dom/bindings/parser/WebIDL.py",
+          "anchor": "Parser",
+          "role": "reference"
+        }
+      ],
+      "dependencies": [
+        "P1-CANON-001"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/compiler.zig:compileIR",
+        "src/ir.zig:lower"
+      ],
+      "tests": [
+        "zig test src/compiler.zig"
+      ],
+      "evidence_key": "ir",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_ir_codegen_reference.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=f0021166d791b1eb91f9048ccaf6bfdfa9b8983d74e0e9fc4f3f0d1b5c5bbe77; output_tail=ource spans and ignores comments...OK\n165/169 lexer.test.scanner rejects incomplete tokens...OK\n166/169 lexer.test.scanner handles WebIDL numeric forms, ellipsis and strings...OK\n167/169 lexer.test.scanner uses lexical longest-match boundaries...OK\n168/169 lexer.test.scanner follows whitespace, string and other productions...OK\n169/169 diagnostic.test.diagnostics serialize deterministically as JSON...OK\nAll 169 tests passed.\nIR/codegen reference tests passed: metadata and generated Zig contract",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:16:25+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-CANON-003",
+      "group": "Canonical IR",
+      "requirement": "Materialization of partials, mixins and includes",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-partial",
+          "role": "normative"
+        },
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/scripts/web_idl/idl_compiler.py",
+          "anchor": "compilation phases",
+          "role": "reference"
+        }
+      ],
+      "dependencies": [
+        "P1-CANON-001"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/ir.zig:materializeInterfaces",
+        "src/ir.zig:appendInterfaceMembers"
+      ],
+      "tests": [
+        "zig test src/ir.zig"
+      ],
+      "evidence_key": "ir",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_ir_codegen_reference.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=f0021166d791b1eb91f9048ccaf6bfdfa9b8983d74e0e9fc4f3f0d1b5c5bbe77; output_tail=ource spans and ignores comments...OK\n165/169 lexer.test.scanner rejects incomplete tokens...OK\n166/169 lexer.test.scanner handles WebIDL numeric forms, ellipsis and strings...OK\n167/169 lexer.test.scanner uses lexical longest-match boundaries...OK\n168/169 lexer.test.scanner follows whitespace, string and other productions...OK\n169/169 diagnostic.test.diagnostics serialize deterministically as JSON...OK\nAll 169 tests passed.\nIR/codegen reference tests passed: metadata and generated Zig contract",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:16:25+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-CANON-004",
+      "group": "Canonical IR",
+      "requirement": "Source-span and source-order metadata validation",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-source-text",
+          "role": "normative"
+        },
+        {
+          "source_id": "gecko",
+          "path": "dom/bindings/parser/WebIDL.py",
+          "anchor": "source locations",
+          "role": "reference"
+        }
+      ],
+      "dependencies": [
+        "P1-CANON-001"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/ir.zig:validateSourceMetadata",
+        "src/ir.zig:validateSpan"
+      ],
+      "tests": [
+        "zig test src/ir.zig"
+      ],
+      "evidence_key": "ir",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_ir_codegen_reference.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=f0021166d791b1eb91f9048ccaf6bfdfa9b8983d74e0e9fc4f3f0d1b5c5bbe77; output_tail=ource spans and ignores comments...OK\n165/169 lexer.test.scanner rejects incomplete tokens...OK\n166/169 lexer.test.scanner handles WebIDL numeric forms, ellipsis and strings...OK\n167/169 lexer.test.scanner uses lexical longest-match boundaries...OK\n168/169 lexer.test.scanner follows whitespace, string and other productions...OK\n169/169 diagnostic.test.diagnostics serialize deterministically as JSON...OK\nAll 169 tests passed.\nIR/codegen reference tests passed: metadata and generated Zig contract",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:16:25+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-TYPE--001",
+      "group": "Type Mapping",
+      "requirement": "WebIDL numeric primitive and restricted numeric mapping",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-type-mapping",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLInteger.zig",
+          "anchor": "integer conversion",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/conversion.zig:integerValue",
+        "src/conversion.zig:floatingValue"
+      ],
+      "tests": [
+        "py -3 conformance/test_conversion_reference.py"
+      ],
+      "evidence_key": "conversion",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_conversion_reference.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=3e5b22915e2cadb7fe885d3be2a7c937f45a4502360547e1a26cd7e6d8027286; output_tail=itions...OK\n85/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n86/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 86 tests passed.\nscalar conversion reference tests passed: conversion and strings",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:15:45+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-TYPE--002",
+      "group": "Type Mapping",
+      "requirement": "DOMString, USVString and ByteString mapping",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-to-string",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLString.zig",
+          "anchor": "string conversion",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/strings.zig",
+        "src/conversion.zig:mapValue"
+      ],
+      "tests": [
+        "py -3 conformance/test_conversion_reference.py"
+      ],
+      "evidence_key": "conversion",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_conversion_reference.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=3e5b22915e2cadb7fe885d3be2a7c937f45a4502360547e1a26cd7e6d8027286; output_tail=itions...OK\n85/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n86/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 86 tests passed.\nscalar conversion reference tests passed: conversion and strings",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:15:45+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-TYPE--003",
+      "group": "Type Mapping",
+      "requirement": "Nullable and union branch mapping with distinguishability",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-union",
+          "role": "normative"
+        },
+        {
+          "source_id": "gecko",
+          "path": "dom/bindings/Codegen.py",
+          "anchor": "union conversion",
+          "role": "reference"
+        }
+      ],
+      "dependencies": [],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/conversion.zig:nullableValue",
+        "src/conversion.zig:unionValue",
+        "src/ir.zig:lowerType"
+      ],
+      "tests": [
+        "py -3 conformance/test_conversion_reference.py",
+        "zig test src/semantic.zig"
+      ],
+      "evidence_key": "conversion",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_conversion_reference.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=3e5b22915e2cadb7fe885d3be2a7c937f45a4502360547e1a26cd7e6d8027286; output_tail=itions...OK\n85/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n86/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 86 tests passed.\nscalar conversion reference tests passed: conversion and strings",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:15:45+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-TYPE--004",
+      "group": "Type Mapping",
+      "requirement": "Sequence, record, dictionary, enum and callback mapping",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-sequence",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLDictionary.zig",
+          "anchor": "dictionary conversion",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/conversion.zig:sequenceValue",
+        "src/conversion.zig:recordValue",
+        "src/conversion.zig:mapValue"
+      ],
+      "tests": [
+        "py -3 conformance/test_conversion_reference.py",
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "evidence_key": "conversion",
+      "implementation_status": "PARTIAL",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_conversion_reference.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=3e5b22915e2cadb7fe885d3be2a7c937f45a4502360547e1a26cd7e6d8027286; output_tail=itions...OK\n85/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n86/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 86 tests passed.\nscalar conversion reference tests passed: conversion and strings",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:15:45+00:00"
+        }
+      ],
+      "status": "PARTIAL",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-CODEG-001",
+      "group": "Codegen",
+      "requirement": "Deterministic generated Zig contracts and metadata",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-interfaces",
+          "role": "normative"
+        },
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/scripts/bind_gen",
+          "anchor": "code generation",
+          "role": "reference"
+        }
+      ],
+      "dependencies": [
+        "P1-CANON-001",
+        "P1-TYPE--001"
+      ],
+      "acceptance_criteria": [
+        "The same pinned inputs produce byte-identical output.",
+        "The result is independent of declaration input order where the standard permits it."
+      ],
+      "implementation_mapping": [
+        "src/codegen.zig:generate",
+        "src/codegen.zig:renderZigMetadata"
+      ],
+      "tests": [
+        "py -3 conformance/test_ir_codegen_reference.py"
+      ],
+      "evidence_key": "codegen",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
+    {
+      "id": "P1-CODEG-002",
+      "group": "Codegen",
+      "requirement": "Executable constructor, method and attribute wrappers",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-constructors",
+          "role": "normative"
+        },
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/scripts/bind_gen",
+          "anchor": "V8 bindings generator",
+          "role": "reference"
+        }
+      ],
+      "dependencies": [
+        "P1-CANON-001",
+        "P1-TYPE--001"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/binding_codegen.zig:generateIR",
+        "src/binding.zig:Binding"
+      ],
+      "tests": [
+        "py -3 conformance/test_binding_codegen.py"
+      ],
+      "evidence_key": "binding",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_binding_codegen.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=c7350c4169ec990fea933cc5ca122b16784db6042175a6227a8759c235385549; output_tail=binding codegen smoke passed: generated wrapper compiled and invoked native callback",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:16:30+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-CODEG-003",
+      "group": "Codegen",
+      "requirement": "Explicit diagnostics for unsupported binding shapes",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-types",
+          "role": "normative"
+        },
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/scripts/web_idl",
+          "anchor": "validation",
+          "role": "reference"
+        }
+      ],
+      "dependencies": [
+        "P1-CODEG-001"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/binding_codegen.zig:conversionKind",
+        "src/binding_codegen.zig:UnsupportedBindingType"
+      ],
+      "tests": [
+        "zig test src/binding_codegen.zig"
+      ],
+      "evidence_key": "codegen",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
+    {
+      "id": "P1-CODEG-004",
+      "group": "Codegen",
+      "requirement": "Generated source formatting and compilation validation",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/scripts/bind_gen",
+          "anchor": "generated output",
+          "role": "reference"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/bindings/generate.mjs",
+          "anchor": "generated metadata",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [
+        "P1-CODEG-002"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/main.zig:generate-bindings",
+        "conformance/test_binding_codegen.py"
+      ],
+      "tests": [
+        "py -3 conformance/test_binding_codegen.py"
+      ],
+      "evidence_key": "binding",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_binding_codegen.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=c7350c4169ec990fea933cc5ca122b16784db6042175a6227a8759c235385549; output_tail=binding codegen smoke passed: generated wrapper compiled and invoked native callback",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:16:30+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-OVERL-001",
+      "group": "Overload",
+      "requirement": "Required and optional argument arity ranges",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-overloading",
+          "role": "normative"
+        },
+        {
+          "source_id": "gecko",
+          "path": "dom/bindings/Codegen.py",
+          "anchor": "overload set",
+          "role": "reference"
+        }
+      ],
+      "dependencies": [
+        "P1-TYPE--003"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/semantic.zig:validateOverloads",
+        "src/binding.zig:selectMethod"
+      ],
+      "tests": [
+        "zig test src/semantic.zig",
+        "zig test src/binding.zig"
+      ],
+      "evidence_key": "binding",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_binding_codegen.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=c7350c4169ec990fea933cc5ca122b16784db6042175a6227a8759c235385549; output_tail=binding codegen smoke passed: generated wrapper compiled and invoked native callback",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:16:30+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-OVERL-002",
+      "group": "Overload",
+      "requirement": "Effective overload sets across partial declarations",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-overloading",
+          "role": "normative"
+        },
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/scripts/web_idl/idl_compiler.py",
+          "anchor": "partial propagation",
+          "role": "reference"
+        }
+      ],
+      "dependencies": [
+        "P1-CANON-003"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/ir.zig:materializeInterfaces",
+        "src/binding.zig:selectMethod"
+      ],
+      "tests": [
+        "zig test src/ir.zig",
+        "zig test src/binding.zig"
+      ],
+      "evidence_key": "binding",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_binding_codegen.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=c7350c4169ec990fea933cc5ca122b16784db6042175a6227a8759c235385549; output_tail=binding codegen smoke passed: generated wrapper compiled and invoked native callback",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:16:30+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-OVERL-003",
+      "group": "Overload",
+      "requirement": "Type distinguishability before argument conversion",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#dfn-overload-resolution",
+          "role": "normative"
+        },
+        {
+          "source_id": "gecko",
+          "path": "dom/bindings/Codegen.py",
+          "anchor": "overload resolution",
+          "role": "reference"
+        }
+      ],
+      "dependencies": [
+        "P1-TYPE--003"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/binding.zig:selectMethod",
+        "src/semantic.zig:validateOverloads"
+      ],
+      "tests": [
+        "zig test src/binding.zig"
+      ],
+      "evidence_key": "binding",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_binding_codegen.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=c7350c4169ec990fea933cc5ca122b16784db6042175a6227a8759c235385549; output_tail=binding codegen smoke passed: generated wrapper compiled and invoked native callback",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:16:30+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-OVERL-004",
+      "group": "Overload",
+      "requirement": "Ambiguous and invalid overload diagnostics",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-overloading",
+          "role": "normative"
+        },
+        {
+          "source_id": "gecko",
+          "path": "dom/bindings/parser/WebIDL.py",
+          "anchor": "overload validation",
+          "role": "reference"
+        }
+      ],
+      "dependencies": [
+        "P1-OVERL-001"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/binding.zig:ambiguous overload",
+        "src/semantic.zig:validateOverloads"
+      ],
+      "tests": [
+        "zig test src/binding.zig",
+        "zig test src/semantic.zig"
+      ],
+      "evidence_key": "binding",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_binding_codegen.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=c7350c4169ec990fea933cc5ca122b16784db6042175a6227a8759c235385549; output_tail=binding codegen smoke passed: generated wrapper compiled and invoked native callback",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:16:30+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-OBJEC-001",
+      "group": "Object Binding",
+      "requirement": "Receiver, interface brand and wrong-object rejection",
+      "owner": "host adapter",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-this",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/bridge.zig",
+          "anchor": "receiver checks",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [
+        "P1-TYPE--002"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/binding.zig:validateReceiver"
+      ],
+      "tests": [
+        "zig test src/binding.zig"
+      ],
+      "evidence_key": "binding",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_binding_codegen.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=c7350c4169ec990fea933cc5ca122b16784db6042175a6227a8759c235385549; output_tail=binding codegen smoke passed: generated wrapper compiled and invoked native callback",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:16:30+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-OBJEC-002",
+      "group": "Object Binding",
+      "requirement": "Constructor callback and native object materialization",
+      "owner": "host adapter",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-constructors",
+          "role": "normative"
+        },
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/scripts/bind_gen",
+          "anchor": "constructor generation",
+          "role": "reference"
+        }
+      ],
+      "dependencies": [
+        "P1-CODEG-002"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/binding.zig:callConstructor",
+        "src/binding_codegen.zig:emitInterface"
+      ],
+      "tests": [
+        "py -3 conformance/test_binding_codegen.py"
+      ],
+      "evidence_key": "binding",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_binding_codegen.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=c7350c4169ec990fea933cc5ca122b16784db6042175a6227a8759c235385549; output_tail=binding codegen smoke passed: generated wrapper compiled and invoked native callback",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:16:30+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-OBJEC-003",
+      "group": "Object Binding",
+      "requirement": "Getter, setter and property conversion dispatch",
+      "owner": "host adapter",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-attributes",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLDictionary.zig",
+          "anchor": "property conversion",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [
+        "P1-TYPE--002"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/binding.zig:callGetter",
+        "src/binding.zig:callSetter"
+      ],
+      "tests": [
+        "zig test src/binding.zig",
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "evidence_key": "runtime",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_runtime_reference.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=b539fe181ca936f8775898c35962020d33402fa0bb5a255e924addf2eab59ca2; output_tail=110/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n111/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 111 tests passed.\nruntime/composite reference tests passed: runtime and cleanup contracts",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:15:45+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-OBJEC-004",
+      "group": "Object Binding",
+      "requirement": "Method return conversion and exception propagation",
+      "owner": "host adapter",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-operations",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/Caller.zig",
+          "anchor": "exception boundary",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [
+        "P1-OBJEC-001"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/binding.zig:callMethod",
+        "src/runtime.zig:Error"
+      ],
+      "tests": [
+        "zig test src/binding.zig",
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "evidence_key": "runtime",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_runtime_reference.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=b539fe181ca936f8775898c35962020d33402fa0bb5a255e924addf2eab59ca2; output_tail=110/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n111/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 111 tests passed.\nruntime/composite reference tests passed: runtime and cleanup contracts",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:15:45+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-RUNTI-001",
+      "group": "Runtime",
+      "requirement": "Explicit host conversion and call contracts",
+      "owner": "host adapter",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-type-mapping",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/Caller.zig",
+          "anchor": "caller contract",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [
+        "P1-TYPE--001"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/runtime.zig:Adapter",
+        "src/conversion.zig:TypeMappingCapabilities"
+      ],
+      "tests": [
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "evidence_key": "runtime",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_runtime_reference.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=b539fe181ca936f8775898c35962020d33402fa0bb5a255e924addf2eab59ca2; output_tail=110/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n111/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 111 tests passed.\nruntime/composite reference tests passed: runtime and cleanup contracts",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:15:45+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-RUNTI-002",
+      "group": "Runtime",
+      "requirement": "Property, call and exception ordering at adapter boundaries",
+      "owner": "host adapter",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-operations",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/bridge.zig",
+          "anchor": "exception boundary",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [
+        "P1-RUNTI-001"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/runtime.zig",
+        "src/composite.zig"
+      ],
+      "tests": [
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "evidence_key": "runtime",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_runtime_reference.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=b539fe181ca936f8775898c35962020d33402fa0bb5a255e924addf2eab59ca2; output_tail=110/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n111/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 111 tests passed.\nruntime/composite reference tests passed: runtime and cleanup contracts",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:15:45+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-RUNTI-003",
+      "group": "Runtime",
+      "requirement": "Iterator protocol, close and callback dispatch contracts",
+      "owner": "host adapter",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-iterable",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLSequence.zig",
+          "anchor": "iterator close",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [
+        "P1-TYPE--004"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/composite.zig:sequence",
+        "src/conversion.zig:AsyncSequence"
+      ],
+      "tests": [
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "evidence_key": "runtime",
+      "implementation_status": "PARTIAL",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_runtime_reference.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=b539fe181ca936f8775898c35962020d33402fa0bb5a255e924addf2eab59ca2; output_tail=110/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n111/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 111 tests passed.\nruntime/composite reference tests passed: runtime and cleanup contracts",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:15:45+00:00"
+        }
+      ],
+      "status": "PARTIAL",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-RUNTI-004",
+      "group": "Runtime",
+      "requirement": "Platform object, realm and exposure contracts",
+      "owner": "engine/host boundary",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-exposure-set",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/bindings/ApiRegistry.zig",
+          "anchor": "registration",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [
+        "P1-OBJEC-001"
+      ],
+      "acceptance_criteria": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "implementation_mapping": [
+        "src/runtime.zig:Realm",
+        "src/runtime.zig:PlatformObject"
+      ],
+      "tests": [
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "evidence_key": "runtime",
+      "implementation_status": "BLOCKED",
+      "blocker": "Real platform-object registration and realm exposure require the host engine boundary.",
+      "test_evidence": [],
+      "status": "BLOCKED",
+      "verification": "BLOCKED"
+    },
+    {
+      "id": "P1-MEMOR-001",
+      "group": "Memory",
+      "requirement": "One-shot cleanup for converted and native values",
+      "owner": "compiler/host adapter",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-type-mapping",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/Local.zig",
+          "anchor": "handle ownership",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [
+        "P1-TYPE--004"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/conversion.zig:CleanupTransaction",
+        "src/binding.zig:releaseNativeValue"
+      ],
+      "tests": [
+        "py -3 conformance/test_conversion_reference.py",
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "evidence_key": "runtime",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_runtime_reference.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=b539fe181ca936f8775898c35962020d33402fa0bb5a255e924addf2eab59ca2; output_tail=110/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n111/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 111 tests passed.\nruntime/composite reference tests passed: runtime and cleanup contracts",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:15:45+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-MEMOR-002",
+      "group": "Memory",
+      "requirement": "Rollback order on conversion and callback failure",
+      "owner": "compiler/host adapter",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-sequence",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLCallback.zig",
+          "anchor": "callback lifetime",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [
+        "P1-MEMOR-001"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/conversion.zig:CleanupTransaction",
+        "src/composite.zig"
+      ],
+      "tests": [
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "evidence_key": "runtime",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_runtime_reference.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=b539fe181ca936f8775898c35962020d33402fa0bb5a255e924addf2eab59ca2; output_tail=110/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n111/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 111 tests passed.\nruntime/composite reference tests passed: runtime and cleanup contracts",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:15:45+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-MEMOR-003",
+      "group": "Memory",
+      "requirement": "Allocation failure and partial materialization cleanup",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-dictionary",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLDictionary.zig",
+          "anchor": "allocation",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [
+        "P1-TYPE--004"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/conversion.zig:recordValueWithDestroy",
+        "src/ir.zig:materializeInterfaces"
+      ],
+      "tests": [
+        "py -3 conformance/test_p1_stability.py"
+      ],
+      "evidence_key": "stability",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_p1_stability.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=53308ab860e921f13da3a27b614c3bdfb2f26a8d152ca9276f9a3946f1867574; output_tail=: 3604720962414799471, \"rejected\": 255}}}, \"status\": \"PASS\"}, \"zig_toolchain\": {\"detail\": \"pinned Zig toolchain is available\", \"metrics\": {\"version\": \"0.17.1\", \"zig\": \"F:\\\\koko-project\\\\.tools\\\\zig-x86_64-windows-0.17.1\\\\zig.exe\"}, \"status\": \"PASS\"}}, \"schema\": \"koko-idl-p1-stability-v1\", \"summary\": {\"blocked\": [\"real_engine_differential\"], \"failed\": [], \"passed\": [\"zig_toolchain\", \"stress_determinism\", \"full_regression\", \"generated_contracts\", \"generated_bindings\", \"benchmark_repeatability\"]}}",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:18:32+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-MEMOR-004",
+      "group": "Memory",
+      "requirement": "Borrowed versus owned callback and promise values",
+      "owner": "host adapter",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-callback-functions",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLCallback.zig",
+          "anchor": "borrowed handles",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [
+        "P1-MEMOR-001"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/conversion.zig:PromiseValue",
+        "src/conversion.zig:releaseNumericValue"
+      ],
+      "tests": [
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "evidence_key": "runtime",
+      "implementation_status": "PARTIAL",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_runtime_reference.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=b539fe181ca936f8775898c35962020d33402fa0bb5a255e924addf2eab59ca2; output_tail=110/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n111/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 111 tests passed.\nruntime/composite reference tests passed: runtime and cleanup contracts",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:15:45+00:00"
+        }
+      ],
+      "status": "PARTIAL",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-ASYNC-001",
+      "group": "Async",
+      "requirement": "Promise capability is explicit and host-owned",
+      "owner": "host adapter",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-promise",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/PromiseResolver.zig",
+          "anchor": "promise capability",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [
+        "P1-RUNTI-001"
+      ],
+      "acceptance_criteria": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "implementation_mapping": [
+        "src/conversion.zig:PromiseValue",
+        "src/runtime.zig:Promise"
+      ],
+      "tests": [
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "evidence_key": "runtime",
+      "implementation_status": "PARTIAL",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_runtime_reference.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=b539fe181ca936f8775898c35962020d33402fa0bb5a255e924addf2eab59ca2; output_tail=110/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n111/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 111 tests passed.\nruntime/composite reference tests passed: runtime and cleanup contracts",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:15:45+00:00"
+        }
+      ],
+      "status": "PARTIAL",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-ASYNC-002",
+      "group": "Async",
+      "requirement": "Async iterator state and close behavior",
+      "owner": "host adapter",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-async-iterable",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/EventLoop.zig",
+          "anchor": "async scheduling",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [
+        "P1-RUNTI-003"
+      ],
+      "acceptance_criteria": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "implementation_mapping": [
+        "src/conversion.zig:AsyncSequence",
+        "src/runtime.zig:AsyncIterator"
+      ],
+      "tests": [
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "evidence_key": "runtime",
+      "implementation_status": "PARTIAL",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_runtime_reference.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=b539fe181ca936f8775898c35962020d33402fa0bb5a255e924addf2eab59ca2; output_tail=110/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n111/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 111 tests passed.\nruntime/composite reference tests passed: runtime and cleanup contracts",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:15:45+00:00"
+        }
+      ],
+      "status": "PARTIAL",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-ASYNC-003",
+      "group": "Async",
+      "requirement": "Settlement, exception and cleanup ordering",
+      "owner": "engine/host boundary",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-promise",
+          "role": "normative"
+        },
+        {
+          "source_id": "gecko",
+          "path": "dom/bindings/Codegen.py",
+          "anchor": "promise return",
+          "role": "reference"
+        }
+      ],
+      "dependencies": [
+        "P1-ASYNC-001"
+      ],
+      "acceptance_criteria": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "implementation_mapping": [
+        "src/runtime.zig",
+        "src/conversion.zig:CleanupTransaction"
+      ],
+      "tests": [
+        "py -3 conformance/test_runtime_reference.py"
+      ],
+      "evidence_key": "runtime",
+      "implementation_status": "BLOCKED",
+      "blocker": "Promise settlement timing and exception identity require a real engine scheduler.",
+      "test_evidence": [],
+      "status": "BLOCKED",
+      "verification": "BLOCKED"
+    },
+    {
+      "id": "P1-ASYNC-004",
+      "group": "Async",
+      "requirement": "Cancellation and scheduler/thread affinity contract",
+      "owner": "engine",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-queue-a-microtask",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/EventLoop.zig",
+          "anchor": "scheduler",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [
+        "P1-ASYNC-001"
+      ],
+      "acceptance_criteria": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "implementation_mapping": [
+        "src/runtime.zig:Adapter"
+      ],
+      "tests": [
+        "conformance/test_p1_stability.py#real-engine"
+      ],
+      "evidence_key": null,
+      "implementation_status": "MISSING",
+      "blocker": "No pinned engine scheduler bridge is present in koko-idl.",
+      "test_evidence": [],
+      "status": "MISSING",
+      "verification": "UNTESTED"
+    },
+    {
+      "id": "P1-V8-AD-001",
+      "group": "V8 Adapter",
+      "requirement": "V8 value conversion adapter",
+      "owner": "engine adapter",
+      "source": [
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/scripts/bind_gen",
+          "anchor": "V8 bridge",
+          "role": "reference"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/bridge.zig",
+          "anchor": "V8 bridge",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [],
+      "acceptance_criteria": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "implementation_mapping": [
+        "src/runtime.zig:Adapter"
+      ],
+      "tests": [
+        "conformance/test_p1_stability.py#real-engine"
+      ],
+      "evidence_key": null,
+      "implementation_status": "NOT_APPLICABLE",
+      "blocker": "koko-idl core is intentionally V8-free; the adapter belongs to the host integration.",
+      "test_evidence": [],
+      "status": "NOT_APPLICABLE",
+      "verification": "NOT_APPLICABLE"
+    },
+    {
+      "id": "P1-V8-AD-002",
+      "group": "V8 Adapter",
+      "requirement": "Isolate, realm and persistent-handle ownership",
+      "owner": "engine adapter",
+      "source": [
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/core/v8",
+          "anchor": "handle ownership",
+          "role": "reference"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/Local.zig",
+          "anchor": "persistent handles",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [],
+      "acceptance_criteria": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "implementation_mapping": [
+        "src/runtime.zig:Realm"
+      ],
+      "tests": [
+        "conformance/test_p1_stability.py#real-engine"
+      ],
+      "evidence_key": null,
+      "implementation_status": "NOT_APPLICABLE",
+      "blocker": "koko-idl does not own a V8 isolate or persistent handles.",
+      "test_evidence": [],
+      "status": "NOT_APPLICABLE",
+      "verification": "NOT_APPLICABLE"
+    },
+    {
+      "id": "P1-V8-AD-003",
+      "group": "V8 Adapter",
+      "requirement": "V8 exception identity and callback bridge",
+      "owner": "engine adapter",
+      "source": [
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/scripts/bind_gen",
+          "anchor": "exception bridge",
+          "role": "reference"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/Caller.zig",
+          "anchor": "exception bridge",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [],
+      "acceptance_criteria": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "implementation_mapping": [
+        "src/runtime.zig:Error"
+      ],
+      "tests": [
+        "conformance/test_p1_stability.py#real-engine"
+      ],
+      "evidence_key": null,
+      "implementation_status": "NOT_APPLICABLE",
+      "blocker": "koko-idl exposes neutral errors; V8 exception identity is host-owned.",
+      "test_evidence": [],
+      "status": "NOT_APPLICABLE",
+      "verification": "NOT_APPLICABLE"
+    },
+    {
+      "id": "P1-V8-AD-004",
+      "group": "V8 Adapter",
+      "requirement": "Generated wrapper registration in V8",
+      "owner": "engine integration",
+      "source": [
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/core/v8",
+          "anchor": "generated bindings",
+          "role": "reference"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "src/core/bindings/ApiRegistry.zig",
+          "anchor": "registration",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [
+        "P1-CODEG-002"
+      ],
+      "acceptance_criteria": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "implementation_mapping": [
+        "src/binding_codegen.zig:generateIR"
+      ],
+      "tests": [
+        "conformance/test_p1_stability.py#real-engine"
+      ],
+      "evidence_key": null,
+      "implementation_status": "BLOCKED",
+      "blocker": "No pinned V8/engine differential bridge or koko-core build is allowed in this standalone worktree.",
+      "test_evidence": [],
+      "status": "BLOCKED",
+      "verification": "BLOCKED"
+    },
+    {
+      "id": "P1-CORE--001",
+      "group": "Core Parity",
+      "requirement": "Locked WebRef parser and inventory cross-walk",
+      "owner": "parity audit",
+      "source": [
+        {
+          "source_id": "webref",
+          "path": "ed/idl",
+          "anchor": "locked WebRef corpus",
+          "role": "corpus"
+        },
+        {
+          "source_id": "webidl2",
+          "path": "third_party/webidl2/lib/webidl2.js",
+          "anchor": "parser",
+          "role": "parser-reference"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/webidl/upstream-parser.mjs",
+          "anchor": "adapter",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "docs/FEATURE_PARITY_MATRIX.md",
+        "conformance/inventory.json"
+      ],
+      "tests": [
+        "py -3 -m unittest conformance/test_p1_inventory.py"
+      ],
+      "evidence_key": "inventory",
+      "implementation_status": "PARTIAL",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -m unittest conformance/test_p1_inventory.py -v",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=c49afd82676083e224b19af8493cadfb7d777a19b0ebf3ab86ec67efdd1d31c4; output_tail=and_dependency_integrity (conformance.test_p1_inventory.P1InventoryTests.test_mapping_progress_and_dependency_integrity) ... ok\ntest_p0_files_are_not_replaced_by_p1 (conformance.test_p1_inventory.P1InventoryTests.test_p0_files_are_not_replaced_by_p1) ... ok\ntest_sources_and_local_anchors_are_recorded (conformance.test_p1_inventory.P1InventoryTests.test_sources_and_local_anchors_are_recorded) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.051s\n\nOK",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:15:45+00:00"
+        }
+      ],
+      "status": "PARTIAL",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-CORE--002",
+      "group": "Core Parity",
+      "requirement": "Binding metadata cross-walk without importing core code",
+      "owner": "parity audit",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/bindings/generate.mjs",
+          "anchor": "binding metadata",
+          "role": "core-reference"
+        },
+        {
+          "source_id": "chromium",
+          "path": "third_party/blink/renderer/bindings/scripts/bind_gen",
+          "anchor": "metadata",
+          "role": "reference"
+        }
+      ],
+      "dependencies": [
+        "P1-CANON-001"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/ir.zig",
+        "src/binding_codegen.zig",
+        "docs/FEATURE_PARITY_MATRIX.md"
+      ],
+      "tests": [
+        "py -3 -m unittest conformance/test_p1_inventory.py"
+      ],
+      "evidence_key": "inventory",
+      "implementation_status": "PARTIAL",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -m unittest conformance/test_p1_inventory.py -v",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=c49afd82676083e224b19af8493cadfb7d777a19b0ebf3ab86ec67efdd1d31c4; output_tail=and_dependency_integrity (conformance.test_p1_inventory.P1InventoryTests.test_mapping_progress_and_dependency_integrity) ... ok\ntest_p0_files_are_not_replaced_by_p1 (conformance.test_p1_inventory.P1InventoryTests.test_p0_files_are_not_replaced_by_p1) ... ok\ntest_sources_and_local_anchors_are_recorded (conformance.test_p1_inventory.P1InventoryTests.test_sources_and_local_anchors_are_recorded) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.051s\n\nOK",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:15:45+00:00"
+        }
+      ],
+      "status": "PARTIAL",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-CORE--003",
+      "group": "Core Parity",
+      "requirement": "Conversion contract cross-walk and ownership boundary",
+      "owner": "parity audit",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLInteger.zig",
+          "anchor": "conversion",
+          "role": "core-reference"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "WEBIDL_CORE_HANDOFF.md",
+          "anchor": "contract",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [
+        "P1-TYPE--001"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/conversion.zig",
+        "docs/FEATURE_PARITY_MATRIX.md"
+      ],
+      "tests": [
+        "py -3 conformance/test_conversion_reference.py"
+      ],
+      "evidence_key": "conversion",
+      "implementation_status": "PARTIAL",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_conversion_reference.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=3e5b22915e2cadb7fe885d3be2a7c937f45a4502360547e1a26cd7e6d8027286; output_tail=itions...OK\n85/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n86/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 86 tests passed.\nscalar conversion reference tests passed: conversion and strings",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:15:45+00:00"
+        }
+      ],
+      "status": "PARTIAL",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-CORE--004",
+      "group": "Core Parity",
+      "requirement": "Runtime boundary cross-walk with no source import",
+      "owner": "parity audit",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/bridge.zig",
+          "anchor": "runtime adapter",
+          "role": "core-reference"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/README.md",
+          "anchor": "adapter boundary",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [
+        "P1-RUNTI-001"
+      ],
+      "acceptance_criteria": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "implementation_mapping": [
+        "src/runtime.zig",
+        "docs/FEATURE_PARITY_MATRIX.md"
+      ],
+      "tests": [
+        "py -3 -m unittest conformance/test_p1_inventory.py"
+      ],
+      "evidence_key": "inventory",
+      "implementation_status": "BLOCKED",
+      "blocker": "Parity is mapped, but native core/V8 execution is intentionally outside this standalone repository.",
+      "test_evidence": [],
+      "status": "BLOCKED",
+      "verification": "BLOCKED"
+    },
+    {
+      "id": "P1-CONFO-001",
+      "group": "Conformance",
+      "requirement": "WHATWG grammar and normative requirement mapping",
+      "owner": "conformance",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-grammar",
+          "role": "normative"
+        },
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-conversions",
+          "role": "normative"
+        }
+      ],
+      "dependencies": [],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "conformance/inventory.json",
+        "conformance/spec-inventory.json",
+        "conformance/implementation-map.json"
+      ],
+      "tests": [
+        "py -3 conformance/test_grammar_alternatives.py",
+        "py -3 conformance/test_p1_inventory.py"
+      ],
+      "evidence_key": "inventory",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -m unittest conformance/test_p1_inventory.py -v",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=c49afd82676083e224b19af8493cadfb7d777a19b0ebf3ab86ec67efdd1d31c4; output_tail=and_dependency_integrity (conformance.test_p1_inventory.P1InventoryTests.test_mapping_progress_and_dependency_integrity) ... ok\ntest_p0_files_are_not_replaced_by_p1 (conformance.test_p1_inventory.P1InventoryTests.test_p0_files_are_not_replaced_by_p1) ... ok\ntest_sources_and_local_anchors_are_recorded (conformance.test_p1_inventory.P1InventoryTests.test_sources_and_local_anchors_are_recorded) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.051s\n\nOK",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:15:45+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-CONFO-002",
+      "group": "Conformance",
+      "requirement": "Gecko parser/reference cases mapped without treating Gecko as the standard",
+      "owner": "conformance",
+      "source": [
+        {
+          "source_id": "gecko",
+          "path": "dom/bindings/parser",
+          "anchor": "parser",
+          "role": "reference"
+        },
+        {
+          "source_id": "gecko",
+          "path": "dom/bindings/parser/tests",
+          "anchor": "reference tests",
+          "role": "reference"
+        },
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-grammar",
+          "role": "normative"
+        }
+      ],
+      "dependencies": [
+        "P1-CONFO-001"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "conformance/inventory.json",
+        "conformance/semantic-reference-cases.json"
+      ],
+      "tests": [
+        "py -3 conformance/test_semantic_reference.py",
+        "py -3 conformance/test_p1_inventory.py"
+      ],
+      "evidence_key": "inventory",
+      "implementation_status": "PARTIAL",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -m unittest conformance/test_p1_inventory.py -v",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=c49afd82676083e224b19af8493cadfb7d777a19b0ebf3ab86ec67efdd1d31c4; output_tail=and_dependency_integrity (conformance.test_p1_inventory.P1InventoryTests.test_mapping_progress_and_dependency_integrity) ... ok\ntest_p0_files_are_not_replaced_by_p1 (conformance.test_p1_inventory.P1InventoryTests.test_p0_files_are_not_replaced_by_p1) ... ok\ntest_sources_and_local_anchors_are_recorded (conformance.test_p1_inventory.P1InventoryTests.test_sources_and_local_anchors_are_recorded) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.051s\n\nOK",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:15:45+00:00"
+        }
+      ],
+      "status": "PARTIAL",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-CONFO-003",
+      "group": "Conformance",
+      "requirement": "Pinned WPT/idlharness runner with explicit engine result",
+      "owner": "conformance",
+      "source": [
+        {
+          "source_id": "wpt",
+          "path": "webidl/idlharness.any.html",
+          "anchor": "idlharness",
+          "role": "test"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/wpt/webidl-smoke.json",
+          "anchor": "WPT lock",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [],
+      "acceptance_criteria": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "implementation_mapping": [
+        "conformance/test_p1_stability.py",
+        "docs/FEATURE_PARITY_MATRIX.md"
+      ],
+      "tests": [
+        "conformance/test_p1_stability.py#real-engine"
+      ],
+      "evidence_key": null,
+      "implementation_status": "BLOCKED",
+      "blocker": "The pinned smoke manifest exists, but no runnable WPT checkout plus engine bridge is available in koko-idl.",
+      "test_evidence": [],
+      "status": "BLOCKED",
+      "verification": "BLOCKED"
+    },
+    {
+      "id": "P1-CONFO-004",
+      "group": "Conformance",
+      "requirement": "Differential normalization preserves PASS, FAIL and BLOCKED semantics",
+      "owner": "conformance",
+      "source": [
+        {
+          "source_id": "wpt",
+          "path": "webidl",
+          "anchor": "test corpus",
+          "role": "test"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/differential",
+          "anchor": "normalization",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [],
+      "acceptance_criteria": [
+        "A real engine or pinned host adapter demonstrates the observable behavior.",
+        "A runtime-neutral mock alone is not sufficient evidence."
+      ],
+      "implementation_mapping": [
+        "conformance/release_gate.py",
+        "conformance/test_p1_stability.py"
+      ],
+      "tests": [
+        "py -3 conformance/test_p1_stability.py"
+      ],
+      "evidence_key": "stability",
+      "implementation_status": "BLOCKED",
+      "blocker": "No pinned real-engine differential bridge is available in koko-idl.",
+      "test_evidence": [],
+      "status": "BLOCKED",
+      "verification": "BLOCKED"
+    },
+    {
+      "id": "P1-STABI-001",
+      "group": "Stability",
+      "requirement": "Deterministic malformed-input and mutation stress",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-grammar",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/tests",
+          "anchor": "deterministic tests",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [
+        "P1-CONFO-001"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/fuzz.zig",
+        "conformance/test_p1_stability.py"
+      ],
+      "tests": [
+        "py -3 conformance/test_p1_stability.py"
+      ],
+      "evidence_key": "stability",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_p1_stability.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=53308ab860e921f13da3a27b614c3bdfb2f26a8d152ca9276f9a3946f1867574; output_tail=: 3604720962414799471, \"rejected\": 255}}}, \"status\": \"PASS\"}, \"zig_toolchain\": {\"detail\": \"pinned Zig toolchain is available\", \"metrics\": {\"version\": \"0.17.1\", \"zig\": \"F:\\\\koko-project\\\\.tools\\\\zig-x86_64-windows-0.17.1\\\\zig.exe\"}, \"status\": \"PASS\"}}, \"schema\": \"koko-idl-p1-stability-v1\", \"summary\": {\"blocked\": [\"real_engine_differential\"], \"failed\": [], \"passed\": [\"zig_toolchain\", \"stress_determinism\", \"full_regression\", \"generated_contracts\", \"generated_bindings\", \"benchmark_repeatability\"]}}",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:18:32+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-STABI-002",
+      "group": "Stability",
+      "requirement": "Fuzz and mutation findings are reproducible",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-grammar",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/tests",
+          "anchor": "stability",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [
+        "P1-STABI-001"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/fuzz.zig",
+        "conformance/test_p1_stability.py"
+      ],
+      "tests": [
+        "py -3 conformance/test_p1_stability.py"
+      ],
+      "evidence_key": "stability",
+      "implementation_status": "PARTIAL",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_p1_stability.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=53308ab860e921f13da3a27b614c3bdfb2f26a8d152ca9276f9a3946f1867574; output_tail=: 3604720962414799471, \"rejected\": 255}}}, \"status\": \"PASS\"}, \"zig_toolchain\": {\"detail\": \"pinned Zig toolchain is available\", \"metrics\": {\"version\": \"0.17.1\", \"zig\": \"F:\\\\koko-project\\\\.tools\\\\zig-x86_64-windows-0.17.1\\\\zig.exe\"}, \"status\": \"PASS\"}}, \"schema\": \"koko-idl-p1-stability-v1\", \"summary\": {\"blocked\": [\"real_engine_differential\"], \"failed\": [], \"passed\": [\"zig_toolchain\", \"stress_determinism\", \"full_regression\", \"generated_contracts\", \"generated_bindings\", \"benchmark_repeatability\"]}}",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:18:32+00:00"
+        }
+      ],
+      "status": "PARTIAL",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-STABI-003",
+      "group": "Stability",
+      "requirement": "Allocation-failure and leak-sensitive cleanup checks",
+      "owner": "compiler/host adapter",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#es-type-mapping",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/tests",
+          "anchor": "allocation",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [
+        "P1-MEMOR-003"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "src/conversion.zig:CleanupTransaction",
+        "src/composite.zig"
+      ],
+      "tests": [
+        "py -3 conformance/test_p1_stability.py"
+      ],
+      "evidence_key": "stability",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_p1_stability.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=53308ab860e921f13da3a27b614c3bdfb2f26a8d152ca9276f9a3946f1867574; output_tail=: 3604720962414799471, \"rejected\": 255}}}, \"status\": \"PASS\"}, \"zig_toolchain\": {\"detail\": \"pinned Zig toolchain is available\", \"metrics\": {\"version\": \"0.17.1\", \"zig\": \"F:\\\\koko-project\\\\.tools\\\\zig-x86_64-windows-0.17.1\\\\zig.exe\"}, \"status\": \"PASS\"}}, \"schema\": \"koko-idl-p1-stability-v1\", \"summary\": {\"blocked\": [\"real_engine_differential\"], \"failed\": [], \"passed\": [\"zig_toolchain\", \"stress_determinism\", \"full_regression\", \"generated_contracts\", \"generated_bindings\", \"benchmark_repeatability\"]}}",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:18:32+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    },
+    {
+      "id": "P1-STABI-004",
+      "group": "Stability",
+      "requirement": "Benchmark repeatability and CI integrity",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "whatwg",
+          "path": "index.bs",
+          "anchor": "#idl-grammar",
+          "role": "normative"
+        },
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/README.md",
+          "anchor": "CI",
+          "role": "core-reference"
+        }
+      ],
+      "dependencies": [
+        "P1-STABI-001"
+      ],
+      "acceptance_criteria": [
+        "The capability has an explicit invariant and an executable standalone test.",
+        "Failure paths preserve diagnostics and ownership cleanup."
+      ],
+      "implementation_mapping": [
+        "tools/benchmark.zig",
+        ".github/workflows/conformance.yml"
+      ],
+      "tests": [
+        "py -3 conformance/test_p1_stability.py",
+        "py -3 -m unittest conformance/test_p1_inventory.py"
+      ],
+      "evidence_key": "stability",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_p1_stability.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=53308ab860e921f13da3a27b614c3bdfb2f26a8d152ca9276f9a3946f1867574; output_tail=: 3604720962414799471, \"rejected\": 255}}}, \"status\": \"PASS\"}, \"zig_toolchain\": {\"detail\": \"pinned Zig toolchain is available\", \"metrics\": {\"version\": \"0.17.1\", \"zig\": \"F:\\\\koko-project\\\\.tools\\\\zig-x86_64-windows-0.17.1\\\\zig.exe\"}, \"status\": \"PASS\"}}, \"schema\": \"koko-idl-p1-stability-v1\", \"summary\": {\"blocked\": [\"real_engine_differential\"], \"failed\": [], \"passed\": [\"zig_toolchain\", \"stress_determinism\", \"full_regression\", \"generated_contracts\", \"generated_bindings\", \"benchmark_repeatability\"]}}",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:18:32+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
+    }
+  ]
+}

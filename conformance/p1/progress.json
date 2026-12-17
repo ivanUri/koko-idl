@@ -1,0 +1,534 @@
+{
+  "schema_version": 1,
+  "scope": "P1 normalized capability inventory; independent compiler, host and engine responsibilities are separated",
+  "audited_commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+  "packages": {
+    "canonical_ir": {
+      "status": "DONE",
+      "mapped": 4,
+      "verified": 4,
+      "remaining": [],
+      "dependencies": []
+    },
+    "type_mapping": {
+      "status": "IN_PROGRESS",
+      "mapped": 4,
+      "verified": 3,
+      "remaining": [
+        "P1-TYPE--004"
+      ],
+      "dependencies": []
+    },
+    "codegen": {
+      "status": "IN_PROGRESS",
+      "mapped": 4,
+      "verified": 2,
+      "remaining": [
+        "P1-CODEG-001",
+        "P1-CODEG-003"
+      ],
+      "dependencies": [
+        "canonical_ir",
+        "type_mapping"
+      ]
+    },
+    "overload": {
+      "status": "DONE",
+      "mapped": 4,
+      "verified": 4,
+      "remaining": [],
+      "dependencies": [
+        "type_mapping"
+      ]
+    },
+    "object_binding": {
+      "status": "DONE",
+      "mapped": 4,
+      "verified": 4,
+      "remaining": [],
+      "dependencies": [
+        "codegen",
+        "overload"
+      ]
+    },
+    "runtime": {
+      "status": "IN_PROGRESS",
+      "mapped": 4,
+      "verified": 2,
+      "remaining": [
+        "P1-RUNTI-003",
+        "P1-RUNTI-004"
+      ],
+      "dependencies": [
+        "type_mapping",
+        "object_binding"
+      ]
+    },
+    "memory": {
+      "status": "IN_PROGRESS",
+      "mapped": 4,
+      "verified": 3,
+      "remaining": [
+        "P1-MEMOR-004"
+      ],
+      "dependencies": [
+        "type_mapping"
+      ]
+    },
+    "async": {
+      "status": "IN_PROGRESS",
+      "mapped": 4,
+      "verified": 0,
+      "remaining": [
+        "P1-ASYNC-001",
+        "P1-ASYNC-002",
+        "P1-ASYNC-003",
+        "P1-ASYNC-004"
+      ],
+      "dependencies": [
+        "runtime",
+        "memory"
+      ]
+    },
+    "v8_adapter": {
+      "status": "BLOCKED",
+      "mapped": 4,
+      "verified": 0,
+      "remaining": [
+        "P1-V8-AD-004"
+      ],
+      "dependencies": [
+        "object_binding",
+        "runtime"
+      ]
+    },
+    "core_parity": {
+      "status": "IN_PROGRESS",
+      "mapped": 4,
+      "verified": 0,
+      "remaining": [
+        "P1-CORE--001",
+        "P1-CORE--002",
+        "P1-CORE--003",
+        "P1-CORE--004"
+      ],
+      "dependencies": []
+    },
+    "conformance": {
+      "status": "IN_PROGRESS",
+      "mapped": 4,
+      "verified": 1,
+      "remaining": [
+        "P1-CONFO-002",
+        "P1-CONFO-003",
+        "P1-CONFO-004"
+      ],
+      "dependencies": [
+        "canonical_ir",
+        "type_mapping",
+        "core_parity"
+      ]
+    },
+    "stability": {
+      "status": "IN_PROGRESS",
+      "mapped": 4,
+      "verified": 3,
+      "remaining": [
+        "P1-STABI-002"
+      ],
+      "dependencies": [
+        "canonical_ir",
+        "type_mapping",
+        "codegen",
+        "runtime",
+        "memory"
+      ]
+    }
+  },
+  "requirements": {
+    "P1-CANON-001": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "ir",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_ir_codegen_reference.py",
+      "evidence": "exit=0; sha256=f0021166d791b1eb91f9048ccaf6bfdfa9b8983d74e0e9fc4f3f0d1b5c5bbe77; output_tail=ource spans and ignores comments...OK\n165/169 lexer.test.scanner rejects incomplete tokens...OK\n166/169 lexer.test.scanner handles WebIDL numeric forms, ellipsis and strings...OK\n167/169 lexer.test.scanner uses lexical longest-match boundaries...OK\n168/169 lexer.test.scanner follows whitespace, string and other productions...OK\n169/169 diagnostic.test.diagnostics serialize deterministically as JSON...OK\nAll 169 tests passed.\nIR/codegen reference tests passed: metadata and generated Zig contract"
+    },
+    "P1-CANON-002": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "ir",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_ir_codegen_reference.py",
+      "evidence": "exit=0; sha256=f0021166d791b1eb91f9048ccaf6bfdfa9b8983d74e0e9fc4f3f0d1b5c5bbe77; output_tail=ource spans and ignores comments...OK\n165/169 lexer.test.scanner rejects incomplete tokens...OK\n166/169 lexer.test.scanner handles WebIDL numeric forms, ellipsis and strings...OK\n167/169 lexer.test.scanner uses lexical longest-match boundaries...OK\n168/169 lexer.test.scanner follows whitespace, string and other productions...OK\n169/169 diagnostic.test.diagnostics serialize deterministically as JSON...OK\nAll 169 tests passed.\nIR/codegen reference tests passed: metadata and generated Zig contract"
+    },
+    "P1-CANON-003": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "ir",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_ir_codegen_reference.py",
+      "evidence": "exit=0; sha256=f0021166d791b1eb91f9048ccaf6bfdfa9b8983d74e0e9fc4f3f0d1b5c5bbe77; output_tail=ource spans and ignores comments...OK\n165/169 lexer.test.scanner rejects incomplete tokens...OK\n166/169 lexer.test.scanner handles WebIDL numeric forms, ellipsis and strings...OK\n167/169 lexer.test.scanner uses lexical longest-match boundaries...OK\n168/169 lexer.test.scanner follows whitespace, string and other productions...OK\n169/169 diagnostic.test.diagnostics serialize deterministically as JSON...OK\nAll 169 tests passed.\nIR/codegen reference tests passed: metadata and generated Zig contract"
+    },
+    "P1-CANON-004": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "ir",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_ir_codegen_reference.py",
+      "evidence": "exit=0; sha256=f0021166d791b1eb91f9048ccaf6bfdfa9b8983d74e0e9fc4f3f0d1b5c5bbe77; output_tail=ource spans and ignores comments...OK\n165/169 lexer.test.scanner rejects incomplete tokens...OK\n166/169 lexer.test.scanner handles WebIDL numeric forms, ellipsis and strings...OK\n167/169 lexer.test.scanner uses lexical longest-match boundaries...OK\n168/169 lexer.test.scanner follows whitespace, string and other productions...OK\n169/169 diagnostic.test.diagnostics serialize deterministically as JSON...OK\nAll 169 tests passed.\nIR/codegen reference tests passed: metadata and generated Zig contract"
+    },
+    "P1-TYPE--001": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "conversion",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_conversion_reference.py",
+      "evidence": "exit=0; sha256=3e5b22915e2cadb7fe885d3be2a7c937f45a4502360547e1a26cd7e6d8027286; output_tail=itions...OK\n85/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n86/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 86 tests passed.\nscalar conversion reference tests passed: conversion and strings"
+    },
+    "P1-TYPE--002": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "conversion",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_conversion_reference.py",
+      "evidence": "exit=0; sha256=3e5b22915e2cadb7fe885d3be2a7c937f45a4502360547e1a26cd7e6d8027286; output_tail=itions...OK\n85/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n86/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 86 tests passed.\nscalar conversion reference tests passed: conversion and strings"
+    },
+    "P1-TYPE--003": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "conversion",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_conversion_reference.py",
+      "evidence": "exit=0; sha256=3e5b22915e2cadb7fe885d3be2a7c937f45a4502360547e1a26cd7e6d8027286; output_tail=itions...OK\n85/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n86/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 86 tests passed.\nscalar conversion reference tests passed: conversion and strings"
+    },
+    "P1-TYPE--004": {
+      "status": "PARTIAL",
+      "verification": "PASS",
+      "evidence_key": "conversion",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_conversion_reference.py",
+      "evidence": "exit=0; sha256=3e5b22915e2cadb7fe885d3be2a7c937f45a4502360547e1a26cd7e6d8027286; output_tail=itions...OK\n85/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n86/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 86 tests passed.\nscalar conversion reference tests passed: conversion and strings"
+    },
+    "P1-CODEG-001": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": "codegen",
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
+    "P1-CODEG-002": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "binding",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_binding_codegen.py",
+      "evidence": "exit=0; sha256=c7350c4169ec990fea933cc5ca122b16784db6042175a6227a8759c235385549; output_tail=binding codegen smoke passed: generated wrapper compiled and invoked native callback"
+    },
+    "P1-CODEG-003": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": "codegen",
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
+    "P1-CODEG-004": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "binding",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_binding_codegen.py",
+      "evidence": "exit=0; sha256=c7350c4169ec990fea933cc5ca122b16784db6042175a6227a8759c235385549; output_tail=binding codegen smoke passed: generated wrapper compiled and invoked native callback"
+    },
+    "P1-OVERL-001": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "binding",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_binding_codegen.py",
+      "evidence": "exit=0; sha256=c7350c4169ec990fea933cc5ca122b16784db6042175a6227a8759c235385549; output_tail=binding codegen smoke passed: generated wrapper compiled and invoked native callback"
+    },
+    "P1-OVERL-002": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "binding",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_binding_codegen.py",
+      "evidence": "exit=0; sha256=c7350c4169ec990fea933cc5ca122b16784db6042175a6227a8759c235385549; output_tail=binding codegen smoke passed: generated wrapper compiled and invoked native callback"
+    },
+    "P1-OVERL-003": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "binding",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_binding_codegen.py",
+      "evidence": "exit=0; sha256=c7350c4169ec990fea933cc5ca122b16784db6042175a6227a8759c235385549; output_tail=binding codegen smoke passed: generated wrapper compiled and invoked native callback"
+    },
+    "P1-OVERL-004": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "binding",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_binding_codegen.py",
+      "evidence": "exit=0; sha256=c7350c4169ec990fea933cc5ca122b16784db6042175a6227a8759c235385549; output_tail=binding codegen smoke passed: generated wrapper compiled and invoked native callback"
+    },
+    "P1-OBJEC-001": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "binding",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_binding_codegen.py",
+      "evidence": "exit=0; sha256=c7350c4169ec990fea933cc5ca122b16784db6042175a6227a8759c235385549; output_tail=binding codegen smoke passed: generated wrapper compiled and invoked native callback"
+    },
+    "P1-OBJEC-002": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "binding",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_binding_codegen.py",
+      "evidence": "exit=0; sha256=c7350c4169ec990fea933cc5ca122b16784db6042175a6227a8759c235385549; output_tail=binding codegen smoke passed: generated wrapper compiled and invoked native callback"
+    },
+    "P1-OBJEC-003": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_runtime_reference.py",
+      "evidence": "exit=0; sha256=b539fe181ca936f8775898c35962020d33402fa0bb5a255e924addf2eab59ca2; output_tail=110/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n111/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 111 tests passed.\nruntime/composite reference tests passed: runtime and cleanup contracts"
+    },
+    "P1-OBJEC-004": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_runtime_reference.py",
+      "evidence": "exit=0; sha256=b539fe181ca936f8775898c35962020d33402fa0bb5a255e924addf2eab59ca2; output_tail=110/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n111/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 111 tests passed.\nruntime/composite reference tests passed: runtime and cleanup contracts"
+    },
+    "P1-RUNTI-001": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_runtime_reference.py",
+      "evidence": "exit=0; sha256=b539fe181ca936f8775898c35962020d33402fa0bb5a255e924addf2eab59ca2; output_tail=110/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n111/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 111 tests passed.\nruntime/composite reference tests passed: runtime and cleanup contracts"
+    },
+    "P1-RUNTI-002": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_runtime_reference.py",
+      "evidence": "exit=0; sha256=b539fe181ca936f8775898c35962020d33402fa0bb5a255e924addf2eab59ca2; output_tail=110/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n111/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 111 tests passed.\nruntime/composite reference tests passed: runtime and cleanup contracts"
+    },
+    "P1-RUNTI-003": {
+      "status": "PARTIAL",
+      "verification": "PASS",
+      "evidence_key": "runtime",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_runtime_reference.py",
+      "evidence": "exit=0; sha256=b539fe181ca936f8775898c35962020d33402fa0bb5a255e924addf2eab59ca2; output_tail=110/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n111/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 111 tests passed.\nruntime/composite reference tests passed: runtime and cleanup contracts"
+    },
+    "P1-RUNTI-004": {
+      "status": "BLOCKED",
+      "verification": "BLOCKED",
+      "evidence_key": "runtime",
+      "commit": null,
+      "command": null,
+      "evidence": "Real platform-object registration and realm exposure require the host engine boundary."
+    },
+    "P1-MEMOR-001": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_runtime_reference.py",
+      "evidence": "exit=0; sha256=b539fe181ca936f8775898c35962020d33402fa0bb5a255e924addf2eab59ca2; output_tail=110/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n111/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 111 tests passed.\nruntime/composite reference tests passed: runtime and cleanup contracts"
+    },
+    "P1-MEMOR-002": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_runtime_reference.py",
+      "evidence": "exit=0; sha256=b539fe181ca936f8775898c35962020d33402fa0bb5a255e924addf2eab59ca2; output_tail=110/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n111/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 111 tests passed.\nruntime/composite reference tests passed: runtime and cleanup contracts"
+    },
+    "P1-MEMOR-003": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "stability",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_p1_stability.py",
+      "evidence": "exit=0; sha256=53308ab860e921f13da3a27b614c3bdfb2f26a8d152ca9276f9a3946f1867574; output_tail=: 3604720962414799471, \"rejected\": 255}}}, \"status\": \"PASS\"}, \"zig_toolchain\": {\"detail\": \"pinned Zig toolchain is available\", \"metrics\": {\"version\": \"0.17.1\", \"zig\": \"F:\\\\koko-project\\\\.tools\\\\zig-x86_64-windows-0.17.1\\\\zig.exe\"}, \"status\": \"PASS\"}}, \"schema\": \"koko-idl-p1-stability-v1\", \"summary\": {\"blocked\": [\"real_engine_differential\"], \"failed\": [], \"passed\": [\"zig_toolchain\", \"stress_determinism\", \"full_regression\", \"generated_contracts\", \"generated_bindings\", \"benchmark_repeatability\"]}}"
+    },
+    "P1-MEMOR-004": {
+      "status": "PARTIAL",
+      "verification": "PASS",
+      "evidence_key": "runtime",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_runtime_reference.py",
+      "evidence": "exit=0; sha256=b539fe181ca936f8775898c35962020d33402fa0bb5a255e924addf2eab59ca2; output_tail=110/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n111/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 111 tests passed.\nruntime/composite reference tests passed: runtime and cleanup contracts"
+    },
+    "P1-ASYNC-001": {
+      "status": "PARTIAL",
+      "verification": "PASS",
+      "evidence_key": "runtime",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_runtime_reference.py",
+      "evidence": "exit=0; sha256=b539fe181ca936f8775898c35962020d33402fa0bb5a255e924addf2eab59ca2; output_tail=110/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n111/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 111 tests passed.\nruntime/composite reference tests passed: runtime and cleanup contracts"
+    },
+    "P1-ASYNC-002": {
+      "status": "PARTIAL",
+      "verification": "PASS",
+      "evidence_key": "runtime",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_runtime_reference.py",
+      "evidence": "exit=0; sha256=b539fe181ca936f8775898c35962020d33402fa0bb5a255e924addf2eab59ca2; output_tail=110/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n111/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 111 tests passed.\nruntime/composite reference tests passed: runtime and cleanup contracts"
+    },
+    "P1-ASYNC-003": {
+      "status": "BLOCKED",
+      "verification": "BLOCKED",
+      "evidence_key": "runtime",
+      "commit": null,
+      "command": null,
+      "evidence": "Promise settlement timing and exception identity require a real engine scheduler."
+    },
+    "P1-ASYNC-004": {
+      "status": "MISSING",
+      "verification": "UNTESTED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": "No pinned engine scheduler bridge is present in koko-idl."
+    },
+    "P1-V8-AD-001": {
+      "status": "NOT_APPLICABLE",
+      "verification": "NOT_APPLICABLE",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": "koko-idl core is intentionally V8-free; the adapter belongs to the host integration."
+    },
+    "P1-V8-AD-002": {
+      "status": "NOT_APPLICABLE",
+      "verification": "NOT_APPLICABLE",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": "koko-idl does not own a V8 isolate or persistent handles."
+    },
+    "P1-V8-AD-003": {
+      "status": "NOT_APPLICABLE",
+      "verification": "NOT_APPLICABLE",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": "koko-idl exposes neutral errors; V8 exception identity is host-owned."
+    },
+    "P1-V8-AD-004": {
+      "status": "BLOCKED",
+      "verification": "BLOCKED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": "No pinned V8/engine differential bridge or koko-core build is allowed in this standalone worktree."
+    },
+    "P1-CORE--001": {
+      "status": "PARTIAL",
+      "verification": "PASS",
+      "evidence_key": "inventory",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -m unittest conformance/test_p1_inventory.py -v",
+      "evidence": "exit=0; sha256=c49afd82676083e224b19af8493cadfb7d777a19b0ebf3ab86ec67efdd1d31c4; output_tail=and_dependency_integrity (conformance.test_p1_inventory.P1InventoryTests.test_mapping_progress_and_dependency_integrity) ... ok\ntest_p0_files_are_not_replaced_by_p1 (conformance.test_p1_inventory.P1InventoryTests.test_p0_files_are_not_replaced_by_p1) ... ok\ntest_sources_and_local_anchors_are_recorded (conformance.test_p1_inventory.P1InventoryTests.test_sources_and_local_anchors_are_recorded) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.051s\n\nOK"
+    },
+    "P1-CORE--002": {
+      "status": "PARTIAL",
+      "verification": "PASS",
+      "evidence_key": "inventory",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -m unittest conformance/test_p1_inventory.py -v",
+      "evidence": "exit=0; sha256=c49afd82676083e224b19af8493cadfb7d777a19b0ebf3ab86ec67efdd1d31c4; output_tail=and_dependency_integrity (conformance.test_p1_inventory.P1InventoryTests.test_mapping_progress_and_dependency_integrity) ... ok\ntest_p0_files_are_not_replaced_by_p1 (conformance.test_p1_inventory.P1InventoryTests.test_p0_files_are_not_replaced_by_p1) ... ok\ntest_sources_and_local_anchors_are_recorded (conformance.test_p1_inventory.P1InventoryTests.test_sources_and_local_anchors_are_recorded) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.051s\n\nOK"
+    },
+    "P1-CORE--003": {
+      "status": "PARTIAL",
+      "verification": "PASS",
+      "evidence_key": "conversion",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_conversion_reference.py",
+      "evidence": "exit=0; sha256=3e5b22915e2cadb7fe885d3be2a7c937f45a4502360547e1a26cd7e6d8027286; output_tail=itions...OK\n85/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n86/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 86 tests passed.\nscalar conversion reference tests passed: conversion and strings"
+    },
+    "P1-CORE--004": {
+      "status": "BLOCKED",
+      "verification": "BLOCKED",
+      "evidence_key": "inventory",
+      "commit": null,
+      "command": null,
+      "evidence": "Parity is mapped, but native core/V8 execution is intentionally outside this standalone repository."
+    },
+    "P1-CONFO-001": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "inventory",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -m unittest conformance/test_p1_inventory.py -v",
+      "evidence": "exit=0; sha256=c49afd82676083e224b19af8493cadfb7d777a19b0ebf3ab86ec67efdd1d31c4; output_tail=and_dependency_integrity (conformance.test_p1_inventory.P1InventoryTests.test_mapping_progress_and_dependency_integrity) ... ok\ntest_p0_files_are_not_replaced_by_p1 (conformance.test_p1_inventory.P1InventoryTests.test_p0_files_are_not_replaced_by_p1) ... ok\ntest_sources_and_local_anchors_are_recorded (conformance.test_p1_inventory.P1InventoryTests.test_sources_and_local_anchors_are_recorded) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.051s\n\nOK"
+    },
+    "P1-CONFO-002": {
+      "status": "PARTIAL",
+      "verification": "PASS",
+      "evidence_key": "inventory",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -m unittest conformance/test_p1_inventory.py -v",
+      "evidence": "exit=0; sha256=c49afd82676083e224b19af8493cadfb7d777a19b0ebf3ab86ec67efdd1d31c4; output_tail=and_dependency_integrity (conformance.test_p1_inventory.P1InventoryTests.test_mapping_progress_and_dependency_integrity) ... ok\ntest_p0_files_are_not_replaced_by_p1 (conformance.test_p1_inventory.P1InventoryTests.test_p0_files_are_not_replaced_by_p1) ... ok\ntest_sources_and_local_anchors_are_recorded (conformance.test_p1_inventory.P1InventoryTests.test_sources_and_local_anchors_are_recorded) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.051s\n\nOK"
+    },
+    "P1-CONFO-003": {
+      "status": "BLOCKED",
+      "verification": "BLOCKED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": "The pinned smoke manifest exists, but no runnable WPT checkout plus engine bridge is available in koko-idl."
+    },
+    "P1-CONFO-004": {
+      "status": "BLOCKED",
+      "verification": "BLOCKED",
+      "evidence_key": "stability",
+      "commit": null,
+      "command": null,
+      "evidence": "No pinned real-engine differential bridge is available in koko-idl."
+    },
+    "P1-STABI-001": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "stability",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_p1_stability.py",
+      "evidence": "exit=0; sha256=53308ab860e921f13da3a27b614c3bdfb2f26a8d152ca9276f9a3946f1867574; output_tail=: 3604720962414799471, \"rejected\": 255}}}, \"status\": \"PASS\"}, \"zig_toolchain\": {\"detail\": \"pinned Zig toolchain is available\", \"metrics\": {\"version\": \"0.17.1\", \"zig\": \"F:\\\\koko-project\\\\.tools\\\\zig-x86_64-windows-0.17.1\\\\zig.exe\"}, \"status\": \"PASS\"}}, \"schema\": \"koko-idl-p1-stability-v1\", \"summary\": {\"blocked\": [\"real_engine_differential\"], \"failed\": [], \"passed\": [\"zig_toolchain\", \"stress_determinism\", \"full_regression\", \"generated_contracts\", \"generated_bindings\", \"benchmark_repeatability\"]}}"
+    },
+    "P1-STABI-002": {
+      "status": "PARTIAL",
+      "verification": "PASS",
+      "evidence_key": "stability",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_p1_stability.py",
+      "evidence": "exit=0; sha256=53308ab860e921f13da3a27b614c3bdfb2f26a8d152ca9276f9a3946f1867574; output_tail=: 3604720962414799471, \"rejected\": 255}}}, \"status\": \"PASS\"}, \"zig_toolchain\": {\"detail\": \"pinned Zig toolchain is available\", \"metrics\": {\"version\": \"0.17.1\", \"zig\": \"F:\\\\koko-project\\\\.tools\\\\zig-x86_64-windows-0.17.1\\\\zig.exe\"}, \"status\": \"PASS\"}}, \"schema\": \"koko-idl-p1-stability-v1\", \"summary\": {\"blocked\": [\"real_engine_differential\"], \"failed\": [], \"passed\": [\"zig_toolchain\", \"stress_determinism\", \"full_regression\", \"generated_contracts\", \"generated_bindings\", \"benchmark_repeatability\"]}}"
+    },
+    "P1-STABI-003": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "stability",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_p1_stability.py",
+      "evidence": "exit=0; sha256=53308ab860e921f13da3a27b614c3bdfb2f26a8d152ca9276f9a3946f1867574; output_tail=: 3604720962414799471, \"rejected\": 255}}}, \"status\": \"PASS\"}, \"zig_toolchain\": {\"detail\": \"pinned Zig toolchain is available\", \"metrics\": {\"version\": \"0.17.1\", \"zig\": \"F:\\\\koko-project\\\\.tools\\\\zig-x86_64-windows-0.17.1\\\\zig.exe\"}, \"status\": \"PASS\"}}, \"schema\": \"koko-idl-p1-stability-v1\", \"summary\": {\"blocked\": [\"real_engine_differential\"], \"failed\": [], \"passed\": [\"zig_toolchain\", \"stress_determinism\", \"full_regression\", \"generated_contracts\", \"generated_bindings\", \"benchmark_repeatability\"]}}"
+    },
+    "P1-STABI-004": {
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "stability",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_p1_stability.py",
+      "evidence": "exit=0; sha256=53308ab860e921f13da3a27b614c3bdfb2f26a8d152ca9276f9a3946f1867574; output_tail=: 3604720962414799471, \"rejected\": 255}}}, \"status\": \"PASS\"}, \"zig_toolchain\": {\"detail\": \"pinned Zig toolchain is available\", \"metrics\": {\"version\": \"0.17.1\", \"zig\": \"F:\\\\koko-project\\\\.tools\\\\zig-x86_64-windows-0.17.1\\\\zig.exe\"}, \"status\": \"PASS\"}}, \"schema\": \"koko-idl-p1-stability-v1\", \"summary\": {\"blocked\": [\"real_engine_differential\"], \"failed\": [], \"passed\": [\"zig_toolchain\", \"stress_determinism\", \"full_regression\", \"generated_contracts\", \"generated_bindings\", \"benchmark_repeatability\"]}}"
+    }
+  }
+}

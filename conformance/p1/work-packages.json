@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "packages": [
+    {
+      "id": "canonical_ir",
+      "depends_on": [],
+      "group": "Canonical IR",
+      "owner": "compiler",
+      "goal": "Resolve identities, source order, partials and includes."
+    },
+    {
+      "id": "type_mapping",
+      "depends_on": [],
+      "group": "Type Mapping",
+      "owner": "compiler",
+      "goal": "Normalize WebIDL types and conversion contracts."
+    },
+    {
+      "id": "codegen",
+      "depends_on": [
+        "canonical_ir",
+        "type_mapping"
+      ],
+      "group": "Codegen",
+      "owner": "compiler",
+      "goal": "Generate deterministic and executable neutral bindings."
+    },
+    {
+      "id": "overload",
+      "depends_on": [
+        "type_mapping"
+      ],
+      "group": "Overload",
+      "owner": "compiler",
+      "goal": "Resolve effective overloads and diagnostics."
+    },
+    {
+      "id": "object_binding",
+      "depends_on": [
+        "codegen",
+        "overload"
+      ],
+      "group": "Object Binding",
+      "owner": "host adapter",
+      "goal": "Validate receiver, constructors, properties and calls."
+    },
+    {
+      "id": "runtime",
+      "depends_on": [
+        "type_mapping",
+        "object_binding"
+      ],
+      "group": "Runtime",
+      "owner": "host adapter",
+      "goal": "Verify neutral host contracts and ordering."
+    },
+    {
+      "id": "memory",
+      "depends_on": [
+        "type_mapping"
+      ],
+      "group": "Memory",
+      "owner": "compiler/host adapter",
+      "goal": "Verify ownership, rollback and allocation failure."
+    },
+    {
+      "id": "async",
+      "depends_on": [
+        "runtime",
+        "memory"
+      ],
+      "group": "Async",
+      "owner": "host adapter/engine",
+      "goal": "Verify promise and async iterator boundaries."
+    },
+    {
+      "id": "v8_adapter",
+      "depends_on": [
+        "object_binding",
+        "runtime"
+      ],
+      "group": "V8 Adapter",
+      "owner": "engine adapter",
+      "goal": "External V8 integration gate; not part of compiler core."
+    },
+    {
+      "id": "core_parity",
+      "depends_on": [],
+      "group": "Core Parity",
+      "owner": "parity audit",
+      "goal": "Cross-walk koko-core without building or importing it."
+    },
+    {
+      "id": "conformance",
+      "depends_on": [
+        "canonical_ir",
+        "type_mapping",
+        "core_parity"
+      ],
+      "group": "Conformance",
+      "owner": "conformance",
+      "goal": "Run pinned reference and differential gates."
+    },
+    {
+      "id": "stability",
+      "depends_on": [
+        "canonical_ir",
+        "type_mapping",
+        "codegen",
+        "runtime",
+        "memory"
+      ],
+      "group": "Stability",
+      "owner": "compiler",
+      "goal": "Run deterministic, allocation and benchmark gates."
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "runs": {
+    "inventory": {
+      "status": "PASS",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -m unittest conformance/test_p1_inventory.py -v",
+      "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "evidence": "exit=0; sha256=c49afd82676083e224b19af8493cadfb7d777a19b0ebf3ab86ec67efdd1d31c4; output_tail=and_dependency_integrity (conformance.test_p1_inventory.P1InventoryTests.test_mapping_progress_and_dependency_integrity) ... ok\ntest_p0_files_are_not_replaced_by_p1 (conformance.test_p1_inventory.P1InventoryTests.test_p0_files_are_not_replaced_by_p1) ... ok\ntest_sources_and_local_anchors_are_recorded (conformance.test_p1_inventory.P1InventoryTests.test_sources_and_local_anchors_are_recorded) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.051s\n\nOK",
+      "exit_code": 0,
+      "recorded_at": "2026-12-17T12:15:45+00:00"
+    },
+    "conversion": {
+      "status": "PASS",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_conversion_reference.py",
+      "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "evidence": "exit=0; sha256=3e5b22915e2cadb7fe885d3be2a7c937f45a4502360547e1a26cd7e6d8027286; output_tail=itions...OK\n85/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n86/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 86 tests passed.\nscalar conversion reference tests passed: conversion and strings",
+      "exit_code": 0,
+      "recorded_at": "2026-12-17T12:15:45+00:00"
+    },
+    "runtime": {
+      "status": "PASS",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_runtime_reference.py",
+      "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "evidence": "exit=0; sha256=b539fe181ca936f8775898c35962020d33402fa0bb5a255e924addf2eab59ca2; output_tail=110/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n111/111 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 111 tests passed.\nruntime/composite reference tests passed: runtime and cleanup contracts",
+      "exit_code": 0,
+      "recorded_at": "2026-12-17T12:15:45+00:00"
+    },
+    "ir": {
+      "status": "PASS",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_ir_codegen_reference.py",
+      "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "evidence": "exit=0; sha256=f0021166d791b1eb91f9048ccaf6bfdfa9b8983d74e0e9fc4f3f0d1b5c5bbe77; output_tail=ource spans and ignores comments...OK\n165/169 lexer.test.scanner rejects incomplete tokens...OK\n166/169 lexer.test.scanner handles WebIDL numeric forms, ellipsis and strings...OK\n167/169 lexer.test.scanner uses lexical longest-match boundaries...OK\n168/169 lexer.test.scanner follows whitespace, string and other productions...OK\n169/169 diagnostic.test.diagnostics serialize deterministically as JSON...OK\nAll 169 tests passed.\nIR/codegen reference tests passed: metadata and generated Zig contract",
+      "exit_code": 0,
+      "recorded_at": "2026-12-17T12:16:25+00:00"
+    },
+    "binding": {
+      "status": "PASS",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_binding_codegen.py",
+      "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "evidence": "exit=0; sha256=c7350c4169ec990fea933cc5ca122b16784db6042175a6227a8759c235385549; output_tail=binding codegen smoke passed: generated wrapper compiled and invoked native callback",
+      "exit_code": 0,
+      "recorded_at": "2026-12-17T12:16:30+00:00"
+    },
+    "stability": {
+      "status": "PASS",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_p1_stability.py",
+      "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "evidence": "exit=0; sha256=53308ab860e921f13da3a27b614c3bdfb2f26a8d152ca9276f9a3946f1867574; output_tail=: 3604720962414799471, \"rejected\": 255}}}, \"status\": \"PASS\"}, \"zig_toolchain\": {\"detail\": \"pinned Zig toolchain is available\", \"metrics\": {\"version\": \"0.17.1\", \"zig\": \"F:\\\\koko-project\\\\.tools\\\\zig-x86_64-windows-0.17.1\\\\zig.exe\"}, \"status\": \"PASS\"}}, \"schema\": \"koko-idl-p1-stability-v1\", \"summary\": {\"blocked\": [\"real_engine_differential\"], \"failed\": [], \"passed\": [\"zig_toolchain\", \"stress_determinism\", \"full_regression\", \"generated_contracts\", \"generated_bindings\", \"benchmark_repeatability\"]}}",
+      "exit_code": 0,
+      "recorded_at": "2026-12-17T12:18:32+00:00"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "scope_hash": "e0d9df93a617b455f91cfd87914c7e9613e6e8d960d60b47798c4b552427e68a",
+  "entry_count": 48,
+  "source_ids": [
+    "chromium",
+    "gecko",
+    "koko-core",
+    "webidl2",
+    "webref",
+    "whatwg",
+    "wpt"
+  ],
+  "p0_baseline_sha256": {
+    "inventory.json": "39d80f71d57cc8cb22fefd4da504f32021f4bc6c74b8c72ac77a0c21e0c7eb66",
+    "implementation-map.json": "1498e92600355c9e8ae1ded45024d2d2b09c40cb85c6025f5dafaad2c280e5ff",
+    "progress.json": "bf8881f128ecba142ba4fe9d27e829b5dcc47dc67a84c0bc2bfe6f05e4a4e967",
+    "spec-inventory.json": "9dd51ba6ee436e072792eca783515f59944d29ce5d15d61a8982f39ca8b20833"
+  },
+  "locked_at": "2026-12-17T12:14:14+00:00",
+  "locked_by_commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852"
+}

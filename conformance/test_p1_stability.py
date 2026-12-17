@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import tempfile
 from typing import Any, Callable
 
 from test_stability_reference import (
@@ -85,7 +86,19 @@ def run_stress_matrix(zig: Path) -> dict[str, Any]:
 def run_regression(zig: Path) -> dict[str, Any]:
     output = run(zig, ["build", "test"])
     if "malformed-stress" not in output or "mutation-corpus" not in output:
-        raise AssertionError("full Zig regression did not emit stability summaries")
+        # Zig is allowed to satisfy `build test` from its cache without
+        # replaying test stdout. That is a successful build, but it is not
+        # evidence for the stability summaries required by this gate. Re-run
+        # the complete root suite with an isolated cache so the test process
+        # executes and emits its deterministic stress markers.
+        with tempfile.TemporaryDirectory(prefix="koko-idl-p1-regression-") as cache_dir:
+            output = run(
+                zig,
+                ["test", "src/root.zig", "-O", "Debug", "--cache-dir", cache_dir],
+            )
+        if "malformed-stress" not in output or "mutation-corpus" not in output:
+            raise AssertionError("full Zig regression did not emit stability summaries")
+        return {"command": "zig build test + isolated zig test src/root.zig", "stability_summaries": True}
     return {"command": "zig build test", "stability_summaries": True}
 
 

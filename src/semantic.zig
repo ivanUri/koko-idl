@@ -58,6 +58,7 @@ pub const Error = error{
     InvalidAttributeType,
     InvalidIterableDeclaration,
     InvalidCollectionOperation,
+    InvalidDOMExceptionDerivedInterface,
 };
 
 const CollectionKind = enum { none, iterable, async_iterable, maplike, setlike };
@@ -437,7 +438,7 @@ fn knownExtendedAttribute(name: []const u8) bool {
         "LegacyNamespace",        "LegacyNoInterfaceObject", "LegacyNullToEmptyString", "LegacyOverrideBuiltIns", "LegacyTreatNonObjectAsNull", "LegacyUnenumerableNamedProperties",
         "TreatNonCallableAsNull", "LenientFloat",            "LegacyUnforgeable",       "LegacyWindowAlias",      "NewObject",                  "PutForwards",
         "Reflect",                "Replaceable",             "SameObject",              "SecureContext",          "TreatNullAs",                "Unscopable",
-        "CEReactions",
+        "CEReactions",            "Serializable",
     };
     for (names) |candidate| if (equal(candidate, name)) return true;
     return false;
@@ -551,7 +552,7 @@ fn isSingletonExtendedAttribute(name: []const u8) bool {
         "LegacyNamespace",            "LegacyNoInterfaceObject", "LegacyNullToEmptyString",           "LegacyOverrideBuiltIns",
         "LegacyTreatNonObjectAsNull", "TreatNonCallableAsNull",  "LegacyUnenumerableNamedProperties", "LenientFloat",
         "LegacyUnforgeable",          "LegacyWindowAlias",       "Reflect",                           "TreatNullAs",
-        "CEReactions",
+        "CEReactions",                "Serializable",
     };
     for (names) |candidate| if (equal(candidate, name)) return true;
     return false;
@@ -753,7 +754,7 @@ fn rejectNonInterfaceLegacyExtendedAttributes(attrs: []const ast.ExtendedAttribu
             equal(attribute.name, "LegacyFactoryFunction") or equal(attribute.name, "LegacyNamespace") or
             equal(attribute.name, "LegacyNoInterfaceObject") or equal(attribute.name, "LegacyWindowAlias") or
             equal(attribute.name, "Constructor") or equal(attribute.name, "Reflect") or
-            equal(attribute.name, "TreatNullAs")) return error.InvalidExtendedAttribute;
+            equal(attribute.name, "TreatNullAs") or equal(attribute.name, "Serializable")) return error.InvalidExtendedAttribute;
     }
 }
 
@@ -765,17 +766,65 @@ fn validateInterfaceDefinitionAttributes(iface: ast.Interface) Error!void {
     for (iface.extended_attributes) |attribute| {
         const allowed = equal(attribute.name, "Exposed") or equal(attribute.name, "Global") or
             equal(attribute.name, "SecureContext") or equal(attribute.name, "CrossOriginIsolated") or
+            equal(attribute.name, "Serializable") or
             equal(attribute.name, "Constructor") or equal(attribute.name, "LegacyFactoryFunction") or
             equal(attribute.name, "LegacyNamespace") or equal(attribute.name, "LegacyNoInterfaceObject") or
             equal(attribute.name, "LegacyOverrideBuiltIns") or equal(attribute.name, "LegacyUnenumerableNamedProperties") or
             equal(attribute.name, "LegacyWindowAlias");
         if (!allowed) return error.InvalidExtendedAttribute;
+        if (equal(attribute.name, "Serializable") and (attribute.value != null or attribute.arguments.len != 0))
+            return error.InvalidExtendedAttribute;
         if ((iface.callback or iface.mixin) and (equal(attribute.name, "Constructor") or equal(attribute.name, "LegacyFactoryFunction") or
             equal(attribute.name, "LegacyNamespace") or equal(attribute.name, "LegacyNoInterfaceObject") or
             equal(attribute.name, "LegacyWindowAlias"))) return error.InvalidExtendedAttribute;
         if (iface.partial and (equal(attribute.name, "Constructor") or equal(attribute.name, "LegacyFactoryFunction") or
             equal(attribute.name, "LegacyNamespace") or equal(attribute.name, "LegacyNoInterfaceObject") or
             equal(attribute.name, "LegacyWindowAlias"))) return error.InvalidExtendedAttribute;
+    }
+}
+
+fn isDOMExceptionName(name: []const u8) bool {
+    const names = [_][]const u8{
+        "IndexSizeError",             "HierarchyRequestError", "WrongDocumentError",       "InvalidCharacterError",
+        "NoModificationAllowedError", "NotFoundError",         "NotSupportedError",        "InUseAttributeError",
+        "InvalidStateError",          "SyntaxError",           "InvalidModificationError", "NamespaceError",
+        "InvalidAccessError",         "TypeMismatchError",     "SecurityError",            "NetworkError",
+        "AbortError",                 "URLMismatchError",      "QuotaExceededError",       "TimeoutError",
+        "InvalidNodeTypeError",       "DataCloneError",        "EncodingError",            "NotReadableError",
+        "UnknownError",               "ConstraintError",       "DataError",                "TransactionInactiveError",
+        "ReadOnlyError",              "VersionError",          "OperationError",           "NotAllowedError",
+        "OptOutError",
+    };
+    for (names) |candidate| if (equal(candidate, name)) return true;
+    return false;
+}
+
+/// Enforce the declaration-level part of the pinned DOMException-derived
+/// interface contract. Constructor prose and serialization hooks belong to
+/// runtime, but the name and first-argument shape are represented in the AST.
+fn validateDOMExceptionDerivedInterface(iface: ast.Interface) Error!void {
+    const parent = iface.inheritance orelse return;
+    if (!equal(parent, "DOMException") or iface.partial or iface.mixin or iface.callback) return;
+    if (!std.mem.endsWith(u8, iface.name, "Error") or
+        (isDOMExceptionName(iface.name) and !equal(iface.name, "QuotaExceededError")))
+        return error.InvalidDOMExceptionDerivedInterface;
+
+    var constructor: ?ast.Constructor = null;
+    for (iface.members) |member| switch (member) {
+        .constructor => |item| {
+            if (constructor == null) constructor = item;
+        },
+        else => {},
+    };
+    const item = constructor orelse return error.InvalidDOMExceptionDerivedInterface;
+    if (item.arguments.len == 0) return error.InvalidDOMExceptionDerivedInterface;
+    const message = item.arguments[0];
+    if (!message.optional or message.variadic or !equal(message.name, "message") or
+        message.ty.nullable or message.ty.generic_args.len != 0 or message.ty.union_types.len != 0 or
+        !equal(message.ty.name, "DOMString") or message.default_value == null or
+        !equal(message.default_value.?, "\"\""))
+    {
+        return error.InvalidDOMExceptionDerivedInterface;
     }
 }
 
@@ -2448,6 +2497,7 @@ pub fn analyze(doc: ast.Document) Error!void {
     for (doc.typedefs) |item| if (try typedefReaches(doc, item.ty, item.name, 0)) return error.TypedefCycle;
     for (doc.interfaces, 0..) |iface, i| {
         try validateInterfaceDefinitionAttributes(iface);
+        try validateDOMExceptionDerivedInterface(iface);
         try validateInterfaceLegacyExtendedAttributes(doc, iface);
         try validateLegacyInterfaceAttributes(doc, iface);
         try validateExposureAttributes(iface.extended_attributes, true, !iface.mixin);
@@ -4311,4 +4361,41 @@ test "gecko parser-only double-null and forward-declaration fixtures stay explic
 
     try std.testing.expectError(error.UnexpectedToken, parser.parseDocument(arena.allocator(), "interface DoubleNull { attribute byte?? foo; };"));
     try std.testing.expectError(error.UnexpectedToken, parser.parseDocument(arena.allocator(), "interface ForwardDeclared;"));
+}
+
+test "whatwg.sections.idl-DOMException-derived-interfaces and idl-DOMException-derived-predefineds" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    // Pinned WHATWG Web IDL @99ebca57cfef5f0e751c4171e46bff011b52278d
+    // #L4842-L4860 and #L4875-L4889.  The constructor's prose body and
+    // serialization steps are intentionally outside AST semantic evidence.
+    const valid = try parser.parseDocument(arena.allocator(), "[Exposed=*, Serializable] interface DOMException { " ++
+        "constructor(optional DOMString message = \"\", optional DOMString name = \"Error\"); " ++
+        "}; " ++
+        "dictionary QuotaExceededErrorOptions { double quota; double requested; }; " ++
+        "[Exposed=*, Serializable] interface QuotaExceededError : DOMException { " ++
+        "constructor(optional DOMString message = \"\", optional QuotaExceededErrorOptions options = {}); " ++
+        "readonly attribute double? quota; readonly attribute double? requested; " ++
+        "};");
+    try analyze(valid);
+
+    const bad_name = try parser.parseDocument(arena.allocator(), "interface DOMException {}; interface QuotaExceeded : DOMException { constructor(optional DOMString message = \"\"); };");
+    try std.testing.expectError(error.InvalidDOMExceptionDerivedInterface, analyze(bad_name));
+
+    const reserved_name = try parser.parseDocument(arena.allocator(), "interface DOMException {}; interface SyntaxError : DOMException { constructor(optional DOMString message = \"\"); };");
+    try std.testing.expectError(error.InvalidDOMExceptionDerivedInterface, analyze(reserved_name));
+
+    const missing_constructor = try parser.parseDocument(arena.allocator(), "interface DOMException {}; interface CustomError : DOMException {};");
+    try std.testing.expectError(error.InvalidDOMExceptionDerivedInterface, analyze(missing_constructor));
+
+    const bad_message = try parser.parseDocument(arena.allocator(), "interface DOMException {}; interface CustomError : DOMException { constructor(optional DOMString reason = \"\"); };");
+    try std.testing.expectError(error.InvalidDOMExceptionDerivedInterface, analyze(bad_message));
+
+    const serializable_shape = try parser.parseDocument(arena.allocator(), "[Serializable=bad] interface Invalid {};");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(serializable_shape));
+
+    const serializable_dictionary = try parser.parseDocument(arena.allocator(), "[Serializable] dictionary Invalid {};");
+    try std.testing.expectError(error.InvalidExtendedAttribute, analyze(serializable_dictionary));
 }

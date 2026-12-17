@@ -34,7 +34,7 @@
     "codegen": {
       "status": "IN_PROGRESS",
       "scope_review": "Contract codegen rejects source-order metadata drift, emits deterministic source manifests, recursively validates nested source metadata, escapes bytes and compiles generated Zig contracts. Contract codegen 169/169. binding_codegen adds executable constructor/method/attribute and arity-based overload wrappers with 130/130 backend tests; generated calculator invocation and a two-overload generated artifact compile successfully. Unsupported shapes remain explicit; no ledger rows assigned.",
-      "checkpoint": "839f750"
+      "checkpoint": "baf65d8"
     },
     "runtime": {
       "status": "IN_PROGRESS",
@@ -43,8 +43,8 @@
     },
     "stability": {
       "status": "IN_PROGRESS",
-      "scope_review": "Stability batch passes deterministic malformed stress and mutation repeatability across Debug/ReleaseSafe/ReleaseFast/ReleaseSmall, allocation-failure cleanup, the integrated 393-test root suite, the three-fixture/twelve-variant generated-contract matrix, CLI-generated binding compilation/invocation, and reproducible ReleaseFast benchmark checksums through conformance/test_p1_stability.py. The gate now falls back to an isolated uncached root test when zig build test reuses cached output. Native coverage-guided fuzzing remains unavailable on Windows; real-engine differential remains BLOCKED without a pinned bridge.",
-      "checkpoint": "2ae27c4"
+      "scope_review": "Stability batch passes deterministic malformed stress and mutation repeatability across Debug/ReleaseSafe/ReleaseFast/ReleaseSmall, allocation-failure cleanup, the integrated root suite, the three-fixture/twelve-variant generated-contract matrix, CLI-generated binding compilation/invocation including a two-overload wrapper, and reproducible ReleaseFast benchmark checksums through conformance/test_p1_stability.py. The gate falls back to an isolated uncached root test when zig build test reuses cached output. Native coverage-guided fuzzing remains unavailable on Windows; real-engine differential remains BLOCKED without a pinned bridge.",
+      "checkpoint": "baf65d8"
     }
   },
   "requirements": {

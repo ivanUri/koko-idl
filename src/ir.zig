@@ -973,6 +973,7 @@ fn validateSourceMetadata(doc: ast.Document) Error!void {
         for (item.members) |member| try validateMemberSpans(member);
     }
     for (doc.dictionaries) |item| {
+        try validateSpan(item.span);
         try validateExtendedAttributeSpans(item.extended_attributes);
         for (item.members) |member| {
             try validateSpan(member.span);
@@ -982,18 +983,22 @@ fn validateSourceMetadata(doc: ast.Document) Error!void {
     }
     for (doc.enumerations) |item| try validateExtendedAttributeSpans(item.extended_attributes);
     for (doc.typedefs) |item| {
+        try validateSpan(item.span);
         try validateTypeSpans(item.ty);
         try validateExtendedAttributeSpans(item.extended_attributes);
     }
     for (doc.callbacks) |item| {
+        try validateSpan(item.span);
         try validateTypeSpans(item.result);
         try validateExtendedAttributeSpans(item.extended_attributes);
         for (item.arguments) |argument| try validateArgumentSpans(argument);
     }
     for (doc.namespaces) |item| {
+        try validateSpan(item.span);
         try validateExtendedAttributeSpans(item.extended_attributes);
         for (item.members) |member| try validateMemberSpans(member);
     }
+    for (doc.includes) |item| try validateSpan(item.span);
 }
 
 /// Use an arena allocator and retain source bytes while this IR is live.
@@ -1587,6 +1592,29 @@ test "reject impossible source spans before lowering the graph" {
     }};
     const doc = ast.Document{ .interfaces = &interfaces };
     try std.testing.expectError(error.InvalidSourceSpan, lower(std.testing.allocator, doc));
+}
+
+test "reject impossible top-level declaration spans before canonical lowering" {
+    const broken = ast.Span{ .start = 8, .end = 7, .line = 1, .column = 1 };
+
+    const dictionaries = [_]ast.Dictionary{.{ .name = "Options", .members = &.{}, .span = broken }};
+    try std.testing.expectError(error.InvalidSourceSpan, lower(std.testing.allocator, .{ .dictionaries = &dictionaries }));
+
+    const typedefs = [_]ast.Typedef{.{ .name = "Count", .ty = .{ .name = "long" }, .span = broken }};
+    try std.testing.expectError(error.InvalidSourceSpan, lower(std.testing.allocator, .{ .typedefs = &typedefs }));
+
+    const callbacks = [_]ast.Callback{.{ .name = "Done", .result = .{ .name = "undefined" }, .arguments = &.{}, .span = broken }};
+    try std.testing.expectError(error.InvalidSourceSpan, lower(std.testing.allocator, .{ .callbacks = &callbacks }));
+
+    const namespaces = [_]ast.Namespace{.{ .name = "Tools", .members = &.{}, .span = broken }};
+    try std.testing.expectError(error.InvalidSourceSpan, lower(std.testing.allocator, .{ .namespaces = &namespaces }));
+
+    const interfaces = [_]ast.Interface{
+        .{ .name = "Host", .members = &.{} },
+        .{ .name = "Extra", .members = &.{}, .mixin = true },
+    };
+    const includes = [_]ast.Include{.{ .target = "Host", .mixin = "Extra", .span = broken }};
+    try std.testing.expectError(error.InvalidSourceSpan, lower(std.testing.allocator, .{ .interfaces = &interfaces, .includes = &includes }));
 }
 
 test "lowerType releases typedef resolution state" {

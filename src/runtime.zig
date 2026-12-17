@@ -567,6 +567,10 @@ pub const Adapter = struct {
     toBoolean: ?*const fn (userdata: *anyopaque, value: Value) Error!bool = null,
     getIterator: ?*const fn (userdata: *anyopaque, value: Value) Error!Value = null,
     iteratorNext: ?*const fn (userdata: *anyopaque, iterator: Value) Error!IteratorStep = null,
+    /// Decode the object returned by a JavaScript iterator `next` call. The
+    /// host owns the result object's shape and lifetime; this callback is the
+    /// explicit boundary where it becomes an engine-neutral IteratorStep.
+    decodeIteratorStep: ?*const fn (userdata: *anyopaque, result: Value) Error!IteratorStep = null,
     iteratorClose: ?*const fn (userdata: *anyopaque, iterator: Value) Error!void = null,
     /// Preferred close hook. `no_return` models an iterator whose return
     /// method is absent; that is a successful IteratorClose, not an adapter
@@ -1036,6 +1040,19 @@ pub fn invokeProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKe
     defer releasePropertyResult(adapter, &property);
     if (!try isCallable(adapter, property.value)) return error.TypeError;
     return invoke(adapter, property.value, object, arguments);
+}
+
+/// Invoke an interface object's `toString` method with the object as its
+/// receiver. This is the adapter-level part of the Web IDL algorithm: method
+/// lookup, callability, receiver identity, exception propagation, and result
+/// cleanup are observable here. String coercion of the returned value remains
+/// a host operation and is intentionally not guessed by this layer.
+pub fn invokeToString(adapter: *const Adapter, object: Value) Error!Value {
+    try requireInternalObject(adapter, object);
+    var method = try getProperty(adapter, object, .{ .string = "toString" });
+    defer releasePropertyResult(adapter, &method);
+    if (!(try isCallable(adapter, method.value))) return error.TypeError;
+    return invoke(adapter, method.value, object, &.{});
 }
 
 /// Select one semantically validated overload. Arity is checked here and the
@@ -2668,6 +2685,44 @@ pub fn iteratorNext(adapter: *const Adapter, iterator: Value) Error!IteratorStep
     return next(adapter.userdata, iterator);
 }
 
+/// Invoke an iterator's `next` property through ordinary property semantics.
+/// The host decodes the returned object into an engine-neutral step only after
+/// this layer has enforced the object result boundary. Missing property,
+/// callability, decoding, and engine-owned object behavior are not emulated;
+/// absent adapter capabilities remain explicit `Unsupported` errors.
+pub fn iteratorNextProperty(adapter: *const Adapter, iterator: Value) Error!IteratorStep {
+    try requireInternalObject(adapter, iterator);
+    var method = try getProperty(adapter, iterator, .{ .string = "next" });
+    defer releasePropertyResult(adapter, &method);
+    if (!(try isCallable(adapter, method.value))) return error.TypeError;
+    const result = try invoke(adapter, method.value, iterator, &.{});
+    if (!(try isObject(adapter, result))) return error.TypeError;
+    const decode = adapter.decodeIteratorStep orelse return error.Unsupported;
+    return decode(adapter.userdata, result);
+}
+
+/// Invoke an iterator's `return` property for IteratorClose. An absent
+/// `return` method is the successful `no_return` case; a present non-callable
+/// method is a TypeError, and a non-object return result is malformed host
+/// data. Abrupt completion is carried for the host's observable policy while
+/// any host exception is returned unchanged to the caller.
+pub fn iteratorCloseProperty(
+    adapter: *const Adapter,
+    iterator: Value,
+    completion: IteratorCompletion,
+) Error!IteratorCloseResult {
+    try requireInternalObject(adapter, iterator);
+    _ = completion;
+    var method = try getProperty(adapter, iterator, .{ .string = "return" });
+    defer releasePropertyResult(adapter, &method);
+    const method_kind = try adapter.typeOf(adapter.userdata, method.value);
+    if (method_kind == .undefined or method_kind == .null) return .no_return;
+    if (!(try isCallable(adapter, method.value))) return error.TypeError;
+    const result = try invoke(adapter, method.value, iterator, &.{});
+    if (!(try isObject(adapter, result))) return error.TypeError;
+    return .closed;
+}
+
 pub fn iteratorClose(adapter: *const Adapter, iterator: Value) Error!void {
     _ = try iteratorCloseResult(adapter, iterator, .normal);
 }
@@ -2728,6 +2783,19 @@ pub fn asyncIteratorNext(adapter: *const Adapter, iterator: Value) Error!Promise
     return resolution;
 }
 
+/// Invoke an async iterator's `next` property and adopt its returned value as
+/// a host Promise. The host owns thenable adoption and scheduling through
+/// `promiseResolve`; this layer only performs the receiver/callability and
+/// property-result cleanup required by the JavaScript binding algorithm.
+pub fn asyncIteratorNextProperty(adapter: *const Adapter, iterator: Value) Error!PromiseResolution {
+    try requireInternalObject(adapter, iterator);
+    var method = try getProperty(adapter, iterator, .{ .string = "next" });
+    defer releasePropertyResult(adapter, &method);
+    if (!(try isCallable(adapter, method.value))) return error.TypeError;
+    const result = try invoke(adapter, method.value, iterator, &.{});
+    return resolvePromise(adapter, result);
+}
+
 /// Request async IteratorClose with the supplied completion. A normal close
 /// failure is returned by the host as an adapter error; the promise returned
 /// for a successful request remains available to the caller. For an abrupt
@@ -2744,6 +2812,29 @@ pub fn asyncIteratorClose(adapter: *const Adapter, iterator: Value, completion: 
     if (result.status == .closed and result.resolution == null) return error.TypeError;
     if (result.resolution) |resolution| try validatePromiseResolution(adapter, resolution);
     return result;
+}
+
+/// Invoke an async iterator's `return` property and adopt its result as a
+/// Promise. A missing/nullish property is the successful `no_return` case;
+/// present non-callable values and host failures remain observable errors.
+/// Promise settlement is deliberately not awaited here, because this package
+/// has no JavaScript job queue and must not invent one.
+pub fn asyncIteratorCloseProperty(
+    adapter: *const Adapter,
+    iterator: Value,
+    completion: IteratorCompletion,
+) Error!AsyncIteratorCloseResult {
+    try requireInternalObject(adapter, iterator);
+    _ = completion;
+    var method = try getProperty(adapter, iterator, .{ .string = "return" });
+    defer releasePropertyResult(adapter, &method);
+    const method_kind = try adapter.typeOf(adapter.userdata, method.value);
+    if (method_kind == .undefined or method_kind == .null) return .{ .status = .no_return };
+    if (!(try isCallable(adapter, method.value))) return error.TypeError;
+    const result = try invoke(adapter, method.value, iterator, &.{});
+    var resolution = try resolvePromise(adapter, result);
+    errdefer releasePromiseResolution(adapter, &resolution);
+    return .{ .status = .closed, .resolution = resolution };
 }
 
 /// Close an async iterator and register a one-shot observer for the returned
@@ -8201,4 +8292,175 @@ test "runtime WHATWG platform internal-method cluster rejects primitive receiver
     try std.testing.expectError(error.TypeError, asyncIteratorNext(&adapter, primitive));
     try std.testing.expectError(error.TypeError, asyncIteratorClose(&adapter, primitive, .normal));
     try std.testing.expectEqual(@as(usize, 0), state.calls);
+}
+
+test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L12792 #L12947 #L13009 #L13087 #L14632 property and iterator protocol dispatch preserves receiver, cleanup, and exception identity" {
+    const State = struct {
+        object: Value,
+        iterator: Value,
+        to_string: Value,
+        next: Value,
+        return_method: Value,
+        async_next: Value,
+        async_return: Value,
+        iterator_result: Value,
+        step_value: Value,
+        close_result: Value,
+        async_result: Value,
+        promise: Value,
+        string_result: Value,
+        undefined: Value,
+        exception: Value,
+        property_releases: usize = 0,
+        promise_releases: usize = 0,
+        calls: usize = 0,
+        last_receiver: ?Value = null,
+        has_return: bool = true,
+        async_mode: bool = false,
+        fail_to_string: bool = false,
+        fail_return: bool = false,
+    };
+    const Host = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn same(left: Value, right: Value) bool {
+            return sameValue(left, right);
+        }
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            const s = state(userdata);
+            if (same(value, s.undefined)) return .undefined;
+            if (same(value, s.to_string) or same(value, s.next) or same(value, s.return_method) or
+                same(value, s.async_next) or same(value, s.async_return)) return .function;
+            if (same(value, s.string_result)) return .string;
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn legacyGet(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn releaseProperty(userdata: *anyopaque, _: *const PropertyResult) void {
+            state(userdata).property_releases += 1;
+        }
+        fn property(userdata: *anyopaque, _: Value, key: OwnPropertyKey) Error!PropertyResult {
+            const s = state(userdata);
+            const name = switch (key) {
+                .string => |value| value,
+                .symbol => return error.Unsupported,
+            };
+            const value = if (std.mem.eql(u8, name, "toString")) s.to_string else if (std.mem.eql(u8, name, "next")) if (s.async_mode) s.async_next else s.next else if (std.mem.eql(u8, name, "return")) if (s.has_return) if (s.async_mode) s.async_return else s.return_method else s.undefined else return error.TypeError;
+            return .{ .value = value, .lifetime = .owned, .release = releaseProperty };
+        }
+        fn callable(userdata: *anyopaque, value: Value) Error!bool {
+            const s = state(userdata);
+            return same(value, s.to_string) or same(value, s.next) or same(value, s.return_method) or same(value, s.async_next) or same(value, s.async_return);
+        }
+        fn call(userdata: *anyopaque, function: Value, receiver: Value, _: []const Value) Error!Value {
+            const s = state(userdata);
+            s.calls += 1;
+            s.last_receiver = receiver;
+            if (!same(receiver, s.object) and !same(receiver, s.iterator)) return error.TypeError;
+            if (same(function, s.to_string)) {
+                if (!same(receiver, s.object)) return error.TypeError;
+                if (s.fail_to_string) return error.Exception;
+                return s.string_result;
+            }
+            if (same(function, s.next)) return s.iterator_result;
+            if (same(function, s.return_method)) {
+                if (s.fail_return) return error.Exception;
+                return s.close_result;
+            }
+            if (same(function, s.async_next) or same(function, s.async_return)) return s.async_result;
+            return error.TypeError;
+        }
+        fn decode(userdata: *anyopaque, result: Value) Error!IteratorStep {
+            const s = state(userdata);
+            if (!same(result, s.iterator_result)) return error.TypeError;
+            return .{ .value = s.step_value, .done = false };
+        }
+        fn resolve(userdata: *anyopaque, value: Value) Error!PromiseResolution {
+            const s = state(userdata);
+            if (!same(value, s.async_result)) return error.TypeError;
+            return .{ .promise = s.promise, .lifetime = .owned, .release = releasePromise };
+        }
+        fn releasePromise(userdata: *anyopaque, _: *const PromiseResolution) void {
+            state(userdata).promise_releases += 1;
+        }
+        fn exception(userdata: *anyopaque) ?Value {
+            return state(userdata).exception;
+        }
+    };
+    var markers: [14]u8 = undefined;
+    var undefined_marker: u8 = 0;
+    var exception_marker: u8 = 0;
+    var s = State{
+        .object = .{ .handle = @ptrCast(&markers[0]) },
+        .iterator = .{ .handle = @ptrCast(&markers[1]) },
+        .to_string = .{ .handle = @ptrCast(&markers[2]) },
+        .next = .{ .handle = @ptrCast(&markers[3]) },
+        .return_method = .{ .handle = @ptrCast(&markers[4]) },
+        .async_next = .{ .handle = @ptrCast(&markers[5]) },
+        .async_return = .{ .handle = @ptrCast(&markers[6]) },
+        .iterator_result = .{ .handle = @ptrCast(&markers[7]) },
+        .step_value = .{ .handle = @ptrCast(&markers[8]) },
+        .close_result = .{ .handle = @ptrCast(&markers[9]) },
+        .async_result = .{ .handle = @ptrCast(&markers[10]) },
+        .promise = .{ .handle = @ptrCast(&markers[11]) },
+        .string_result = .{ .handle = @ptrCast(&markers[12]) },
+        .undefined = .{ .handle = @ptrCast(&undefined_marker) },
+        .exception = .{ .handle = @ptrCast(&exception_marker) },
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&s),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.legacyGet,
+        .getProperty = Host.property,
+        .call = Host.call,
+        .isCallable = Host.callable,
+        .decodeIteratorStep = Host.decode,
+        .promiseResolve = Host.resolve,
+        .exceptionValue = Host.exception,
+    };
+    try std.testing.expect(sameValue(s.string_result, try invokeToString(&adapter, s.object)));
+    try std.testing.expect(sameValue(s.object, s.last_receiver.?));
+    try std.testing.expectEqual(@as(usize, 1), s.property_releases);
+    s.fail_to_string = true;
+    try std.testing.expectError(error.Exception, invokeToString(&adapter, s.object));
+    try std.testing.expect(sameValue(s.exception, observeException(&adapter, error.Exception).value.?));
+    try std.testing.expectEqual(@as(usize, 2), s.property_releases);
+    s.fail_to_string = false;
+    const step = try iteratorNextProperty(&adapter, s.iterator);
+    try std.testing.expect(sameValue(s.step_value, step.value));
+    try std.testing.expect(!step.done);
+    try std.testing.expectEqual(IteratorCloseResult.closed, try iteratorCloseProperty(&adapter, s.iterator, .abrupt));
+    try std.testing.expectEqual(@as(usize, 4), s.property_releases);
+    s.has_return = false;
+    try std.testing.expectEqual(IteratorCloseResult.no_return, try iteratorCloseProperty(&adapter, s.iterator, .normal));
+    try std.testing.expectEqual(@as(usize, 5), s.property_releases);
+    s.has_return = true;
+    s.fail_return = true;
+    try std.testing.expectError(error.Exception, iteratorCloseProperty(&adapter, s.iterator, .abrupt));
+    try std.testing.expect(sameValue(s.exception, observeException(&adapter, error.Exception).value.?));
+    try std.testing.expectEqual(@as(usize, 6), s.property_releases);
+    s.fail_return = false;
+    s.async_mode = true;
+    var next_promise = try asyncIteratorNextProperty(&adapter, s.iterator);
+    try std.testing.expect(sameValue(s.promise, next_promise.promise));
+    releasePromiseResolution(&adapter, &next_promise);
+    var close = try asyncIteratorCloseProperty(&adapter, s.iterator, .abrupt);
+    try std.testing.expectEqual(IteratorCloseResult.closed, close.status);
+    releaseAsyncIteratorClose(&adapter, &close);
+    s.has_return = false;
+    const no_return = try asyncIteratorCloseProperty(&adapter, s.iterator, .normal);
+    try std.testing.expectEqual(IteratorCloseResult.no_return, no_return.status);
+    try std.testing.expect(no_return.resolution == null);
+    try std.testing.expectEqual(@as(usize, 2), s.promise_releases);
+    try std.testing.expectEqual(@as(usize, 9), s.property_releases);
 }

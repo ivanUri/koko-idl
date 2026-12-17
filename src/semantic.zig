@@ -1602,7 +1602,10 @@ fn validateMembers(doc: ast.Document, members: []const ast.Member, allow_observa
                 if (item.key) |key| try validateObservableArrayUse(doc, key, false);
                 try validateArguments(doc, item.arguments);
                 if (item.async) {
-                    if (item.arguments.len > 1) return error.InvalidAsyncIterableArguments;
+                    // WHATWG permits any number of arguments here; the only
+                    // declaration-level restriction is that every argument
+                    // is optional so Symbol.asyncIterator() can initialize
+                    // the iterator without arguments.
                     for (item.arguments) |argument| if (!argument.optional) return error.InvalidAsyncIterableArguments;
                 } else if (item.arguments.len != 0) return error.InvalidIterableArguments;
             },
@@ -2821,6 +2824,8 @@ test "validate async iterable, namespace and collection restrictions" {
     defer arena.deinit();
     const async_invalid = try parser.parseDocument(arena.allocator(), "interface X { async_iterable<long>(long value); }; ");
     try std.testing.expectError(error.InvalidAsyncIterableArguments, analyze(async_invalid));
+    const async_multiple_optional = try parser.parseDocument(arena.allocator(), "interface X { async_iterable<long>(optional long offset, optional DOMString mode, optional boolean reverse); }; ");
+    try analyze(async_multiple_optional);
     const namespace_invalid = try parser.parseDocument(arena.allocator(), "namespace N { attribute long value; }; ");
     try std.testing.expectError(error.InvalidNamespaceMember, analyze(namespace_invalid));
     const collections_invalid = try parser.parseDocument(arena.allocator(), "interface X { iterable<long>; setlike<long>; }; ");
@@ -3532,7 +3537,7 @@ test "run pinned legacy exposure collection and bigint matrix" {
         .{ .source = "[Exposed=Window, Exposed=Worker] interface X {};", .accepted = false, .expected = error.InvalidExtendedAttribute },
         .{ .source = "interface X { iterable<long>(optional long limit); };", .accepted = false, .expected = error.InvalidIterableArguments },
         .{ .source = "interface X { async_iterable<long>(optional long limit); };", .accepted = true },
-        .{ .source = "interface X { async_iterable<long>(optional long first, optional long second); };", .accepted = false, .expected = error.InvalidAsyncIterableArguments },
+        .{ .source = "interface X { async_iterable<long>(optional long first, optional long second); };", .accepted = true },
         .{ .source = "interface X { const bigint value = 0x12345678901234567890; }; dictionary D { bigint value = -0x12345678901234567890; };", .accepted = true },
         .{ .source = "interface X { const bigint value = 1.5; };", .accepted = false, .expected = error.InvalidConstantValue },
         .{ .source = "callback Handler = undefined(); dictionary Options { required long value; }; interface X { undefined f(Handler value); undefined f(Options value); };", .accepted = true },

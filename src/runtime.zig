@@ -897,11 +897,13 @@ pub fn getAttributeIfApplicable(
 /// missing capability is explicit Unsupported instead of being approximated
 /// with ordinary [[Get]].
 pub fn getOwnProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey) Error!PropertyResult {
+    try requireInternalObject(adapter, object);
     const get = adapter.getOwnProperty orelse return error.Unsupported;
     return get(adapter.userdata, object, key);
 }
 
 pub fn hasOwnProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey) Error!bool {
+    try requireInternalObject(adapter, object);
     const has = adapter.hasOwnProperty orelse return error.Unsupported;
     return has(adapter.userdata, object, key);
 }
@@ -911,6 +913,7 @@ pub fn hasOwnProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKe
 /// ambiguous result would make a missing non-configurable property
 /// indistinguishable from a malformed descriptor.
 pub fn getOwnPropertyDescriptor(adapter: *const Adapter, object: Value, key: OwnPropertyKey) Error!PropertyDescriptorResult {
+    try requireInternalObject(adapter, object);
     const get = adapter.getOwnPropertyDescriptor orelse return error.Unsupported;
     var result = try get(adapter.userdata, object, key);
     errdefer releasePropertyDescriptorResult(adapter, &result);
@@ -949,12 +952,14 @@ fn validatePropertyDescriptor(adapter: *const Adapter, descriptor: PropertyDescr
 /// crossing the adapter boundary; descriptor compatibility, proxy behavior,
 /// and exception identity remain host semantics.
 pub fn defineOwnProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey, descriptor: PropertyDescriptor) Error!bool {
+    try requireInternalObject(adapter, object);
     try validatePropertyDescriptor(adapter, descriptor);
     const define = adapter.defineOwnProperty orelse return error.Unsupported;
     return define(adapter.userdata, object, key, descriptor);
 }
 
 pub fn getPrototypeOf(adapter: *const Adapter, object: Value) Error!PrototypeResult {
+    try requireInternalObject(adapter, object);
     const get = adapter.getPrototypeOf orelse return error.Unsupported;
     var result = try get(adapter.userdata, object);
     errdefer releasePrototypeResult(adapter, &result);
@@ -971,17 +976,20 @@ pub fn releasePrototypeResult(adapter: *const Adapter, result: *PrototypeResult)
 }
 
 pub fn setPrototypeOf(adapter: *const Adapter, object: Value, prototype: ?Value) Error!bool {
+    try requireInternalObject(adapter, object);
     if (prototype) |candidate| if (!(try isObject(adapter, candidate))) return error.TypeError;
     const set = adapter.setPrototypeOf orelse return error.Unsupported;
     return set(adapter.userdata, object, prototype);
 }
 
 pub fn isExtensible(adapter: *const Adapter, object: Value) Error!bool {
+    try requireInternalObject(adapter, object);
     const check = adapter.isExtensible orelse return error.Unsupported;
     return check(adapter.userdata, object);
 }
 
 pub fn preventExtensions(adapter: *const Adapter, object: Value) Error!bool {
+    try requireInternalObject(adapter, object);
     const prevent = adapter.preventExtensions orelse return error.Unsupported;
     return prevent(adapter.userdata, object);
 }
@@ -989,6 +997,7 @@ pub fn preventExtensions(adapter: *const Adapter, object: Value) Error!bool {
 /// Forward generic [[Set]] without guessing whether a Web IDL attribute uses
 /// PutForwards, Replaceable, a proxy trap, or an ordinary data property.
 pub fn setProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey, value: Value) Error!void {
+    try requireInternalObject(adapter, object);
     const set = adapter.setProperty orelse return error.Unsupported;
     return set(adapter.userdata, object, key, value);
 }
@@ -996,6 +1005,7 @@ pub fn setProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey, 
 /// Forward generic [[Delete]]. A legacy platform object must use its dedicated
 /// indexed/named delete hook instead of this generic operation.
 pub fn deleteProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey) Error!bool {
+    try requireInternalObject(adapter, object);
     const delete = adapter.deleteProperty orelse return error.Unsupported;
     return delete(adapter.userdata, object, key);
 }
@@ -1243,6 +1253,7 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14205-L14221 cano
 /// a property and comparing it with undefined, because presence and value are
 /// observably different and prototype/Symbol semantics belong to the host.
 pub fn hasProperty(adapter: *const Adapter, object: Value, key: OwnPropertyKey) Error!bool {
+    try requireInternalObject(adapter, object);
     const has = adapter.hasProperty orelse return error.Unsupported;
     return has(adapter.userdata, object, key);
 }
@@ -1471,6 +1482,7 @@ pub fn legacyPropertyDispatch(
 /// to a string property such as "0", because the host may implement indexed
 /// exotic behavior with different bounds and enumerability.
 pub fn legacyIndexedGet(adapter: *const Adapter, object: Value, index: u32) Error!PropertyResult {
+    try requireInternalObject(adapter, object);
     const get = adapter.legacyIndexedGet orelse return error.Unsupported;
     return get(adapter.userdata, object, index);
 }
@@ -1478,36 +1490,43 @@ pub fn legacyIndexedGet(adapter: *const Adapter, object: Value, index: u32) Erro
 /// Forward a legacy platform object's named getter without changing the name
 /// or routing it through ordinary [[Get]].
 pub fn legacyNamedGet(adapter: *const Adapter, object: Value, name: PropertyKey) Error!PropertyResult {
+    try requireInternalObject(adapter, object);
     const get = adapter.legacyNamedGet orelse return error.Unsupported;
     return get(adapter.userdata, object, name);
 }
 
 pub fn legacyIndexedHas(adapter: *const Adapter, object: Value, index: u32) Error!bool {
+    try requireInternalObject(adapter, object);
     const has = adapter.legacyIndexedHas orelse return error.Unsupported;
     return has(adapter.userdata, object, index);
 }
 
 pub fn legacyNamedHas(adapter: *const Adapter, object: Value, name: PropertyKey) Error!bool {
+    try requireInternalObject(adapter, object);
     const has = adapter.legacyNamedHas orelse return error.Unsupported;
     return has(adapter.userdata, object, name);
 }
 
 pub fn legacyIndexedSet(adapter: *const Adapter, object: Value, index: u32, value: Value) Error!void {
+    try requireInternalObject(adapter, object);
     const set = adapter.legacyIndexedSet orelse return error.Unsupported;
     return set(adapter.userdata, object, index, value);
 }
 
 pub fn legacyNamedSet(adapter: *const Adapter, object: Value, name: PropertyKey, value: Value) Error!void {
+    try requireInternalObject(adapter, object);
     const set = adapter.legacyNamedSet orelse return error.Unsupported;
     return set(adapter.userdata, object, name, value);
 }
 
 pub fn legacyIndexedDelete(adapter: *const Adapter, object: Value, index: u32) Error!bool {
+    try requireInternalObject(adapter, object);
     const delete = adapter.legacyIndexedDelete orelse return error.Unsupported;
     return delete(adapter.userdata, object, index);
 }
 
 pub fn legacyNamedDelete(adapter: *const Adapter, object: Value, name: PropertyKey) Error!bool {
+    try requireInternalObject(adapter, object);
     const delete = adapter.legacyNamedDelete orelse return error.Unsupported;
     return delete(adapter.userdata, object, name);
 }
@@ -1897,6 +1916,7 @@ pub fn toBoolean(adapter: *const Adapter, value: Value) Error!bool {
 /// adapter owns JavaScript observability; this helper only forwards the
 /// ordered, opaque result and never attempts to emulate a JavaScript object.
 pub fn ownPropertyKeys(adapter: *const Adapter, object: Value) Error!OwnPropertyKeys {
+    try requireInternalObject(adapter, object);
     const enumerate = adapter.ownPropertyKeys orelse return error.Unsupported;
     var result = try enumerate(adapter.userdata, object);
     errdefer releaseOwnPropertyKeys(adapter, &result);
@@ -1942,6 +1962,7 @@ pub fn releaseKeyedCollectionItems(adapter: *const Adapter, items: *KeyedCollect
 /// store's current size, matching the Web IDL `size` algorithm at the instant
 /// of the call.
 pub fn keyedCollectionSize(adapter: *const Adapter, kind: KeyedCollectionKind, object: Value) Error!usize {
+    try requireInternalObject(adapter, object);
     const size = adapter.keyedCollectionSize orelse return error.Unsupported;
     return size(adapter.userdata, kind, object);
 }
@@ -1949,6 +1970,7 @@ pub fn keyedCollectionSize(adapter: *const Adapter, kind: KeyedCollectionKind, o
 /// Forward a maplike `get` operation. A setlike lookup is not a map lookup and
 /// is therefore explicitly Unsupported rather than silently returning a key.
 pub fn keyedCollectionGet(adapter: *const Adapter, kind: KeyedCollectionKind, object: Value, key: Value) Error!KeyedCollectionLookup {
+    try requireInternalObject(adapter, object);
     if (kind != .maplike) return error.Unsupported;
     const get = adapter.keyedCollectionGet orelse return error.Unsupported;
     var result = try get(adapter.userdata, object, key);
@@ -1960,6 +1982,7 @@ pub fn keyedCollectionGet(adapter: *const Adapter, kind: KeyedCollectionKind, ob
 /// Forward maplike/setlike membership without applying host equality rules in
 /// this layer.
 pub fn keyedCollectionHas(adapter: *const Adapter, kind: KeyedCollectionKind, object: Value, key: Value) Error!bool {
+    try requireInternalObject(adapter, object);
     const has = adapter.keyedCollectionHas orelse return error.Unsupported;
     return has(adapter.userdata, kind, object, key);
 }
@@ -1968,6 +1991,7 @@ pub fn keyedCollectionHas(adapter: *const Adapter, kind: KeyedCollectionKind, ob
 /// receiver, as the generated binding contract requires. Conversion and map
 /// insertion semantics remain host responsibilities.
 pub fn keyedCollectionSet(adapter: *const Adapter, kind: KeyedCollectionKind, object: Value, key: Value, value: Value) Error!Value {
+    try requireInternalObject(adapter, object);
     if (kind != .maplike) return error.Unsupported;
     const set = adapter.keyedCollectionSet orelse return error.Unsupported;
     try set(adapter.userdata, object, key, value);
@@ -1977,6 +2001,7 @@ pub fn keyedCollectionSet(adapter: *const Adapter, kind: KeyedCollectionKind, ob
 /// Apply the Web IDL setlike `add` operation and return the original opaque
 /// receiver. A maplike collection has no implicit `add` operation.
 pub fn keyedCollectionAdd(adapter: *const Adapter, kind: KeyedCollectionKind, object: Value, value: Value) Error!Value {
+    try requireInternalObject(adapter, object);
     if (kind != .setlike) return error.Unsupported;
     const add = adapter.keyedCollectionAdd orelse return error.Unsupported;
     try add(adapter.userdata, object, value);
@@ -1984,11 +2009,13 @@ pub fn keyedCollectionAdd(adapter: *const Adapter, kind: KeyedCollectionKind, ob
 }
 
 pub fn keyedCollectionDelete(adapter: *const Adapter, kind: KeyedCollectionKind, object: Value, key: Value) Error!bool {
+    try requireInternalObject(adapter, object);
     const delete = adapter.keyedCollectionDelete orelse return error.Unsupported;
     return delete(adapter.userdata, kind, object, key);
 }
 
 pub fn keyedCollectionClear(adapter: *const Adapter, kind: KeyedCollectionKind, object: Value) Error!void {
+    try requireInternalObject(adapter, object);
     const clear = adapter.keyedCollectionClear orelse return error.Unsupported;
     return clear(adapter.userdata, kind, object);
 }
@@ -1997,6 +2024,7 @@ pub fn keyedCollectionClear(adapter: *const Adapter, kind: KeyedCollectionKind, 
 /// host must preserve insertion order and the requested key/value shape; a
 /// malformed descriptor is cleaned up before TypeError is reported.
 pub fn keyedCollectionItems(adapter: *const Adapter, kind: KeyedCollectionKind, object: Value, iteration: KeyedCollectionIteration) Error!KeyedCollectionItems {
+    try requireInternalObject(adapter, object);
     const items = adapter.keyedCollectionItems orelse return error.Unsupported;
     var result = try items(adapter.userdata, kind, object, iteration);
     errdefer releaseKeyedCollectionItems(adapter, &result);
@@ -2064,6 +2092,7 @@ pub fn keyedCollectionForEach(
     callback: Value,
     this_value: ?Value,
 ) Error!void {
+    try requireInternalObject(adapter, object);
     if (adapter.keyedCollectionForEach) |for_each| {
         if (!(try isCallable(adapter, callback))) return error.TypeError;
         try for_each(adapter.userdata, kind, object, callback, this_value);
@@ -2562,6 +2591,7 @@ pub fn getIterator(adapter: *const Adapter, value: Value) Error!Value {
 }
 
 pub fn iteratorNext(adapter: *const Adapter, iterator: Value) Error!IteratorStep {
+    try requireInternalObject(adapter, iterator);
     const next = adapter.iteratorNext orelse return error.Unsupported;
     return next(adapter.userdata, iterator);
 }
@@ -2576,6 +2606,7 @@ pub fn iteratorClose(adapter: *const Adapter, iterator: Value) Error!void {
 /// method is success, while an adapter that cannot perform close is explicit
 /// `Unsupported`.
 pub fn iteratorCloseResult(adapter: *const Adapter, iterator: Value, completion: IteratorCompletion) Error!IteratorCloseResult {
+    try requireInternalObject(adapter, iterator);
     if (adapter.iteratorCloseResult) |close| {
         return close(adapter.userdata, iterator, completion);
     }
@@ -2617,6 +2648,7 @@ pub fn getAsyncIterator(adapter: *const Adapter, value: Value) Error!Value {
 /// owned by the caller until `releasePromiseResolution` is called; no attempt
 /// is made here to turn a promise into a synchronous IteratorStep.
 pub fn asyncIteratorNext(adapter: *const Adapter, iterator: Value) Error!PromiseResolution {
+    try requireInternalObject(adapter, iterator);
     const next = adapter.asyncIteratorNext orelse return error.Unsupported;
     var resolution = try next(adapter.userdata, iterator);
     errdefer releasePromiseResolution(adapter, &resolution);
@@ -2630,6 +2662,7 @@ pub fn asyncIteratorNext(adapter: *const Adapter, iterator: Value) Error!Promise
 /// completion, callers can preserve the original exception while retaining
 /// and observing the returned close promise through the normal Promise API.
 pub fn asyncIteratorClose(adapter: *const Adapter, iterator: Value, completion: IteratorCompletion) Error!AsyncIteratorCloseResult {
+    try requireInternalObject(adapter, iterator);
     const close = adapter.asyncIteratorClose orelse return error.Unsupported;
     var result = try close(adapter.userdata, iterator, completion);
     errdefer releaseAsyncIteratorClose(adapter, &result);
@@ -7729,5 +7762,147 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L9581-L9612 #L1080
     try std.testing.expectEqual(@as(usize, 1), state.releases);
     const callback_result = try invokeCallbackWithLegacyNull(&adapter, state.null_value, state.null_value, &.{}, state.null_value);
     try std.testing.expect(sameValue(state.null_value, callback_result));
+    try std.testing.expectEqual(@as(usize, 0), state.calls);
+}
+
+test "runtime WHATWG platform internal-method cluster rejects primitive receivers before host dispatch" {
+    const State = struct {
+        object: Value,
+        primitive: Value,
+        calls: usize = 0,
+    };
+    const Host = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            return if (sameValue(value, state(userdata).primitive)) .number else .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn own(userdata: *anyopaque, _: Value, _: OwnPropertyKey) Error!PropertyResult {
+            state(userdata).calls += 1;
+            return error.Exception;
+        }
+        fn has(userdata: *anyopaque, _: Value, _: OwnPropertyKey) Error!bool {
+            state(userdata).calls += 1;
+            return error.Exception;
+        }
+        fn descriptor(userdata: *anyopaque, _: Value, _: OwnPropertyKey) Error!PropertyDescriptorResult {
+            state(userdata).calls += 1;
+            return error.Exception;
+        }
+        fn define(userdata: *anyopaque, _: Value, _: OwnPropertyKey, _: PropertyDescriptor) Error!bool {
+            state(userdata).calls += 1;
+            return error.Exception;
+        }
+        fn prototype(userdata: *anyopaque, _: Value) Error!PrototypeResult {
+            state(userdata).calls += 1;
+            return error.Exception;
+        }
+        fn setPrototype(userdata: *anyopaque, _: Value, _: ?Value) Error!bool {
+            state(userdata).calls += 1;
+            return error.Exception;
+        }
+        fn extensible(userdata: *anyopaque, _: Value) Error!bool {
+            state(userdata).calls += 1;
+            return error.Exception;
+        }
+        fn set(userdata: *anyopaque, _: Value, _: OwnPropertyKey, _: Value) Error!void {
+            state(userdata).calls += 1;
+            return error.Exception;
+        }
+        fn delete(userdata: *anyopaque, _: Value, _: OwnPropertyKey) Error!bool {
+            state(userdata).calls += 1;
+            return error.Exception;
+        }
+        fn enumerate(userdata: *anyopaque, _: Value) Error!OwnPropertyKeys {
+            state(userdata).calls += 1;
+            return error.Exception;
+        }
+        fn legacyGet(userdata: *anyopaque, _: Value, _: u32) Error!PropertyResult {
+            state(userdata).calls += 1;
+            return error.Exception;
+        }
+        fn collectionSize(userdata: *anyopaque, _: KeyedCollectionKind, _: Value) Error!usize {
+            state(userdata).calls += 1;
+            return error.Exception;
+        }
+        fn next(userdata: *anyopaque, _: Value) Error!IteratorStep {
+            state(userdata).calls += 1;
+            return error.Exception;
+        }
+        fn asyncNext(userdata: *anyopaque, _: Value) Error!PromiseResolution {
+            state(userdata).calls += 1;
+            return error.Exception;
+        }
+        fn asyncClose(userdata: *anyopaque, _: Value, _: IteratorCompletion) Error!AsyncIteratorCloseResult {
+            state(userdata).calls += 1;
+            return error.Exception;
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var primitive_marker: u8 = 1;
+    var state = State{
+        .object = .{ .handle = @ptrCast(&object_marker) },
+        .primitive = .{ .handle = @ptrCast(&primitive_marker) },
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .call = Host.call,
+        .getOwnProperty = Host.own,
+        .hasOwnProperty = Host.has,
+        .getOwnPropertyDescriptor = Host.descriptor,
+        .defineOwnProperty = Host.define,
+        .getPrototypeOf = Host.prototype,
+        .setPrototypeOf = Host.setPrototype,
+        .isExtensible = Host.extensible,
+        .preventExtensions = Host.extensible,
+        .setProperty = Host.set,
+        .deleteProperty = Host.delete,
+        .hasProperty = Host.has,
+        .ownPropertyKeys = Host.enumerate,
+        .legacyIndexedGet = Host.legacyGet,
+        .keyedCollectionSize = Host.collectionSize,
+        .iteratorNext = Host.next,
+        .asyncIteratorNext = Host.asyncNext,
+        .asyncIteratorClose = Host.asyncClose,
+    };
+    const primitive = state.primitive;
+    const key = OwnPropertyKey{ .string = "x" };
+    const descriptor = PropertyDescriptor{ .value = state.object };
+
+    try std.testing.expectError(error.TypeError, getOwnProperty(&adapter, primitive, key));
+    try std.testing.expectError(error.TypeError, hasOwnProperty(&adapter, primitive, key));
+    try std.testing.expectError(error.TypeError, getOwnPropertyDescriptor(&adapter, primitive, key));
+    try std.testing.expectError(error.TypeError, defineOwnProperty(&adapter, primitive, key, descriptor));
+    try std.testing.expectError(error.TypeError, getPrototypeOf(&adapter, primitive));
+    try std.testing.expectError(error.TypeError, setPrototypeOf(&adapter, primitive, null));
+    try std.testing.expectError(error.TypeError, isExtensible(&adapter, primitive));
+    try std.testing.expectError(error.TypeError, preventExtensions(&adapter, primitive));
+    try std.testing.expectError(error.TypeError, setProperty(&adapter, primitive, key, state.object));
+    try std.testing.expectError(error.TypeError, deleteProperty(&adapter, primitive, key));
+    try std.testing.expectError(error.TypeError, hasProperty(&adapter, primitive, key));
+    try std.testing.expectError(error.TypeError, ownPropertyKeys(&adapter, primitive));
+    try std.testing.expectError(error.TypeError, legacyIndexedGet(&adapter, primitive, 0));
+    try std.testing.expectError(error.TypeError, keyedCollectionSize(&adapter, .maplike, primitive));
+    try std.testing.expectError(error.TypeError, iteratorNext(&adapter, primitive));
+    try std.testing.expectError(error.TypeError, asyncIteratorNext(&adapter, primitive));
+    try std.testing.expectError(error.TypeError, asyncIteratorClose(&adapter, primitive, .normal));
     try std.testing.expectEqual(@as(usize, 0), state.calls);
 }

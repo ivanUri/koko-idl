@@ -3327,8 +3327,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/semantic.zig#semantic WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d DOMException-derived-interfaces and DOMException-derived-predefineds"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -3344,8 +3343,7 @@
         "src/semantic.zig:validateMembers"
       ],
       "tests": [
-        "src/semantic.zig#tests",
-        "conformance/test_semantic_reference.py#semantic-reference-cases.json"
+        "src/semantic.zig#semantic WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d DOMException-derived-interfaces and DOMException-derived-predefineds"
       ],
       "review": "SCOPE_ANCHOR"
     },
@@ -11709,8 +11707,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L12033 #L12676 #L12692 realm-local global references preserve creation order and identity; legacy OwnPropertyKeys keeps strings before symbols and rejects duplicates"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12101,8 +12098,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L12033 #L12676 #L12692 realm-local global references preserve creation order and identity; legacy OwnPropertyKeys keeps strings before symbols and rejects duplicates"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },
@@ -12118,8 +12114,7 @@
         "src/runtime.zig:iteratorNext"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L12033 #L12676 #L12692 realm-local global references preserve creation order and identity; legacy OwnPropertyKeys keeps strings before symbols and rejects duplicates"
       ],
       "review": "NORMATIVE_REVIEW_REQUIRED"
     },

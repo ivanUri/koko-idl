@@ -411,15 +411,68 @@ fn validateSourceIdentifier(name: []const u8) Error!void {
     if (!isIdentifierSyntax(name)) return error.InvalidIdentifier;
 }
 
+fn validateSpan(span: ast.Span) Error!void {
+    // Generated metadata is consumed by diagnostics and source maps.  Keep
+    // the same compatibility sentinel as IR lowering: a completely empty
+    // span is allowed for hand-built fixtures, but a partial span must still
+    // describe a real source location.
+    if (span.end != 0 and span.end < span.start) return error.InvalidSourceSpan;
+    if ((span.start != 0 or span.end != 0) and (span.line == 0 or span.column == 0)) return error.InvalidSourceSpan;
+}
+
+fn validateExtendedAttributeSpans(attributes: []const ast.ExtendedAttribute) Error!void {
+    for (attributes) |attribute| try validateSpan(attribute.span);
+}
+
+fn validateTypeSourceMetadata(ty: ir.Type) Error!void {
+    try validateSpan(ty.span);
+    try validateExtendedAttributeSpans(ty.extended_attributes);
+}
+
+fn validateParameterSourceMetadata(parameter: ir.Parameter) Error!void {
+    try validateSpan(parameter.span);
+    try validateExtendedAttributeSpans(parameter.extended_attributes);
+}
+
+fn validateMemberSourceMetadata(member: ir.Member) Error!void {
+    switch (member) {
+        .attribute => |item| {
+            try validateSpan(item.span);
+            try validateExtendedAttributeSpans(item.extended_attributes);
+        },
+        .operation => |item| {
+            try validateSpan(item.span);
+            try validateExtendedAttributeSpans(item.extended_attributes);
+        },
+        .constant => |item| {
+            try validateSpan(item.span);
+            try validateExtendedAttributeSpans(item.extended_attributes);
+        },
+        .constructor => |item| {
+            try validateSpan(item.span);
+            try validateExtendedAttributeSpans(item.extended_attributes);
+        },
+        .iterable => |item| {
+            try validateSpan(item.span);
+            try validateExtendedAttributeSpans(item.extended_attributes);
+        },
+        .maplike => |item| {
+            try validateSpan(item.span);
+            try validateExtendedAttributeSpans(item.extended_attributes);
+        },
+        .setlike => |item| {
+            try validateSpan(item.span);
+            try validateExtendedAttributeSpans(item.extended_attributes);
+        },
+    }
+}
+
 /// Source metadata is part of the generated contract, not an optional comment
 /// stream. Reject an incomplete or reordered declaration-part pairing before
 /// emitting any bytes so a backend cannot publish an artifact whose diagnostic
 /// locations disagree with the lowered graph.
 fn validateDeclarationMetadata(source_order: ?usize, source_orders: []const usize, spans: []const ast.Span) Error!void {
-    for (spans) |span| {
-        if (span.end != 0 and span.end < span.start) return error.InvalidSourceSpan;
-        if ((span.start != 0 or span.end != 0) and (span.line == 0 or span.column == 0)) return error.InvalidSourceSpan;
-    }
+    for (spans) |span| try validateSpan(span);
     if (source_orders.len != 0 and spans.len != 0 and source_orders.len != spans.len) return error.InvalidSourceSpan;
     if (source_orders.len > 1) {
         for (source_orders[1..], 1..) |order, index| {
@@ -445,9 +498,24 @@ fn validateDeclarationMetadata(source_order: ?usize, source_orders: []const usiz
 }
 
 fn validateModuleSourceMetadata(module: ir.Module) Error!void {
-    for (module.interfaces) |item| try validateDeclarationMetadata(item.source_order, item.source_orders, item.source_spans);
-    for (module.dictionaries) |item| try validateDeclarationMetadata(item.source_order, item.source_orders, item.source_spans);
-    for (module.namespaces) |item| try validateDeclarationMetadata(item.source_order, item.source_orders, item.source_spans);
+    for (module.interfaces) |item| {
+        try validateDeclarationMetadata(item.source_order, item.source_orders, item.source_spans);
+        try validateExtendedAttributeSpans(item.extended_attributes);
+        try validateExtendedAttributeSpans(item.effective_extended_attributes);
+    }
+    for (module.dictionaries) |item| {
+        try validateDeclarationMetadata(item.source_order, item.source_orders, item.source_spans);
+        try validateExtendedAttributeSpans(item.extended_attributes);
+        try validateExtendedAttributeSpans(item.effective_extended_attributes);
+    }
+    for (module.enumerations) |item| try validateExtendedAttributeSpans(item.extended_attributes);
+    for (module.typedefs) |item| try validateExtendedAttributeSpans(item.extended_attributes);
+    for (module.callbacks) |item| try validateExtendedAttributeSpans(item.extended_attributes);
+    for (module.namespaces) |item| {
+        try validateDeclarationMetadata(item.source_order, item.source_orders, item.source_spans);
+        try validateExtendedAttributeSpans(item.extended_attributes);
+        try validateExtendedAttributeSpans(item.effective_extended_attributes);
+    }
 }
 
 /// A source order is an absolute position in the complete top-level
@@ -844,6 +912,7 @@ fn validateDeclarationGraph(allocator: std.mem.Allocator, module: ir.Module) Err
 }
 
 fn validateType(module: ir.Module, ty: ir.Type) Error!void {
+    try validateTypeSourceMetadata(ty);
     if (ty.kind == .undefined and ty.nullable) return error.UnsupportedType;
     switch (ty.kind) {
         .named => {
@@ -872,6 +941,7 @@ fn validateType(module: ir.Module, ty: ir.Type) Error!void {
 
 fn validateParameters(module: ir.Module, parameters: []const ir.Parameter) Error!void {
     for (parameters, 0..) |parameter, index| {
+        try validateParameterSourceMetadata(parameter);
         try validateSourceIdentifier(parameter.name);
         if (parameter.ty.kind == .undefined) return error.UnsupportedType;
         if (parameter.variadic and (parameter.optional or index + 1 != parameters.len)) return error.InvalidParameterList;
@@ -883,6 +953,7 @@ fn validateParameters(module: ir.Module, parameters: []const ir.Parameter) Error
 }
 
 fn validateMember(module: ir.Module, member: ir.Member) Error!void {
+    try validateMemberSourceMetadata(member);
     switch (member) {
         .attribute => |item| {
             try validateSourceIdentifier(item.name);
@@ -921,7 +992,11 @@ fn validateModuleReferences(module: ir.Module) Error!void {
     }
     for (module.dictionaries) |item| {
         const members = if (item.materialized) item.effective_members else item.members;
-        for (members) |member| try validateType(module, member.ty);
+        for (members) |member| {
+            try validateSpan(member.span);
+            try validateExtendedAttributeSpans(member.extended_attributes);
+            try validateType(module, member.ty);
+        }
     }
     for (module.typedefs) |item| try validateType(module, item.ty);
     for (module.callbacks) |item| {
@@ -2420,6 +2495,69 @@ test "reject incomplete or reordered declaration source metadata" {
     }};
     try std.testing.expectError(error.InvalidSourceSpan, generateIR(std.testing.allocator, .{
         .interfaces = &interface_with_reversed_spans,
+    }));
+}
+
+test "reject malformed nested source metadata before emission" {
+    const long_type = ir.Type{ .kind = .long, .nullable = false, .name = "long" };
+
+    const invalid_member = [_]ir.Member{.{ .attribute = .{
+        .name = "value",
+        .ty = long_type,
+        .readonly = false,
+        .span = .{ .start = 20, .end = 19, .line = 2, .column = 1 },
+    } }};
+    const member_interface = [_]ir.Interface{.{ .name = "BrokenMember", .members = &invalid_member }};
+    try std.testing.expectError(error.InvalidSourceSpan, generateIR(std.testing.allocator, .{
+        .interfaces = &member_interface,
+    }));
+
+    const invalid_parameter = [_]ir.Parameter{.{
+        .name = "value",
+        .ty = long_type,
+        .span = .{ .start = 30, .end = 35, .line = 0, .column = 4 },
+    }};
+    const invalid_operation = [_]ir.Member{.{ .operation = .{
+        .name = "call",
+        .result = long_type,
+        .parameters = &invalid_parameter,
+    } }};
+    const parameter_interface = [_]ir.Interface{.{ .name = "BrokenParameter", .members = &invalid_operation }};
+    try std.testing.expectError(error.InvalidSourceSpan, generateIR(std.testing.allocator, .{
+        .interfaces = &parameter_interface,
+    }));
+
+    const invalid_nested_type = ir.Type{
+        .kind = .sequence,
+        .nullable = false,
+        .name = "sequence",
+        .arguments = &[_]ir.Type{.{
+            .kind = .long,
+            .nullable = false,
+            .name = "long",
+            .span = .{ .start = 40, .end = 45, .line = 0, .column = 3 },
+        }},
+    };
+    const invalid_type_member = [_]ir.Member{.{ .attribute = .{
+        .name = "values",
+        .ty = invalid_nested_type,
+        .readonly = false,
+    } }};
+    const type_interface = [_]ir.Interface{.{ .name = "BrokenType", .members = &invalid_type_member }};
+    try std.testing.expectError(error.InvalidSourceSpan, generateIR(std.testing.allocator, .{
+        .interfaces = &type_interface,
+    }));
+
+    const invalid_dictionary_member = [_]ir.DictionaryMember{.{
+        .name = "count",
+        .ty = long_type,
+        .required = false,
+        .span = .{ .start = 50, .end = 49, .line = 3, .column = 1 },
+    }};
+    const dictionary = [_]ir.Dictionary{.{ .name = "BrokenDictionary", .members = &invalid_dictionary_member }};
+    try std.testing.expectError(error.InvalidSourceSpan, generateIR(std.testing.allocator, .{
+        .interfaces = &.{},
+        .dictionaries = &dictionary,
     }));
 }
 

@@ -170,3 +170,28 @@ asserted for the remaining anchors.  The most actionable follow-up items are:
    provenance, especially for `SCOPE_ANCHOR` and `BOOTSTRAP_PRESERVED` rows;
 4. independently audit the 271 `PASS` + `UNAUDITED` rows before treating the
    724-key ledger as release completion.
+
+## P1 continuation checkpoint
+
+After this P0 audit, the standalone P1 batch added `compiler.compileIR`, the
+runtime-neutral executable binding ABI, and the `binding_codegen` wrapper
+backend. The batch was committed and pushed as `839f750` and checkpointed in
+`progress.json` at `a0cfea2`; the stability cache-execution fix was pushed as
+`2ae27c4` and documented at `03b0549`.
+
+Observed evidence for the continuation:
+
+- `src/binding.zig`: 3/3 direct ABI tests;
+- `src/binding_codegen.zig`: 129/129 tests, including constructor, method and
+  attribute wrapper generation and explicit unsupported-shape rejection;
+- integrated `zig test src/root.zig -OReleaseFast`: 393/393;
+- `conformance/workflow.py test`: exit 0, release gate `697 PASS / 27
+  UNTESTED`;
+- `conformance/test_p1_stability.py`: executable checks PASS for toolchain,
+  stress, full regression, generated contracts and benchmark; real-engine
+  differential remains BLOCKED because Node detection is not a pinned WebIDL
+  bridge.
+
+These P1 results do not promote conformance rows. The strict ledger remains
+intentionally closed at `697/724` until row-specific normative or engine
+evidence is available.

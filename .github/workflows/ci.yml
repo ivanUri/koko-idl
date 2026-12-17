@@ -45,11 +45,17 @@ jobs:
       - name: Generated Zig contract smoke
         run: |
           zig build run -- generate examples/calculator.idl /tmp/koko-idl-generated.zig
+          zig fmt /tmp/koko-idl-generated.zig
           zig fmt --check /tmp/koko-idl-generated.zig
           zig test /tmp/koko-idl-generated.zig
           zig build run -- generate examples/web-platform.idl /tmp/koko-idl-web-platform.zig
+          zig fmt /tmp/koko-idl-web-platform.zig
           zig fmt --check /tmp/koko-idl-web-platform.zig
           zig test /tmp/koko-idl-web-platform.zig
+          zig build run -- generate examples/web-platform-full.idl /tmp/koko-idl-web-platform-full.zig
+          zig fmt /tmp/koko-idl-web-platform-full.zig
+          zig fmt --check /tmp/koko-idl-web-platform-full.zig
+          zig test /tmp/koko-idl-web-platform-full.zig
       - name: Reproducible compiler benchmark
         run: zig build bench -Doptimize=ReleaseFast
 

@@ -49,8 +49,14 @@ fn emitStringLiteral(out: *std.ArrayList(u8), allocator: std.mem.Allocator, valu
 /// pretending that a native Zig contract implements the browser algorithms.
 /// Escaping every non-token byte keeps arbitrary parser-backed values inside a
 /// comment and therefore guarantees that metadata cannot invalidate Zig.
-fn emitExtendedAttributeComments(out: *std.ArrayList(u8), allocator: std.mem.Allocator, attributes: []const ast.ExtendedAttribute) Error!void {
+fn emitExtendedAttributeComments(
+    out: *std.ArrayList(u8),
+    allocator: std.mem.Allocator,
+    attributes: []const ast.ExtendedAttribute,
+    indent: []const u8,
+) Error!void {
     for (attributes) |attribute| {
+        try emit(out, allocator, indent);
         try emit(out, allocator, "// idl-attribute ");
         try emitCommentToken(out, allocator, attribute.name);
         if (attribute.value) |value| {
@@ -69,8 +75,14 @@ fn emitExtendedAttributeComments(out: *std.ArrayList(u8), allocator: std.mem.All
     }
 }
 
-fn emitInlineExtendedAttributes(out: *std.ArrayList(u8), allocator: std.mem.Allocator, attributes: []const ast.ExtendedAttribute) Error!void {
+fn emitInlineExtendedAttributes(
+    out: *std.ArrayList(u8),
+    allocator: std.mem.Allocator,
+    attributes: []const ast.ExtendedAttribute,
+    indent: []const u8,
+) Error!void {
     for (attributes) |attribute| {
+        try emit(out, allocator, indent);
         try emit(out, allocator, "// idl-attribute ");
         try emitCommentToken(out, allocator, attribute.name);
         if (attribute.value) |value| {
@@ -92,22 +104,25 @@ fn emitInlineExtendedAttributes(out: *std.ArrayList(u8), allocator: std.mem.Allo
 fn emitSourceMetadata(
     out: *std.ArrayList(u8),
     allocator: std.mem.Allocator,
+    indent: []const u8,
     source_order: ?usize,
     source_orders: []const usize,
     spans: []const ast.Span,
 ) Error!void {
     const emitOrder = struct {
-        fn run(output: *std.ArrayList(u8), alloc: std.mem.Allocator, order: usize) Error!void {
+        fn run(output: *std.ArrayList(u8), alloc: std.mem.Allocator, prefix: []const u8, order: usize) Error!void {
+            try emit(output, alloc, prefix);
             const text = try std.fmt.allocPrint(alloc, "// idl-source-order={d}\n", .{order});
             defer alloc.free(text);
             try emit(output, alloc, text);
         }
     }.run;
     const emitSpan = struct {
-        fn run(output: *std.ArrayList(u8), alloc: std.mem.Allocator, span: ast.Span) Error!void {
+        fn run(output: *std.ArrayList(u8), alloc: std.mem.Allocator, prefix: []const u8, span: ast.Span) Error!void {
             // `end == 0` is the compatibility sentinel used by hand-built
             // nodes. Do not manufacture source locations for such nodes.
             if (span.start == 0 and span.end == 0) return;
+            try emit(output, alloc, prefix);
             const text = try std.fmt.allocPrint(alloc, "// idl-span={d}:{d}:{d}:{d}\n", .{ span.start, span.end, span.line, span.column });
             defer alloc.free(text);
             try emit(output, alloc, text);
@@ -120,38 +135,51 @@ fn emitSourceMetadata(
         // the original part pairing instead of receiving two unrelated runs.
         if (source_orders.len == spans.len) {
             for (source_orders, 0..) |order, index| {
-                try emitOrder(out, allocator, order);
-                try emitSpan(out, allocator, spans[index]);
+                try emitOrder(out, allocator, indent, order);
+                try emitSpan(out, allocator, indent, spans[index]);
             }
         } else {
             // Older hand-built IR may provide only one side of the pair.
             // Preserve all information deterministically without inventing a
             // relationship that the IR did not provide.
-            for (source_orders) |order| try emitOrder(out, allocator, order);
-            for (spans) |span| try emitSpan(out, allocator, span);
+            for (source_orders) |order| try emitOrder(out, allocator, indent, order);
+            for (spans) |span| try emitSpan(out, allocator, indent, span);
         }
     } else if (source_order) |order| {
-        try emitOrder(out, allocator, order);
-        for (spans) |span| try emitSpan(out, allocator, span);
+        try emitOrder(out, allocator, indent, order);
+        for (spans) |span| try emitSpan(out, allocator, indent, span);
     } else {
-        for (spans) |span| try emitSpan(out, allocator, span);
+        for (spans) |span| try emitSpan(out, allocator, indent, span);
     }
 }
 
-fn emitMemberSourceMetadata(out: *std.ArrayList(u8), allocator: std.mem.Allocator, span: ast.Span) Error!void {
+fn emitMemberSourceMetadata(out: *std.ArrayList(u8), allocator: std.mem.Allocator, span: ast.Span, indent: []const u8) Error!void {
     if (span.start == 0 and span.end == 0) return;
-    try emitSourceMetadata(out, allocator, null, &.{}, &[_]ast.Span{span});
+    try emitSourceMetadata(out, allocator, indent, null, &.{}, &[_]ast.Span{span});
 }
 
-fn emitAttributeFlags(out: *std.ArrayList(u8), allocator: std.mem.Allocator, attribute: ir.Attribute) Error!void {
-    if (attribute.inherit) try emit(out, allocator, "// idl-inherit\n");
-    if (attribute.static) try emit(out, allocator, "// idl-static\n");
-    if (attribute.stringifier) try emit(out, allocator, "// idl-stringifier\n");
+fn emitAttributeFlags(out: *std.ArrayList(u8), allocator: std.mem.Allocator, attribute: ir.Attribute, indent: []const u8) Error!void {
+    if (attribute.inherit) {
+        try emit(out, allocator, indent);
+        try emit(out, allocator, "// idl-inherit\n");
+    }
+    if (attribute.static) {
+        try emit(out, allocator, indent);
+        try emit(out, allocator, "// idl-static\n");
+    }
+    if (attribute.stringifier) {
+        try emit(out, allocator, indent);
+        try emit(out, allocator, "// idl-stringifier\n");
+    }
 }
 
-fn emitOperationFlags(out: *std.ArrayList(u8), allocator: std.mem.Allocator, operation: ir.Operation) Error!void {
-    if (operation.static) try emit(out, allocator, "// idl-static\n");
+fn emitOperationFlags(out: *std.ArrayList(u8), allocator: std.mem.Allocator, operation: ir.Operation, indent: []const u8) Error!void {
+    if (operation.static) {
+        try emit(out, allocator, indent);
+        try emit(out, allocator, "// idl-static\n");
+    }
     if (operation.special) |special| {
+        try emit(out, allocator, indent);
         try emit(out, allocator, "// idl-special=");
         try emitCommentToken(out, allocator, special);
         try emit(out, allocator, "\n");
@@ -272,8 +300,8 @@ fn emitConstantValue(out: *std.ArrayList(u8), allocator: std.mem.Allocator, cons
 }
 
 fn emitEnum(out: *std.ArrayList(u8), allocator: std.mem.Allocator, enumeration: ir.Enumeration) Error!void {
-    try emitSourceMetadata(out, allocator, enumeration.source_order, &.{}, &.{});
-    try emitExtendedAttributeComments(out, allocator, enumeration.extended_attributes);
+    try emitSourceMetadata(out, allocator, "", enumeration.source_order, &.{}, &.{});
+    try emitExtendedAttributeComments(out, allocator, enumeration.extended_attributes, "");
     try emit(out, allocator, "pub const ");
     try emitIdentifier(out, allocator, enumeration.name);
     try emit(out, allocator, " = enum { ");
@@ -297,14 +325,14 @@ fn emitDictionary(out: *std.ArrayList(u8), allocator: std.mem.Allocator, diction
         dictionary.effective_extended_attributes
     else
         dictionary.extended_attributes;
-    try emitSourceMetadata(out, allocator, dictionary.source_order, dictionary.source_orders, dictionary.source_spans);
-    try emitExtendedAttributeComments(out, allocator, declaration_attributes);
+    try emitSourceMetadata(out, allocator, "", dictionary.source_order, dictionary.source_orders, dictionary.source_spans);
+    try emitExtendedAttributeComments(out, allocator, declaration_attributes, "");
     try emit(out, allocator, "pub const ");
     try emitIdentifier(out, allocator, dictionary.name);
     try emit(out, allocator, " = struct {\n");
     for (dictionary.members) |member| {
-        try emitMemberSourceMetadata(out, allocator, member.span);
-        try emitExtendedAttributeComments(out, allocator, member.extended_attributes);
+        try emitMemberSourceMetadata(out, allocator, member.span, "    ");
+        try emitExtendedAttributeComments(out, allocator, member.extended_attributes, "    ");
         try emit(out, allocator, "    ");
         if (member.default_value) |default_value| {
             try emit(out, allocator, "// idl-default=");
@@ -1139,19 +1167,77 @@ fn emitParameterType(out: *std.ArrayList(u8), allocator: std.mem.Allocator, para
 }
 
 fn emitParameter(out: *std.ArrayList(u8), allocator: std.mem.Allocator, parameter: ir.Parameter) Error!void {
-    try emitMemberSourceMetadata(out, allocator, parameter.span);
-    try emitInlineExtendedAttributes(out, allocator, parameter.extended_attributes);
-    if (parameter.default_value) |default_value| {
-        try emit(out, allocator, "// idl-default=");
-        try emitCommentToken(out, allocator, default_value);
-        try emit(out, allocator, "\n");
-    }
     try emitIdentifier(out, allocator, parameter.name);
     try emit(out, allocator, ": ");
     try emitParameterType(out, allocator, parameter);
 }
 
-fn emitParameters(out: *std.ArrayList(u8), allocator: std.mem.Allocator, parameters: []const ir.Parameter) Error!void {
+fn parameterHasMetadata(parameter: ir.Parameter) bool {
+    return parameter.span.start != 0 or parameter.span.end != 0 or
+        parameter.extended_attributes.len != 0 or parameter.default_value != null;
+}
+
+fn emitParameters(
+    out: *std.ArrayList(u8),
+    allocator: std.mem.Allocator,
+    parameters: []const ir.Parameter,
+    indent: []const u8,
+) Error!void {
+    var multiline = false;
+    for (parameters) |parameter| {
+        if (parameterHasMetadata(parameter)) {
+            multiline = true;
+            break;
+        }
+    }
+    if (multiline) {
+        for (parameters) |parameter| {
+            try emit(out, allocator, "\n");
+            try emit(out, allocator, indent);
+            if (parameter.span.start != 0 or parameter.span.end != 0) {
+                try emit(out, allocator, "// idl-span=");
+                const span_text = try std.fmt.allocPrint(allocator, "{d}:{d}:{d}:{d}\n", .{
+                    parameter.span.start,
+                    parameter.span.end,
+                    parameter.span.line,
+                    parameter.span.column,
+                });
+                defer allocator.free(span_text);
+                try emit(out, allocator, span_text);
+                try emit(out, allocator, indent);
+            }
+            for (parameter.extended_attributes) |attribute| {
+                try emit(out, allocator, "// idl-attribute ");
+                try emitCommentToken(out, allocator, attribute.name);
+                if (attribute.value) |value| {
+                    try emit(out, allocator, " = ");
+                    try emitCommentToken(out, allocator, value);
+                }
+                if (attribute.arguments.len != 0) {
+                    try emit(out, allocator, "(");
+                    for (attribute.arguments, 0..) |argument, argument_index| {
+                        if (argument_index != 0) try emit(out, allocator, ",");
+                        try emitCommentToken(out, allocator, argument);
+                    }
+                    try emit(out, allocator, ")");
+                }
+                try emit(out, allocator, "\n");
+                try emit(out, allocator, indent);
+            }
+            if (parameter.default_value) |default_value| {
+                try emit(out, allocator, "// idl-default=");
+                try emitCommentToken(out, allocator, default_value);
+                try emit(out, allocator, "\n");
+                try emit(out, allocator, indent);
+            }
+            try emitParameter(out, allocator, parameter);
+            try emit(out, allocator, ",");
+        }
+        const close_indent = if (indent.len >= 4) indent[0 .. indent.len - 4] else "";
+        try emit(out, allocator, "\n");
+        try emit(out, allocator, close_indent);
+        return;
+    }
     for (parameters, 0..) |parameter, i| {
         if (i != 0) try emit(out, allocator, ", ");
         try emitParameter(out, allocator, parameter);
@@ -1187,12 +1273,12 @@ fn emitIterable(out: *std.ArrayList(u8), allocator: std.mem.Allocator, item: ir.
     }
     try emitCollectionMember(out, allocator, prefix, collection_index, "iterator");
     try emit(out, allocator, "*const fn (");
-    try emitParameters(out, allocator, item.parameters);
+    try emitParameters(out, allocator, item.parameters, "        ");
     try emit(out, allocator, ") *anyopaque;\n");
     if (item.async) {
         try emitCollectionMember(out, allocator, prefix, collection_index, "async_iterator");
         try emit(out, allocator, "*const fn (");
-        try emitParameters(out, allocator, item.parameters);
+        try emitParameters(out, allocator, item.parameters, "        ");
         try emit(out, allocator, ") *anyopaque;\n");
     }
 }
@@ -1282,11 +1368,11 @@ fn constructorOrdinal(members: []const ir.Member, index: usize) usize {
 }
 
 fn emitConstructor(out: *std.ArrayList(u8), allocator: std.mem.Allocator, constructor: ir.Constructor, ordinal: usize) Error!void {
-    try emitMemberSourceMetadata(out, allocator, constructor.span);
+    try emitMemberSourceMetadata(out, allocator, constructor.span, "    ");
     try emit(out, allocator, "    pub const ");
     try emitOperationIdentifier(out, allocator, "init", ordinal);
     try emit(out, allocator, " = *const fn (");
-    try emitParameters(out, allocator, constructor.parameters);
+    try emitParameters(out, allocator, constructor.parameters, "        ");
     try emit(out, allocator, ") void;\n");
 }
 
@@ -1313,17 +1399,17 @@ fn emitNamespace(out: *std.ArrayList(u8), allocator: std.mem.Allocator, namespac
         namespace.effective_extended_attributes
     else
         namespace.extended_attributes;
-    try emitSourceMetadata(out, allocator, namespace.source_order, namespace.source_orders, namespace.source_spans);
-    try emitExtendedAttributeComments(out, allocator, declaration_attributes);
+    try emitSourceMetadata(out, allocator, "", namespace.source_order, namespace.source_orders, namespace.source_spans);
+    try emitExtendedAttributeComments(out, allocator, declaration_attributes, "");
     try emit(out, allocator, "pub const ");
     try emitIdentifier(out, allocator, namespace.name);
     try emit(out, allocator, " = struct {\n");
     const qualify_collections = collectionCount(namespace.members) > 1;
     for (namespace.members, 0..) |member, index| switch (member) {
         .attribute => |attr| {
-            try emitMemberSourceMetadata(out, allocator, attr.span);
-            try emitAttributeFlags(out, allocator, attr);
-            try emitExtendedAttributeComments(out, allocator, attr.extended_attributes);
+            try emitMemberSourceMetadata(out, allocator, attr.span, "    ");
+            try emitAttributeFlags(out, allocator, attr, "    ");
+            try emitExtendedAttributeComments(out, allocator, attr.extended_attributes, "    ");
             try emit(out, allocator, "    pub const get_");
             try emitIdentifier(out, allocator, attr.name);
             try emit(out, allocator, " = *const fn () ");
@@ -1338,23 +1424,20 @@ fn emitNamespace(out: *std.ArrayList(u8), allocator: std.mem.Allocator, namespac
             }
         },
         .operation => |op| {
-            try emitMemberSourceMetadata(out, allocator, op.span);
-            try emitOperationFlags(out, allocator, op);
-            try emitExtendedAttributeComments(out, allocator, op.extended_attributes);
+            try emitMemberSourceMetadata(out, allocator, op.span, "    ");
+            try emitOperationFlags(out, allocator, op, "    ");
+            try emitExtendedAttributeComments(out, allocator, op.extended_attributes, "    ");
             try emit(out, allocator, "    pub const ");
             try emitOperationIdentifier(out, allocator, op.name, operationOrdinal(namespace.members, index, op.name));
             try emit(out, allocator, " = *const fn (");
-            for (op.parameters, 0..) |parameter, i| {
-                if (i != 0) try emit(out, allocator, ", ");
-                try emitParameter(out, allocator, parameter);
-            }
+            try emitParameters(out, allocator, op.parameters, "        ");
             try emit(out, allocator, ") ");
             try emitType(out, allocator, op.result);
             try emit(out, allocator, ";\n");
         },
         .constant => |constant| {
-            try emitMemberSourceMetadata(out, allocator, constant.span);
-            try emitExtendedAttributeComments(out, allocator, constant.extended_attributes);
+            try emitMemberSourceMetadata(out, allocator, constant.span, "    ");
+            try emitExtendedAttributeComments(out, allocator, constant.extended_attributes, "    ");
             try emit(out, allocator, "    pub const ");
             try emitIdentifier(out, allocator, constant.name);
             try emit(out, allocator, ": ");
@@ -1365,18 +1448,18 @@ fn emitNamespace(out: *std.ArrayList(u8), allocator: std.mem.Allocator, namespac
         },
         .constructor => return error.UnsupportedType,
         .iterable => |item| {
-            try emitMemberSourceMetadata(out, allocator, item.span);
-            try emitExtendedAttributeComments(out, allocator, item.extended_attributes);
+            try emitMemberSourceMetadata(out, allocator, item.span, "    ");
+            try emitExtendedAttributeComments(out, allocator, item.extended_attributes, "    ");
             try emitIterable(out, allocator, item, if (qualify_collections) "iterable" else "", collectionOrdinal(namespace.members, index));
         },
         .maplike => |item| {
-            try emitMemberSourceMetadata(out, allocator, item.span);
-            try emitExtendedAttributeComments(out, allocator, item.extended_attributes);
+            try emitMemberSourceMetadata(out, allocator, item.span, "    ");
+            try emitExtendedAttributeComments(out, allocator, item.extended_attributes, "    ");
             try emitMaplike(out, allocator, item, if (qualify_collections) "maplike" else "", collectionOrdinal(namespace.members, index));
         },
         .setlike => |item| {
-            try emitMemberSourceMetadata(out, allocator, item.span);
-            try emitExtendedAttributeComments(out, allocator, item.extended_attributes);
+            try emitMemberSourceMetadata(out, allocator, item.span, "    ");
+            try emitExtendedAttributeComments(out, allocator, item.extended_attributes, "    ");
             try emitSetlike(out, allocator, item, if (qualify_collections) "setlike" else "", collectionOrdinal(namespace.members, index));
         },
     };
@@ -1447,16 +1530,16 @@ fn emitInterfaceDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocato
         iface.effective_extended_attributes
     else
         iface.extended_attributes;
-    try emitSourceMetadata(out, allocator, iface.source_order, iface.source_orders, iface.source_spans);
-    try emitExtendedAttributeComments(out, allocator, declaration_attributes);
+    try emitSourceMetadata(out, allocator, "", iface.source_order, iface.source_orders, iface.source_spans);
+    try emitExtendedAttributeComments(out, allocator, declaration_attributes, "");
     try emit(out, allocator, "pub const ");
     try emitIdentifier(out, allocator, iface.name);
     try emit(out, allocator, " = struct {\n");
     for (members, 0..) |member, member_index| switch (member) {
         .attribute => |attr| {
-            try emitMemberSourceMetadata(out, allocator, attr.span);
-            try emitAttributeFlags(out, allocator, attr);
-            try emitExtendedAttributeComments(out, allocator, attr.extended_attributes);
+            try emitMemberSourceMetadata(out, allocator, attr.span, "    ");
+            try emitAttributeFlags(out, allocator, attr, "    ");
+            try emitExtendedAttributeComments(out, allocator, attr.extended_attributes, "    ");
             try emit(out, allocator, "    pub const ");
             try emitAttributeIdentifier(out, allocator, "get_", attr.name);
             try emit(out, allocator, " = *const fn () ");
@@ -1471,20 +1554,20 @@ fn emitInterfaceDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocato
             }
         },
         .operation => |op| {
-            try emitMemberSourceMetadata(out, allocator, op.span);
-            try emitOperationFlags(out, allocator, op);
-            try emitExtendedAttributeComments(out, allocator, op.extended_attributes);
+            try emitMemberSourceMetadata(out, allocator, op.span, "    ");
+            try emitOperationFlags(out, allocator, op, "    ");
+            try emitExtendedAttributeComments(out, allocator, op.extended_attributes, "    ");
             try emit(out, allocator, "    pub const ");
             try emitOperationIdentifier(out, allocator, op.name, operationOrdinal(members, member_index, op.name));
             try emit(out, allocator, " = *const fn (");
-            try emitParameters(out, allocator, op.parameters);
+            try emitParameters(out, allocator, op.parameters, "        ");
             try emit(out, allocator, ") ");
             try emitType(out, allocator, op.result);
             try emit(out, allocator, ";\n");
         },
         .constant => |constant| {
-            try emitMemberSourceMetadata(out, allocator, constant.span);
-            try emitExtendedAttributeComments(out, allocator, constant.extended_attributes);
+            try emitMemberSourceMetadata(out, allocator, constant.span, "    ");
+            try emitExtendedAttributeComments(out, allocator, constant.extended_attributes, "    ");
             try emit(out, allocator, "    pub const ");
             try emitIdentifier(out, allocator, constant.name);
             try emit(out, allocator, ": ");
@@ -1494,23 +1577,23 @@ fn emitInterfaceDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocato
             try emit(out, allocator, ";\n");
         },
         .constructor => |constructor| {
-            try emitMemberSourceMetadata(out, allocator, constructor.span);
-            try emitExtendedAttributeComments(out, allocator, constructor.extended_attributes);
+            try emitMemberSourceMetadata(out, allocator, constructor.span, "    ");
+            try emitExtendedAttributeComments(out, allocator, constructor.extended_attributes, "    ");
             try emitConstructor(out, allocator, constructor, constructorOrdinal(members, member_index));
         },
         .iterable => |item| {
-            try emitMemberSourceMetadata(out, allocator, item.span);
-            try emitExtendedAttributeComments(out, allocator, item.extended_attributes);
+            try emitMemberSourceMetadata(out, allocator, item.span, "    ");
+            try emitExtendedAttributeComments(out, allocator, item.extended_attributes, "    ");
             try emitIterable(out, allocator, item, if (qualify_collections) "iterable" else "", collectionOrdinal(members, member_index));
         },
         .maplike => |item| {
-            try emitMemberSourceMetadata(out, allocator, item.span);
-            try emitExtendedAttributeComments(out, allocator, item.extended_attributes);
+            try emitMemberSourceMetadata(out, allocator, item.span, "    ");
+            try emitExtendedAttributeComments(out, allocator, item.extended_attributes, "    ");
             try emitMaplike(out, allocator, item, if (qualify_collections) "maplike" else "", collectionOrdinal(members, member_index));
         },
         .setlike => |item| {
-            try emitMemberSourceMetadata(out, allocator, item.span);
-            try emitExtendedAttributeComments(out, allocator, item.extended_attributes);
+            try emitMemberSourceMetadata(out, allocator, item.span, "    ");
+            try emitExtendedAttributeComments(out, allocator, item.extended_attributes, "    ");
             try emitSetlike(out, allocator, item, if (qualify_collections) "setlike" else "", collectionOrdinal(members, member_index));
         },
     };
@@ -1542,8 +1625,8 @@ fn emitNamespaceDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocato
 }
 
 fn emitTypedefDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocator, item: ir.Typedef) Error!void {
-    try emitSourceMetadata(out, allocator, item.source_order, &.{}, &.{});
-    try emitExtendedAttributeComments(out, allocator, item.extended_attributes);
+    try emitSourceMetadata(out, allocator, "", item.source_order, &.{}, &.{});
+    try emitExtendedAttributeComments(out, allocator, item.extended_attributes, "");
     try emit(out, allocator, "pub const ");
     try emitIdentifier(out, allocator, item.name);
     try emit(out, allocator, " = ");
@@ -1552,13 +1635,13 @@ fn emitTypedefDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocator,
 }
 
 fn emitCallbackDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocator, callback: ir.Callback) Error!void {
-    try emitSourceMetadata(out, allocator, callback.source_order, &.{}, &.{});
-    try emitExtendedAttributeComments(out, allocator, callback.extended_attributes);
+    try emitSourceMetadata(out, allocator, "", callback.source_order, &.{}, &.{});
+    try emitExtendedAttributeComments(out, allocator, callback.extended_attributes, "");
     if (callback.constructor) try emit(out, allocator, "// idl-callback-constructor\n");
     try emit(out, allocator, "pub const ");
     try emitIdentifier(out, allocator, callback.name);
     try emit(out, allocator, " = *const fn (");
-    try emitParameters(out, allocator, callback.parameters);
+    try emitParameters(out, allocator, callback.parameters, "    ");
     try emit(out, allocator, ") ");
     try emitType(out, allocator, callback.result);
     try emit(out, allocator, ";\n");
@@ -1815,7 +1898,8 @@ test "generate native callable declarations for calculator" {
     try std.testing.expect(std.mem.indexOf(u8, generated, "pub const Calculator = struct") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, "pub const add = *const fn (") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, "a: i32") != null);
-    try std.testing.expect(std.mem.indexOf(u8, generated, "b: i32) i32;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "b: i32") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ") i32;") != null);
 }
 
 test "emit explicit UTF-8 storage for string contracts" {
@@ -1936,9 +2020,11 @@ test "emit bounded opaque Promise BufferSource and union contracts" {
     try std.testing.expect(std.mem.indexOf(u8, first, "get_value = *const fn () ?*anyopaque;") != null);
     try std.testing.expect(std.mem.indexOf(u8, first, "fetch = *const fn (") != null);
     try std.testing.expect(std.mem.indexOf(u8, first, "source: *anyopaque") != null);
-    try std.testing.expect(std.mem.indexOf(u8, first, "view: *anyopaque) *anyopaque;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, first, "view: *anyopaque") != null);
+    try std.testing.expect(std.mem.indexOf(u8, first, ") *anyopaque;") != null);
     try std.testing.expect(std.mem.indexOf(u8, first, "choose = *const fn (") != null);
-    try std.testing.expect(std.mem.indexOf(u8, first, "input: *anyopaque) ?*anyopaque;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, first, "input: *anyopaque") != null);
+    try std.testing.expect(std.mem.indexOf(u8, first, ") ?*anyopaque;") != null);
     try expectGeneratedZigCompiles(first);
 }
 
@@ -1969,7 +2055,8 @@ test "emit source definitions in stable declaration order after typedef resoluti
     try std.testing.expect(dictionary_position < interface_position);
     try std.testing.expect(std.mem.indexOf(u8, generated, "values: ?[]const i32") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, "register = *const fn (") != null);
-    try std.testing.expect(std.mem.indexOf(u8, generated, "value: Handler) Handler;") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "value: Handler") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ") Handler;") != null);
     try expectGeneratedZigCompiles(generated);
 }
 

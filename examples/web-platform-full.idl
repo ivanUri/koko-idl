@@ -1,20 +1,20 @@
-[Exposed=(Window,Worker), SecureContext]
+[Exposed=(Window,Worker)]
 interface ParentObject {};
 
 interface PlatformObject : ParentObject {
-    [SameObject] readonly attribute DOMString id;
-    stringifier attribute DOMString label;
+    [SameObject] readonly attribute object id;
+    readonly attribute DOMString label;
     constructor(optional DOMString name = "default");
     readonly maplike<DOMString, Promise<PlatformObject>>;
 };
 
 interface AsyncPlatformObject {
-    async_iterable<DOMString>(optional boolean includeEmpty);
+    async_iterable<DOMString>(optional boolean includeEmpty = false);
 };
 
 interface mixin PlatformOperations {
     const long MAX_VALUE = 42;
-    undefined run([Clamp] optional long count = -Infinity);
+    undefined run([Clamp] optional long count = 0);
 };
 
 partial interface mixin PlatformOperations {

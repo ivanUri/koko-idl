@@ -12,3 +12,7 @@ jobs:
       - run: python3 conformance/workflow.py validate
       - run: python3 conformance/workflow.py status
       - run: python3 conformance/workflow.py next
+      - name: Release ledger structural gate
+        run: python3 conformance/release_gate.py
+      - name: Release ledger unit test
+        run: python3 -m unittest conformance/test_release_gate.py -v

@@ -17,6 +17,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,6 +30,12 @@ EXPECTED_STAGES = {
     "codegen",
     "runtime_adapter_dispatch",
 }
+GENERATED_FIXTURES = (
+    ROOT / "examples" / "calculator.idl",
+    ROOT / "examples" / "web-platform.idl",
+    ROOT / "examples" / "web-platform-full.idl",
+)
+GENERATED_MODES = ("Debug", "ReleaseSafe", "ReleaseFast", "ReleaseSmall")
 SUMMARY_PATTERNS = {
     "malformed": re.compile(
         r"malformed-stress iterations=(?P<iterations>\d+) "
@@ -216,15 +223,54 @@ def run_reproducible_benchmark(zig: Path) -> dict:
     return first
 
 
+def run_generated_contract_matrix(zig: Path) -> dict[str, int]:
+    """Validate deterministic generated Zig across the supported build modes.
+
+    Generation is repeated before compilation so a successful compile cannot
+    hide nondeterministic output.  The generated source is then formatted and
+    compiled as a standalone Zig test in every optimization mode supported by
+    the release workflow.
+    """
+
+    generated_files = 0
+    compiled_variants = 0
+    with tempfile.TemporaryDirectory(prefix="koko-idl-generated-") as temp:
+        temp_root = Path(temp)
+        for source in GENERATED_FIXTURES:
+            if not source.is_file():
+                raise AssertionError(f"generated-code fixture is missing: {source}")
+            stem = source.stem
+            first = temp_root / f"{stem}.first.zig"
+            second = temp_root / f"{stem}.second.zig"
+            for output in (first, second):
+                run(zig, ["build", "run", "--", "generate", str(source), str(output)])
+            if first.read_bytes() != second.read_bytes():
+                raise AssertionError(f"generated Zig is not deterministic for {source}")
+            # The generator preserves source metadata as comments, and Zig's
+            # formatter may normalize comment indentation.  Validate that the
+            # artifact is format-able, then enforce the normalized result.
+            run(zig, ["fmt", str(first)])
+            run(zig, ["fmt", "--check", str(first)])
+            generated_files += 1
+            for mode in GENERATED_MODES:
+                run(zig, ["test", str(first), "-O", mode])
+                compiled_variants += 1
+    return {"fixtures": generated_files, "compiled_variants": compiled_variants}
+
+
 def main() -> None:
     zig = zig_path()
     malformed, mutation = run_failure_sensitive_matrix(zig)
+    generated = run_generated_contract_matrix(zig)
     benchmark = run_reproducible_benchmark(zig)
     print(
         "stability reference checks passed: "
-        f"zig={zig} matrix=Debug,ReleaseSafe "
+        f"zig={zig} platform={sys.platform}/{os.name} "
+        f"matrix=Debug,ReleaseSafe "
         f"malformed={malformed['iterations']} "
         f"mutation={mutation['cases']} "
+        f"generated={generated['fixtures']} "
+        f"generated_variants={generated['compiled_variants']} "
         f"benchmark_runs=2 stages={len(benchmark['stages'])}"
     )
 

@@ -489,6 +489,16 @@ pub const DefaultAsyncIteratorState = struct {
     is_finished: bool = false,
 };
 
+/// The engine-neutral preflight inputs for a generated asynchronous iterable
+/// method. The host still creates the JavaScript iterator object and performs
+/// argument conversion/initialization, but the binding must first execute the
+/// shared ToObject, platform-security, and interface-membership boundary.
+pub const AsyncIteratorMethodDescriptor = struct {
+    interface_identifier: PropertyKey,
+    method_identifier: PropertyKey,
+    kind: AsyncIteratorKind,
+};
+
 pub const AsyncIteratorStepDisposition = enum { finished, started, queued };
 
 pub const PromiseState = enum { fulfilled, rejected };
@@ -869,10 +879,14 @@ pub fn implementationCheck(
     operation: SecurityOperation,
 ) Error!Value {
     const object = try toObject(adapter, js_value);
-    if (try isPlatformObject(adapter, object)) {
-        try performSecurityCheck(adapter, object, name, operation);
-    }
-    if (!(try implementsInterface(adapter, object, interface_identifier))) return error.TypeError;
+    // Keep the platform-object observation from the first step. Calling the
+    // public membership helper here would ask the host the same question a
+    // second time and could make a stateful/proxy-backed adapter observe the
+    // binding twice.
+    if (!(try isPlatformObject(adapter, object))) return error.TypeError;
+    try performSecurityCheck(adapter, object, name, operation);
+    const implements = adapter.implementsInterface orelse return error.Unsupported;
+    if (!(try implements(adapter.userdata, object, interface_identifier))) return error.TypeError;
     return object;
 }
 
@@ -2293,6 +2307,7 @@ pub fn initialObject(
 /// Request the namespace object exposed by a realm's global object. Definition
 /// of members, constants, and LegacyNamespace aliases remains host-owned.
 pub fn namespaceObject(adapter: *const Adapter, realm: Value, identifier: PropertyKey) Error!Value {
+    if (identifier.len == 0) return error.TypeError;
     return initialObject(adapter, realm, .{ .kind = .namespace_object, .identifier = identifier });
 }
 
@@ -2642,6 +2657,7 @@ test "runtime WHATWG #L12033 #L12676 #L12692 realm-local global references prese
     try std.testing.expectEqual(@as(usize, 5), state.initial_calls);
     try std.testing.expectEqual(@as(usize, 4), state.definitions);
     try std.testing.expectError(error.TypeError, defineGlobalPropertyReferences(&adapter, realm, &[_]GlobalPropertyReference{.{ .identifier = "", .kind = .interface_object }}));
+    try std.testing.expectError(error.TypeError, namespaceObject(&adapter, realm, ""));
 }
 
 /// Request the host-created DOMException prototype. Its Error.prototype parent,
@@ -3554,6 +3570,28 @@ pub fn createDefaultAsyncIteratorState(
 ) Error!DefaultAsyncIteratorState {
     try requireInternalObject(adapter, target);
     return .{ .target = target, .kind = kind };
+}
+
+/// Execute the shared preflight portion of a generated asynchronous iterable
+/// method and return the state used by the host-created default iterator.
+/// WHATWG's method steps perform ToObject, a security check for platform
+/// objects, and an interface-membership check before argument conversion and
+/// iterator initialization. This helper makes those ordering constraints
+/// explicit without inventing a JavaScript object or job queue.
+pub fn prepareDefaultAsyncIteratorMethod(
+    adapter: *const Adapter,
+    js_value: Value,
+    descriptor: AsyncIteratorMethodDescriptor,
+) Error!DefaultAsyncIteratorState {
+    if (descriptor.interface_identifier.len == 0 or descriptor.method_identifier.len == 0) return error.TypeError;
+    const target = try implementationCheck(
+        adapter,
+        js_value,
+        descriptor.interface_identifier,
+        descriptor.method_identifier,
+        .method,
+    );
+    return createDefaultAsyncIteratorState(adapter, target, descriptor.kind);
 }
 
 /// Start or chain an asynchronous iterator operation. A second operation is
@@ -9574,6 +9612,109 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L11964 #L12023 #L
     try std.testing.expect(iterator.is_finished);
     try std.testing.expectEqual(AsyncIteratorStepDisposition.finished, try beginDefaultAsyncIteratorOperation(&adapter, &iterator, second));
     try std.testing.expectError(error.TypeError, beginDefaultAsyncIteratorOperation(&adapter, &iterator, state.primitive));
+}
+
+test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection" {
+    const State = struct {
+        object: Value,
+        primitive: Value,
+        platform: bool = true,
+        implements: bool = true,
+        platform_calls: usize = 0,
+        interface_calls: usize = 0,
+        security_calls: usize = 0,
+        last_interface: PropertyKey = "",
+        last_name: PropertyKey = "",
+    };
+    const Host = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            return if (sameValue(value, state(userdata).primitive)) .number else .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn platform(userdata: *anyopaque, _: Value) Error!bool {
+            const value_state = state(userdata);
+            value_state.platform_calls += 1;
+            return value_state.platform;
+        }
+        fn implements(userdata: *anyopaque, _: Value, identifier: PropertyKey) Error!bool {
+            const value_state = state(userdata);
+            value_state.interface_calls += 1;
+            value_state.last_interface = identifier;
+            return value_state.implements;
+        }
+        fn security(userdata: *anyopaque, _: Value, identifier: PropertyKey, operation: SecurityOperation) Error!void {
+            const value_state = state(userdata);
+            value_state.security_calls += 1;
+            value_state.last_name = identifier;
+            if (operation != .method) return error.TypeError;
+        }
+    };
+
+    var markers: [2]u8 = .{ 0, 1 };
+    var state = State{
+        .object = .{ .handle = @ptrCast(&markers[0]) },
+        .primitive = .{ .handle = @ptrCast(&markers[1]) },
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .call = Host.call,
+        .isPlatformObject = Host.platform,
+        .implementsInterface = Host.implements,
+        .securityCheck = Host.security,
+    };
+    const descriptor = AsyncIteratorMethodDescriptor{
+        .interface_identifier = "AsyncCollection",
+        .method_identifier = "keys",
+        .kind = .key,
+    };
+
+    const iterator = try prepareDefaultAsyncIteratorMethod(&adapter, state.object, descriptor);
+    try std.testing.expect(sameValue(state.object, iterator.target));
+    try std.testing.expectEqual(AsyncIteratorKind.key, iterator.kind);
+    try std.testing.expectEqual(@as(usize, 1), state.platform_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.interface_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.security_calls);
+    try std.testing.expectEqualStrings("AsyncCollection", state.last_interface);
+    try std.testing.expectEqualStrings("keys", state.last_name);
+
+    state.platform = false;
+    try std.testing.expectError(error.TypeError, prepareDefaultAsyncIteratorMethod(&adapter, state.object, descriptor));
+    try std.testing.expectEqual(@as(usize, 2), state.platform_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.interface_calls);
+    try std.testing.expectEqual(@as(usize, 1), state.security_calls);
+
+    state.platform = true;
+    state.implements = false;
+    try std.testing.expectError(error.TypeError, prepareDefaultAsyncIteratorMethod(&adapter, state.object, descriptor));
+    try std.testing.expectEqual(@as(usize, 3), state.platform_calls);
+    try std.testing.expectEqual(@as(usize, 2), state.interface_calls);
+    try std.testing.expectEqual(@as(usize, 2), state.security_calls);
+
+    try std.testing.expectError(error.TypeError, prepareDefaultAsyncIteratorMethod(&adapter, state.primitive, descriptor));
+    try std.testing.expectEqual(@as(usize, 3), state.platform_calls);
+    try std.testing.expectError(error.TypeError, prepareDefaultAsyncIteratorMethod(&adapter, state.object, .{
+        .interface_identifier = "",
+        .method_identifier = "keys",
+        .kind = .key,
+    }));
 }
 
 test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots" {

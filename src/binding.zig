@@ -110,6 +110,11 @@ pub const Binding = struct {
     allocator: std.mem.Allocator,
     constructor: ?ConstructorDescriptor = null,
     method: ?MethodDescriptor = null,
+    /// An overload set is host-owned and must outlive this binding. The
+    /// runtime selects by Web IDL's required/optional arity boundary before
+    /// conversion, then rejects an indistinguishable set instead of trying a
+    /// second conversion with observable side effects.
+    methods: []const MethodDescriptor = &.{},
     attribute: ?AttributeDescriptor = null,
 
     pub fn invokeConstructor(self: *const Binding, arguments: []const Value) Error!Value {
@@ -122,13 +127,35 @@ pub const Binding = struct {
     }
 
     pub fn invokeMethod(self: *const Binding, receiver: Value, arguments: []const Value) Error!Value {
-        const descriptor = self.method orelse return self.fail(error.Unsupported);
+        const descriptor = if (self.method) |method| method else if (self.methods.len != 0)
+            try self.selectMethod(arguments)
+        else
+            return self.fail(error.Unsupported);
+        return self.invokeMethodDescriptor(descriptor, receiver, arguments);
+    }
+
+    fn invokeMethodDescriptor(self: *const Binding, descriptor: MethodDescriptor, receiver: Value, arguments: []const Value) Error!Value {
         try self.requireReceiver(receiver);
         var converted = try self.convertArguments(arguments, descriptor.parameters);
         defer self.releaseArguments(&converted);
 
         var result = descriptor.invoke(self.native_userdata, receiver, converted) catch |err| return self.fail(err);
         return self.finishResult(&result, descriptor.return_kind);
+    }
+
+    fn selectMethod(self: *const Binding, arguments: []const Value) Error!MethodDescriptor {
+        var selected: ?MethodDescriptor = null;
+        for (self.methods) |candidate| {
+            validateParameters(candidate.parameters) catch |err| return self.fail(err);
+            var required: usize = 0;
+            for (candidate.parameters) |parameter| {
+                if (!parameter.optional) required += 1;
+            }
+            if (arguments.len < required or arguments.len > candidate.parameters.len) continue;
+            if (selected != null) return self.fail(error.TypeError);
+            selected = candidate;
+        }
+        return selected orelse self.fail(error.TypeError);
     }
 
     pub fn getAttribute(self: *const Binding, receiver: Value) Error!Value {
@@ -512,6 +539,89 @@ test "binding ABI rejects primitive constructor results and readonly attribute w
     try std.testing.expectError(error.TypeError, binding.invokeConstructor(&.{}));
     try std.testing.expectError(error.TypeError, binding.setAttribute(state.object, state.object));
     try std.testing.expectEqual(@as(usize, 2), state.reports);
+}
+
+test "binding ABI selects one overload by arity and rejects ambiguous sets" {
+    const State = struct {
+        object: Value,
+        result: Value,
+        selected: usize = 0,
+        reports: usize = 0,
+    };
+    const TestHost = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn convert(_: *anyopaque, _: Value, kind: ConversionKind) Error!NativeValue {
+            if (kind != .long) return error.Unsupported;
+            return .{ .kind = .long, .value = .{ .long = 1 } };
+        }
+        fn toJs(userdata: *anyopaque, _: *const NativeValue) Error!Value {
+            return state(userdata).result;
+        }
+        fn report(userdata: *anyopaque, _: Error) void {
+            state(userdata).reports += 1;
+        }
+        fn one(userdata: *anyopaque, _: Value, arguments: []const NativeValue) Error!NativeValue {
+            if (arguments.len != 1) return error.TypeError;
+            state(userdata).selected = 1;
+            return .{ .kind = .long, .value = .{ .long = 1 } };
+        }
+        fn two(userdata: *anyopaque, _: Value, arguments: []const NativeValue) Error!NativeValue {
+            if (arguments.len != 2) return error.TypeError;
+            state(userdata).selected = 2;
+            return .{ .kind = .long, .value = .{ .long = 2 } };
+        }
+    };
+
+    var markers: [2]u8 = .{ 0, 1 };
+    var state = State{
+        .object = .{ .handle = @ptrCast(&markers[0]) },
+        .result = .{ .handle = @ptrCast(&markers[1]) },
+    };
+    const host = Host{
+        .userdata = @ptrCast(&state),
+        .typeOf = TestHost.typeOf,
+        .convert = TestHost.convert,
+        .toJs = TestHost.toJs,
+        .reportError = TestHost.report,
+    };
+    const one_parameters = [_]Parameter{.{ .name = "value", .kind = .long }};
+    const two_parameters = [_]Parameter{
+        .{ .name = "first", .kind = .long },
+        .{ .name = "second", .kind = .long },
+    };
+    const methods = [_]MethodDescriptor{
+        .{ .name = "choose", .parameters = &one_parameters, .return_kind = .long, .invoke = TestHost.one },
+        .{ .name = "choose", .parameters = &two_parameters, .return_kind = .long, .invoke = TestHost.two },
+    };
+    const binding = Binding{
+        .host = &host,
+        .native_userdata = @ptrCast(&state),
+        .allocator = std.testing.allocator,
+        .methods = &methods,
+    };
+
+    _ = try binding.invokeMethod(state.object, &[_]Value{state.object});
+    try std.testing.expectEqual(@as(usize, 1), state.selected);
+    _ = try binding.invokeMethod(state.object, &[_]Value{ state.object, state.object });
+    try std.testing.expectEqual(@as(usize, 2), state.selected);
+
+    const ambiguous = [_]MethodDescriptor{
+        .{ .name = "choose", .parameters = &one_parameters, .return_kind = .long, .invoke = TestHost.one },
+        .{ .name = "choose", .parameters = &one_parameters, .return_kind = .long, .invoke = TestHost.two },
+    };
+    const ambiguous_binding = Binding{
+        .host = &host,
+        .native_userdata = @ptrCast(&state),
+        .allocator = std.testing.allocator,
+        .methods = &ambiguous,
+    };
+    try std.testing.expectError(error.TypeError, ambiguous_binding.invokeMethod(state.object, &[_]Value{state.object}));
+    try std.testing.expectEqual(@as(usize, 1), state.reports);
 }
 
 fn same(left: Value, right: Value) bool {

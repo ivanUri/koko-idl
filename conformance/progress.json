@@ -33,7 +33,7 @@
     },
     "codegen": {
       "status": "IN_PROGRESS",
-      "scope_review": "Contract codegen rejects source-order metadata drift, emits deterministic source manifests, recursively validates nested source metadata, escapes bytes and compiles generated Zig contracts. Contract codegen 169/169. binding_codegen adds an executable constructor/method/attribute wrapper slice with 129/129 backend tests and explicit rejection of unsupported shapes; no ledger rows assigned.",
+      "scope_review": "Contract codegen rejects source-order metadata drift, emits deterministic source manifests, recursively validates nested source metadata, escapes bytes and compiles generated Zig contracts. Contract codegen 169/169. binding_codegen adds executable constructor/method/attribute and arity-based overload wrappers with 130/130 backend tests; generated calculator invocation and a two-overload generated artifact compile successfully. Unsupported shapes remain explicit; no ledger rows assigned.",
       "checkpoint": "839f750"
     },
     "runtime": {

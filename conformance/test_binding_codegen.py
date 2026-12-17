@@ -135,6 +135,30 @@ def main() -> int:
         harness = directory / "harness.zig"
         harness.write_text(HARNESS.format(runtime_import=runtime_import), encoding="utf-8", newline="\n")
         run(zig, ["test", "harness.zig", "--cache-dir", str(directory / "cache")], cwd=directory)
+
+        overloads_idl = directory / "overloads.idl"
+        overloads_idl.write_text(
+            "interface Overloads { long choose(DOMString value); long choose(long value); };\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        overloads_output = directory / "overloads.zig"
+        run(
+            zig,
+            [
+                "build",
+                "run",
+                "--",
+                "generate-bindings",
+                "--runtime-import",
+                runtime_import,
+                f"{relative_dir}/overloads.idl",
+                f"{relative_dir}/overloads.zig",
+            ],
+        )
+        run(zig, ["fmt", str(overloads_output)])
+        run(zig, ["fmt", "--check", str(overloads_output)])
+        run(zig, ["test", "overloads.zig", "--cache-dir", str(directory / "overload-cache")], cwd=directory)
     print("binding codegen smoke passed: generated wrapper compiled and invoked native callback")
     return 0
 

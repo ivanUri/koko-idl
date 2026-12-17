@@ -12,15 +12,15 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   CLI `generate` command consumes that one lowered module instead of parsing a
   second time.
 - `src/binding.zig` is an executable, engine-neutral native binding ABI for a
-  vertical slice of constructor, method and attribute calls. It performs
-  receiver checks, argument conversion, return conversion, one-shot cleanup and
-  error reporting through explicit host callbacks.
+  vertical slice of constructor, method, attribute and arity-based overload
+  calls. It performs receiver checks, argument conversion, return conversion,
+  one-shot cleanup and error reporting through explicit host callbacks.
 - `src/binding_codegen.zig` and `generate-bindings` emit compilable wrapper
   factories and call entry points for `long`, string, object and `undefined`
   slices. Unsupported unions, Promise, collections, variadics and other shapes
   are rejected with `UnsupportedBindingType`; they are not emitted as stubs.
-- Evidence for this checkpoint: binding ABI `3/3`, binding-codegen module
-  `129/129`, compiler integration `130/130`, IR `127/127`, codegen `169/169`,
+- Evidence for this checkpoint: binding ABI `4/4`, binding-codegen module
+  `130/130`, compiler integration `130/130`, IR `127/127`, codegen `169/169`,
   runtime `68/68`, full root suite `393/393`; `conformance/test_binding_codegen.py`
   generated a calculator wrapper, compiled it, and invoked its native method
   callback successfully.

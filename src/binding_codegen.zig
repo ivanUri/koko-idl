@@ -90,9 +90,9 @@ fn operationSuffix(out: *std.ArrayList(u8), allocator: std.mem.Allocator, operat
     }
 }
 
-fn emitParameters(out: *std.ArrayList(u8), allocator: std.mem.Allocator, parameters: []const ir.Parameter, member_name: []const u8) Error!void {
+fn emitParameters(out: *std.ArrayList(u8), allocator: std.mem.Allocator, parameters: []const ir.Parameter, member_name: []const u8, operation: ?ir.Operation, ordinal: usize) Error!void {
     try emit(out, allocator, "    pub const ");
-    try emitIdentifier(out, allocator, member_name);
+    if (operation) |item| try operationSuffix(out, allocator, item, ordinal) else try emitIdentifier(out, allocator, member_name);
     try emit(out, allocator, "_parameters = [_]binding.Parameter{\n");
     for (parameters) |parameter| {
         if (parameter.variadic) return error.UnsupportedBindingType;
@@ -114,6 +114,8 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, interfac
     try emit(out, allocator, " = struct {\n");
     var operation_counts = std.StringHashMap(usize).init(allocator);
     defer operation_counts.deinit();
+    var overload_factories = std.StringHashMap(void).init(allocator);
+    defer overload_factories.deinit();
     var constructor_ordinal: usize = 0;
     for (membersFor(interface)) |member| switch (member) {
         .operation => |operation| {
@@ -122,7 +124,7 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, interfac
             try operation_counts.put(operation.name, ordinal + 1);
             const name = operationName(operation, ordinal);
             const result_kind = try conversionKind(operation.result);
-            try emitParameters(out, allocator, operation.parameters, name);
+            try emitParameters(out, allocator, operation.parameters, name, operation, ordinal);
             try emit(out, allocator, "    pub fn make_");
             try operationSuffix(out, allocator, operation, ordinal);
             try emit(out, allocator, "(host: *const binding.Host, native_userdata: *anyopaque, allocator: std.mem.Allocator, invoke: binding.NativeMethod) binding.Binding {\n");
@@ -135,6 +137,23 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, interfac
             try emit(out, allocator, ", .invoke = invoke } };\n    }\n\n    pub fn call_");
             try operationSuffix(out, allocator, operation, ordinal);
             try emit(out, allocator, "(instance: *const binding.Binding, receiver: binding.Value, arguments: []const binding.Value) binding.Error!binding.Value {\n        return instance.invokeMethod(receiver, arguments);\n    }\n\n");
+            try emit(out, allocator, "    pub fn descriptor_");
+            try operationSuffix(out, allocator, operation, ordinal);
+            try emit(out, allocator, "(invoke: binding.NativeMethod) binding.MethodDescriptor {\n        return .{ .name = ");
+            try emitStringLiteral(out, allocator, operation.name);
+            try emit(out, allocator, ", .parameters = &");
+            try operationSuffix(out, allocator, operation, ordinal);
+            try emit(out, allocator, "_parameters, .return_kind = .");
+            try emit(out, allocator, result_kind);
+            try emit(out, allocator, ", .invoke = invoke };\n    }\n\n");
+            if (overload_factories.get(operation.name) == null) {
+                try overload_factories.put(operation.name, {});
+                try emit(out, allocator, "    pub fn make_");
+                try operationSuffix(out, allocator, operation, 0);
+                try emit(out, allocator, "_overloads(host: *const binding.Host, native_userdata: *anyopaque, allocator: std.mem.Allocator, methods: []const binding.MethodDescriptor) binding.Binding {\n        return .{ .host = host, .native_userdata = native_userdata, .allocator = allocator, .methods = methods };\n    }\n\n    pub fn call_");
+                try operationSuffix(out, allocator, operation, 0);
+                try emit(out, allocator, "_overloads(instance: *const binding.Binding, receiver: binding.Value, arguments: []const binding.Value) binding.Error!binding.Value {\n        return instance.invokeMethod(receiver, arguments);\n    }\n\n");
+            }
         },
         .constructor => |constructor| {
             var name: [64]u8 = undefined;
@@ -142,7 +161,7 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, interfac
                 std.fmt.bufPrint(&name, "init", .{}) catch return error.OutOfMemory
             else
                 std.fmt.bufPrint(&name, "init_overload_{d}", .{constructor_ordinal}) catch return error.OutOfMemory;
-            try emitParameters(out, allocator, constructor.parameters, name_text);
+            try emitParameters(out, allocator, constructor.parameters, name_text, null, 0);
             try emit(out, allocator, "    pub fn make_");
             try emit(out, allocator, name_text);
             try emit(out, allocator, "(host: *const binding.Host, native_userdata: *anyopaque, allocator: std.mem.Allocator, invoke: binding.NativeConstructor) binding.Binding {\n");
@@ -222,4 +241,17 @@ test "reject unsupported executable binding shapes" {
     defer arena.deinit();
     const module = try ir.lower(arena.allocator(), try parser.parseDocument(arena.allocator(), "interface Unsupported { Promise<long> fetch(); };"));
     try std.testing.expectError(error.UnsupportedBindingType, generateIR(std.testing.allocator, module, "src/binding.zig"));
+}
+
+test "generate overload descriptors and one overload-set factory" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const module = try ir.lower(arena.allocator(), try parser.parseDocument(arena.allocator(), "interface Overloads { long choose(DOMString value); long choose(long value); };"));
+    const generated = try generateIR(std.testing.allocator, module, "src/binding.zig");
+    defer std.testing.allocator.free(generated);
+    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, generated, "make_choose_overloads"));
+    try std.testing.expect(std.mem.indexOf(u8, generated, "descriptor_choose") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "descriptor_choose_overload_1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ".methods = methods") != null);
 }

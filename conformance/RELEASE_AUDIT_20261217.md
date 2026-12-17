@@ -181,9 +181,11 @@ backend. The batch was committed and pushed as `839f750` and checkpointed in
 
 Observed evidence for the continuation:
 
-- `src/binding.zig`: 3/3 direct ABI tests;
-- `src/binding_codegen.zig`: 129/129 tests, including constructor, method and
-  attribute wrapper generation and explicit unsupported-shape rejection;
+- `src/binding.zig`: 4/4 direct ABI tests, including arity-based overload
+  selection and ambiguity rejection;
+- `src/binding_codegen.zig`: 130/130 tests, including constructor, method,
+  attribute and overload wrapper generation plus explicit unsupported-shape
+  rejection;
 - `conformance/test_binding_codegen.py`: the CLI-generated calculator wrapper
   was formatted, compiled and invoked against a native callback harness;
 - integrated `zig test src/root.zig -OReleaseFast`: 393/393;

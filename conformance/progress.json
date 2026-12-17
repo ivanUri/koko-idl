@@ -28,13 +28,13 @@
     },
     "ir": {
       "status": "IN_PROGRESS",
-      "scope_review": "IR preserves source-order metadata, rejects stale metadata and emits stable IDs for every lowered top-level declaration kind. IR 126/126; no ledger rows assigned. Full pinned IR/codegen reference workflow passed after the release hardening batch.",
-      "checkpoint": "3e4d284"
+      "scope_review": "IR preserves source-order metadata, rejects stale metadata and emits stable IDs for every lowered top-level declaration kind. IR 127/127; compiler.compileIR now exposes one canonical multi-file backend input. The executable binding backend consumes this IR without reparsing; no ledger rows assigned.",
+      "checkpoint": "839f750"
     },
     "codegen": {
       "status": "IN_PROGRESS",
-      "scope_review": "Codegen rejects source-order metadata drift, emits deterministic source manifests, recursively validates nested source metadata, escapes bytes and compiles generated Zig contracts. Codegen 168/168; generated output is now formatter-clean for metadata-bearing parameter lists and passes the three-fixture, four-optimization contract matrix.",
-      "checkpoint": "7644c4f"
+      "scope_review": "Contract codegen rejects source-order metadata drift, emits deterministic source manifests, recursively validates nested source metadata, escapes bytes and compiles generated Zig contracts. Contract codegen 169/169. binding_codegen adds an executable constructor/method/attribute wrapper slice with 129/129 backend tests and explicit rejection of unsupported shapes; no ledger rows assigned.",
+      "checkpoint": "839f750"
     },
     "runtime": {
       "status": "IN_PROGRESS",

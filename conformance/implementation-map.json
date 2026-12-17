@@ -11665,14 +11665,13 @@
         "line": 11904
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:AsyncIteratorMethodDescriptor",
+        "src/runtime.zig:prepareDefaultAsyncIteratorMethod"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection"
       ],
-      "review": "NORMATIVE_REVIEW_REQUIRED"
+      "review": "RUNTIME_NEUTRAL_PREFLIGHT_EVIDENCE; full JavaScript method installation remains host-owned"
     },
     "whatwg.algorithm_blocks.algorithm-line-11964": {
       "package": "runtime",
@@ -12056,14 +12055,13 @@
         "line": 12648
       },
       "implementation": [
-        "src/runtime.zig:Adapter",
-        "src/runtime.zig:iteratorNext"
+        "src/runtime.zig:AsyncIteratorMethodDescriptor",
+        "src/runtime.zig:prepareDefaultAsyncIteratorMethod"
       ],
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection"
       ],
-      "review": "NORMATIVE_REVIEW_REQUIRED"
+      "review": "RUNTIME_NEUTRAL_PREFLIGHT_EVIDENCE; full JavaScript method installation remains host-owned"
     },
     "whatwg.algorithm_blocks.algorithm-line-12665": {
       "package": "runtime",

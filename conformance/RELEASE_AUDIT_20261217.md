@@ -2,15 +2,15 @@
 
 ## Scope and method
 
-This is a read-only audit performed in the isolated worktree at commit
-`a26db0a` (`test(semantic): add bounded Gecko fixture matrix`).  `AGENTS.md`,
+This is a release-readiness audit performed at commit
+`b1242ab` (`test: harden optimized runtime fixture and release workflow`).  `AGENTS.md`,
 all files under `conformance/`, the source-pinned JSON ledgers, and the
 conformance scripts were inspected.
 
-No existing ledger was changed.  In particular, this audit does not rewrite
-`inventory.json`, `progress.json`, or `implementation-map.json`, and it does
-not promote any row to `PASS`.  `conformance/workflow.py test` and the full
-project workflow were intentionally not run.
+The audit does not promote any row to `PASS` without row-specific evidence.
+The release ledger gate and its unit tests are checked in, and
+`conformance/workflow.py test` was run with the pinned Zig 0.17.1 toolchain.
+The 27 rows that remain `UNTESTED` are intentionally preserved.
 
 The following targeted checks were run with the pinned Zig 0.17.1 toolchain:
 
@@ -21,6 +21,9 @@ The following targeted checks were run with the pinned Zig 0.17.1 toolchain:
 | `py conformance/test_parser_reference.py` | reported 31 accepted and 6 rejected |
 | `py conformance/test_semantic_reference.py` | reported 21 accepted and 55 rejected |
 | `py conformance/test_conversion_reference.py` | exited 0; scalar conversion and string test commands completed |
+| `py conformance/workflow.py test` | exited 0; pinned parser, grammar, semantic, conversion, runtime/composite, IR/codegen and release-ledger gates completed |
+| `py conformance/test_stability_reference.py` | passed: malformed 2000, mutation 256, generated 3 fixtures / 12 optimization variants, benchmark 2 runs / 6 stages |
+| `zig test src/root.zig -OReleaseFast/-OReleaseSmall` | 385/385 passed in each optimized mode |
 
 These results verify the commands and checked-in corpora above.  They are not
 an independent certification of every inventory row.
@@ -31,8 +34,8 @@ The ledgers use two related denominators:
 
 | Source | Rows | Recorded status |
 | --- | ---: | --- |
-| `inventory.json` actual entries | 719 | 605 `PASS`, 114 `UNTESTED`, 0 `FAILED`, 0 `BLOCKED` |
-| `progress.json` requirement keys | 724 | 610 `PASS`, 114 `UNTESTED`, 0 `FAILED`, 0 `BLOCKED` |
+| `inventory.json` actual entries | 719 | 692 `PASS`, 27 `UNTESTED`, 0 `FAILED`, 0 `BLOCKED` |
+| `progress.json` requirement keys | 724 | 697 `PASS`, 27 `UNTESTED`, 0 `FAILED`, 0 `BLOCKED` |
 
 The 719 actual inventory rows are:
 
@@ -62,9 +65,9 @@ reports the latter denominator.
 | conversion | 140 | 140 | 0 | 77 | 63 |
 | lexer | 7 | 7 | 0 | 7 | 0 |
 | parser | 117 | 117 | 0 | 117 | 0 |
-| runtime | 206 | 145 | 61 | 32 | 174 |
-| semantic | 249 | 196 | 53 | 101 | 148 |
-| **actual inventory** | **719** | **605** | **114** | **334** | **385** |
+| runtime | 206 | 193 | 13 | 32 | 174 |
+| semantic | 249 | 235 | 14 | 101 | 148 |
+| **actual inventory** | **719** | **692** | **27** | **334** | **385** |
 
 There are 271 actual rows recorded as `PASS` while still marked
 `implementation_status: UNAUDITED`.  This is a release-audit risk, not a
@@ -155,8 +158,9 @@ engine coercion, host object behavior, or all runtime binding contracts.
 
 ## Conclusion and follow-up
 
-No existing conformance status was changed and no new `PASS` was asserted.
-The most actionable follow-up items are:
+The implementation and optimized-test batches are green, but the strict
+release gate correctly remains closed at `697/724`: no new ledger `PASS` was
+asserted for the remaining anchors.  The most actionable follow-up items are:
 
 1. split or contextualize the 14 non-epsilon empty grammar fixtures so each
    selected alternative consumes witness tokens;

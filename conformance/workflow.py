@@ -90,6 +90,9 @@ def main():
         result = subprocess.run([sys.executable, str(ROOT / "test_ir_codegen_reference.py")], cwd=ROOT.parent)
         if result.returncode:
             return result.returncode
+        result = subprocess.run([sys.executable, str(ROOT / "release_gate.py")], cwd=ROOT.parent)
+        if result.returncode:
+            return result.returncode
     return 0
 if __name__ == "__main__":
     try:

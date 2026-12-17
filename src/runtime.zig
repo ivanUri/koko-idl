@@ -6066,6 +6066,7 @@ test "collection dispatch validates forEach callability and setlike entries" {
         object: Value,
         key: Value,
         other: Value,
+        entries: [1]KeyedCollectionEntry = undefined,
     };
     const Mock = struct {
         fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
@@ -6099,7 +6100,7 @@ test "collection dispatch validates forEach callability and setlike entries" {
                 .entries => .{ .items = .{
                     .kind = .setlike,
                     .iteration = .entries,
-                    .entries = &.{.{ .key = state.key, .value = state.other }},
+                    .entries = state.entries[0..],
                     .release = releaseItems,
                 } },
                 .add => .{ .receiver = object },
@@ -6108,16 +6109,19 @@ test "collection dispatch validates forEach callability and setlike entries" {
         }
     };
 
-    var object_marker: u8 = 0;
-    var key_marker: u8 = 0;
-    var other_marker: u8 = 0;
-    var callback_marker: u8 = 0;
+    // Keep the opaque handles observably distinct in ReleaseSafe as well as
+    // Debug. Separate zero-valued locals may be coalesced by the optimizer;
+    // allocator-owned addresses are part of this test's identity contract.
+    const markers = try std.testing.allocator.alloc(u8, 4);
+    defer std.testing.allocator.free(markers);
     var state = State{
-        .object = .{ .handle = @ptrCast(&object_marker) },
-        .key = .{ .handle = @ptrCast(&key_marker) },
-        .other = .{ .handle = @ptrCast(&other_marker) },
+        .object = .{ .handle = @ptrCast(&markers[0]) },
+        .key = .{ .handle = @ptrCast(&markers[1]) },
+        .other = .{ .handle = @ptrCast(&markers[2]) },
     };
-    const callback = Value{ .handle = @ptrCast(&callback_marker) };
+    state.entries[0] = .{ .key = state.key, .value = state.other };
+    const callback = Value{ .handle = @ptrCast(&markers[3]) };
+    try std.testing.expect(!sameValue(state.key, state.other));
     const adapter = Adapter{
         .userdata = @ptrCast(&state),
         .typeOf = Mock.typeOf,

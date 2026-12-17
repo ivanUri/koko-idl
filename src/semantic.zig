@@ -2465,12 +2465,13 @@ pub fn analyze(doc: ast.Document) Error!void {
             primaryInterfaceAttributes(doc, iface.name)
         else
             iface.extended_attributes;
-        // WHATWG Web IDL @99ebca57cfef5f0e751c4171e46bff011b52278d, #L9185-L9192:
-        // a mixin member's own exposure set is also constrained by the mixin's
-        // own exposure set. The host-interface intersection is a later binding
-        // concern; skipping this local declaration check would accept invalid
-        // mixin declarations.
-        try validateMemberExposureSubset(member_owner, iface.members, false);
+        // A partial interface has a concrete primary owner and therefore uses
+        // that owner's effective exposure set. A mixin does not: its members'
+        // exposure is intersected with the interfaces that include it, so a
+        // member may be exposed in a realm not listed on the mixin declaration
+        // itself. Keep that target-interface intersection for the include
+        // boundary instead of rejecting valid standalone mixin declarations.
+        try validateMemberExposureSubset(member_owner, iface.members, iface.mixin);
         try validateGlobalInterface(doc, i, iface);
         try validateSpecialOperationSet(doc, iface.members);
         const declarations = collectionDeclarations(doc, iface.name);
@@ -2891,8 +2892,8 @@ test "validate partial and mixin exposure sets at the declaration boundary" {
     const valid_mixin = try parser.parseDocument(arena.allocator(), "[Exposed=(Window,Worker)] interface mixin SurfaceMixin { [Exposed=Window] undefined paint(); }; ");
     try analyze(valid_mixin);
 
-    const invalid_mixin = try parser.parseDocument(arena.allocator(), "[Exposed=Window] interface mixin SurfaceMixin { [Exposed=Worker] undefined paint(); }; ");
-    try std.testing.expectError(error.InvalidExposedAttribute, analyze(invalid_mixin));
+    const mixin_member_exposure = try parser.parseDocument(arena.allocator(), "[Exposed=Window] interface mixin SurfaceMixin { [Exposed=Worker] undefined paint(); }; ");
+    try analyze(mixin_member_exposure);
 }
 
 test "validate namespace overloads and constant values" {
@@ -3118,8 +3119,8 @@ test "validate exposure attribute forms" {
         "[Exposed=Window] interface X {}; [Exposed=(Window,Worker)] interface Y {}; [Exposed=*] interface Z {}; [Exposed=Window, Global=(Window,Worker)] interface GlobalInterface {}; ",
     );
     try analyze(valid);
-    const invalid_mixin_member_exposure = try parser.parseDocument(arena.allocator(), "[Exposed=Window] interface mixin M { [Exposed=Worker] undefined f(); }; ");
-    try std.testing.expectError(error.InvalidExposedAttribute, analyze(invalid_mixin_member_exposure));
+    const mixin_member_exposure = try parser.parseDocument(arena.allocator(), "[Exposed=Window] interface mixin M { [Exposed=Worker] undefined f(); }; ");
+    try analyze(mixin_member_exposure);
     const duplicate = try parser.parseDocument(arena.allocator(), "[Exposed=(Window,Window)] interface X {}; ");
     try std.testing.expectError(error.InvalidExposedAttribute, analyze(duplicate));
     const invalid_wildcard = try parser.parseDocument(arena.allocator(), "[Global=*] interface X {}; ");

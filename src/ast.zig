@@ -140,29 +140,42 @@ pub const Dictionary = struct {
     members: []const DictionaryMember = &.{},
     partial: bool = false,
     extended_attributes: []const ExtendedAttribute = &.{},
+    span: Span = .{},
 };
 
 pub const Enum = struct {
     name: []const u8,
     values: []const []const u8,
     extended_attributes: []const ExtendedAttribute = &.{},
+    span: Span = .{},
 };
 
-pub const Typedef = struct { name: []const u8, ty: Type, extended_attributes: []const ExtendedAttribute = &.{} };
+pub const Typedef = struct {
+    name: []const u8,
+    ty: Type,
+    extended_attributes: []const ExtendedAttribute = &.{},
+    span: Span = .{},
+};
 pub const Callback = struct {
     name: []const u8,
     result: Type,
     arguments: []const Argument,
     constructor: bool = false,
     extended_attributes: []const ExtendedAttribute = &.{},
+    span: Span = .{},
 };
 pub const Namespace = struct {
     name: []const u8,
     members: []const Member,
     partial: bool = false,
     extended_attributes: []const ExtendedAttribute = &.{},
+    span: Span = .{},
 };
-pub const Include = struct { target: []const u8, mixin: []const u8 };
+pub const Include = struct {
+    target: []const u8,
+    mixin: []const u8,
+    span: Span = .{},
+};
 
 pub const Definition = union(enum) {
     interface: Interface,

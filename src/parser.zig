@@ -6,6 +6,20 @@ const lexer = @import("lexer.zig");
 const ast = @import("ast.zig");
 const diagnostic = @import("diagnostic.zig");
 
+fn withMemberSpan(member: ast.Member, span: ast.Span) ast.Member {
+    var result = member;
+    switch (result) {
+        .attribute => result.attribute.span = span,
+        .operation => result.operation.span = span,
+        .constant => result.constant.span = span,
+        .constructor => result.constructor.span = span,
+        .iterable => result.iterable.span = span,
+        .maplike => result.maplike.span = span,
+        .setlike => result.setlike.span = span,
+    }
+    return result;
+}
+
 pub const Error = lexer.Error || error{ UnexpectedToken, UnsupportedSyntax, TooManyDefinitions, OutOfMemory };
 pub const Summary = struct {
     interfaces: usize = 0,
@@ -16,15 +30,17 @@ pub const Summary = struct {
 const Parser = struct {
     scanner: lexer.Scanner,
     current: lexer.Token,
+    last_end: usize,
     allocator: std.mem.Allocator,
 
     fn init(allocator: std.mem.Allocator, source: []const u8) Error!Parser {
         var scanner = lexer.Scanner.init(source);
         const current = try scanner.next();
-        return .{ .scanner = scanner, .current = current, .allocator = allocator };
+        return .{ .scanner = scanner, .current = current, .last_end = 0, .allocator = allocator };
     }
 
     fn take(self: *Parser) Error!void {
+        self.last_end = self.current.offset + self.current.lexeme.len;
         self.current = try self.scanner.next();
     }
 
@@ -35,6 +51,12 @@ const Parser = struct {
     fn expect(self: *Parser, literal: []const u8) Error!void {
         if (!self.matches(literal)) return error.UnexpectedToken;
         try self.take();
+    }
+
+    fn finishSpan(self: *const Parser, start: ast.Span) ast.Span {
+        var result = start;
+        result.end = self.last_end;
+        return result;
     }
 
     fn identifier(self: *Parser) Error![]const u8 {
@@ -177,7 +199,7 @@ const Parser = struct {
                 try self.parseRawExtendedAttribute();
             var attr = ast.ExtendedAttribute{ .name = name, .span = .{ .start = start } };
             if (raw) {
-                attr.span.end = self.current.offset;
+                attr.span.end = self.last_end;
                 try result.append(self.allocator, attr);
             } else if (self.matches("=")) {
                 try self.take();
@@ -204,7 +226,7 @@ const Parser = struct {
             } else if (self.matches("(")) {
                 attr.arguments = try self.parseExtendedAttributeArguments();
             }
-            attr.span.end = self.current.offset;
+            attr.span.end = self.last_end;
             try result.append(self.allocator, attr);
             if (!self.matches(",")) break;
             try self.take();
@@ -214,8 +236,8 @@ const Parser = struct {
     }
 
     fn parseType(self: *Parser) Error!ast.Type {
+        const start = ast.Span{ .start = self.current.offset, .line = self.current.line, .column = self.current.column };
         const extended_attributes = try self.parseExtendedAttributes();
-        const span = ast.Span{ .start = self.current.offset, .line = self.current.line, .column = self.current.column };
         if (self.matches("(")) {
             try self.take();
             var members: std.ArrayList(ast.Type) = .empty;
@@ -227,7 +249,7 @@ const Parser = struct {
             try self.expect(")");
             const nullable = self.matches("?");
             if (nullable) try self.take();
-            return .{ .name = "union", .nullable = nullable, .union_types = try members.toOwnedSlice(self.allocator), .extended_attributes = extended_attributes, .span = span };
+            return .{ .name = "union", .nullable = nullable, .union_types = try members.toOwnedSlice(self.allocator), .extended_attributes = extended_attributes, .span = self.finishSpan(start) };
         }
 
         var name: []const u8 = undefined;
@@ -278,7 +300,7 @@ const Parser = struct {
         }
         const nullable = self.matches("?");
         if (nullable) try self.take();
-        return .{ .name = name, .nullable = nullable, .generic_args = generic_args, .extended_attributes = extended_attributes, .span = span };
+        return .{ .name = name, .nullable = nullable, .generic_args = generic_args, .extended_attributes = extended_attributes, .span = self.finishSpan(start) };
     }
 
     fn parseArguments(self: *Parser) Error![]const ast.Argument {
@@ -306,12 +328,13 @@ const Parser = struct {
     }
 
     fn parseMember(self: *Parser) Error!ast.Member {
+        const start = ast.Span{ .start = self.current.offset, .line = self.current.line, .column = self.current.column };
         const extended_attributes = try self.parseExtendedAttributes();
         if (self.matches("constructor")) {
             try self.take();
             const arguments = try self.parseArguments();
             try self.expect(";");
-            return .{ .constructor = .{ .arguments = arguments, .extended_attributes = extended_attributes } };
+            return withMemberSpan(.{ .constructor = .{ .arguments = arguments, .extended_attributes = extended_attributes } }, self.finishSpan(start));
         }
         const leading_readonly = self.matches("readonly");
         if (leading_readonly) try self.take();
@@ -336,7 +359,7 @@ const Parser = struct {
             var arguments: []const ast.Argument = &.{};
             if (is_async and self.matches("(")) arguments = try self.parseArguments();
             try self.expect(";");
-            return .{ .iterable = .{ .key = key, .value = value_type, .async = is_async, .arguments = arguments, .extended_attributes = extended_attributes } };
+            return withMemberSpan(.{ .iterable = .{ .key = key, .value = value_type, .async = is_async, .arguments = arguments, .extended_attributes = extended_attributes } }, self.finishSpan(start));
         }
         if (self.matches("maplike") or self.matches("setlike")) {
             const maplike = self.matches("maplike");
@@ -350,10 +373,10 @@ const Parser = struct {
             }
             try self.expect(">");
             try self.expect(";");
-            if (maplike) return .{ .maplike = .{ .key = first, .value = second orelse return error.UnexpectedToken, .readonly = leading_readonly, .extended_attributes = extended_attributes } };
-            if (leading_readonly) return .{ .setlike = .{ .value = first, .readonly = true, .extended_attributes = extended_attributes } };
+            if (maplike) return withMemberSpan(.{ .maplike = .{ .key = first, .value = second orelse return error.UnexpectedToken, .readonly = leading_readonly, .extended_attributes = extended_attributes } }, self.finishSpan(start));
+            if (leading_readonly) return withMemberSpan(.{ .setlike = .{ .value = first, .readonly = true, .extended_attributes = extended_attributes } }, self.finishSpan(start));
             if (second != null) return error.UnexpectedToken;
-            return .{ .setlike = .{ .value = first, .extended_attributes = extended_attributes } };
+            return withMemberSpan(.{ .setlike = .{ .value = first, .extended_attributes = extended_attributes } }, self.finishSpan(start));
         }
 
         const static = self.matches("static");
@@ -367,7 +390,7 @@ const Parser = struct {
             const ty = try self.parseType();
             const name = try self.identifier();
             try self.expect(";");
-            return .{ .attribute = .{ .name = name, .ty = ty, .readonly = readonly, .inherit = inherit, .static = static, .extended_attributes = extended_attributes } };
+            return withMemberSpan(.{ .attribute = .{ .name = name, .ty = ty, .readonly = readonly, .inherit = inherit, .static = static, .extended_attributes = extended_attributes } }, self.finishSpan(start));
         }
         if (readonly or inherit) return error.UnexpectedToken;
         if (self.matches("const")) {
@@ -378,7 +401,7 @@ const Parser = struct {
             try self.expect("=");
             const constant_value = try self.parseLiteral();
             try self.expect(";");
-            return .{ .constant = .{ .name = name, .ty = ty, .value = constant_value, .extended_attributes = extended_attributes } };
+            return withMemberSpan(.{ .constant = .{ .name = name, .ty = ty, .value = constant_value, .extended_attributes = extended_attributes } }, self.finishSpan(start));
         }
 
         var special: ?[]const u8 = null;
@@ -391,7 +414,7 @@ const Parser = struct {
             const ty = try self.parseType();
             const name = try self.identifier();
             try self.expect(";");
-            return .{ .attribute = .{ .name = name, .ty = ty, .readonly = readonly, .inherit = inherit, .static = static, .stringifier = true, .extended_attributes = extended_attributes } };
+            return withMemberSpan(.{ .attribute = .{ .name = name, .ty = ty, .readonly = readonly, .inherit = inherit, .static = static, .stringifier = true, .extended_attributes = extended_attributes } }, self.finishSpan(start));
         }
         if (special != null and std.mem.eql(u8, special.?, "stringifier") and self.matches("readonly")) {
             try self.take();
@@ -399,20 +422,20 @@ const Parser = struct {
             const ty = try self.parseType();
             const name = try self.identifier();
             try self.expect(";");
-            return .{ .attribute = .{ .name = name, .ty = ty, .readonly = true, .inherit = inherit, .static = static, .stringifier = true, .extended_attributes = extended_attributes } };
+            return withMemberSpan(.{ .attribute = .{ .name = name, .ty = ty, .readonly = true, .inherit = inherit, .static = static, .stringifier = true, .extended_attributes = extended_attributes } }, self.finishSpan(start));
         }
         if (special != null and self.matches(";")) {
             try self.take();
-            return .{ .operation = .{ .name = "stringifier", .result = .{ .name = "DOMString" }, .arguments = &.{}, .special = special, .extended_attributes = extended_attributes } };
+            return withMemberSpan(.{ .operation = .{ .name = "stringifier", .result = .{ .name = "DOMString" }, .arguments = &.{}, .special = special, .extended_attributes = extended_attributes } }, self.finishSpan(start));
         }
         const result = try self.parseType();
         const name: []const u8 = if (self.matches("(")) "" else try self.identifier();
         const arguments = try self.parseArguments();
         try self.expect(";");
-        return .{ .operation = .{ .name = name, .result = result, .arguments = arguments, .static = static, .special = special, .extended_attributes = extended_attributes } };
+        return withMemberSpan(.{ .operation = .{ .name = name, .result = result, .arguments = arguments, .static = static, .special = special, .extended_attributes = extended_attributes } }, self.finishSpan(start));
     }
 
-    fn parseInterface(self: *Parser, partial: bool, attrs: []const ast.ExtendedAttribute) Error!ast.Interface {
+    fn parseInterface(self: *Parser, partial: bool, attrs: []const ast.ExtendedAttribute, start: ast.Span) Error!ast.Interface {
         try self.expect("interface");
         var mixin = false;
         if (self.matches("mixin")) {
@@ -433,10 +456,10 @@ const Parser = struct {
         }
         try self.expect("}");
         try self.expect(";");
-        return .{ .name = name, .members = try members.toOwnedSlice(self.allocator), .inheritance = inheritance, .partial = partial, .mixin = mixin, .extended_attributes = attrs };
+        return .{ .name = name, .members = try members.toOwnedSlice(self.allocator), .inheritance = inheritance, .partial = partial, .mixin = mixin, .extended_attributes = attrs, .span = self.finishSpan(start) };
     }
 
-    fn parseDictionary(self: *Parser, partial: bool, attrs: []const ast.ExtendedAttribute) Error!ast.Dictionary {
+    fn parseDictionary(self: *Parser, partial: bool, attrs: []const ast.ExtendedAttribute, start: ast.Span) Error!ast.Dictionary {
         try self.expect("dictionary");
         const name = try self.identifier();
         var inheritance: ?[]const u8 = null;
@@ -448,6 +471,7 @@ const Parser = struct {
         var members: std.ArrayList(ast.DictionaryMember) = .empty;
         while (!self.matches("}")) {
             if (self.current.kind == .eof) return error.UnexpectedToken;
+            const member_start = ast.Span{ .start = self.current.offset, .line = self.current.line, .column = self.current.column };
             const extended_attributes = try self.parseExtendedAttributes();
             const required = self.matches("required");
             if (required) try self.take();
@@ -459,14 +483,14 @@ const Parser = struct {
                 default_value = try self.defaultValue();
             }
             try self.expect(";");
-            try members.append(self.allocator, .{ .name = member_name, .ty = ty, .required = required, .default_value = default_value, .extended_attributes = extended_attributes });
+            try members.append(self.allocator, .{ .name = member_name, .ty = ty, .required = required, .default_value = default_value, .extended_attributes = extended_attributes, .span = self.finishSpan(member_start) });
         }
         try self.expect("}");
         try self.expect(";");
-        return .{ .name = name, .inheritance = inheritance, .members = try members.toOwnedSlice(self.allocator), .partial = partial, .extended_attributes = attrs };
+        return .{ .name = name, .inheritance = inheritance, .members = try members.toOwnedSlice(self.allocator), .partial = partial, .extended_attributes = attrs, .span = self.finishSpan(start) };
     }
 
-    fn parseEnum(self: *Parser, attrs: []const ast.ExtendedAttribute) Error!ast.Enum {
+    fn parseEnum(self: *Parser, attrs: []const ast.ExtendedAttribute, start: ast.Span) Error!ast.Enum {
         try self.expect("enum");
         const name = try self.identifier();
         try self.expect("{");
@@ -479,15 +503,16 @@ const Parser = struct {
         }
         try self.expect("}");
         try self.expect(";");
-        return .{ .name = name, .values = try values.toOwnedSlice(self.allocator), .extended_attributes = attrs };
+        return .{ .name = name, .values = try values.toOwnedSlice(self.allocator), .extended_attributes = attrs, .span = self.finishSpan(start) };
     }
 
     fn parseDefinition(self: *Parser) Error!ast.Definition {
+        const start = ast.Span{ .start = self.current.offset, .line = self.current.line, .column = self.current.column };
         const attrs = try self.parseExtendedAttributes();
         const partial = self.matches("partial");
         if (partial) try self.take();
-        if (self.matches("interface")) return .{ .interface = try self.parseInterface(partial, attrs) };
-        if (self.matches("dictionary")) return .{ .dictionary = try self.parseDictionary(partial, attrs) };
+        if (self.matches("interface")) return .{ .interface = try self.parseInterface(partial, attrs, start) };
+        if (self.matches("dictionary")) return .{ .dictionary = try self.parseDictionary(partial, attrs, start) };
         if (self.matches("namespace")) {
             try self.take();
             const name = try self.identifier();
@@ -499,16 +524,16 @@ const Parser = struct {
             }
             try self.expect("}");
             try self.expect(";");
-            return .{ .namespace = .{ .name = name, .members = try members.toOwnedSlice(self.allocator), .partial = partial, .extended_attributes = attrs } };
+            return .{ .namespace = .{ .name = name, .members = try members.toOwnedSlice(self.allocator), .partial = partial, .extended_attributes = attrs, .span = self.finishSpan(start) } };
         }
         if (partial) return error.UnsupportedSyntax;
-        if (self.matches("enum")) return .{ .enumeration = try self.parseEnum(attrs) };
+        if (self.matches("enum")) return .{ .enumeration = try self.parseEnum(attrs, start) };
         if (self.matches("typedef")) {
             try self.take();
             const ty = try self.parseType();
             const name = try self.identifier();
             try self.expect(";");
-            return .{ .typedef = .{ .name = name, .ty = ty, .extended_attributes = attrs } };
+            return .{ .typedef = .{ .name = name, .ty = ty, .extended_attributes = attrs, .span = self.finishSpan(start) } };
         }
         if (self.matches("callback")) {
             try self.take();
@@ -519,7 +544,7 @@ const Parser = struct {
             }
             if (self.matches("interface")) {
                 if (constructor) return error.UnsupportedSyntax;
-                var callback_interface = try self.parseInterface(false, attrs);
+                var callback_interface = try self.parseInterface(false, attrs, start);
                 callback_interface.callback = true;
                 return .{ .interface = callback_interface };
             }
@@ -528,14 +553,14 @@ const Parser = struct {
             const result = try self.parseType();
             const arguments = try self.parseArguments();
             try self.expect(";");
-            return .{ .callback = .{ .name = name, .result = result, .arguments = arguments, .constructor = constructor, .extended_attributes = attrs } };
+            return .{ .callback = .{ .name = name, .result = result, .arguments = arguments, .constructor = constructor, .extended_attributes = attrs, .span = self.finishSpan(start) } };
         }
         const target = try self.identifier();
         if (!self.matches("includes")) return error.UnsupportedSyntax;
         try self.take();
         const mixin = try self.identifier();
         try self.expect(";");
-        return .{ .include = .{ .target = target, .mixin = mixin } };
+        return .{ .include = .{ .target = target, .mixin = mixin, .span = self.finishSpan(start) } };
     }
 
     fn document(self: *Parser) Error!ast.Document {
@@ -688,6 +713,31 @@ test "parse dictionaries enums typedef callbacks namespaces and includes" {
     try std.testing.expectEqual(@as(usize, 1), doc.dictionaries.len);
     try std.testing.expectEqual(@as(usize, 2), doc.namespaces.len);
     try std.testing.expectEqual(@as(usize, 1), doc.includes.len);
+}
+
+test "source spans cover every AST boundary without trailing trivia" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const source = "[Exposed=Window]interface X{[SameObject]readonly attribute DOMString value;undefined op(optional[Clamp]long x=1);const long C=1;constructor(optional DOMString name);iterable<DOMString>;maplike<DOMString,long>;}; dictionary D{required DOMString name;}; enum E{\"x\"}; typedef DOMString T; callback Cb=undefined(optional DOMString value); namespace N{undefined ping();}; X includes M;";
+    const doc = try parseDocument(arena.allocator(), source);
+
+    try std.testing.expectEqualStrings("Exposed=Window", source[doc.interfaces[0].extended_attributes[0].span.start..doc.interfaces[0].extended_attributes[0].span.end]);
+    try std.testing.expectEqualStrings("[SameObject]readonly attribute DOMString value;", source[doc.interfaces[0].members[0].attribute.span.start..doc.interfaces[0].members[0].attribute.span.end]);
+    try std.testing.expectEqualStrings("DOMString", source[doc.interfaces[0].members[0].attribute.ty.span.start..doc.interfaces[0].members[0].attribute.ty.span.end]);
+    try std.testing.expectEqualStrings("undefined op(optional[Clamp]long x=1);", source[doc.interfaces[0].members[1].operation.span.start..doc.interfaces[0].members[1].operation.span.end]);
+    try std.testing.expectEqualStrings("[Clamp]long", source[doc.interfaces[0].members[1].operation.arguments[0].ty.span.start..doc.interfaces[0].members[1].operation.arguments[0].ty.span.end]);
+    try std.testing.expectEqualStrings("const long C=1;", source[doc.interfaces[0].members[2].constant.span.start..doc.interfaces[0].members[2].constant.span.end]);
+    try std.testing.expectEqualStrings("constructor(optional DOMString name);", source[doc.interfaces[0].members[3].constructor.span.start..doc.interfaces[0].members[3].constructor.span.end]);
+    try std.testing.expectEqualStrings("iterable<DOMString>;", source[doc.interfaces[0].members[4].iterable.span.start..doc.interfaces[0].members[4].iterable.span.end]);
+    try std.testing.expectEqualStrings("maplike<DOMString,long>;", source[doc.interfaces[0].members[5].maplike.span.start..doc.interfaces[0].members[5].maplike.span.end]);
+    try std.testing.expectEqualStrings("[Exposed=Window]interface X{[SameObject]readonly attribute DOMString value;undefined op(optional[Clamp]long x=1);const long C=1;constructor(optional DOMString name);iterable<DOMString>;maplike<DOMString,long>;};", source[doc.interfaces[0].span.start..doc.interfaces[0].span.end]);
+    try std.testing.expectEqualStrings("required DOMString name;", source[doc.dictionaries[0].members[0].span.start..doc.dictionaries[0].members[0].span.end]);
+    try std.testing.expectEqualStrings("dictionary D{required DOMString name;};", source[doc.dictionaries[0].span.start..doc.dictionaries[0].span.end]);
+    try std.testing.expectEqualStrings("enum E{\"x\"};", source[doc.enumerations[0].span.start..doc.enumerations[0].span.end]);
+    try std.testing.expectEqualStrings("typedef DOMString T;", source[doc.typedefs[0].span.start..doc.typedefs[0].span.end]);
+    try std.testing.expectEqualStrings("callback Cb=undefined(optional DOMString value);", source[doc.callbacks[0].span.start..doc.callbacks[0].span.end]);
+    try std.testing.expectEqualStrings("namespace N{undefined ping();};", source[doc.namespaces[0].span.start..doc.namespaces[0].span.end]);
+    try std.testing.expectEqualStrings("X includes M;", source[doc.includes[0].span.start..doc.includes[0].span.end]);
 }
 
 test "parse empty aggregate defaults" {

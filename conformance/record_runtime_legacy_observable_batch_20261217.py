@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent
-COMMIT = "b2fde68"
+COMMIT = "f7aa7bd"
 COMMAND = "zig test src/runtime.zig"
 TEST = (
     "src/runtime.zig#runtime WHATWG "

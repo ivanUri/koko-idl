@@ -11,7 +11,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - Local verification uses Zig 0.17.1 on Windows x86_64; current CI is pinned to the same toolchain.
 - Debug, ReleaseSafe, ReleaseFast and ReleaseSmall unit tests pass locally; the direct Zig test suite passes and calculator/web-platform generated contracts compile locally.
 - Strict formatting passes locally after the parser/AST expansion.
-- Latest full pinned workflow at integration checkpoint `aeb8aa5` passes grammar `312/312`, parser
+- Latest full pinned workflow at integration checkpoint `f7aa7bd` passes grammar `312/312`, parser
   `31 accepted / 6 rejected`, semantic corpus `21 accepted / 55 rejected`,
   conversion `151/151`, strings `73/73`, runtime/composite `100/100`, IR
   `124/124` and codegen `165/165` on Zig `0.17.1`.
@@ -122,6 +122,10 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   including interface while enforcing primary/partial interface subsets. The
   pinned semantic corpus remains `21 accepted / 55 rejected` and the semantic
   suite remains `103/103`.
+- Source checkpoint `f7aa7bd` validates observable-array indexed/length
+  descriptors, dense own-key ordering and malformed-result cleanup; runtime
+  targeted coverage remains `58/58` and the ledger remains `682 PASS`, `42
+  UNTESTED`, `0 FAIL`.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a
   reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still

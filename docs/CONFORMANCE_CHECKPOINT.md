@@ -2,7 +2,7 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `aeb8aa5`; source batches are `d691571`, `e5d361c`, `b2fde68` and `aeb8aa5`, with metadata recorded after direct evidence review.
+Latest implementation checkpoint: `f7aa7bd`; source batches are `d691571`, `e5d361c`, `b2fde68`, `aeb8aa5` and `f7aa7bd`, with metadata recorded after direct evidence review.
 
 ## Verified state
 
@@ -15,7 +15,7 @@ Latest implementation checkpoint: `aeb8aa5`; source batches are `d691571`, `e5d3
 - Runtime runner: `runtime.zig 58/58`, including canonical legacy array-index recognition, stateful maplike/setlike method contracts, partial unified-dispatch fallback to typed collection capabilities, partial legacy-property dispatch fallback to typed indexed/named capabilities, legacy `[[Set]]` Receiver handling and generic fallback, callback-constructor object/result validation, primitive receiver rejection before ordinary/legacy/collection/iterator internal-method dispatch, realm identity validation for created exceptions, legacy named-property visibility/descriptor and global `SetPrototypeOf` boundaries, observable-array indexed/length descriptor invariants and malformed-trap cleanup, the legacy platform and observable-array `[[PreventExtensions]]` false invariants, LegacyLenientSetter/LegacyLenientThis receiver policies, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability boundaries.
 - IR/codegen runners: `ir.zig 122/122`, `codegen.zig 163/163`, including stable IDs for all top-level declaration kinds, deterministic source manifests, byte escaping, source-span/order validation, unnamed/special operation identifiers, typedef/reference resolution, callbacks/namespaces, inheritance/includes materialization, graph-cycle validation, allocation-failure cleanup and generated-Zig compilation.
 - Stability: `fuzz.zig 260/260`; deterministic stress covered 2,000 malformed inputs and 256 mutations, with allocation-failure cleanup, independent differential matrix and reproducible ReleaseFast benchmark checksums. Native coverage-guided fuzzing remains unsupported by Zig on Windows.
-- Last full workflow: `validate` and `test` passed at integration checkpoint `aeb8aa5` with Zig `0.17.1`; the workflow covered malformed stress `2000`, mutation corpus `256`, grammar `312/312`, parser `31 accepted / 6 rejected`, semantic `21 accepted / 55 rejected`, conversion `151/151`, strings `73/73`, runtime/composite `100/100`, IR `124/124` and codegen `165/165`.
+- Last full workflow: `validate` and `test` passed at integration checkpoint `f7aa7bd` with Zig `0.17.1`; the workflow covered malformed stress `2000`, mutation corpus `256`, grammar `312/312`, parser `31 accepted / 6 rejected`, semantic `21 accepted / 55 rejected`, conversion `151/151`, strings `73/73`, runtime/composite `100/100`, IR `124/124` and codegen `165/165`.
 - `koko-core` was not built.
 
 ## Batches completed
@@ -184,6 +184,10 @@ Latest implementation checkpoint: `aeb8aa5`; source batches are `d691571`, `e5d3
 - `aeb8aa5`: preserve the distinction between primary/partial interface exposure
   and mixin member exposure, keeping the include target responsible for the
   final intersection; full pinned workflow passed after the correction.
+- `f7aa7bd`: validate observable-array `length` and indexed descriptor shapes,
+  dense own-key ordering and one-shot cleanup for malformed descriptors; runtime
+  targeted suite remains `58/58` and the four direct legacy/observable rows now
+  point at this checkpoint.
 
 ## Remaining blockers / next work
 

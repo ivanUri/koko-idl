@@ -15,7 +15,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   `31 accepted / 6 rejected`, semantic corpus `21 accepted / 55 rejected`,
   conversion `151/151`, strings `73/73`, runtime/composite `106/106`, IR
   `125/125` and codegen `167/167` on Zig `0.17.1`.
-- The current ledger is `692 PASS`, `32 UNTESTED`, `0 FAIL` across 724
+- The current ledger is `697 PASS`, `27 UNTESTED`, `0 FAIL` across 724
   progress requirements. The remaining rows are not converted to PASS merely
   because an adapter symbol exists; runtime-engine synthesis and unverified
   semantic section/algorithm anchors remain explicit blockers.
@@ -145,6 +145,10 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   default-toJSON inheritance collection, and async iterator ongoing/finished
   state transitions; runtime targeted coverage is `64/64`, with three runtime
   rows moved to PASS. The ledger is `695 PASS`, `29 UNTESTED`, `0 FAIL`.
+- Source checkpoints `4f76e33` and `a1a15e0` correct multi-optional async
+  iterable validation and add a QuotaExceededError serialization contract;
+  semantic targeted coverage remains `104/104`, runtime is `65/65`, and two
+  runtime rows moved to PASS. The ledger is `697 PASS`, `27 UNTESTED`, `0 FAIL`.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a
   reproducible ReleaseFast benchmark. Native coverage-guided fuzzing is still

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "scope": "Reviewed pinned structural WHATWG inventory plus preserved Gecko/bootstrap entries; no aggregate completion claim",
-  "audited_commit": "ad000df",
+  "audited_commit": "a1a15e0",
   "sources": {
     "whatwg": {
       "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -29207,10 +29207,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d QuotaExceededError serialization/deserialization #L5391 #L5401 delegates DOMException data, preserves nullable quota/requested state, validates requested >= quota, and cleans up once",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit a1a15e0; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d QuotaExceededError serialization/deserialization #L5391 #L5401 delegates DOMException data, preserves nullable quota/requested state, validates requested >= quota, and cleans up once. QuotaExceededError serialization delegates the DOMException payload and records nullable quota/requested slots without replacing null Evidence covers the runtime-neutral serialization contract and does not claim a JavaScript engine's structured-clone implementation."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -29230,10 +29233,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d QuotaExceededError serialization/deserialization #L5391 #L5401 delegates DOMException data, preserves nullable quota/requested state, validates requested >= quota, and cleans up once",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit a1a15e0; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d QuotaExceededError serialization/deserialization #L5391 #L5401 delegates DOMException data, preserves nullable quota/requested state, validates requested >= quota, and cleans up once. QuotaExceededError deserialization restores nullable slots, rejects requested < quota with RangeError, and keeps cleanup idempotent Evidence covers the runtime-neutral serialization contract and does not claim a JavaScript engine's structured-clone implementation."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",

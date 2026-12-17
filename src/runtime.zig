@@ -1724,15 +1724,88 @@ pub fn legacyPreventExtensions(adapter: *const Adapter, object: Value) Error!boo
     return false;
 }
 
-/// Forward a legacy platform object's [[OwnPropertyKeys]] algorithm. Ordering
-/// remains host-defined, while duplicate keys are rejected at this boundary.
+/// Forward a legacy platform object's [[OwnPropertyKeys]] algorithm. The host
+/// supplies the indexed/name order, while this layer enforces the invariant
+/// that all string keys precede all symbols and rejects duplicates.
 pub fn legacyOwnPropertyKeys(adapter: *const Adapter, object: Value) Error!OwnPropertyKeys {
     try requireInternalObject(adapter, object);
     const enumerate = adapter.legacyOwnPropertyKeys orelse return error.Unsupported;
     var result = try enumerate(adapter.userdata, object);
     errdefer releaseOwnPropertyKeys(adapter, &result);
-    if (!validOwnPropertyKeys(result.keys)) return error.TypeError;
+    if (!validLegacyOwnPropertyKeys(result.keys)) return error.TypeError;
     return result;
+}
+
+test "runtime WHATWG legacy OwnPropertyKeys keeps strings before symbols and releases malformed results" {
+    const State = struct {
+        object: Value,
+        valid: []const OwnPropertyKey,
+        malformed: []const OwnPropertyKey,
+        use_malformed: bool = false,
+        releases: usize = 0,
+    };
+    const Mock = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn keys(userdata: *anyopaque, _: Value) Error!OwnPropertyKeys {
+            const current = state(userdata);
+            return .{
+                .keys = if (current.use_malformed) current.malformed else current.valid,
+                .release = release,
+            };
+        }
+        fn release(userdata: *anyopaque, _: []const OwnPropertyKey) void {
+            state(userdata).releases += 1;
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var symbol_marker: u8 = 0;
+    const object = Value{ .handle = @ptrCast(&object_marker) };
+    const symbol = Value{ .handle = @ptrCast(&symbol_marker) };
+    const valid = [_]OwnPropertyKey{
+        .{ .string = "1" },
+        .{ .string = "named" },
+        .{ .symbol = symbol },
+    };
+    const malformed = [_]OwnPropertyKey{
+        .{ .string = "named" },
+        .{ .symbol = symbol },
+        .{ .string = "late-string" },
+    };
+    var state = State{ .object = object, .valid = &valid, .malformed = &malformed };
+    var adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .legacyOwnPropertyKeys = Mock.keys,
+    };
+
+    var keys = try legacyOwnPropertyKeys(&adapter, object);
+    defer releaseOwnPropertyKeys(&adapter, &keys);
+    try std.testing.expectEqual(@as(usize, 3), keys.keys.len);
+    state.use_malformed = true;
+    try std.testing.expectError(error.TypeError, legacyOwnPropertyKeys(&adapter, object));
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
 }
 
 /// Release a generic property result at most once. Clearing the release hook
@@ -1963,8 +2036,14 @@ pub fn defineGlobalPropertyReferences(
     if (!sameValue(global_realm, realm)) return error.TypeError;
     const define = adapter.defineGlobalProperty orelse return error.Unsupported;
 
-    for (references) |reference| {
+    for (references, 0..) |reference, index| {
         if (reference.identifier.len == 0) return error.TypeError;
+        for (references[0..index]) |previous| {
+            if (std.mem.eql(u8, previous.identifier, reference.identifier)) return error.TypeError;
+        }
+    }
+
+    for (references) |reference| {
         const value = try initialObject(adapter, realm, .{
             .kind = initialObjectKind(reference.kind),
             .identifier = reference.identifier,
@@ -2092,6 +2171,14 @@ test "runtime WHATWG #L12033 #L12676 #L12692 realm-local global references prese
     try std.testing.expectEqual(GlobalPropertyReferenceKind.interface_object, state.seen[0].kind);
     try std.testing.expect(sameValue(state.seen[1].value, state.factory_function));
     try std.testing.expectEqualStrings("Namespace", state.seen[3].identifier);
+
+    const duplicate_references = [_]GlobalPropertyReference{
+        .{ .identifier = "Base", .kind = .interface_object },
+        .{ .identifier = "Base", .kind = .namespace_object },
+    };
+    try std.testing.expectError(error.TypeError, defineGlobalPropertyReferences(&adapter, realm, &duplicate_references));
+    try std.testing.expectEqual(@as(usize, 4), state.initial_calls);
+    try std.testing.expectEqual(@as(usize, 4), state.definitions);
 
     state.wrong_global_realm = true;
     try std.testing.expectError(error.TypeError, defineGlobalPropertyReferences(&adapter, realm, &references));
@@ -2346,6 +2433,18 @@ fn samePropertyKey(left: OwnPropertyKey, right: OwnPropertyKey) bool {
 fn validOwnPropertyKeys(keys: []const OwnPropertyKey) bool {
     for (keys, 0..) |key, index| {
         for (keys[0..index]) |previous| if (samePropertyKey(previous, key)) return false;
+    }
+    return true;
+}
+
+fn validLegacyOwnPropertyKeys(keys: []const OwnPropertyKey) bool {
+    if (!validOwnPropertyKeys(keys)) return false;
+    var saw_symbol = false;
+    for (keys) |key| {
+        switch (key) {
+            .string => if (saw_symbol) return false,
+            .symbol => saw_symbol = true,
+        }
     }
     return true;
 }

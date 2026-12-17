@@ -13,7 +13,7 @@ fn usage() void {
             "  koko-idl inspect <file.idl>\n" ++
             "  koko-idl dump-ir <file.idl>\n" ++
             "  koko-idl generate <file.idl> [more.idl ...] <output.zig>\n" ++
-            "  koko-idl generate-bindings <file.idl> [more.idl ...] <output.zig>\n" ++
+            "  koko-idl generate-bindings [--runtime-import <path>] <file.idl> [more.idl ...] <output.zig>\n" ++
             "  koko-idl version | help\n",
         .{},
     );
@@ -94,7 +94,7 @@ fn generate(init: std.process.Init, allocator: std.mem.Allocator, paths: []const
     std.debug.print("Generated {s} from {d} IDL fragments\n", .{ output_path, paths.len });
 }
 
-fn generateBindings(init: std.process.Init, allocator: std.mem.Allocator, paths: []const []const u8, output_path: []const u8) !void {
+fn generateBindings(init: std.process.Init, allocator: std.mem.Allocator, paths: []const []const u8, output_path: []const u8, runtime_import: []const u8) !void {
     var arena = std.heap.ArenaAllocator.init(allocator);
     defer arena.deinit();
     var inputs: std.ArrayList(idl.compiler.Input) = .empty;
@@ -117,7 +117,7 @@ fn generateBindings(init: std.process.Init, allocator: std.mem.Allocator, paths:
         std.debug.print("binding generation failed: {s}\n{s}\n", .{ @errorName(err), diagnostics });
         return err;
     };
-    const output = try idl.binding_codegen.generateIR(allocator, module, "src/binding.zig");
+    const output = try idl.binding_codegen.generateIR(allocator, module, runtime_import);
     defer allocator.free(output);
     try std.Io.Dir.cwd().writeFile(init.io, .{ .sub_path = output_path, .data = output });
     std.debug.print("Generated executable binding wrappers {s} from {d} IDL fragments\n", .{ output_path, paths.len });
@@ -152,8 +152,14 @@ pub fn main(init: std.process.Init) !void {
         return generate(init, allocator, args[2 .. args.len - 1], args[args.len - 1]);
     }
     if (std.mem.eql(u8, args[1], "generate-bindings")) {
-        if (args.len < 4) return error.InvalidArguments;
-        return generateBindings(init, allocator, args[2 .. args.len - 1], args[args.len - 1]);
+        var first_path: usize = 2;
+        var runtime_import: []const u8 = "src/binding.zig";
+        if (args.len >= 4 and std.mem.eql(u8, args[2], "--runtime-import")) {
+            runtime_import = args[3];
+            first_path = 4;
+        }
+        if (args.len - first_path < 2) return error.InvalidArguments;
+        return generateBindings(init, allocator, args[first_path .. args.len - 1], args[args.len - 1], runtime_import);
     }
 
     const dump_json = std.mem.eql(u8, args[1], "dump-ir") and args.len == 4 and std.mem.eql(u8, args[2], "--json");

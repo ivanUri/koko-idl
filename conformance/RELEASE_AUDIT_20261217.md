@@ -184,6 +184,8 @@ Observed evidence for the continuation:
 - `src/binding.zig`: 3/3 direct ABI tests;
 - `src/binding_codegen.zig`: 129/129 tests, including constructor, method and
   attribute wrapper generation and explicit unsupported-shape rejection;
+- `conformance/test_binding_codegen.py`: the CLI-generated calculator wrapper
+  was formatted, compiled and invoked against a native callback harness;
 - integrated `zig test src/root.zig -OReleaseFast`: 393/393;
 - `conformance/workflow.py test`: exit 0, release gate `697 PASS / 27
   UNTESTED`;

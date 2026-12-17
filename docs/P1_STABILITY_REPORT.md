@@ -20,6 +20,8 @@ It runs the following checks:
 - full `zig build test` regression with the required stability summaries;
 - deterministic generated Zig output plus standalone compilation of all
   configured example fixtures in all four optimization modes;
+- CLI-generated executable binding wrappers compiled and invoked against a
+  native callback harness;
 - two ReleaseFast benchmark runs with stable stage and suite checksums;
 - an explicitly separate real-JavaScript-engine differential status.
 
@@ -42,6 +44,7 @@ into a fake `PASS`.
 | Stress determinism | PASS | 2,000 malformed-input iterations and 256 mutation cases, identical classification across four optimization modes |
 | Full Zig regression | PASS | `zig build test`; when Zig served cached output, the gate reran `zig test src/root.zig -O Debug` with an isolated cache and observed the required stability summaries |
 | Generated contracts | PASS | Deterministic output and standalone compilation in Debug, ReleaseSafe, ReleaseFast, and ReleaseSmall |
+| Generated bindings | PASS | `test_binding_codegen.py` generated the calculator wrapper, formatted it, compiled it, and invoked its native method callback |
 | Benchmark repeatability | PASS | Two ReleaseFast runs; all six stages and suite checksum stable |
 | Real-engine differential | BLOCKED | Node v22.23.5 was detected, but no pinned Web IDL JavaScript differential bridge is part of this repository |
 

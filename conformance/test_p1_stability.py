@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 from typing import Any, Callable
 
@@ -116,6 +117,28 @@ def run_benchmark_gate(zig: Path) -> dict[str, Any]:
     }
 
 
+def run_binding_codegen_gate(zig: Path) -> dict[str, Any]:
+    environment = os.environ.copy()
+    environment["KOKO_ZIG"] = str(zig)
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "conformance" / "test_binding_codegen.py")],
+        cwd=ROOT,
+        env=environment,
+        check=False,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=180,
+    )
+    output = result.stdout + result.stderr
+    if result.returncode:
+        raise AssertionError(f"generated binding smoke failed ({result.returncode})\n{output[-4000:]}")
+    if "binding codegen smoke passed" not in output:
+        raise AssertionError("generated binding smoke did not emit its success marker")
+    return {"command": "conformance/test_binding_codegen.py", "executed": True}
+
+
 def real_engine_status() -> dict[str, Any]:
     configured = os.environ.get("KOKO_REAL_ENGINE")
     candidates = [Path(configured)] if configured else []
@@ -170,6 +193,7 @@ def main() -> int:
     checks["stress_determinism"] = execute(lambda: run_stress_matrix(zig))
     checks["full_regression"] = execute(lambda: run_regression(zig))
     checks["generated_contracts"] = execute(lambda: run_generated_contract_matrix(zig))
+    checks["generated_bindings"] = execute(lambda: run_binding_codegen_gate(zig))
     checks["benchmark_repeatability"] = execute(lambda: run_benchmark_gate(zig))
     checks["real_engine_differential"] = real_engine_status()
 

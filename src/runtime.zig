@@ -140,6 +140,30 @@ pub const OperationDescriptor = struct {
     security_identifier: ?PropertyKey = null,
 };
 
+/// The subset of interface metadata needed by the default `toJSON` algorithm.
+/// The compiler supplies the inheritance stack in derived-to-base order; the
+/// runtime walks it backwards, matching the specification's stack-pop order.
+/// `json_type` is already decided by semantic analysis, so this layer never
+/// guesses whether a host value is JSON-serializable.
+pub const DefaultToJsonAttribute = struct {
+    identifier: PropertyKey,
+    json_type: bool = true,
+};
+
+pub const DefaultToJsonInterface = struct {
+    has_default_to_json: bool,
+    attributes: []const DefaultToJsonAttribute = &.{},
+};
+
+/// An ordered-map entry produced by `collectDefaultToJsonAttributes`. The
+/// property result remains owned by the caller until the entry is released;
+/// this preserves host handle lifetimes across the later object-property
+/// creation step.
+pub const DefaultToJsonEntry = struct {
+    identifier: PropertyKey,
+    value: PropertyResult,
+};
+
 /// The initial objects that a JavaScript Web IDL environment creates per
 /// realm. The adapter owns their construction and identity; this enum only
 /// gives generated bindings a stable, engine-neutral request vocabulary.
@@ -416,6 +440,19 @@ pub const AsyncIteratorCloseObservation = struct {
     status: IteratorCloseResult,
     registration: ?PromiseObservationRegistration = null,
 };
+
+/// The internal values of a Web IDL default asynchronous iterator. Promise
+/// scheduling and iterator-result construction remain host-owned, while these
+/// transitions make the state machine explicit and testable without an engine.
+pub const AsyncIteratorKind = enum { key, value, key_value };
+pub const DefaultAsyncIteratorState = struct {
+    target: Value,
+    kind: AsyncIteratorKind,
+    ongoing_promise: ?Value = null,
+    is_finished: bool = false,
+};
+
+pub const AsyncIteratorStepDisposition = enum { finished, started, queued };
 
 pub const PromiseState = enum { fulfilled, rejected };
 
@@ -870,6 +907,68 @@ pub fn toStringUtf16(adapter: *const Adapter, value: Value, allocator: std.mem.A
     return adapter.toStringUtf16(adapter.userdata, value, allocator);
 }
 
+/// Convert a JavaScript value at a typed Web IDL string boundary. DOMString
+/// keeps the host's UTF-16 code units; USVString applies the Web IDL scalar
+/// value conversion in-place, replacing every unpaired surrogate with U+FFFD.
+/// The returned slice retains the allocator ownership supplied by the host's
+/// `toStringUtf16` callback.
+pub fn convertString(
+    adapter: *const Adapter,
+    value: Value,
+    allocator: std.mem.Allocator,
+    kind: enum { dom_string, usv_string },
+    legacy_null_to_empty: bool,
+) Error![]u16 {
+    if (legacy_null_to_empty and (try adapter.typeOf(adapter.userdata, value)) == .null) {
+        return allocator.alloc(u16, 0);
+    }
+
+    const units = try toStringUtf16(adapter, value, allocator);
+    if (kind == .dom_string) return units;
+
+    const replacement: u16 = 0xFFFD;
+    var read: usize = 0;
+    var write: usize = 0;
+    while (read < units.len) {
+        const unit = units[read];
+        if (unit >= 0xD800 and unit <= 0xDBFF) {
+            if (read + 1 < units.len and units[read + 1] >= 0xDC00 and units[read + 1] <= 0xDFFF) {
+                units[write] = unit;
+                units[write + 1] = units[read + 1];
+                write += 2;
+                read += 2;
+                continue;
+            }
+            units[write] = replacement;
+        } else if (unit >= 0xDC00 and unit <= 0xDFFF) {
+            units[write] = replacement;
+        } else {
+            units[write] = unit;
+        }
+        write += 1;
+        read += 1;
+    }
+    return units[0..write];
+}
+
+pub fn convertDomString(
+    adapter: *const Adapter,
+    value: Value,
+    allocator: std.mem.Allocator,
+    legacy_null_to_empty: bool,
+) Error![]u16 {
+    return convertString(adapter, value, allocator, .dom_string, legacy_null_to_empty);
+}
+
+pub fn convertUsvString(
+    adapter: *const Adapter,
+    value: Value,
+    allocator: std.mem.Allocator,
+    legacy_null_to_empty: bool,
+) Error![]u16 {
+    return convertString(adapter, value, allocator, .usv_string, legacy_null_to_empty);
+}
+
 /// Forward the embedding specification's security check. This is intentionally
 /// an explicit capability: Web IDL defines the inputs and propagation rule,
 /// while the embedding specification defines whether access is permitted.
@@ -921,6 +1020,65 @@ pub fn getAttributeIfApplicable(
 ) Error!?PropertyResult {
     if (!(try attributeReceiverMatches(adapter, object, attribute))) return null;
     return try getAttribute(adapter, object, attribute);
+}
+
+/// Collect the values used by Web IDL's default `toJSON` operation. The input
+/// stack is derived-to-base, so reversing it visits ancestors first. Duplicate
+/// identifiers update the existing ordered-map entry without changing its
+/// position, and non-JSON attributes are skipped before invoking the host.
+/// The caller supplies storage and releases the returned entries with
+/// `releaseDefaultToJsonEntries`.
+pub fn collectDefaultToJsonAttributes(
+    adapter: *const Adapter,
+    object: Value,
+    inheritance_stack: []const DefaultToJsonInterface,
+    output: []DefaultToJsonEntry,
+) Error![]DefaultToJsonEntry {
+    try requireInternalObject(adapter, object);
+    var count: usize = 0;
+    errdefer releaseDefaultToJsonEntries(adapter, output[0..count]);
+
+    var stack_index = inheritance_stack.len;
+    while (stack_index > 0) {
+        stack_index -= 1;
+        const definition = inheritance_stack[stack_index];
+        if (!definition.has_default_to_json) continue;
+
+        for (definition.attributes) |attribute| {
+            if (!attribute.json_type) continue;
+            if (attribute.identifier.len == 0) return error.TypeError;
+
+            var property = try getAttribute(adapter, object, .{
+                .key = .{ .string = attribute.identifier },
+                .security_identifier = attribute.identifier,
+            });
+            var property_owned = true;
+            defer if (property_owned) releasePropertyResult(adapter, &property);
+
+            var existing: ?usize = null;
+            for (output[0..count], 0..) |entry, index| {
+                if (std.mem.eql(u8, entry.identifier, attribute.identifier)) {
+                    existing = index;
+                    break;
+                }
+            }
+            if (existing) |index| {
+                releasePropertyResult(adapter, &output[index].value);
+                output[index].value = property;
+                property_owned = false;
+            } else {
+                if (count == output.len) return error.OutOfMemory;
+                output[count] = .{ .identifier = attribute.identifier, .value = property };
+                property_owned = false;
+                count += 1;
+            }
+        }
+    }
+    return output[0..count];
+}
+
+pub fn releaseDefaultToJsonEntries(adapter: *const Adapter, entries: []DefaultToJsonEntry) void {
+    for (entries) |*entry| releasePropertyResult(adapter, &entry.value);
 }
 
 /// Perform an own-property lookup without consulting the prototype chain. A
@@ -3064,6 +3222,66 @@ pub fn getAsyncIterator(adapter: *const Adapter, value: Value) Error!Value {
     const iterator = try get(adapter.userdata, value);
     if (!(try isObject(adapter, iterator))) return error.TypeError;
     return iterator;
+}
+
+/// Create the runtime-neutral state carried by a default asynchronous
+/// iterator. The host still creates the actual JavaScript iterator object and
+/// promises; this state records only the Web IDL internal values.
+pub fn createDefaultAsyncIteratorState(
+    adapter: *const Adapter,
+    target: Value,
+    kind: AsyncIteratorKind,
+) Error!DefaultAsyncIteratorState {
+    try requireInternalObject(adapter, target);
+    return .{ .target = target, .kind = kind };
+}
+
+/// Start or chain an asynchronous iterator operation. A second operation is
+/// reported as `queued`; the host must chain it after the current ongoing
+/// promise, as required by the Web IDL algorithm, before delivering completion.
+/// A finished iterator takes the immediate-done path and does not retain the
+/// supplied promise.
+pub fn beginDefaultAsyncIteratorOperation(
+    adapter: *const Adapter,
+    state: *DefaultAsyncIteratorState,
+    promise: Value,
+) Error!AsyncIteratorStepDisposition {
+    if (!(try isObject(adapter, promise))) return error.TypeError;
+    if (state.is_finished) return .finished;
+    if (state.ongoing_promise != null) {
+        state.ongoing_promise = promise;
+        return .queued;
+    }
+    state.ongoing_promise = promise;
+    return .started;
+}
+
+/// Fulfil the current asynchronous iterator operation. Completion is accepted
+/// only for the current ongoing promise; stale callbacks cannot clear a newer
+/// chained operation. An end result clears the promise and marks the iterator
+/// finished.
+pub fn completeDefaultAsyncIteratorOperation(
+    state: *DefaultAsyncIteratorState,
+    promise: Value,
+    end_of_iteration: bool,
+) Error!void {
+    const ongoing = state.ongoing_promise orelse return error.TypeError;
+    if (!sameValue(ongoing, promise)) return error.TypeError;
+    state.ongoing_promise = null;
+    if (end_of_iteration) state.is_finished = true;
+}
+
+/// Reject the current asynchronous iterator operation. Web IDL marks the
+/// iterator finished after a rejected next operation and clears the ongoing
+/// promise before propagating the host's rejection reason.
+pub fn rejectDefaultAsyncIteratorOperation(
+    state: *DefaultAsyncIteratorState,
+    promise: Value,
+) Error!void {
+    const ongoing = state.ongoing_promise orelse return error.TypeError;
+    if (!sameValue(ongoing, promise)) return error.TypeError;
+    state.ongoing_promise = null;
+    state.is_finished = true;
 }
 
 /// Request one async iterator step. The returned PromiseResolution remains
@@ -8758,4 +8976,216 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L12792 #L12947 #L
     try std.testing.expect(no_return.resolution == null);
     try std.testing.expectEqual(@as(usize, 2), s.promise_releases);
     try std.testing.expectEqual(@as(usize, 9), s.property_releases);
+}
+
+test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L7184 #L7232 DOMString and USVString conversion preserve code units and replace unpaired surrogates" {
+    const State = struct {
+        null_value: Value,
+        source: []const u16,
+        string_calls: usize = 0,
+    };
+    const Host = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            return if (sameValue(value, state(userdata).null_value)) .null else .string;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(userdata: *anyopaque, _: Value, allocator: std.mem.Allocator) Error![]u16 {
+            const current = state(userdata);
+            current.string_calls += 1;
+            return allocator.dupe(u16, current.source);
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+    };
+
+    var null_marker: u8 = 0;
+    var value_marker: u8 = 1;
+    const null_value = Value{ .handle = @ptrCast(&null_marker) };
+    const value = Value{ .handle = @ptrCast(&value_marker) };
+    const source = [_]u16{ 0xD800, 'A', 0xD83D, 0xDE00, 0xDC00 };
+    var state = State{ .null_value = null_value, .source = &source };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .call = Host.call,
+    };
+
+    const dom = try convertDomString(&adapter, value, std.testing.allocator, false);
+    defer std.testing.allocator.free(dom);
+    try std.testing.expectEqualSlices(u16, &source, dom);
+
+    const usv = try convertUsvString(&adapter, value, std.testing.allocator, false);
+    defer std.testing.allocator.free(usv);
+    const expected = [_]u16{ 0xFFFD, 'A', 0xD83D, 0xDE00, 0xFFFD };
+    try std.testing.expectEqualSlices(u16, &expected, usv);
+
+    const empty = try convertUsvString(&adapter, null_value, std.testing.allocator, true);
+    defer std.testing.allocator.free(empty);
+    try std.testing.expectEqual(@as(usize, 0), empty.len);
+    try std.testing.expectEqual(@as(usize, 2), state.string_calls);
+}
+
+test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L11529 #L11544 #L11550 default toJSON collects inherited JSON attributes in ordered-map order" {
+    const State = struct {
+        object: Value,
+        values: [4]Value,
+        property_calls: usize = 0,
+        property_releases: usize = 0,
+        security_checks: usize = 0,
+    };
+    const Host = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn release(userdata: *anyopaque, _: *const PropertyResult) void {
+            state(userdata).property_releases += 1;
+        }
+        fn property(userdata: *anyopaque, _: Value, key: OwnPropertyKey) Error!PropertyResult {
+            const current = state(userdata);
+            const name = switch (key) {
+                .string => |value| value,
+                .symbol => return error.Unsupported,
+            };
+            current.property_calls += 1;
+            const index: usize = if (std.mem.eql(u8, name, "a"))
+                if (current.property_calls == 1) 0 else 3
+            else if (std.mem.eql(u8, name, "c")) 2 else return error.TypeError;
+            return .{ .value = current.values[index], .lifetime = .owned, .release = release };
+        }
+        fn security(userdata: *anyopaque, _: Value, identifier: PropertyKey, operation: SecurityOperation) Error!void {
+            const current = state(userdata);
+            if (operation != .getter or identifier.len == 0) return error.TypeError;
+            current.security_checks += 1;
+        }
+    };
+
+    var markers: [5]u8 = undefined;
+    var state = State{
+        .object = .{ .handle = @ptrCast(&markers[0]) },
+        .values = .{
+            .{ .handle = @ptrCast(&markers[1]) },
+            .{ .handle = @ptrCast(&markers[2]) },
+            .{ .handle = @ptrCast(&markers[3]) },
+            .{ .handle = @ptrCast(&markers[4]) },
+        },
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .getProperty = Host.property,
+        .call = Host.call,
+        .securityCheck = Host.security,
+    };
+    const base_attributes = [_]DefaultToJsonAttribute{
+        .{ .identifier = "a" },
+        .{ .identifier = "notJson", .json_type = false },
+    };
+    const middle_attributes = [_]DefaultToJsonAttribute{.{ .identifier = "ignored" }};
+    const derived_attributes = [_]DefaultToJsonAttribute{
+        .{ .identifier = "c" },
+        .{ .identifier = "a" },
+    };
+    const stack = [_]DefaultToJsonInterface{
+        .{ .has_default_to_json = true, .attributes = &derived_attributes },
+        .{ .has_default_to_json = false, .attributes = &middle_attributes },
+        .{ .has_default_to_json = true, .attributes = &base_attributes },
+    };
+    var storage: [2]DefaultToJsonEntry = undefined;
+    const entries = try collectDefaultToJsonAttributes(&adapter, state.object, &stack, &storage);
+    try std.testing.expectEqual(@as(usize, 2), entries.len);
+    try std.testing.expectEqualStrings("a", entries[0].identifier);
+    try std.testing.expectEqualStrings("c", entries[1].identifier);
+    try std.testing.expect(sameValue(state.values[3], entries[0].value.value));
+    try std.testing.expect(sameValue(state.values[2], entries[1].value.value));
+    try std.testing.expectEqual(@as(usize, 3), state.property_calls);
+    try std.testing.expectEqual(@as(usize, 3), state.security_checks);
+    try std.testing.expectEqual(@as(usize, 1), state.property_releases);
+    releaseDefaultToJsonEntries(&adapter, entries);
+    releaseDefaultToJsonEntries(&adapter, entries);
+    try std.testing.expectEqual(@as(usize, 3), state.property_releases);
+}
+
+test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L11964 #L12023 #L12036 #L12052 #L12060 default async iterator state serializes ongoing operations and finish transitions" {
+    const State = struct {
+        primitive: Value,
+    };
+    const Host = struct {
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return if (sameValue(value, state.primitive)) .number else .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+    };
+
+    var markers: [4]u8 = undefined;
+    var state = State{ .primitive = .{ .handle = @ptrCast(&markers[3]) } };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .call = Host.call,
+    };
+    const target = Value{ .handle = @ptrCast(&markers[0]) };
+    const first = Value{ .handle = @ptrCast(&markers[1]) };
+    const second = Value{ .handle = @ptrCast(&markers[2]) };
+    var iterator = try createDefaultAsyncIteratorState(&adapter, target, .key_value);
+    try std.testing.expect(sameValue(target, iterator.target));
+    try std.testing.expectEqual(AsyncIteratorKind.key_value, iterator.kind);
+    try std.testing.expectEqual(AsyncIteratorStepDisposition.started, try beginDefaultAsyncIteratorOperation(&adapter, &iterator, first));
+    try std.testing.expect(iterator.ongoing_promise != null);
+    try std.testing.expectEqual(AsyncIteratorStepDisposition.queued, try beginDefaultAsyncIteratorOperation(&adapter, &iterator, second));
+    try std.testing.expectError(error.TypeError, completeDefaultAsyncIteratorOperation(&iterator, first, false));
+    try std.testing.expect(sameValue(second, iterator.ongoing_promise.?));
+    try completeDefaultAsyncIteratorOperation(&iterator, second, false);
+    try std.testing.expect(iterator.ongoing_promise == null);
+    try std.testing.expect(!iterator.is_finished);
+    try std.testing.expectEqual(AsyncIteratorStepDisposition.started, try beginDefaultAsyncIteratorOperation(&adapter, &iterator, first));
+    try rejectDefaultAsyncIteratorOperation(&iterator, first);
+    try std.testing.expect(iterator.ongoing_promise == null);
+    try std.testing.expect(iterator.is_finished);
+    try std.testing.expectEqual(AsyncIteratorStepDisposition.finished, try beginDefaultAsyncIteratorOperation(&adapter, &iterator, second));
+    try std.testing.expectError(error.TypeError, beginDefaultAsyncIteratorOperation(&adapter, &iterator, state.primitive));
 }

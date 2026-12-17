@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "scope": "Reviewed pinned structural WHATWG inventory plus preserved Gecko/bootstrap entries; no aggregate completion claim",
-  "audited_commit": "f7aa7bd",
+  "audited_commit": "3a614d3",
   "sources": {
     "whatwg": {
       "commit": "99ebca57cfef5f0e751c4171e46bff011b52278d",
@@ -32871,10 +32871,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L12792 #L12947 #L13009 #L13087 #L14632 property and iterator protocol dispatch preserves receiver, cleanup, and exception identity",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit 3a614d3; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L12792 #L12947 #L13009 #L13087 #L14632 property and iterator protocol dispatch preserves receiver, cleanup, and exception identity. toString lookup validates callability, receiver identity, cleanup, and exception propagation. Evidence is limited to the runtime-neutral adapter contract; no JavaScript job queue or engine backing object is synthesized here."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -32920,10 +32923,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L12792 #L12947 #L13009 #L13087 #L14632 property and iterator protocol dispatch preserves receiver, cleanup, and exception identity",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit 3a614d3; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L12792 #L12947 #L13009 #L13087 #L14632 property and iterator protocol dispatch preserves receiver, cleanup, and exception identity. iterator next property invocation validates object result and decodes the iterator step. Evidence is limited to the runtime-neutral adapter contract; no JavaScript job queue or engine backing object is synthesized here."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -32969,10 +32975,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L12792 #L12947 #L13009 #L13087 #L14632 property and iterator protocol dispatch preserves receiver, cleanup, and exception identity",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit 3a614d3; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L12792 #L12947 #L13009 #L13087 #L14632 property and iterator protocol dispatch preserves receiver, cleanup, and exception identity. iterator return property invocation distinguishes no-return, TypeError, and closed result. Evidence is limited to the runtime-neutral adapter contract; no JavaScript job queue or engine backing object is synthesized here."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -32992,10 +33001,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L12792 #L12947 #L13009 #L13087 #L14632 property and iterator protocol dispatch preserves receiver, cleanup, and exception identity",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit 3a614d3; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L12792 #L12947 #L13009 #L13087 #L14632 property and iterator protocol dispatch preserves receiver, cleanup, and exception identity. async iterator next property adoption preserves Promise ownership and receiver identity. Evidence is limited to the runtime-neutral adapter contract; no JavaScript job queue or engine backing object is synthesized here."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",
@@ -34326,10 +34338,13 @@
       },
       "source_kind": "whatwg_structural",
       "implementation_status": "UNAUDITED",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "tests": [
-        "src/runtime.zig#tests",
-        "src/composite.zig#tests"
+        {
+          "id": "src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L12792 #L12947 #L13009 #L13087 #L14632 property and iterator protocol dispatch preserves receiver, cleanup, and exception identity",
+          "result": "PASS",
+          "evidence": "Pinned Zig 0.17.1 targeted test passed at source commit 3a614d3; direct test: src/runtime.zig#runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L12792 #L12947 #L13009 #L13087 #L14632 property and iterator protocol dispatch preserves receiver, cleanup, and exception identity. async iterator close property adoption handles no-return and cleanup without awaiting the job queue. Evidence is limited to the runtime-neutral adapter contract; no JavaScript job queue or engine backing object is synthesized here."
+        }
       ],
       "package": "runtime",
       "review": "NORMATIVE_REVIEW_REQUIRED",

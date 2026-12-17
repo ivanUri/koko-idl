@@ -2,20 +2,20 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `f7aa7bd`; source batches are `d691571`, `e5d361c`, `b2fde68`, `aeb8aa5` and `f7aa7bd`, with metadata recorded after direct evidence review.
+Latest implementation checkpoint: `3a614d3`; source batches are `d691571`, `e5d361c`, `b2fde68`, `aeb8aa5`, `f7aa7bd` and `3a614d3`, with metadata recorded after direct evidence review.
 
 ## Verified state
 
 - Inventory keys: `724/724` preserved.
-- Status: `682 PASS`, `42 UNTESTED`, `0 FAIL` (`677` inventory rows verified; five inventory metadata requirements are included only in progress).
+- Status: `687 PASS`, `37 UNTESTED`, `0 FAIL` (`682` inventory rows verified; five inventory metadata requirements are included only in progress).
 - Grammar alternatives: `312/312` across `117` pinned WHATWG productions.
 - Parser reference corpus: `31 accepted / 6 rejected`.
 - Semantic reference corpus: `21 accepted / 55 rejected`; semantic suite `103/103`, with all 81 tracked Gecko fixture rows, flattened nested-union/nullable-member rules, included-mixin toJSON classification, ByteString scalar boundaries, exposure-subset rules with mixin/include ownership boundaries, 30 labeled section behavior cases and source-span boundaries covered by explicit diagnostics.
 - Conversion runners: `conversion.zig 151/151`, `strings.zig 73/73`, `composite.zig 98/98` (including detached/shared/resizable BufferSource algorithms, reverse string mappings, canonical BigInt views, rollback ownership, unified mappings, property-result lifetime, transactional cleanup, async sequence ownership, FrozenArray/ObservableArray materialization and the native UTF-8/WTF-8 boundary).
-- Runtime runner: `runtime.zig 58/58`, including canonical legacy array-index recognition, stateful maplike/setlike method contracts, partial unified-dispatch fallback to typed collection capabilities, partial legacy-property dispatch fallback to typed indexed/named capabilities, legacy `[[Set]]` Receiver handling and generic fallback, callback-constructor object/result validation, primitive receiver rejection before ordinary/legacy/collection/iterator internal-method dispatch, realm identity validation for created exceptions, legacy named-property visibility/descriptor and global `SetPrototypeOf` boundaries, observable-array indexed/length descriptor invariants and malformed-trap cleanup, the legacy platform and observable-array `[[PreventExtensions]]` false invariants, LegacyLenientSetter/LegacyLenientThis receiver policies, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization and host-created Promise capability boundaries.
+- Runtime runner: `runtime.zig 59/59`, including canonical legacy array-index recognition, stateful maplike/setlike method contracts, partial unified-dispatch fallback to typed collection capabilities, partial legacy-property dispatch fallback to typed indexed/named capabilities, legacy `[[Set]]` Receiver handling and generic fallback, callback-constructor object/result validation, primitive receiver rejection before ordinary/legacy/collection/iterator internal-method dispatch, realm identity validation for created exceptions, legacy named-property visibility/descriptor and global `SetPrototypeOf` boundaries, observable-array indexed/length descriptor invariants and malformed-trap cleanup, the legacy platform and observable-array `[[PreventExtensions]]` false invariants, LegacyLenientSetter/LegacyLenientThis receiver policies, named-property internal methods, callback-interface object conversion and callable dispatch, realm-qualified simple/DOM/derived exception creation, realm/environment, security, overload, factory, iterator, namespace, exception, platform materialization, property-based `toString`/iterator protocol dispatch and host-created Promise capability boundaries.
 - IR/codegen runners: `ir.zig 122/122`, `codegen.zig 163/163`, including stable IDs for all top-level declaration kinds, deterministic source manifests, byte escaping, source-span/order validation, unnamed/special operation identifiers, typedef/reference resolution, callbacks/namespaces, inheritance/includes materialization, graph-cycle validation, allocation-failure cleanup and generated-Zig compilation.
 - Stability: `fuzz.zig 260/260`; deterministic stress covered 2,000 malformed inputs and 256 mutations, with allocation-failure cleanup, independent differential matrix and reproducible ReleaseFast benchmark checksums. Native coverage-guided fuzzing remains unsupported by Zig on Windows.
-- Last full workflow: `validate` and `test` passed at integration checkpoint `f7aa7bd` with Zig `0.17.1`; the workflow covered malformed stress `2000`, mutation corpus `256`, grammar `312/312`, parser `31 accepted / 6 rejected`, semantic `21 accepted / 55 rejected`, conversion `151/151`, strings `73/73`, runtime/composite `100/100`, IR `124/124` and codegen `165/165`.
+- Last full workflow: `validate` and `test` passed at integration checkpoint `3a614d3` with Zig `0.17.1`; the workflow covered malformed stress `2000`, mutation corpus `256`, grammar `312/312`, parser `31 accepted / 6 rejected`, semantic `21 accepted / 55 rejected`, conversion `151/151`, strings `73/73`, runtime/composite `101/101`, IR `124/124` and codegen `165/165`.
 - `koko-core` was not built.
 
 ## Batches completed
@@ -188,6 +188,10 @@ Latest implementation checkpoint: `f7aa7bd`; source batches are `d691571`, `e5d3
   dense own-key ordering and one-shot cleanup for malformed descriptors; runtime
   targeted suite remains `58/58` and the four direct legacy/observable rows now
   point at this checkpoint.
+- `3a614d3`: add property-based `toString`, synchronous/asynchronous iterator
+  `next`/`return`, Promise adoption, no-return, cleanup and exception identity
+  boundaries; runtime targeted suite `59/59`, five direct algorithm rows moved
+  to PASS, giving `687 PASS`, `37 UNTESTED`, `0 FAIL`.
 
 ## Remaining blockers / next work
 
@@ -198,7 +202,7 @@ Latest implementation checkpoint: `f7aa7bd`; source batches are `d691571`, `e5d3
   semantics. The tracked Gecko parser denominator is complete.
 - Conversion: no rows remain UNTESTED in the current ledger. Scalar widths, float normalization, BigInt, reverse string ownership, async ownership, bounded BufferSource/materialization and selected Promise/nullable/record rules are covered; broader normative algorithm evidence remains open.
 - IR/codegen: no inventory rows are currently assigned. Stable IDs, typedef/reference resolution, callbacks/namespaces, mixed declaration ordering, inheritance/includes materialization, source spans, typed collection contracts and generated compilation are covered; full engine binding emission remains open.
-- Runtime: `26` rows remain UNTESTED; JavaScript-engine behavior is intentionally not claimed by the runtime-neutral adapter, including full construct semantics, namespace/exception objects, observable host synthesis/order, backing-list mutation/conversion and async Promise settlement despite the stateful map/set, named-property, callback-interface and platform-boundary contracts now covered.
+- Runtime: `21` rows remain UNTESTED; JavaScript-engine behavior is intentionally not claimed by the runtime-neutral adapter, including full construct semantics, namespace/exception objects, observable host synthesis/order, backing-list mutation/conversion and async Promise settlement despite the stateful map/set, named-property, callback-interface and platform-boundary contracts now covered.
 - No PASS was added for these blocked or partially covered areas.
 
 ## Reproduction

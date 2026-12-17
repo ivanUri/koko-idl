@@ -11,11 +11,11 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - Local verification uses Zig 0.17.1 on Windows x86_64; current CI is pinned to the same toolchain.
 - Debug, ReleaseSafe, ReleaseFast and ReleaseSmall unit tests pass locally; the direct Zig test suite passes and calculator/web-platform generated contracts compile locally.
 - Strict formatting passes locally after the parser/AST expansion.
-- Latest full pinned workflow at integration checkpoint `f7aa7bd` passes grammar `312/312`, parser
+- Latest full pinned workflow at integration checkpoint `3a614d3` passes grammar `312/312`, parser
   `31 accepted / 6 rejected`, semantic corpus `21 accepted / 55 rejected`,
-  conversion `151/151`, strings `73/73`, runtime/composite `100/100`, IR
+  conversion `151/151`, strings `73/73`, runtime/composite `101/101`, IR
   `124/124` and codegen `165/165` on Zig `0.17.1`.
-- The current ledger is `682 PASS`, `42 UNTESTED`, `0 FAIL` across 724
+- The current ledger is `687 PASS`, `37 UNTESTED`, `0 FAIL` across 724
   progress requirements. The remaining rows are not converted to PASS merely
   because an adapter symbol exists; runtime-engine synthesis and unverified
   semantic section/algorithm anchors remain explicit blockers.
@@ -125,6 +125,10 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - Source checkpoint `f7aa7bd` validates observable-array indexed/length
   descriptors, dense own-key ordering and malformed-result cleanup; runtime
   targeted coverage remains `58/58` and the ledger remains `682 PASS`, `42
+  UNTESTED`, `0 FAIL`.
+- Source checkpoint `3a614d3` adds property-based toString and sync/async
+  iterator protocol dispatch with Promise ownership and exception cleanup;
+  runtime targeted coverage is `59/59` and the ledger is `687 PASS`, `37
   UNTESTED`, `0 FAIL`.
 - The large-batch stability checks pass fuzz 260/260, deterministic malformed
   stress and mutation repeatability, allocation-failure cleanup, and a

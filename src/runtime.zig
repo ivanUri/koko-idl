@@ -229,6 +229,15 @@ pub const NamespaceDefinition = struct {
     members: []const NamespaceMember = &.{},
 };
 
+/// A legacy-namespaced interface is installed on the namespace object rather
+/// than on the realm global.  The interface-object kind is kept explicit so a
+/// `[LegacyFactoryFunction]` constructor can use the same realm-safe path.
+pub const LegacyNamespaceInterface = struct {
+    namespace_identifier: PropertyKey,
+    interface_identifier: PropertyKey,
+    interface_kind: GlobalPropertyReferenceKind = .interface_object,
+};
+
 /// Exposure sets use `all` for the Web IDL wildcard and a borrowed slice for
 /// an explicit set. `intersectExposureSets` writes only explicit intersections
 /// into caller-provided storage, so no hidden allocator or string ownership is
@@ -873,7 +882,18 @@ pub fn implementationCheck(
 /// realm or an object implementing a different primary interface.
 pub fn internallyCreatePlatformObject(adapter: *const Adapter, descriptor: PlatformObjectDescriptor) Error!Value {
     if (!(try isObject(adapter, descriptor.realm))) return error.TypeError;
-    if (descriptor.new_target) |new_target| if (!(try isObject(adapter, new_target))) return error.TypeError;
+    if (descriptor.new_target) |new_target| {
+        if (!(try isObject(adapter, new_target))) return error.TypeError;
+        // Web IDL's internal creation algorithm asserts IsCallable(NewTarget)
+        // before reading its prototype.  Keep the check optional only for
+        // legacy adapters that intentionally delegate the complete operation
+        // to createPlatformObject; when supplied, a false host answer is a
+        // malformed constructor boundary, never a fallback to the interface
+        // prototype.
+        if (adapter.isCallable) |is_callable| {
+            if (!(try is_callable(adapter.userdata, new_target))) return error.TypeError;
+        }
+    }
     const create = adapter.createPlatformObject orelse return error.Unsupported;
     const object = try create(adapter.userdata, descriptor);
     if (!(try isObject(adapter, object))) return error.TypeError;
@@ -2078,7 +2098,13 @@ pub fn constructInEnvironment(
     if (!(try isObject(adapter, constructor))) return error.TypeError;
     if (!(try isObject(adapter, new_target))) return error.TypeError;
     if (adapter.isConstructor) |check| {
-        if (!(try check(adapter.userdata, constructor)) or !(try check(adapter.userdata, new_target))) return error.TypeError;
+        // [[Construct]] is required for the constructor itself.  NewTarget,
+        // however, is checked by the Web IDL algorithm with IsCallable; it is
+        // not required to pass the stronger IsConstructor predicate here.
+        if (!(try check(adapter.userdata, constructor))) return error.TypeError;
+    }
+    if (adapter.isCallable) |check| {
+        if (!(try check(adapter.userdata, new_target))) return error.TypeError;
     }
     const create = adapter.constructWithNewTarget orelse return error.Unsupported;
     const result = try create(adapter.userdata, constructor, new_target, arguments);
@@ -2145,6 +2171,77 @@ test "runtime WHATWG #L14809 callback constructor validates constructor and resu
     try std.testing.expectError(error.TypeError, construct(&adapter, state.result, &.{}));
 }
 
+test "runtime WHATWG #L12617-L12629 constructor environment checks callable NewTarget separately" {
+    const State = struct {
+        constructor: Value,
+        new_target: Value,
+        result: Value,
+        new_target_callable: bool = true,
+        constructor_constructible: bool = true,
+        calls: usize = 0,
+    };
+    const Host = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn isConstructor(userdata: *anyopaque, value: Value) Error!bool {
+            const current = state(userdata);
+            return sameValue(value, current.constructor) and current.constructor_constructible;
+        }
+        fn isCallable(userdata: *anyopaque, value: Value) Error!bool {
+            const current = state(userdata);
+            return sameValue(value, current.new_target) and current.new_target_callable;
+        }
+        fn construct(userdata: *anyopaque, constructor: Value, new_target: Value, _: []const Value) Error!Value {
+            const current = state(userdata);
+            if (!sameValue(constructor, current.constructor) or !sameValue(new_target, current.new_target)) return error.TypeError;
+            current.calls += 1;
+            return current.result;
+        }
+    };
+
+    var markers: [3]u8 = undefined;
+    var state = State{
+        .constructor = .{ .handle = @ptrCast(&markers[0]) },
+        .new_target = .{ .handle = @ptrCast(&markers[1]) },
+        .result = .{ .handle = @ptrCast(&markers[2]) },
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .call = Host.call,
+        .isConstructor = Host.isConstructor,
+        .isCallable = Host.isCallable,
+        .constructWithNewTarget = Host.construct,
+    };
+
+    try std.testing.expect(sameValue(state.result, try constructInEnvironment(&adapter, state.constructor, state.new_target, &.{})));
+    try std.testing.expectEqual(@as(usize, 1), state.calls);
+    state.new_target_callable = false;
+    try std.testing.expectError(error.TypeError, constructInEnvironment(&adapter, state.constructor, state.new_target, &.{}));
+    state.new_target_callable = true;
+    state.constructor_constructible = false;
+    try std.testing.expectError(error.TypeError, constructInEnvironment(&adapter, state.constructor, state.new_target, &.{}));
+}
+
 /// Construct through a `[LegacyFactoryFunction]` while retaining the factory
 /// function as NewTarget. The host remains responsible for overload selection,
 /// constructor steps, and the interface prototype in the current realm.
@@ -2209,11 +2306,20 @@ pub fn createNamespaceObject(
     definition: NamespaceDefinition,
 ) Error!Value {
     if (definition.identifier.len == 0) return error.TypeError;
+    // Namespace member definitions are a single binding operation.  Reject
+    // duplicate identifiers before obtaining the host object or defining any
+    // member, so a malformed partial definition cannot leave observable state
+    // behind after the first member was installed.
+    for (definition.members, 0..) |member, index| {
+        if (member.identifier.len == 0) return error.TypeError;
+        for (definition.members[0..index]) |previous| {
+            if (std.mem.eql(u8, previous.identifier, member.identifier)) return error.TypeError;
+        }
+    }
     const object = try namespaceObject(adapter, realm, definition.identifier);
     if (definition.members.len == 0) return object;
     const define = adapter.defineNamespaceMember orelse return error.Unsupported;
     for (definition.members) |member| {
-        if (member.identifier.len == 0) return error.TypeError;
         try define(adapter.userdata, object, member);
     }
     return object;
@@ -2266,6 +2372,141 @@ pub fn defineGlobalPropertyReferences(
             .value = value,
         });
     }
+}
+
+/// Install the interface object for `[LegacyNamespace=Namespace]` on the
+/// namespace object in the same realm.  LegacyNamespace explicitly suppresses
+/// the global interface property; this helper therefore never calls
+/// defineGlobalProperty and always uses the namespace-member contract.
+pub fn defineLegacyNamespaceInterface(
+    adapter: *const Adapter,
+    realm: Value,
+    definition: LegacyNamespaceInterface,
+) Error!Value {
+    if (definition.namespace_identifier.len == 0 or definition.interface_identifier.len == 0) return error.TypeError;
+    const kind = switch (definition.interface_kind) {
+        .interface_object, .legacy_factory_function => definition.interface_kind,
+        .legacy_callback_interface_object, .namespace_object => return error.TypeError,
+    };
+    const namespace = try namespaceObject(adapter, realm, definition.namespace_identifier);
+    const interface_object = try initialObject(adapter, realm, .{
+        .kind = initialObjectKind(kind),
+        .identifier = definition.interface_identifier,
+    });
+    const define = adapter.defineNamespaceMember orelse return error.Unsupported;
+    try define(adapter.userdata, namespace, .{
+        .identifier = definition.interface_identifier,
+        .kind = .legacy_interface,
+        .value = interface_object,
+    });
+    return interface_object;
+}
+
+test "runtime WHATWG #L10054-L10089 LegacyNamespace installs a realm-local interface member" {
+    const State = struct {
+        realm: Value,
+        namespace: Value,
+        interface_object: Value,
+        factory: Value,
+        defines: usize = 0,
+        last_member: ?NamespaceMember = null,
+        last_kind: ?InitialObjectKind = null,
+    };
+    const Host = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn realm(userdata: *anyopaque, _: Value) Error!Value {
+            return state(userdata).realm;
+        }
+        fn initial(userdata: *anyopaque, _: Value, descriptor: InitialObjectDescriptor) Error!Value {
+            const current = state(userdata);
+            current.last_kind = descriptor.kind;
+            return switch (descriptor.kind) {
+                .namespace_object => current.namespace,
+                .interface_object => current.interface_object,
+                .legacy_factory_function => current.factory,
+                .interface_prototype_object => current.interface_object,
+                else => error.TypeError,
+            };
+        }
+        fn define(userdata: *anyopaque, object: Value, member: NamespaceMember) Error!void {
+            const current = state(userdata);
+            if (!sameValue(object, current.namespace)) return error.TypeError;
+            current.defines += 1;
+            current.last_member = member;
+        }
+    };
+
+    var markers: [4]u8 = undefined;
+    var state = State{
+        .realm = .{ .handle = @ptrCast(&markers[0]) },
+        .namespace = .{ .handle = @ptrCast(&markers[1]) },
+        .interface_object = .{ .handle = @ptrCast(&markers[2]) },
+        .factory = .{ .handle = @ptrCast(&markers[3]) },
+    };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Host.typeOf,
+        .toNumber = Host.number,
+        .toStringUtf16 = Host.string,
+        .get = Host.get,
+        .call = Host.call,
+        .getInitialObject = Host.initial,
+        .getRealm = Host.realm,
+        .defineNamespaceMember = Host.define,
+    };
+
+    const interface_object = try defineLegacyNamespaceInterface(&adapter, state.realm, .{
+        .namespace_identifier = "Foo",
+        .interface_identifier = "Bar",
+    });
+    try std.testing.expect(sameValue(state.interface_object, interface_object));
+    try std.testing.expectEqual(@as(usize, 1), state.defines);
+    try std.testing.expectEqual(InitialObjectKind.interface_object, state.last_kind.?);
+    try std.testing.expectEqual(NamespaceMemberKind.legacy_interface, state.last_member.?.kind);
+    try std.testing.expectEqualStrings("Bar", state.last_member.?.identifier);
+    try std.testing.expect(sameValue(state.interface_object, state.last_member.?.value));
+
+    _ = try defineLegacyNamespaceInterface(&adapter, state.realm, .{
+        .namespace_identifier = "Foo",
+        .interface_identifier = "LegacyBar",
+        .interface_kind = .legacy_factory_function,
+    });
+    try std.testing.expectEqual(@as(usize, 2), state.defines);
+    try std.testing.expectEqual(InitialObjectKind.legacy_factory_function, state.last_kind.?);
+    try std.testing.expectError(error.TypeError, defineLegacyNamespaceInterface(&adapter, state.realm, .{
+        .namespace_identifier = "Foo",
+        .interface_identifier = "CallbackLike",
+        .interface_kind = .legacy_callback_interface_object,
+    }));
+
+    const members = [_]NamespaceMember{
+        .{ .identifier = "first", .kind = .operation, .value = state.interface_object },
+        .{ .identifier = "first", .kind = .constant, .value = state.interface_object },
+    };
+    try std.testing.expectError(error.TypeError, createNamespaceObject(&adapter, state.realm, .{
+        .identifier = "Foo",
+        .members = &members,
+    }));
+    try std.testing.expectEqual(@as(usize, 2), state.defines);
+    try std.testing.expect(sameValue(state.interface_object, try interfacePrototypeObject(&adapter, state.realm, "Query")));
+    try std.testing.expectEqual(InitialObjectKind.interface_prototype_object, state.last_kind.?);
 }
 
 test "runtime WHATWG #L12033 #L12676 #L12692 realm-local global references preserve creation order and identity" {
@@ -2408,6 +2649,15 @@ test "runtime WHATWG #L12033 #L12676 #L12692 realm-local global references prese
 /// runtime state in this adapter-neutral package.
 pub fn domExceptionPrototype(adapter: *const Adapter, realm: Value) Error!Value {
     return initialObject(adapter, realm, .{ .kind = .dom_exception_prototype, .identifier = "DOMException" });
+}
+
+/// Request an interface prototype without requesting an interface object.
+/// This is the runtime-neutral path used by `[LegacyNoInterfaceObject]`:
+/// callers may expose the prototype to platform objects while deliberately
+/// omitting a global constructor/property reference.
+pub fn interfacePrototypeObject(adapter: *const Adapter, realm: Value, identifier: PropertyKey) Error!Value {
+    if (identifier.len == 0) return error.TypeError;
+    return initialObject(adapter, realm, .{ .kind = .interface_prototype_object, .identifier = identifier });
 }
 
 /// The default iterator object is obtained through the host's @@iterator
@@ -8105,7 +8355,8 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d callback interface
             state(userdata).releases += 1;
         }
         fn callable(userdata: *anyopaque, value: Value) Error!bool {
-            return sameValue(value, state(userdata).operation);
+            const value_state = state(userdata);
+            return sameValue(value, value_state.operation) or sameValue(value, value_state.realm);
         }
         fn call(userdata: *anyopaque, function: Value, receiver: Value, _: []const Value) Error!Value {
             const value = state(userdata);

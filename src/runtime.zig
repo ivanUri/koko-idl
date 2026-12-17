@@ -2799,6 +2799,11 @@ pub fn createExceptionInRealm(
         .name = name,
     });
     if (!(try isObject(adapter, exception))) return error.TypeError;
+    // Realm-qualified exception construction must not let a host return an
+    // object allocated in a different realm.  The exception object remains
+    // opaque; only its associated realm is observed and compared here.
+    const associated_realm = try realmOf(adapter, exception);
+    if (!sameValue(associated_realm, realm)) return error.TypeError;
     return exception;
 }
 
@@ -7603,6 +7608,7 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14891-L14938 #L15
 test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14903-L14963 realm-qualified exception creation preserves simple, DOM, and derived constructor policy" {
     const State = struct {
         realm: Value,
+        foreign_realm: Value,
         message: Value,
         exception: Value,
         calls: usize = 0,
@@ -7620,7 +7626,7 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14903-L14963 real
         }
         fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
             const value_state = state(userdata);
-            if (sameValue(value, value_state.realm) or sameValue(value, value_state.message) or sameValue(value, value_state.exception)) return .object;
+            if (sameValue(value, value_state.realm) or sameValue(value, value_state.foreign_realm) or sameValue(value, value_state.message) or sameValue(value, value_state.exception)) return .object;
             return .number;
         }
         fn number(_: *anyopaque, _: Value) Error!f64 {
@@ -7645,6 +7651,11 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14903-L14963 real
             value_state.last_name = creation.name;
             return value_state.exception;
         }
+        fn realmOf(userdata: *anyopaque, value: Value) Error!Value {
+            const value_state = state(userdata);
+            if (!sameValue(value, value_state.exception)) return error.TypeError;
+            return value_state.realm;
+        }
         fn raise(userdata: *anyopaque, exception: Value) Error!void {
             const value_state = state(userdata);
             value_state.throws += 1;
@@ -7653,9 +7664,10 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14903-L14963 real
         }
     };
 
-    var markers: [4]u8 = .{ 0, 1, 2, 3 };
+    var markers: [5]u8 = .{ 0, 1, 2, 3, 4 };
     var state = State{
         .realm = .{ .handle = @ptrCast(&markers[0]) },
+        .foreign_realm = .{ .handle = @ptrCast(&markers[4]) },
         .message = .{ .handle = @ptrCast(&markers[1]) },
         .exception = .{ .handle = @ptrCast(&markers[2]) },
     };
@@ -7667,6 +7679,7 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14903-L14963 real
         .get = Host.get,
         .call = Host.call,
         .createExceptionObject = Host.create,
+        .getRealm = Host.realmOf,
         .throwException = Host.raise,
     };
 
@@ -7685,6 +7698,7 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L14903-L14963 real
     try std.testing.expect(sameValue(state.exception, state.last_thrown.?));
     const primitive_realm = Value{ .handle = @ptrCast(&markers[3]) };
     try std.testing.expectError(error.TypeError, createExceptionInRealm(&adapter, .simple, primitive_realm, "Error", state.message, null));
+    try std.testing.expectError(error.TypeError, createExceptionInRealm(&adapter, .simple, state.foreign_realm, "Error", state.message, null));
     try std.testing.expectError(error.TypeError, createExceptionInRealm(&adapter, .dom_exception, state.realm, "DOMException", state.message, null));
 }
 

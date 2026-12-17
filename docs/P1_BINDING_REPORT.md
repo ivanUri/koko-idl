@@ -26,7 +26,7 @@ keeping the compiler independent of V8 and koko-core:
 | `zig test src/ir.zig -OReleaseFast` | 127/127 |
 | `zig test src/codegen.zig -OReleaseFast` | 169/169 |
 | `zig test src/runtime.zig -OReleaseFast` | 68/68 |
-| `zig test src/root.zig -OReleaseFast` | 393/393 |
+| `zig test src/root.zig -OReleaseFast` | 395/395 |
 | CLI generated wrappers | Calculator wrapper compiled and invoked a native callback; a separate two-overload wrapper compiled successfully |
 
 These are standalone native-ABI results. They do not prove JavaScript engine

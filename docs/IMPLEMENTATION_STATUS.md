@@ -21,7 +21,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   are rejected with `UnsupportedBindingType`; they are not emitted as stubs.
 - Evidence for this checkpoint: binding ABI `4/4`, binding-codegen module
   `130/130`, compiler integration `130/130`, IR `127/127`, codegen `169/169`,
-  runtime `68/68`, full root suite `393/393`; `conformance/test_binding_codegen.py`
+  runtime `68/68`, full root suite `395/395`; `conformance/test_binding_codegen.py`
   generated a calculator wrapper, compiled it, and invoked its native method
   callback successfully.
 - P1 is not DONE. A real JavaScript engine/V8 harness, complete conversion

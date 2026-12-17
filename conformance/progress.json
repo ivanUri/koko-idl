@@ -43,8 +43,8 @@
     },
     "stability": {
       "status": "IN_PROGRESS",
-      "scope_review": "Stability batch passes fuzz 260/260, deterministic malformed stress and mutation repeatability, allocation-failure cleanup, full 385-test Debug/ReleaseSafe/ReleaseFast/ReleaseSmall source suites, and the three-fixture/twelve-variant generated-contract matrix with reproducible ReleaseFast benchmark checksums through conformance/test_stability_reference.py. Native coverage-guided fuzzing remains unavailable on Windows.",
-      "checkpoint": "7644c4f"
+      "scope_review": "Stability batch passes deterministic malformed stress and mutation repeatability across Debug/ReleaseSafe/ReleaseFast/ReleaseSmall, allocation-failure cleanup, the integrated 393-test root suite, the three-fixture/twelve-variant generated-contract matrix and reproducible ReleaseFast benchmark checksums through conformance/test_p1_stability.py. The gate now falls back to an isolated uncached root test when zig build test reuses cached output. Native coverage-guided fuzzing remains unavailable on Windows; real-engine differential remains BLOCKED without a pinned bridge.",
+      "checkpoint": "2ae27c4"
     }
   },
   "requirements": {

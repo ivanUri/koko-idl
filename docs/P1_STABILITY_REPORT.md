@@ -40,7 +40,7 @@ into a fake `PASS`.
 | --- | --- | --- |
 | Pinned Zig toolchain | PASS | Zig 0.17.1 |
 | Stress determinism | PASS | 2,000 malformed-input iterations and 256 mutation cases, identical classification across four optimization modes |
-| Full Zig regression | PASS | `zig build test` with stability summaries |
+| Full Zig regression | PASS | `zig build test`; when Zig served cached output, the gate reran `zig test src/root.zig -O Debug` with an isolated cache and observed the required stability summaries |
 | Generated contracts | PASS | Deterministic output and standalone compilation in Debug, ReleaseSafe, ReleaseFast, and ReleaseSmall |
 | Benchmark repeatability | PASS | Two ReleaseFast runs; all six stages and suite checksum stable |
 | Real-engine differential | BLOCKED | Node v22.23.5 was detected, but no pinned Web IDL JavaScript differential bridge is part of this repository |

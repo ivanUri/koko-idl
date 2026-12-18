@@ -24,6 +24,14 @@
       "reason": "Added the separately pinned V8 wrapper revision and corrected Codegen evidence-key mapping; no capability count changed.",
       "recorded_at": "2026-12-18T02:01:18+00:00",
       "commit": "a7488d4fbc9f6d9481b098b62c8339d20ec929dd"
+    },
+    {
+      "kind": "SCOPE_LOCK_UPDATED",
+      "old_scope_hash": "5c527272e3dc3c9eec6bd14965e1570dcdca5c6361a493583cd5b369fba05fc0",
+      "new_scope_hash": "3465b9b8aa102ce7d6ed8610597d2d2713499ceaeaa663da6f86b2b29d7d5018",
+      "reason": "Promoted bounded Type Mapping, Runtime iterator, Memory ownership, Core Parity and Gecko-reference rows after independent executable gates; no inventory count changed.",
+      "recorded_at": "2026-12-18T02:17:11+00:00",
+      "commit": "5729621f370b3698c961448f131df995bb40e56c"
     }
   ]
 }

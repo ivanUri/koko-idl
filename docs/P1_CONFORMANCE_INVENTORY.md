@@ -40,19 +40,21 @@ not a target chosen to imply completion. The scope hash is locked in
 acceptance criterion requires an explicit scope-lock update and a recorded
 scope-change entry.
 
-The baseline test run recorded in `test-evidence.json` produced the following
-real status counts: **26 VERIFIED, 10 PARTIAL, 6 BLOCKED, 1 MISSING, 3
-NOT_APPLICABLE, 0 FAILED, and 0 STUB**. Thus 19 rows remain outside VERIFIED
-after excluding the three intentionally NOT_APPLICABLE V8-core rows. Group
-progress is: Canonical IR 4/4, Type Mapping 3/4, Codegen 2/4, Overload 4/4,
-Object Binding 4/4, Runtime 2/4, Memory 3/4, Async 0/4, V8 Adapter 0/4 (three
-NOT_APPLICABLE), Core Parity 0/4, Conformance 1/4, and Stability 3/4.
+The current executable run recorded in `test-evidence.json` produced the
+following real status counts: **35 VERIFIED, 3 PARTIAL, 6 BLOCKED, 1 MISSING,
+3 NOT_APPLICABLE, 0 FAILED, and 0 STUB**. Thus 10 applicable rows remain
+outside VERIFIED after excluding the three intentionally NOT_APPLICABLE
+V8-core rows. Group progress is: Canonical IR 4/4, Type Mapping 4/4, Codegen
+4/4, Overload 4/4, Object Binding 4/4, Runtime 3/4, Memory 4/4, Async 0/4,
+V8 Adapter 0/4 (three NOT_APPLICABLE), Core Parity 3/4, Conformance 2/4, and
+Stability 3/4. The additional standalone, core-parity and semantic gates are
+recorded with commit and output digests; no engine-only row was promoted.
 
-The six executable baseline commands all exited zero under the pinned Zig
-0.17.1 toolchain: the P1 inventory unit tests, conversion references, runtime
-references, IR/codegen references, generated binding smoke, and P1 stability
-gates. The real-engine and WPT rows remain blocked because no pinned bridge was
-available; the test runner records that state explicitly.
+The executable P1 commands all exited zero under the pinned Zig 0.17.1
+toolchain: inventory, conversion, runtime, IR/codegen, generated binding
+smoke, standalone Type/Memory gates, core-parity audit, semantic reference
+cases, and stability. The real-engine and WPT rows remain blocked because no
+pinned bridge was available; the test runner records that state explicitly.
 
 P0 remains separate and unchanged: its `inventory.json` has 719 concrete
 entries and its `progress.json` retains the 724-row denominator. P1 files never

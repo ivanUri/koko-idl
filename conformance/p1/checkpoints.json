@@ -6,6 +6,12 @@
       "note": "P1 inventory baseline locked at 48 capabilities; 26 VERIFIED, 10 PARTIAL, 6 BLOCKED, 1 MISSING, 3 NOT_APPLICABLE. All six executable baseline gates pass under Zig 0.17.1. Next: finish Type Mapping bounded gaps and audit Core Parity in parallel; do not build koko-core.",
       "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
       "recorded_at": "2026-12-17T12:20:31+00:00"
+    },
+    {
+      "package": "runtime",
+      "note": "Runtime/Memory batch integrated. Runtime bounded rows are VERIFIED; P1-RUNTI-004 remains BLOCKED pending a real platform-object/realm engine bridge. Next: keep engine-gated Async/V8/WPT rows blocked unless an independently pinned host bridge becomes available.",
+      "commit": "5729621f370b3698c961448f131df995bb40e56c",
+      "recorded_at": "2026-12-18T02:22:17+00:00"
     }
   ]
 }

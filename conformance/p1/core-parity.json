@@ -17,7 +17,7 @@
           "role": "core-reference"
         }
       ],
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "gate": [
         "The capability has an explicit invariant and an executable standalone test.",
         "Failure paths preserve diagnostics and ownership cleanup."
@@ -40,7 +40,7 @@
           "role": "core-reference"
         }
       ],
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "gate": [
         "The capability has an explicit invariant and an executable standalone test.",
         "Failure paths preserve diagnostics and ownership cleanup."
@@ -68,7 +68,7 @@
           "role": "core-reference"
         }
       ],
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "gate": [
         "The capability has an explicit invariant and an executable standalone test.",
         "Failure paths preserve diagnostics and ownership cleanup."

@@ -242,14 +242,15 @@
       ],
       "tests": [
         "py -3 conformance/test_conversion_reference.py",
-        "py -3 conformance/test_runtime_reference.py"
+        "py -3 conformance/test_runtime_reference.py",
+        "py -3 conformance/test_p1_standalone.py"
       ],
       "acceptance": [
         "The capability has an explicit invariant and an executable standalone test.",
         "Failure paths preserve diagnostics and ownership cleanup."
       ],
       "dependencies": [],
-      "status": "PARTIAL"
+      "status": "VERIFIED"
     },
     "P1-CODEG-001": {
       "package": "codegen",
@@ -726,7 +727,8 @@
         "src/conversion.zig:AsyncSequence"
       ],
       "tests": [
-        "py -3 conformance/test_runtime_reference.py"
+        "py -3 conformance/test_runtime_reference.py",
+        "py -3 conformance/test_p1_standalone.py"
       ],
       "acceptance": [
         "The capability has an explicit invariant and an executable standalone test.",
@@ -735,7 +737,7 @@
       "dependencies": [
         "P1-TYPE--004"
       ],
-      "status": "PARTIAL"
+      "status": "VERIFIED"
     },
     "P1-RUNTI-004": {
       "package": "runtime",
@@ -887,7 +889,8 @@
         "src/conversion.zig:releaseNumericValue"
       ],
       "tests": [
-        "py -3 conformance/test_runtime_reference.py"
+        "py -3 conformance/test_runtime_reference.py",
+        "py -3 conformance/test_p1_standalone.py"
       ],
       "acceptance": [
         "The capability has an explicit invariant and an executable standalone test.",
@@ -896,7 +899,7 @@
       "dependencies": [
         "P1-MEMOR-001"
       ],
-      "status": "PARTIAL"
+      "status": "VERIFIED"
     },
     "P1-ASYNC-001": {
       "package": "async",
@@ -1194,14 +1197,15 @@
         "conformance/inventory.json"
       ],
       "tests": [
-        "py -3 -m unittest conformance/test_p1_inventory.py"
+        "py -3 -m unittest conformance/test_p1_inventory.py",
+        "py -3 -m unittest conformance/p1/test_core_parity_audit.py -v"
       ],
       "acceptance": [
         "The capability has an explicit invariant and an executable standalone test.",
         "Failure paths preserve diagnostics and ownership cleanup."
       ],
       "dependencies": [],
-      "status": "PARTIAL"
+      "status": "VERIFIED"
     },
     "P1-CORE--002": {
       "package": "core_parity",
@@ -1225,7 +1229,8 @@
         "docs/FEATURE_PARITY_MATRIX.md"
       ],
       "tests": [
-        "py -3 -m unittest conformance/test_p1_inventory.py"
+        "py -3 -m unittest conformance/test_p1_inventory.py",
+        "py -3 -m unittest conformance/p1/test_core_parity_audit.py -v"
       ],
       "acceptance": [
         "The capability has an explicit invariant and an executable standalone test.",
@@ -1234,7 +1239,7 @@
       "dependencies": [
         "P1-CANON-001"
       ],
-      "status": "PARTIAL"
+      "status": "VERIFIED"
     },
     "P1-CORE--003": {
       "package": "core_parity",
@@ -1257,7 +1262,8 @@
         "docs/FEATURE_PARITY_MATRIX.md"
       ],
       "tests": [
-        "py -3 conformance/test_conversion_reference.py"
+        "py -3 conformance/test_conversion_reference.py",
+        "py -3 -m unittest conformance/p1/test_core_parity_audit.py -v"
       ],
       "acceptance": [
         "The capability has an explicit invariant and an executable standalone test.",
@@ -1266,7 +1272,7 @@
       "dependencies": [
         "P1-TYPE--001"
       ],
-      "status": "PARTIAL"
+      "status": "VERIFIED"
     },
     "P1-CORE--004": {
       "package": "core_parity",
@@ -1369,7 +1375,7 @@
       "dependencies": [
         "P1-CONFO-001"
       ],
-      "status": "PARTIAL"
+      "status": "VERIFIED"
     },
     "P1-CONFO-003": {
       "package": "conformance",

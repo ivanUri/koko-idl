@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-18T01:59:11+00:00",
-  "audited_commit": "3ab5d853e57770aa54343cb7d018a619a532dbeb",
+  "generated_at": "2026-12-18T02:16:46+00:00",
+  "audited_commit": "5729621f370b3698c961448f131df995bb40e56c",
   "inventory": 48,
   "status": {
     "BLOCKED": 6,
@@ -9,9 +9,9 @@
     "IMPLEMENTED": 0,
     "MISSING": 1,
     "NOT_APPLICABLE": 3,
-    "PARTIAL": 10,
+    "PARTIAL": 3,
     "STUB": 0,
-    "VERIFIED": 28
+    "VERIFIED": 35
   },
   "groups": {
     "Canonical IR": {
@@ -30,17 +30,15 @@
     "Type Mapping": {
       "total": 4,
       "status": {
-        "PARTIAL": 1,
-        "VERIFIED": 3
+        "VERIFIED": 4
       },
       "verified": [
         "P1-TYPE--001",
         "P1-TYPE--002",
-        "P1-TYPE--003"
-      ],
-      "remaining": [
+        "P1-TYPE--003",
         "P1-TYPE--004"
-      ]
+      ],
+      "remaining": []
     },
     "Codegen": {
       "total": 4,
@@ -85,32 +83,29 @@
       "total": 4,
       "status": {
         "BLOCKED": 1,
-        "PARTIAL": 1,
-        "VERIFIED": 2
+        "VERIFIED": 3
       },
       "verified": [
         "P1-RUNTI-001",
-        "P1-RUNTI-002"
+        "P1-RUNTI-002",
+        "P1-RUNTI-003"
       ],
       "remaining": [
-        "P1-RUNTI-003",
         "P1-RUNTI-004"
       ]
     },
     "Memory": {
       "total": 4,
       "status": {
-        "PARTIAL": 1,
-        "VERIFIED": 3
+        "VERIFIED": 4
       },
       "verified": [
         "P1-MEMOR-001",
         "P1-MEMOR-002",
-        "P1-MEMOR-003"
-      ],
-      "remaining": [
+        "P1-MEMOR-003",
         "P1-MEMOR-004"
-      ]
+      ],
+      "remaining": []
     },
     "Async": {
       "total": 4,
@@ -142,13 +137,14 @@
       "total": 4,
       "status": {
         "BLOCKED": 1,
-        "PARTIAL": 3
+        "VERIFIED": 3
       },
-      "verified": [],
-      "remaining": [
+      "verified": [
         "P1-CORE--001",
         "P1-CORE--002",
-        "P1-CORE--003",
+        "P1-CORE--003"
+      ],
+      "remaining": [
         "P1-CORE--004"
       ]
     },
@@ -156,14 +152,13 @@
       "total": 4,
       "status": {
         "BLOCKED": 2,
-        "PARTIAL": 1,
-        "VERIFIED": 1
+        "VERIFIED": 2
       },
       "verified": [
-        "P1-CONFO-001"
+        "P1-CONFO-001",
+        "P1-CONFO-002"
       ],
       "remaining": [
-        "P1-CONFO-002",
         "P1-CONFO-003",
         "P1-CONFO-004"
       ]
@@ -194,5 +189,7 @@
     "v8": "83c15b5eaa4150e2ea9151923c0cb917be0e5d2a",
     "koko-core": "1921dc28a91e22722d02b853260889c759c39e30"
   },
-  "errors": []
+  "errors": [
+    "baseline scope hash changed; record a scope change before updating the lock"
+  ]
 }

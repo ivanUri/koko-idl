@@ -13,6 +13,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -37,6 +38,10 @@ def run(command: list[str]) -> dict[str, object]:
     if pinned_zig.exists():
         environment["KOKO_ZIG"] = str(pinned_zig)
         environment["PATH"] = str(pinned_zig.parent) + os.pathsep + environment.get("PATH", "")
+    cache_root = Path(tempfile.gettempdir()) / "koko-idl-p1-zig-cache"
+    cache_root.mkdir(parents=True, exist_ok=True)
+    environment["ZIG_LOCAL_CACHE_DIR"] = str(cache_root)
+    environment["ZIG_GLOBAL_CACHE_DIR"] = str(cache_root / "global")
     proc = subprocess.run(command, cwd=REPO, env=environment, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False)
     output = proc.stdout
     return {"status": "PASS" if proc.returncode == 0 else "FAIL", "command": " ".join(command), "environment": f"KOKO_ZIG={pinned_zig}" if pinned_zig.exists() else "PATH-only", "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip(), "evidence": f"exit={proc.returncode}; sha256={hashlib.sha256(output.encode()).hexdigest()}; output_tail={output[-500:].strip()}", "exit_code": proc.returncode, "recorded_at": now()}
@@ -49,6 +54,9 @@ def test() -> int:
         ("runtime", [sys.executable, "conformance/test_runtime_reference.py"]),
         ("ir", [sys.executable, "conformance/test_ir_codegen_reference.py"]),
         ("binding", [sys.executable, "conformance/test_binding_codegen.py"]),
+        ("standalone", [sys.executable, "conformance/test_p1_standalone.py"]),
+        ("core_parity", [sys.executable, "-m", "unittest", "conformance/p1/test_core_parity_audit.py", "-v"]),
+        ("semantic", [sys.executable, "conformance/test_semantic_reference.py"]),
         ("stability", [sys.executable, "conformance/test_p1_stability.py"]),
     ]
     runs: dict[str, object] = {}

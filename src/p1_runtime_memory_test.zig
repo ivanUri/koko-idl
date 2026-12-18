@@ -102,4 +102,12 @@ test "P1 borrowed and owned promise cleanup is one-shot" {
     runtime.releasePromiseResolution(&adapter, &resolution);
     try std.testing.expectEqual(@as(usize, 1), state.releases);
     try std.testing.expect(resolution.release == null);
+
+    var borrowed = runtime.PromiseResolution{
+        .promise = promise,
+        .lifetime = .borrowed,
+        .release = null,
+    };
+    runtime.releasePromiseResolution(&adapter, &borrowed);
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
 }

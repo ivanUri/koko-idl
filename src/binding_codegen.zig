@@ -172,6 +172,41 @@ fn conversionKind(module: ir.Module, ty: ir.Type) Error![]const u8 {
     };
 }
 
+/// Emit the complete recursive type descriptor alongside the flattened ABI
+/// kind.  The latter remains useful for fast dispatch, while this descriptor
+/// carries generic element/key/value types, union branches, typedef identity,
+/// nullability, and source extended attributes to the host conversion layer.
+fn emitTypeDescriptor(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, ty: ir.Type) Error!void {
+    const kind = try conversionKind(module, ty);
+    try emit(out, allocator, ".{ .kind = .");
+    try emit(out, allocator, kind);
+    if (ty.nullable) try emit(out, allocator, ", .nullable = true");
+    if (ty.name.len != 0) {
+        try emit(out, allocator, ", .name = ");
+        try emitStringLiteral(out, allocator, ty.name);
+    }
+    if (ty.reference) |reference| {
+        try emit(out, allocator, ", .reference = ");
+        try emitStringLiteral(out, allocator, reference);
+    }
+    if (ty.arguments.len != 0) {
+        try emit(out, allocator, ", .arguments = &.{");
+        for (ty.arguments) |argument| {
+            try emit(out, allocator, " ");
+            try emitTypeDescriptor(out, allocator, module, argument);
+            try emit(out, allocator, ",");
+        }
+        try emit(out, allocator, " }");
+    }
+    try emitExtendedAttributes(out, allocator, ty.extended_attributes, "extended_attributes");
+    if (ty.id != 0) {
+        var encoded: [32]u8 = undefined;
+        const text = std.fmt.bufPrint(&encoded, ", .id = {d}", .{ty.id}) catch return error.OutOfMemory;
+        try emit(out, allocator, text);
+    }
+    try emit(out, allocator, " }");
+}
+
 fn membersFor(interface: ir.Interface) []const ir.Member {
     return if (interface.materialized) interface.effective_members else interface.members;
 }
@@ -212,6 +247,8 @@ fn emitGeneratedOperation(out: *std.ArrayList(u8), allocator: std.mem.Allocator,
     try emitIdentifier(out, allocator, operation.name);
     try emit(out, allocator, "_parameters, .return_kind = .");
     try emit(out, allocator, result_kind);
+    try emit(out, allocator, ", .result_type = ");
+    try emitTypeDescriptor(out, allocator, module, operation.result);
     if (operation.result.nullable) try emit(out, allocator, ", .return_nullable = true");
     if (!std.mem.eql(u8, result_numeric_policy, "modulo")) {
         try emit(out, allocator, ", .return_numeric_policy = .");
@@ -243,6 +280,8 @@ fn emitGeneratedOperation(out: *std.ArrayList(u8), allocator: std.mem.Allocator,
     try emitIdentifier(out, allocator, operation.name);
     try emit(out, allocator, "_parameters, .return_kind = .");
     try emit(out, allocator, result_kind);
+    try emit(out, allocator, ", .result_type = ");
+    try emitTypeDescriptor(out, allocator, module, operation.result);
     if (operation.result.nullable) try emit(out, allocator, ", .return_nullable = true");
     if (!std.mem.eql(u8, result_numeric_policy, "modulo")) {
         try emit(out, allocator, ", .return_numeric_policy = .");
@@ -343,6 +382,8 @@ fn emitParameters(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module:
         try emitStringLiteral(out, allocator, parameter.name);
         try emit(out, allocator, ", .kind = .");
         try emit(out, allocator, kind);
+        try emit(out, allocator, ", .type_descriptor = ");
+        try emitTypeDescriptor(out, allocator, module, parameter.ty);
         if (parameter.optional) try emit(out, allocator, ", .optional = true");
         if (parameter.ty.nullable) try emit(out, allocator, ", .nullable = true");
         if (parameter.variadic) try emit(out, allocator, ", .variadic = true");
@@ -394,6 +435,8 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: 
             try operationSuffix(out, allocator, operation, ordinal);
             try emit(out, allocator, "_parameters, .return_kind = .");
             try emit(out, allocator, result_kind);
+            try emit(out, allocator, ", .result_type = ");
+            try emitTypeDescriptor(out, allocator, module, operation.result);
             if (operation.result.nullable) try emit(out, allocator, ", .return_nullable = true");
             if (!std.mem.eql(u8, result_numeric_policy, "modulo")) {
                 try emit(out, allocator, ", .return_numeric_policy = .");
@@ -425,6 +468,8 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: 
             try operationSuffix(out, allocator, operation, ordinal);
             try emit(out, allocator, "_parameters, .return_kind = .");
             try emit(out, allocator, result_kind);
+            try emit(out, allocator, ", .result_type = ");
+            try emitTypeDescriptor(out, allocator, module, operation.result);
             if (operation.result.nullable) try emit(out, allocator, ", .return_nullable = true");
             if (!std.mem.eql(u8, result_numeric_policy, "modulo")) {
                 try emit(out, allocator, ", .return_numeric_policy = .");
@@ -470,6 +515,9 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: 
             try emit(out, allocator, ", .parameters = &");
             try emit(out, allocator, name_text);
             try emit(out, allocator, "_parameters");
+            try emit(out, allocator, ", .result_type = .{ .kind = .interface, .name = ");
+            try emitStringLiteral(out, allocator, interface.name);
+            try emit(out, allocator, " }");
             try emitExtendedAttributes(out, allocator, constructor.extended_attributes, "extended_attributes");
             try emit(out, allocator, ", .invoke = invoke } };\n    }\n\n    pub fn call_");
             try emit(out, allocator, name_text);
@@ -488,6 +536,8 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: 
             try emitStringLiteral(out, allocator, attribute.name);
             try emit(out, allocator, ", .kind = .");
             try emit(out, allocator, kind);
+            try emit(out, allocator, ", .type_descriptor = ");
+            try emitTypeDescriptor(out, allocator, module, attribute.ty);
             if (attribute.readonly) try emit(out, allocator, ", .readonly = true");
             if (attribute.ty.nullable) try emit(out, allocator, ", .nullable = true");
             if (!std.mem.eql(u8, attribute_numeric_policy, "modulo")) {
@@ -530,6 +580,8 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: 
             try emitStringLiteral(out, allocator, constant.name);
             try emit(out, allocator, ", .kind = .");
             try emit(out, allocator, kind);
+            try emit(out, allocator, ", .type_descriptor = ");
+            try emitTypeDescriptor(out, allocator, module, constant.ty);
             if (constant.ty.nullable) try emit(out, allocator, ", .nullable = true");
             if (!std.mem.eql(u8, constant_numeric_policy, "modulo")) {
                 try emit(out, allocator, ", .numeric_policy = .");

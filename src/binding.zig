@@ -113,6 +113,21 @@ pub const ExtendedAttribute = struct {
     arguments: []const []const u8 = &.{},
 };
 
+/// Canonical recursive type metadata shared by generated binding descriptors
+/// and host conversion hooks. `arguments` preserves generic and union
+/// structure in source order; `name`, `reference`, and `id` retain named and
+/// typedef identity without forcing the host to reverse-engineer a
+/// ConversionKind.
+pub const TypeDescriptor = struct {
+    kind: ConversionKind,
+    nullable: bool = false,
+    name: []const u8 = "",
+    reference: ?[]const u8 = null,
+    arguments: []const TypeDescriptor = &.{},
+    extended_attributes: []const ExtendedAttribute = &.{},
+    id: u64 = 0,
+};
+
 pub const BufferSourcePolicy = struct {
     allow_shared: bool = false,
     allow_resizable: bool = false,
@@ -166,6 +181,45 @@ pub const BufferSourceValue = struct {
 
 pub const BigInt = bigint.BigInt;
 
+/// Composite native payloads are structured values. Engine-owned handles
+/// remain explicit Value fields for interfaces/callbacks/promises; known
+/// sequence, record, dictionary, and union data must not be erased into an
+/// object-shaped opaque value.
+pub const SequenceValue = struct {
+    elements: []const NativeValue,
+    allocator: ?std.mem.Allocator = null,
+};
+
+pub const RecordEntry = struct {
+    key: NativeValue,
+    value: NativeValue,
+};
+
+pub const RecordValue = struct {
+    entries: []const RecordEntry,
+    allocator: ?std.mem.Allocator = null,
+};
+
+pub const DictionaryField = struct {
+    name: []const u8,
+    value: NativeValue,
+    present: bool = true,
+};
+
+pub const DictionaryValue = struct {
+    fields: []const DictionaryField,
+    allocator: ?std.mem.Allocator = null,
+};
+
+pub const UnionValue = struct {
+    branch: usize,
+    value: NativeValue,
+};
+
+pub const CallbackValue = struct {
+    value: Value,
+};
+
 pub const NativeValue = struct {
     kind: ConversionKind,
     value: union(enum) {
@@ -193,6 +247,15 @@ pub const NativeValue = struct {
         usv_string: []const u16,
         byte_string: []const u8,
         opaque_value: Value,
+        sequence: SequenceValue,
+        frozen_array: SequenceValue,
+        observable_array: SequenceValue,
+        record: RecordValue,
+        union_type: UnionValue,
+        dictionary: DictionaryValue,
+        callback_function: CallbackValue,
+        callback_interface: CallbackValue,
+        interface: CallbackValue,
         enumeration: usize,
         promise: Value,
         typed_array: TypedArrayValue,
@@ -217,8 +280,45 @@ pub fn releaseNativeValue(context: *anyopaque, value: *NativeValue) void {
     }
     switch (value.value) {
         .bigint => |*owned| owned.deinit(),
+        .sequence => |*sequence| releaseSequenceValue(context, sequence),
+        .frozen_array => |*sequence| releaseSequenceValue(context, sequence),
+        .observable_array => |*sequence| releaseSequenceValue(context, sequence),
+        .record => |*record| releaseRecordValue(context, record),
+        .union_type => |*union_value| releaseNativeValue(context, &union_value.value),
+        .dictionary => |*dictionary| releaseDictionaryValue(context, dictionary),
         else => {},
     }
+}
+
+fn releaseNativeValues(context: *anyopaque, values: []const NativeValue, allocator: ?std.mem.Allocator) void {
+    const mutable_values = @constCast(values);
+    for (mutable_values) |*item| releaseNativeValue(context, item);
+    if (allocator) |owner| owner.free(mutable_values);
+}
+
+fn releaseSequenceValue(context: *anyopaque, sequence: *SequenceValue) void {
+    releaseNativeValues(context, sequence.elements, sequence.allocator);
+    sequence.elements = &.{};
+    sequence.allocator = null;
+}
+
+fn releaseRecordValue(context: *anyopaque, record: *RecordValue) void {
+    const mutable_entries = @constCast(record.entries);
+    for (mutable_entries) |*entry| {
+        releaseNativeValue(context, &entry.key);
+        releaseNativeValue(context, &entry.value);
+    }
+    if (record.allocator) |owner| owner.free(mutable_entries);
+    record.entries = &.{};
+    record.allocator = null;
+}
+
+fn releaseDictionaryValue(context: *anyopaque, dictionary: *DictionaryValue) void {
+    const mutable_fields = @constCast(dictionary.fields);
+    for (mutable_fields) |*field| releaseNativeValue(context, &field.value);
+    if (dictionary.allocator) |owner| owner.free(mutable_fields);
+    dictionary.fields = &.{};
+    dictionary.allocator = null;
 }
 
 pub const Parameter = struct {
@@ -232,6 +332,7 @@ pub const Parameter = struct {
     string_policy: StringPolicy = .normal,
     buffer_policy: BufferSourcePolicy = .{},
     extended_attributes: []const ExtendedAttribute = &.{},
+    type_descriptor: TypeDescriptor = .{ .kind = .any },
 };
 
 pub const Host = struct {
@@ -245,6 +346,12 @@ pub const Host = struct {
     toJs: *const fn (userdata: *anyopaque, value: *const NativeValue) Error!Value,
     /// Optional descriptor-aware reverse conversion hook.
     toJsDescriptor: ?*const fn (userdata: *anyopaque, value: *const NativeValue, kind: ConversionKind, nullable: bool, numeric_policy: NumericPolicy, string_policy: StringPolicy) Error!Value = null,
+    /// Preferred reverse-conversion hook with complete recursive type
+    /// metadata. The flattened hook above remains source-compatible.
+    toJsTypeDescriptor: ?*const fn (userdata: *anyopaque, value: *const NativeValue, descriptor: *const TypeDescriptor) Error!Value = null,
+    /// Optional side-effect-free WebIDL type predicate used by overload
+    /// selection. It must not perform conversion or invoke user code.
+    matchType: ?*const fn (userdata: *anyopaque, value: Value, descriptor: *const TypeDescriptor) Error!?u16 = null,
     /// Typed-array identity cannot be inferred from the generic object kind.
     /// A Uint8Array binding must opt into this host capability explicitly.
     isUint8Array: ?*const fn (userdata: *anyopaque, value: Value) Error!bool = null,
@@ -271,6 +378,7 @@ pub const NativeSetter = *const fn (userdata: *anyopaque, receiver: Value, value
 pub const ConstructorDescriptor = struct {
     name: []const u8,
     parameters: []const Parameter,
+    result_type: TypeDescriptor = .{ .kind = .object },
     extended_attributes: []const ExtendedAttribute = &.{},
     invoke: NativeConstructor,
 };
@@ -287,6 +395,7 @@ pub const MethodDescriptor = struct {
     return_numeric_policy: NumericPolicy = .modulo,
     return_string_policy: StringPolicy = .normal,
     return_buffer_policy: BufferSourcePolicy = .{},
+    result_type: TypeDescriptor = .{ .kind = .undefined },
     invoke: NativeMethod,
 };
 
@@ -301,6 +410,7 @@ pub const AttributeDescriptor = struct {
     string_policy: StringPolicy = .normal,
     buffer_policy: BufferSourcePolicy = .{},
     extended_attributes: []const ExtendedAttribute = &.{},
+    type_descriptor: TypeDescriptor = .{ .kind = .any },
     get: NativeGetter,
     set: ?NativeSetter = null,
 };
@@ -313,6 +423,7 @@ pub const ConstantDescriptor = struct {
     string_policy: StringPolicy = .normal,
     buffer_policy: BufferSourcePolicy = .{},
     extended_attributes: []const ExtendedAttribute = &.{},
+    type_descriptor: TypeDescriptor = .{ .kind = .any },
     get: NativeGetter,
 };
 
@@ -336,7 +447,7 @@ pub const Binding = struct {
         defer self.releaseArguments(&converted);
 
         var result = descriptor.invoke(self.native_userdata, converted) catch |err| return self.fail(err);
-        return self.finishResult(&result, .object, false, .modulo, .normal, .{});
+        return self.finishResult(&result, .object, false, .modulo, .normal, .{}, &descriptor.result_type);
     }
 
     pub fn invokeMethod(self: *const Binding, receiver: Value, arguments: []const Value) Error!Value {
@@ -368,7 +479,7 @@ pub const Binding = struct {
         defer self.releaseArguments(&converted);
 
         var result = descriptor.invoke(self.native_userdata, receiver, converted) catch |err| return self.fail(err);
-        return self.finishResult(&result, descriptor.return_kind, descriptor.return_nullable, descriptor.return_numeric_policy, descriptor.return_string_policy, descriptor.return_buffer_policy);
+        return self.finishResult(&result, descriptor.return_kind, descriptor.return_nullable, descriptor.return_numeric_policy, descriptor.return_string_policy, descriptor.return_buffer_policy, &descriptor.result_type);
     }
 
     fn selectMethod(self: *const Binding, arguments: []const Value, static: bool) Error!MethodDescriptor {
@@ -392,8 +503,12 @@ pub const Binding = struct {
         var score: u16 = 0;
         for (arguments, 0..) |argument, index| {
             const parameter = parameters[if (index < parameters.len) index else parameters.len - 1];
-            const kind = self.host.typeOf(self.host.userdata, argument) catch |err| return self.fail(err);
-            const contribution = matchValueKind(kind, parameter) orelse return null;
+            const contribution = (if (self.host.matchType) |match| blk: {
+                break :blk match(self.host.userdata, argument, &parameter.type_descriptor) catch |err| return self.fail(err);
+            } else blk: {
+                const kind = self.host.typeOf(self.host.userdata, argument) catch |err| return self.fail(err);
+                break :blk matchValueKind(kind, parameter);
+            }) orelse return null;
             score +|= contribution;
         }
         return score;
@@ -405,7 +520,7 @@ pub const Binding = struct {
         try self.requireReceiver(receiver);
 
         var result = descriptor.get(self.native_userdata, receiver) catch |err| return self.fail(err);
-        return self.finishResult(&result, descriptor.kind, descriptor.nullable, descriptor.numeric_policy, descriptor.string_policy, descriptor.buffer_policy);
+        return self.finishResult(&result, descriptor.kind, descriptor.nullable, descriptor.numeric_policy, descriptor.string_policy, descriptor.buffer_policy, &descriptor.type_descriptor);
     }
 
     pub fn getStaticAttribute(self: *const Binding) Error!Value {
@@ -414,7 +529,7 @@ pub const Binding = struct {
         const receiver = self.host.undefinedValue orelse return self.fail(error.Unsupported);
         const static_receiver = receiver(self.host.userdata) catch |err| return self.fail(err);
         var result = descriptor.get(self.native_userdata, static_receiver) catch |err| return self.fail(err);
-        return self.finishResult(&result, descriptor.kind, descriptor.nullable, descriptor.numeric_policy, descriptor.string_policy, descriptor.buffer_policy);
+        return self.finishResult(&result, descriptor.kind, descriptor.nullable, descriptor.numeric_policy, descriptor.string_policy, descriptor.buffer_policy, &descriptor.type_descriptor);
     }
 
     pub fn setAttribute(self: *const Binding, receiver: Value, value: Value) Error!void {
@@ -430,6 +545,7 @@ pub const Binding = struct {
             .numeric_policy = descriptor.numeric_policy,
             .string_policy = descriptor.string_policy,
             .buffer_policy = descriptor.buffer_policy,
+            .type_descriptor = descriptor.type_descriptor,
         }};
         var converted = try self.convertArguments(&[_]Value{value}, &parameters);
         defer self.releaseArguments(&converted);
@@ -449,6 +565,7 @@ pub const Binding = struct {
             .numeric_policy = descriptor.numeric_policy,
             .string_policy = descriptor.string_policy,
             .buffer_policy = descriptor.buffer_policy,
+            .type_descriptor = descriptor.type_descriptor,
         }};
         var converted = try self.convertArguments(&[_]Value{value}, &parameters);
         defer self.releaseArguments(&converted);
@@ -460,7 +577,7 @@ pub const Binding = struct {
         const receiver = self.host.undefinedValue orelse return self.fail(error.Unsupported);
         const static_receiver = receiver(self.host.userdata) catch |err| return self.fail(err);
         var result = descriptor.get(self.native_userdata, static_receiver) catch |err| return self.fail(err);
-        return self.finishResult(&result, descriptor.kind, descriptor.nullable, descriptor.numeric_policy, descriptor.string_policy, descriptor.buffer_policy);
+        return self.finishResult(&result, descriptor.kind, descriptor.nullable, descriptor.numeric_policy, descriptor.string_policy, descriptor.buffer_policy, &descriptor.type_descriptor);
     }
 
     fn fail(self: *const Binding, error_code: Error) Error {
@@ -513,7 +630,7 @@ pub const Binding = struct {
                     } else {
                         return self.fail(error.Unsupported);
                     }
-                    if (!nativeValueMatches(value, parameter.kind, parameter.nullable, parameter.buffer_policy)) {
+                    if (!nativeValueMatchesParameter(value, parameter)) {
                         releaseNativeValue(self.host.userdata, &value);
                         return self.fail(error.TypeError);
                     }
@@ -534,7 +651,7 @@ pub const Binding = struct {
                 value = self.host.convert(self.host.userdata, argument, parameter.kind) catch |err| return self.fail(err);
             }
             value.source = argument;
-            if (!nativeValueMatches(value, parameter.kind, parameter.nullable, parameter.buffer_policy)) {
+            if (!nativeValueMatchesParameter(value, parameter)) {
                 releaseNativeValue(self.host.userdata, &value);
                 return self.fail(error.TypeError);
             }
@@ -555,11 +672,13 @@ pub const Binding = struct {
         arguments.* = &.{};
     }
 
-    fn finishResult(self: *const Binding, result: *NativeValue, expected: ConversionKind, nullable: bool, numeric_policy: NumericPolicy, string_policy: StringPolicy, buffer_policy: BufferSourcePolicy) Error!Value {
+    fn finishResult(self: *const Binding, result: *NativeValue, expected: ConversionKind, nullable: bool, numeric_policy: NumericPolicy, string_policy: StringPolicy, buffer_policy: BufferSourcePolicy, descriptor: *const TypeDescriptor) Error!Value {
         defer releaseNativeValue(self.native_userdata, result);
-        if (!nativeValueMatches(result.*, expected, nullable, buffer_policy)) return self.fail(error.TypeError);
+        if (!nativeValueMatchesResult(result.*, expected, nullable, buffer_policy, descriptor)) return self.fail(error.TypeError);
         var value: Value = undefined;
-        if (self.host.toJsDescriptor) |to_js| {
+        if (self.host.toJsTypeDescriptor) |to_js| {
+            value = to_js(self.host.userdata, result, descriptor) catch |err| return self.fail(err);
+        } else if (self.host.toJsDescriptor) |to_js| {
             value = to_js(self.host.userdata, result, expected, nullable, numeric_policy, string_policy) catch |err| return self.fail(err);
         } else {
             value = self.host.toJs(self.host.userdata, result) catch |err| return self.fail(err);
@@ -677,7 +796,10 @@ fn validBufferSourceValue(value: BufferSourceValue, expected: ConversionKind, po
 
 fn isOpaqueKind(kind: ConversionKind) bool {
     return switch (kind) {
-        .sequence, .frozen_array, .observable_array, .record, .union_type, .dictionary, .interface, .callback_function, .callback_interface => true,
+        // Backward-compatible engine handles are valid only for values whose
+        // identity is owned by the host engine. Known native composites use
+        // their structured NativeValue variants below.
+        .interface, .callback_function, .callback_interface => true,
         else => false,
     };
 }
@@ -709,10 +831,70 @@ fn nativeValueMatches(value: NativeValue, expected: ConversionKind, nullable: bo
         .usv_string => expected == .usv_string,
         .byte_string => expected == .byte_string,
         .opaque_value => isOpaqueKind(expected),
+        .sequence => expected == .sequence,
+        .frozen_array => expected == .frozen_array,
+        .observable_array => expected == .observable_array,
+        .record => expected == .record,
+        .union_type => expected == .union_type,
+        .dictionary => expected == .dictionary,
+        .callback_function => expected == .callback_function,
+        .callback_interface => expected == .callback_interface,
+        .interface => expected == .interface,
         .enumeration => expected == .enumeration,
         .promise => expected == .promise,
         .typed_array => |typed_array| validTypedArrayValue(typed_array, expected, buffer_policy),
         .buffer_source => |buffer_source| validBufferSourceValue(buffer_source, expected, buffer_policy),
+    };
+}
+
+fn nativeValueMatchesParameter(value: NativeValue, parameter: Parameter) bool {
+    // Hand-authored ABI descriptors from existing hosts predate the recursive
+    // field. Preserve that ABI while generated descriptors opt into the
+    // structural checks below.
+    if (parameter.type_descriptor.kind == .any and parameter.kind != .any) {
+        return nativeValueMatches(value, parameter.kind, parameter.nullable, parameter.buffer_policy);
+    }
+    return nativeValueMatchesDescriptor(value, parameter.kind, parameter.nullable, parameter.buffer_policy, parameter.type_descriptor);
+}
+
+fn nativeValueMatchesResult(value: NativeValue, expected: ConversionKind, nullable: bool, buffer_policy: BufferSourcePolicy, descriptor: TypeDescriptor) bool {
+    // Constructor/method descriptors created by older hosts have no recursive
+    // result metadata. A constructor's native ABI result is also `.object`
+    // while its descriptor can identify the concrete interface, so the
+    // flattened expected kind remains the authoritative top-level check.
+    if ((descriptor.kind == .undefined and expected != .undefined) or (descriptor.kind == .object and expected == .object and descriptor.name.len == 0)) {
+        return nativeValueMatches(value, expected, nullable, buffer_policy);
+    }
+    return nativeValueMatchesDescriptor(value, expected, nullable, buffer_policy, descriptor);
+}
+
+fn nativeValueMatchesDescriptor(value: NativeValue, expected: ConversionKind, nullable: bool, buffer_policy: BufferSourcePolicy, descriptor: TypeDescriptor) bool {
+    if (!nativeValueMatches(value, expected, nullable, buffer_policy)) return false;
+    return switch (value.value) {
+        .sequence, .frozen_array, .observable_array => |sequence| {
+            if (descriptor.arguments.len == 0) return true;
+            if (descriptor.arguments.len != 1) return false;
+            for (sequence.elements) |element| {
+                if (!nativeValueMatchesDescriptor(element, descriptor.arguments[0].kind, descriptor.arguments[0].nullable, buffer_policy, descriptor.arguments[0])) return false;
+            }
+            return true;
+        },
+        .record => |record| {
+            if (descriptor.arguments.len == 0) return true;
+            if (descriptor.arguments.len != 2) return false;
+            for (record.entries) |entry| {
+                if (!nativeValueMatchesDescriptor(entry.key, descriptor.arguments[0].kind, descriptor.arguments[0].nullable, buffer_policy, descriptor.arguments[0])) return false;
+                if (!nativeValueMatchesDescriptor(entry.value, descriptor.arguments[1].kind, descriptor.arguments[1].nullable, buffer_policy, descriptor.arguments[1])) return false;
+            }
+            return true;
+        },
+        .union_type => |union_value| {
+            if (descriptor.arguments.len == 0) return true;
+            if (union_value.branch >= descriptor.arguments.len) return false;
+            const branch = descriptor.arguments[union_value.branch];
+            return nativeValueMatchesDescriptor(union_value.value, branch.kind, branch.nullable, buffer_policy, branch);
+        },
+        else => true,
     };
 }
 

@@ -6,6 +6,7 @@
 //! shapes are rejected instead of being emitted as inert declarations.
 
 const std = @import("std");
+const ast = @import("ast.zig");
 const ir = @import("ir.zig");
 
 pub const Error = ir.Error || error{ OutOfMemory, UnsupportedBindingType, InvalidBindingImport };
@@ -57,8 +58,28 @@ fn emitIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator, name: [
     try emit(out, allocator, "\"");
 }
 
+fn hasAttribute(attributes: []const ast.ExtendedAttribute, name: []const u8) bool {
+    for (attributes) |attribute| if (std.mem.eql(u8, attribute.name, name)) return true;
+    return false;
+}
+
+fn numericPolicy(ty: ir.Type, extra: []const ast.ExtendedAttribute) Error![]const u8 {
+    const clamp = hasAttribute(ty.extended_attributes, "Clamp") or hasAttribute(extra, "Clamp");
+    const enforce_range = hasAttribute(ty.extended_attributes, "EnforceRange") or hasAttribute(extra, "EnforceRange");
+    if (clamp and enforce_range) return error.UnsupportedBindingType;
+    if (clamp) return "clamp";
+    if (enforce_range) return "enforce_range";
+    return "modulo";
+}
+
+fn stringPolicy(ty: ir.Type, extra: []const ast.ExtendedAttribute) []const u8 {
+    return if (hasAttribute(ty.extended_attributes, "LegacyNullToEmptyString") or hasAttribute(extra, "LegacyNullToEmptyString"))
+        "legacy_null_to_empty"
+    else
+        "normal";
+}
+
 fn conversionKind(ty: ir.Type) Error![]const u8 {
-    if (ty.nullable) return error.UnsupportedBindingType;
     return switch (ty.kind) {
         .undefined => "undefined",
         .boolean => "boolean",
@@ -79,7 +100,7 @@ fn conversionKind(ty: ir.Type) Error![]const u8 {
         .byte_string => "byte_string",
         .usv_string => "usv_string",
         .typed_array => if (std.mem.eql(u8, ty.name, "Uint8Array")) "typed_array_u8" else error.UnsupportedBindingType,
-        .named, .object => "object",
+        .object => "object",
         .any => "any",
         .symbol => "symbol",
         else => error.UnsupportedBindingType,
@@ -113,13 +134,28 @@ fn emitParameters(out: *std.ArrayList(u8), allocator: std.mem.Allocator, paramet
     if (operation) |item| try operationSuffix(out, allocator, item, ordinal) else try emitIdentifier(out, allocator, member_name);
     try emit(out, allocator, "_parameters = [_]binding.Parameter{\n");
     for (parameters) |parameter| {
-        if (parameter.variadic) return error.UnsupportedBindingType;
         const kind = try conversionKind(parameter.ty);
+        const parameter_numeric_policy = try numericPolicy(parameter.ty, parameter.extended_attributes);
+        const parameter_string_policy = stringPolicy(parameter.ty, parameter.extended_attributes);
         try emit(out, allocator, "        .{ .name = ");
         try emitStringLiteral(out, allocator, parameter.name);
         try emit(out, allocator, ", .kind = .");
         try emit(out, allocator, kind);
         if (parameter.optional) try emit(out, allocator, ", .optional = true");
+        if (parameter.ty.nullable) try emit(out, allocator, ", .nullable = true");
+        if (parameter.variadic) try emit(out, allocator, ", .variadic = true");
+        if (!std.mem.eql(u8, parameter_numeric_policy, "modulo")) {
+            try emit(out, allocator, ", .numeric_policy = .");
+            try emit(out, allocator, parameter_numeric_policy);
+        }
+        if (!std.mem.eql(u8, parameter_string_policy, "normal")) {
+            try emit(out, allocator, ", .string_policy = .");
+            try emit(out, allocator, parameter_string_policy);
+        }
+        if (parameter.default_value) |default_value| {
+            try emit(out, allocator, ", .default_value = ");
+            try emitStringLiteral(out, allocator, default_value);
+        }
         try emit(out, allocator, " },\n");
     }
     try emit(out, allocator, "    };\n");
@@ -142,6 +178,8 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, interfac
             try operation_counts.put(operation.name, ordinal + 1);
             const name = operationName(operation, ordinal);
             const result_kind = try conversionKind(operation.result);
+            const result_numeric_policy = try numericPolicy(operation.result, &.{});
+            const result_string_policy = stringPolicy(operation.result, &.{});
             try emitParameters(out, allocator, operation.parameters, name, operation, ordinal);
             try emit(out, allocator, "    pub fn make_");
             try operationSuffix(out, allocator, operation, ordinal);
@@ -152,6 +190,15 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, interfac
             try operationSuffix(out, allocator, operation, ordinal);
             try emit(out, allocator, "_parameters, .return_kind = .");
             try emit(out, allocator, result_kind);
+            if (operation.result.nullable) try emit(out, allocator, ", .return_nullable = true");
+            if (!std.mem.eql(u8, result_numeric_policy, "modulo")) {
+                try emit(out, allocator, ", .return_numeric_policy = .");
+                try emit(out, allocator, result_numeric_policy);
+            }
+            if (!std.mem.eql(u8, result_string_policy, "normal")) {
+                try emit(out, allocator, ", .return_string_policy = .");
+                try emit(out, allocator, result_string_policy);
+            }
             try emit(out, allocator, ", .invoke = invoke } };\n    }\n\n    pub fn call_");
             try operationSuffix(out, allocator, operation, ordinal);
             try emit(out, allocator, "(instance: *const binding.Binding, receiver: binding.Value, arguments: []const binding.Value) binding.Error!binding.Value {\n        return instance.invokeMethod(receiver, arguments);\n    }\n\n");
@@ -163,6 +210,15 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, interfac
             try operationSuffix(out, allocator, operation, ordinal);
             try emit(out, allocator, "_parameters, .return_kind = .");
             try emit(out, allocator, result_kind);
+            if (operation.result.nullable) try emit(out, allocator, ", .return_nullable = true");
+            if (!std.mem.eql(u8, result_numeric_policy, "modulo")) {
+                try emit(out, allocator, ", .return_numeric_policy = .");
+                try emit(out, allocator, result_numeric_policy);
+            }
+            if (!std.mem.eql(u8, result_string_policy, "normal")) {
+                try emit(out, allocator, ", .return_string_policy = .");
+                try emit(out, allocator, result_string_policy);
+            }
             try emit(out, allocator, ", .invoke = invoke };\n    }\n\n");
             if (overload_factories.get(operation.name) == null) {
                 try overload_factories.put(operation.name, {});
@@ -195,6 +251,8 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, interfac
         .attribute => |attribute| {
             if (attribute.static) return error.UnsupportedBindingType;
             const kind = try conversionKind(attribute.ty);
+            const attribute_numeric_policy = try numericPolicy(attribute.ty, attribute.extended_attributes);
+            const attribute_string_policy = stringPolicy(attribute.ty, attribute.extended_attributes);
             try emit(out, allocator, "    pub fn make_");
             try emitIdentifier(out, allocator, attribute.name);
             try emit(out, allocator, "(host: *const binding.Host, native_userdata: *anyopaque, allocator: std.mem.Allocator, get: binding.NativeGetter, set: ?binding.NativeSetter) binding.Binding {\n");
@@ -203,6 +261,15 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, interfac
             try emit(out, allocator, ", .kind = .");
             try emit(out, allocator, kind);
             if (attribute.readonly) try emit(out, allocator, ", .readonly = true");
+            if (attribute.ty.nullable) try emit(out, allocator, ", .nullable = true");
+            if (!std.mem.eql(u8, attribute_numeric_policy, "modulo")) {
+                try emit(out, allocator, ", .numeric_policy = .");
+                try emit(out, allocator, attribute_numeric_policy);
+            }
+            if (!std.mem.eql(u8, attribute_string_policy, "normal")) {
+                try emit(out, allocator, ", .string_policy = .");
+                try emit(out, allocator, attribute_string_policy);
+            }
             try emit(out, allocator, ", .get = get, .set = set } };\n    }\n\n    pub fn get_");
             try emitIdentifier(out, allocator, attribute.name);
             try emit(out, allocator, "(instance: *const binding.Binding, receiver: binding.Value) binding.Error!binding.Value {\n        return instance.getAttribute(receiver);\n    }\n\n");
@@ -296,4 +363,18 @@ test "generate overload descriptors and one overload-set factory" {
     try std.testing.expect(std.mem.indexOf(u8, generated, "descriptor_choose") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, "descriptor_choose_overload_1") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, ".methods = methods") != null);
+}
+
+test "preserve nullable variadic and conversion policy metadata" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const source = "interface Metadata { octet clamp([Clamp] octet value); DOMString? maybe(); undefined take(DOMString? value); undefined many(DOMString... values); attribute octet clamped; };";
+    const module = try ir.lower(arena.allocator(), try parser.parseDocument(arena.allocator(), source));
+    const generated = try generateIR(std.testing.allocator, module, "src/binding.zig");
+    defer std.testing.allocator.free(generated);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ".numeric_policy = .clamp") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ".return_nullable = true") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ".variadic = true") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ".nullable = true") != null);
 }

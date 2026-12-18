@@ -111,9 +111,10 @@ def main() -> int:
         directory = Path(name).resolve()
         generated_path = directory / "generated.zig"
         # Zig's module sandbox rejects imports that escape a temporary module
-        # root. Copy only this repository-owned ABI source into the temporary
-        # harness directory; no koko-core or external source is involved.
+        # root and its small canonical BigInt dependency; no conversion graph,
+        # koko-core or external source is involved.
         shutil.copy2(ROOT / "src" / "binding.zig", directory / "binding.zig")
+        shutil.copy2(ROOT / "src" / "bigint.zig", directory / "bigint.zig")
         runtime_import = "binding.zig"
         run(
             zig,

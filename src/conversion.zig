@@ -4,6 +4,7 @@
 const std = @import("std");
 const runtime = @import("runtime.zig");
 const strings = @import("strings.zig");
+pub const BigInt = @import("bigint.zig").BigInt;
 
 pub const Mode = enum { modulo, clamp, enforce_range };
 pub const Error = runtime.Error;
@@ -57,18 +58,6 @@ pub const BigIntView = struct {
 /// An owned, engine-neutral arbitrary-precision integer. This is deliberately
 /// a magnitude representation rather than f64: no precision is lost and no
 /// engine handle is retained after conversion.
-pub const BigInt = struct {
-    negative: bool,
-    limbs: []u64,
-    allocator: std.mem.Allocator,
-
-    pub fn deinit(self: *BigInt) void {
-        self.allocator.free(self.limbs);
-        self.limbs = &.{};
-        self.negative = false;
-    }
-};
-
 /// The result of ECMAScript ToNumeric. A Number remains a scalar f64; a
 /// BigInt remains arbitrary precision and is never routed through ToNumber.
 pub const NumericInput = union(enum) {

@@ -48,6 +48,12 @@ fuzzing is `BLOCKED` by Zig 0.17.1 Windows COFF support, not by a reproduced
 project crash. Real-engine differential remains `BLOCKED` because no pinned
 WebIDL bridge exists. No koko-core build or source was accessed.
 
+The combined `conformance/p1/workflow_p1.py test` is not recorded as PASS:
+its evidence recorder rewrites protected P1 inventory/progress files before the
+core-parity audit, so the same-run audit reports metadata dirtiness. The
+generated metadata was discarded, and the independent core-parity audit then
+passed `3/3`; this is a workflow hygiene issue, not a koko-core source change.
+
 ## Verified state
 
 - Inventory keys: `724/724` preserved.

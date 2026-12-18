@@ -1068,6 +1068,9 @@ test "binding ABI keeps any symbol undefined nullable omitted and default distin
     const arguments = [_]Value{ state.input, state.input, state.input, state.object, state.null_input };
     _ = try binding.invokeMethod(state.object, &arguments);
     try std.testing.expectEqual(@as(usize, 1), state.default_calls);
+    const extra = [_]Value{ state.input, state.input, state.input, state.object, state.null_input, state.input, state.input, state.input };
+    try std.testing.expectError(error.TypeError, binding.invokeMethod(state.object, &extra));
+    try std.testing.expectEqual(@as(usize, 1), state.default_calls);
 }
 
 test "binding ABI expands a trailing variadic parameter without dropping arguments" {

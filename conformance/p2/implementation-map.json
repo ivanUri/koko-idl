@@ -4622,14 +4622,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-02-d73319520ea6": {
+    "P2-02-91daa5514093": {
       "package": "p2_02_compiler",
       "kind": "type-conversion",
       "source": [
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/report.json",
-          "anchor": "line:4064",
+          "anchor": "line:4094",
           "role": "runtime-observation"
         }
       ],
@@ -4649,14 +4649,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-02-e696c5e8fba0": {
+    "P2-02-70c49dad03d6": {
       "package": "p2_02_compiler",
       "kind": "type-conversion",
       "source": [
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/report.md",
-          "anchor": "line:49",
+          "anchor": "line:48",
           "role": "runtime-observation"
         }
       ],
@@ -16034,7 +16034,7 @@
         }
       ],
       "implementation": [
-        "koko-core:compatibility/reports/spa-core/report.json#DocumentType/operation/after/480e32620e8626f443ef826d"
+        "koko-core:src/core/dom/DocumentType.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -16049,7 +16049,7 @@
         "p2_01_inventory",
         "p2_02_compiler"
       ],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
     "P2-03-85d9c92f44df": {
@@ -16070,7 +16070,7 @@
         }
       ],
       "implementation": [
-        "koko-core:compatibility/reports/spa-core/report.json#DocumentType/operation/before/08b60505efebbb67b22fe1b0"
+        "koko-core:src/core/dom/DocumentType.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -16085,7 +16085,7 @@
         "p2_01_inventory",
         "p2_02_compiler"
       ],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
     "P2-03-52ce2fd557f7": {
@@ -16142,7 +16142,7 @@
         }
       ],
       "implementation": [
-        "koko-core:compatibility/reports/spa-core/report.json#DocumentType/operation/replaceWith/2eb7410a5fb1c2f742a4a48e"
+        "koko-core:src/core/dom/DocumentType.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -16157,7 +16157,7 @@
         "p2_01_inventory",
         "p2_02_compiler"
       ],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
     "P2-03-fc6c9764311c": {
@@ -45878,7 +45878,7 @@
         }
       ],
       "implementation": [
-        "koko-core:compatibility/reports/spa-core/report.json#TextEncoder/attribute/encoding/d1e4110c52242e84a936d5ba"
+        "koko-core:src/core/webapi/encoding/TextEncoder.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -45893,7 +45893,7 @@
         "p2_01_inventory",
         "p2_02_compiler"
       ],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
     "P2-03-252744957319": {
@@ -45914,7 +45914,7 @@
         }
       ],
       "implementation": [
-        "koko-core:compatibility/reports/spa-core/report.json#TextEncoder/constructor/constructor/c673147d718f8052da3d52a5"
+        "koko-core:src/core/webapi/encoding/TextEncoder.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -45929,7 +45929,7 @@
         "p2_01_inventory",
         "p2_02_compiler"
       ],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
     "P2-03-4c41c5f213dd": {
@@ -45950,7 +45950,7 @@
         }
       ],
       "implementation": [
-        "koko-core:compatibility/reports/spa-core/report.json#TextEncoder/operation/encode/9b3d7f642e7d75b0685616ea"
+        "koko-core:src/core/webapi/encoding/TextEncoder.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -45965,7 +45965,7 @@
         "p2_01_inventory",
         "p2_02_compiler"
       ],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
     "P2-03-613cc4c7e9b3": {
@@ -45986,7 +45986,7 @@
         }
       ],
       "implementation": [
-        "koko-core:compatibility/reports/spa-core/report.json#TextEncoder/operation/encodeInto/1a4b8630944acbf5a0e8cc7d"
+        "koko-core:src/core/webapi/encoding/TextEncoder.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -46001,7 +46001,7 @@
         "p2_01_inventory",
         "p2_02_compiler"
       ],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
     "P2-03-9a7b30565680": {
@@ -50414,7 +50414,7 @@
         }
       ],
       "implementation": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 92}, 'file': 'src/core/dom/DocumentType.zig', 'start': {'column': 11, 'line': 78}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 129}, 'file': 'src/core/dom/DocumentType.zig', 'start': {'column': 11, 'line': 112}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -68372,14 +68372,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-ccbc5bb107cc": {
+    "P2-04-00addd7b062a": {
       "package": "p2_04_v8_runtime",
       "kind": "callback",
       "source": [
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/koko-api.json",
-          "anchor": "line:100946",
+          "anchor": "line:63019",
           "role": "runtime-observation"
         }
       ],
@@ -68609,6 +68609,34 @@
       ],
       "implementation": [
         "koko-core:compatibility/reports/webref-window/webidl.json"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence and partial coverage are not promoted without matching evidence."
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
+    "P2-04-8ae75cbeb42a": {
+      "package": "p2_04_v8_runtime",
+      "kind": "callback",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/tests/koko-api-inventory.test.mjs",
+          "anchor": "line:50",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:compatibility/tests/koko-api-inventory.test.mjs"
       ],
       "tests": [
         "koko-core:tests"
@@ -74196,14 +74224,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-52791fea1527": {
+    "P2-04-ef3000f23416": {
       "package": "p2_04_v8_runtime",
       "kind": "exposure-realm-security",
       "source": [
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/report.json",
-          "anchor": "line:4728",
+          "anchor": "line:4758",
           "role": "runtime-observation"
         }
       ],
@@ -74252,14 +74280,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-4b7487a7a262": {
+    "P2-04-7cc5c32f8e30": {
       "package": "p2_04_v8_runtime",
       "kind": "exposure-realm-security",
       "source": [
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/tasks.json",
-          "anchor": "line:4900",
+          "anchor": "line:4789",
           "role": "runtime-observation"
         }
       ],
@@ -74588,14 +74616,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-41903595e021": {
+    "P2-04-663fc01d3430": {
       "package": "p2_04_v8_runtime",
       "kind": "exposure-realm-security",
       "source": [
         {
           "source_id": "koko-core",
           "path": "compatibility/tests/koko-api-inventory.test.mjs",
-          "anchor": "line:62",
+          "anchor": "line:81",
           "role": "runtime-observation"
         }
       ],
@@ -80748,14 +80776,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-887af178635d": {
+    "P2-04-2e8fd498507b": {
       "package": "p2_04_v8_runtime",
       "kind": "iterator",
       "source": [
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/report.md",
-          "anchor": "line:109",
+          "anchor": "line:108",
           "role": "runtime-observation"
         }
       ],
@@ -86348,14 +86376,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-6e1d3b7a6e24": {
+    "P2-04-0b523c2d0444": {
       "package": "p2_04_v8_runtime",
       "kind": "ownership-lifetime",
       "source": [
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/tasks.json",
-          "anchor": "line:3889",
+          "anchor": "line:3826",
           "role": "runtime-observation"
         }
       ],
@@ -100404,14 +100432,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-fd0a4d214e83": {
+    "P2-04-812e7cc4ed63": {
       "package": "p2_04_v8_runtime",
       "kind": "promise",
       "source": [
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/koko-api.json",
-          "anchor": "line:74350",
+          "anchor": "line:74598",
           "role": "runtime-observation"
         }
       ],
@@ -106956,14 +106984,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-70d395f79a32": {
+    "P2-04-5005db2a98c7": {
       "package": "p2_04_v8_runtime",
       "kind": "runtime-adapter",
       "source": [
         {
           "source_id": "koko-core",
           "path": "compatibility/tests/koko-api-inventory.test.mjs",
-          "anchor": "line:50",
+          "anchor": "line:45",
           "role": "runtime-observation"
         }
       ],
@@ -109532,14 +109560,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-80bd9acc87ee": {
+    "P2-04-a3b8fdebaeef": {
       "package": "p2_04_v8_runtime",
       "kind": "runtime-adapter",
       "source": [
         {
           "source_id": "koko-core",
           "path": "src/core/dom/DocumentType.zig",
-          "anchor": "line:79",
+          "anchor": "line:113",
           "role": "runtime-observation"
         }
       ],
@@ -124400,14 +124428,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-d38c1f745bbd": {
+    "P2-04-a7e5eed7b986": {
       "package": "p2_04_v8_runtime",
       "kind": "v8-bridge",
       "source": [
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/tasks.json",
-          "anchor": "line:1058",
+          "anchor": "line:995",
           "role": "runtime-observation"
         }
       ],
@@ -133920,14 +133948,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-05-a08770dc383a": {
+    "P2-05-c77f70d259ae": {
       "package": "p2_05_codegen",
       "kind": "binding-registration",
       "source": [
         {
           "source_id": "koko-core",
           "path": "src/core/dom/DocumentType.zig",
-          "anchor": "line:78",
+          "anchor": "line:112",
           "role": "runtime-observation"
         }
       ],

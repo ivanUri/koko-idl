@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "P2 source-derived integration inventory; denominator is generated from discovered current checkout artifacts.",
-  "audited_commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+  "audited_commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
   "packages": {
     "p2_01_inventory": {
       "status": "IN_PROGRESS",
@@ -179,8 +179,8 @@
         "P2-02-6a92b8d8081f",
         "P2-02-9bb15dc6d209",
         "P2-02-f10b22bd52ab",
-        "P2-02-d73319520ea6",
-        "P2-02-e696c5e8fba0",
+        "P2-02-91daa5514093",
+        "P2-02-70c49dad03d6",
         "P2-02-82921324a338",
         "P2-02-17c7f2142b06",
         "P2-02-c8a168718f57",
@@ -2108,7 +2108,7 @@
     },
     "p2_04_v8_runtime": {
       "status": "IN_PROGRESS",
-      "mapped": 2300,
+      "mapped": 2301,
       "verified": 0,
       "remaining": [
         "P2-04-fc4a88cec6e1",
@@ -2122,7 +2122,7 @@
         "P2-04-8e2e10f82b7c",
         "P2-04-b1268176fa4f",
         "P2-04-a1b547e110ec",
-        "P2-04-ccbc5bb107cc",
+        "P2-04-00addd7b062a",
         "P2-04-b5b93702154b",
         "P2-04-7d936606f96e",
         "P2-04-6f2d1a9f0ce2",
@@ -2131,6 +2131,7 @@
         "P2-04-60363560dcbb",
         "P2-04-7cd365ca0719",
         "P2-04-7bafe2e867bf",
+        "P2-04-8ae75cbeb42a",
         "P2-04-be89eafe96a0",
         "P2-04-d6c492c74f1a",
         "P2-04-bfb60558681c",
@@ -2330,9 +2331,9 @@
         "P2-04-e380e1fd5e63",
         "P2-04-e7493cdd9e95",
         "P2-04-7764de7b4747",
-        "P2-04-52791fea1527",
+        "P2-04-ef3000f23416",
         "P2-04-b461c4343119",
-        "P2-04-4b7487a7a262",
+        "P2-04-7cc5c32f8e30",
         "P2-04-6ff55f56a060",
         "P2-04-4a78a161759f",
         "P2-04-ceadfa90cddc",
@@ -2344,7 +2345,7 @@
         "P2-04-76f396ee7472",
         "P2-04-d561d708b5e8",
         "P2-04-06e3ad62ef6f",
-        "P2-04-41903595e021",
+        "P2-04-663fc01d3430",
         "P2-04-7fabcaf5d195",
         "P2-04-3c3def226c86",
         "P2-04-9a6349e8f203",
@@ -2564,7 +2565,7 @@
         "P2-04-13db62d2c9f9",
         "P2-04-5730f2e71308",
         "P2-04-c22785a1bb32",
-        "P2-04-887af178635d",
+        "P2-04-2e8fd498507b",
         "P2-04-afffe34d96d8",
         "P2-04-835f95e4a6df",
         "P2-04-1f09bd604e18",
@@ -2764,7 +2765,7 @@
         "P2-04-5f6e54341728",
         "P2-04-76dae6857705",
         "P2-04-f43b6856c148",
-        "P2-04-6e1d3b7a6e24",
+        "P2-04-0b523c2d0444",
         "P2-04-93d09433e532",
         "P2-04-fac43729936b",
         "P2-04-47dffbdf93b4",
@@ -3266,7 +3267,7 @@
         "P2-04-72011dde4db0",
         "P2-04-2f69d0b5f2f4",
         "P2-04-92522b61f87b",
-        "P2-04-fd0a4d214e83",
+        "P2-04-812e7cc4ed63",
         "P2-04-245eb6378df8",
         "P2-04-73dcc9042f54",
         "P2-04-f1f383ca301c",
@@ -3500,7 +3501,7 @@
         "P2-04-1f78610b7e9a",
         "P2-04-165f3923b32a",
         "P2-04-29fd0282ce86",
-        "P2-04-70d395f79a32",
+        "P2-04-5005db2a98c7",
         "P2-04-b829d87e2fdd",
         "P2-04-85c11ae2d4f1",
         "P2-04-16ab6f7179fa",
@@ -3592,7 +3593,7 @@
         "P2-04-5d013dac5086",
         "P2-04-c4eb2a18bf0d",
         "P2-04-97ad46436949",
-        "P2-04-80bd9acc87ee",
+        "P2-04-a3b8fdebaeef",
         "P2-04-6d21a3e9562e",
         "P2-04-ad5de9b4f85e",
         "P2-04-eb897e1fa9e9",
@@ -4123,7 +4124,7 @@
         "P2-04-71b7ebaccd84",
         "P2-04-12d9705d7e4b",
         "P2-04-f9f7f352f91e",
-        "P2-04-d38c1f745bbd",
+        "P2-04-a7e5eed7b986",
         "P2-04-bd64689d4a0b",
         "P2-04-8f29a3cd4614",
         "P2-04-e7b5c441c748",
@@ -4474,7 +4475,7 @@
         "P2-05-91d26b891563",
         "P2-05-f255756f8abd",
         "P2-05-628a2b243618",
-        "P2-05-a08770dc383a",
+        "P2-05-c77f70d259ae",
         "P2-05-f7b97ba3fce9",
         "P2-05-c396cdf2cf82",
         "P2-05-acb8d30ffcab",
@@ -7754,7 +7755,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-02-d73319520ea6": {
+    "P2-02-91daa5514093": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -7762,7 +7763,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-02-e696c5e8fba0": {
+    "P2-02-70c49dad03d6": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -10635,20 +10636,20 @@
       "evidence": null
     },
     "P2-03-a4cb78f398d1": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-85d9c92f44df": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-52ce2fd557f7": {
       "status": "IMPLEMENTED",
@@ -10659,12 +10660,12 @@
       "evidence": null
     },
     "P2-03-f00cdf466586": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-fc6c9764311c": {
       "status": "IMPLEMENTED",
@@ -17267,36 +17268,36 @@
       "evidence": null
     },
     "P2-03-b58aa53e335f": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-252744957319": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-4c41c5f213dd": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-613cc4c7e9b3": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-9a7b30565680": {
       "status": "IMPLEMENTED",
@@ -23266,7 +23267,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-ccbc5bb107cc": {
+    "P2-04-00addd7b062a": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -23331,6 +23332,14 @@
       "evidence": null
     },
     "P2-04-7bafe2e867bf": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
+    "P2-04-8ae75cbeb42a": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -24930,7 +24939,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-52791fea1527": {
+    "P2-04-ef3000f23416": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -24946,7 +24955,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-4b7487a7a262": {
+    "P2-04-7cc5c32f8e30": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -25042,7 +25051,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-41903595e021": {
+    "P2-04-663fc01d3430": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -26802,7 +26811,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-887af178635d": {
+    "P2-04-2e8fd498507b": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -28402,7 +28411,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-6e1d3b7a6e24": {
+    "P2-04-0b523c2d0444": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -32418,7 +32427,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-fd0a4d214e83": {
+    "P2-04-812e7cc4ed63": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -34290,7 +34299,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-70d395f79a32": {
+    "P2-04-5005db2a98c7": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -35026,7 +35035,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-80bd9acc87ee": {
+    "P2-04-a3b8fdebaeef": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -39274,7 +39283,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-d38c1f745bbd": {
+    "P2-04-a7e5eed7b986": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -41994,7 +42003,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-05-a08770dc383a": {
+    "P2-05-c77f70d259ae": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -44790,9 +44799,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-5bf1b6994161": {
       "status": "IMPLEMENTED",
@@ -44806,9 +44815,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-d03e392928e0": {
       "status": "IMPLEMENTED",
@@ -44886,9 +44895,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-6ed84ea3edac": {
       "status": "IMPLEMENTED",
@@ -44974,9 +44983,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-5a193a0bbcdb": {
       "status": "IMPLEMENTED",
@@ -44990,9 +44999,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-f12b05eea818": {
       "status": "IMPLEMENTED",
@@ -45030,9 +45039,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-3d3c32c7d1ff": {
       "status": "IMPLEMENTED",
@@ -45166,9 +45175,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-2f863994eeda": {
       "status": "IMPLEMENTED",
@@ -45350,9 +45359,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-afc5438b22f0": {
       "status": "IMPLEMENTED",
@@ -45374,9 +45383,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-4d2b1a0f289e": {
       "status": "IMPLEMENTED",
@@ -45678,9 +45687,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-cd58348f8127": {
       "status": "IMPLEMENTED",
@@ -45702,17 +45711,17 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-6acd53524780": {
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-aa3d7e4a11ed": {
       "status": "IMPLEMENTED",
@@ -45830,17 +45839,17 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-c788f0f1e145": {
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-89f33a0f62f4": {
       "status": "IMPLEMENTED",
@@ -45862,9 +45871,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-2bfebf9eaf32": {
       "status": "IMPLEMENTED",
@@ -45910,9 +45919,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-b8c497d5faf6": {
       "status": "IMPLEMENTED",
@@ -45934,9 +45943,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-aee471b8c57a": {
       "status": "IMPLEMENTED",
@@ -45958,9 +45967,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-f88383c162b7": {
       "status": "IMPLEMENTED",
@@ -45990,17 +45999,17 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-7b3eb86348bf": {
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-e54dbc5c39f8": {
       "status": "IMPLEMENTED",
@@ -46014,9 +46023,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-ab55e09170eb": {
       "status": "IMPLEMENTED",
@@ -46238,17 +46247,17 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-db2e79bc907c": {
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-e67ddcae53da": {
       "status": "IMPLEMENTED",
@@ -46262,9 +46271,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-29ef0fad08bf": {
       "status": "IMPLEMENTED",
@@ -46382,9 +46391,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-9e558f577d37": {
       "status": "IMPLEMENTED",
@@ -46406,9 +46415,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-dcf0c46339c5": {
       "status": "IMPLEMENTED",
@@ -46462,65 +46471,65 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-7bf53430464d": {
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-7bdf5c982d04": {
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-b78bbd607ca2": {
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-cf2a6fbf1133": {
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-d3a1c6a8ed88": {
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-a9deee139ba6": {
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-1eca22075814": {
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-c86139ea8762": {
       "status": "IMPLEMENTED",
@@ -46702,9 +46711,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-5f4ec79eb3a5": {
       "status": "IMPLEMENTED",
@@ -46718,9 +46727,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-ca394cc62a49": {
       "status": "IMPLEMENTED",
@@ -46750,9 +46759,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-6d659b73f93d": {
       "status": "IMPLEMENTED",
@@ -46782,9 +46791,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-e8ce52b216fa": {
       "status": "IMPLEMENTED",
@@ -46822,9 +46831,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-415c5abfef2f": {
       "status": "IMPLEMENTED",
@@ -48510,9 +48519,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-bfe1ac7ec922": {
       "status": "IMPLEMENTED",
@@ -49078,9 +49087,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-ca0002a208c6": {
       "status": "IMPLEMENTED",
@@ -49110,9 +49119,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-3970785f1b5f": {
       "status": "IMPLEMENTED",
@@ -49158,9 +49167,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-401b8fd99b39": {
       "status": "IMPLEMENTED",
@@ -49414,9 +49423,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-bbd56459720b": {
       "status": "IMPLEMENTED",
@@ -50062,9 +50071,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-948800743c6e": {
       "status": "IMPLEMENTED",
@@ -50094,9 +50103,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-ea0683876489": {
       "status": "IMPLEMENTED",
@@ -50958,9 +50967,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-af631ec2d956": {
       "status": "IMPLEMENTED",
@@ -51030,9 +51039,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-c48f2a5e5fb9": {
       "status": "IMPLEMENTED",
@@ -51198,9 +51207,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-27888d5293ef": {
       "status": "IMPLEMENTED",
@@ -52022,9 +52031,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-f6916f3f9416": {
       "status": "IMPLEMENTED",
@@ -52046,9 +52055,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-1981d8cd8ccd": {
       "status": "IMPLEMENTED",
@@ -52070,9 +52079,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-8cee8615f30e": {
       "status": "IMPLEMENTED",
@@ -52094,25 +52103,25 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-3b9f458c87cf": {
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-6b1b73f28213": {
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-28ec246727a0": {
       "status": "IMPLEMENTED",
@@ -52126,17 +52135,17 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-d5a65bcf0dc8": {
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-731e7130e937": {
       "status": "IMPLEMENTED",
@@ -52254,9 +52263,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-464308239ade": {
       "status": "IMPLEMENTED",
@@ -52534,9 +52543,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-1e292b6d7ba0": {
       "status": "IMPLEMENTED",
@@ -52574,9 +52583,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-595900130aa2": {
       "status": "IMPLEMENTED",
@@ -52878,9 +52887,9 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-61ab7ab62c10": {
       "status": "IMPLEMENTED",
@@ -52902,41 +52911,41 @@
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-5c631e03ef50": {
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-8b26f7f3e19d": {
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-f02747edfd3f": {
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-33af040aab9a": {
       "status": "VERIFIED",
       "verification": "PASS",
       "evidence_key": "generated_binding_metadata",
-      "commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+      "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/test_generated_binding_metadata.py",
-      "evidence": "exit=0; sha256=ae6e2ce297fc45abd098fde0f97fd5b6c457a35cf9e6338802f859e8a6a256bb; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 49.908834\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
+      "evidence": "exit=0; sha256=1818957b492d6893469d24b2f9b979fc5d52a1a5cbdeb5040745769e47701ef3; output_tail={\n  \"bindings\": 1040,\n  \"byte_identical\": true,\n  \"generator\": \"koko-core/compatibility/cli.mjs binding-metadata\",\n  \"generator_output\": [],\n  \"generator_test\": \"koko-core/compatibility/tests/binding-metadata.test.mjs\",\n  \"generator_test_output\": [\n    \"# duration_ms 58.280125\"\n  ],\n  \"manual_review_verified\": 66,\n  \"metadata_sha256\": \"64fcd364ca5d9b247413870cc11792b8ff71ab9641ae0b9490bb1b0e83dff48b\",\n  \"status\": \"PASS\",\n  \"webidl_sha256\": \"e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad\"\n}"
     },
     "P2-05-3f67d7865d7a": {
       "status": "IMPLEMENTED",

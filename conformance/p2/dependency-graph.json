@@ -694,6 +694,13 @@
       "kind": "package-prerequisite"
     },
     {
+      "from": "P2-02-56de36dacc63",
+      "to": [
+        "p2_01_inventory"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
       "from": "P2-02-33decca1f76c",
       "to": [
         "p2_01_inventory"
@@ -15572,7 +15579,7 @@
       "kind": "package-prerequisite"
     },
     {
-      "from": "P2-04-814cf9e23e59",
+      "from": "P2-04-fc4a88cec6e1",
       "to": [
         "p2_01_inventory",
         "p2_03_migration"
@@ -15612,7 +15619,7 @@
       "kind": "package-prerequisite"
     },
     {
-      "from": "P2-04-745c1daac621",
+      "from": "P2-04-f050cfc71923",
       "to": [
         "p2_01_inventory",
         "p2_03_migration"
@@ -16069,6 +16076,14 @@
     },
     {
       "from": "P2-04-5c88d725c5df",
+      "to": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
+      "from": "P2-04-de53799e581c",
       "to": [
         "p2_01_inventory",
         "p2_03_migration"
@@ -21556,6 +21571,14 @@
       "kind": "package-prerequisite"
     },
     {
+      "from": "P2-04-33f9a657cdbb",
+      "to": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
       "from": "P2-04-584fb8e6a6ba",
       "to": [
         "p2_01_inventory",
@@ -21628,7 +21651,7 @@
       "kind": "package-prerequisite"
     },
     {
-      "from": "P2-04-efccf904e8a4",
+      "from": "P2-04-4838fd149efb",
       "to": [
         "p2_01_inventory",
         "p2_03_migration"
@@ -24956,7 +24979,7 @@
       "kind": "package-prerequisite"
     },
     {
-      "from": "P2-04-bceea211c542",
+      "from": "P2-04-cd0c47b23999",
       "to": [
         "p2_01_inventory",
         "p2_03_migration"
@@ -25708,7 +25731,7 @@
       "kind": "package-prerequisite"
     },
     {
-      "from": "P2-04-ff25ce38894e",
+      "from": "P2-04-f66f1f3677e8",
       "to": [
         "p2_01_inventory",
         "p2_03_migration"
@@ -26300,7 +26323,7 @@
       "kind": "package-prerequisite"
     },
     {
-      "from": "P2-04-cfd3a73a8c86",
+      "from": "P2-04-4959f3cf26bd",
       "to": [
         "p2_01_inventory",
         "p2_03_migration"
@@ -27556,6 +27579,14 @@
       "kind": "package-prerequisite"
     },
     {
+      "from": "P2-04-94749410a0f7",
+      "to": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
       "from": "P2-04-8a63c7fb4ea6",
       "to": [
         "p2_01_inventory",
@@ -27605,6 +27636,14 @@
     },
     {
       "from": "P2-04-0a192a34a27f",
+      "to": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
+      "from": "P2-04-3c40f5a284dc",
       "to": [
         "p2_01_inventory",
         "p2_03_migration"
@@ -32284,6 +32323,14 @@
       "kind": "package-prerequisite"
     },
     {
+      "from": "P2-04-5ccbe16aaed3",
+      "to": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
       "from": "P2-04-66bb0e695898",
       "to": [
         "p2_01_inventory",
@@ -33836,7 +33883,7 @@
       "kind": "package-prerequisite"
     },
     {
-      "from": "P2-05-4f97586a2750",
+      "from": "P2-05-1d2d2abd5aeb",
       "to": [
         "p2_02_compiler",
         "p2_03_migration"
@@ -36796,6 +36843,14 @@
       "kind": "package-prerequisite"
     },
     {
+      "from": "P2-05-f6339c9a3622",
+      "to": [
+        "p2_02_compiler",
+        "p2_03_migration"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
       "from": "P2-05-025d59c3b5a7",
       "to": [
         "p2_02_compiler",
@@ -36877,6 +36932,14 @@
     },
     {
       "from": "P2-05-1731b7cf9831",
+      "to": [
+        "p2_02_compiler",
+        "p2_03_migration"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
+      "from": "P2-05-846bb81a84be",
       "to": [
         "p2_02_compiler",
         "p2_03_migration"

@@ -5,28 +5,28 @@
       "status": "PASS",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/extract_p2_inventory.py",
       "environment": "python=/opt/homebrew/opt/python@3.15/bin/python3.15",
-      "commit": "751305e96c69d9459f665bde84911c3be4598916",
-      "evidence": "exit=0; sha256=380c05875d3a722aa41d90875a555baca51762c49ea72eb12114a262213d2d60; output_tail={\n  \"audited_commit\": \"751305e96c69d9459f665bde84911c3be4598916\",\n  \"audited_core_commit\": \"0396d6cc832c0f1534a864299ab499c1291fdc5a\",\n  \"entries\": 6403,\n  \"migration_rows\": 1204,\n  \"scope_hash\": \"628f5a89e799a36323b3cf0e8afead7bf99b4126640d2a7e70b24e588b7c5684\",\n  \"source_files\": 885,\n  \"status_counts\": {\n    \"IMPLEMENTED\": 6200,\n    \"MISSING\": 129,\n    \"PARTIAL\": 74\n  }\n}",
+      "commit": "1a238faf5827dce34d6dbd7dffa839b1c3ff459f",
+      "evidence": "exit=0; sha256=53751c0ff696bea4c21dd4e0d2bd59bb1335110560585064243826ee70ff429b; output_tail={\n  \"audited_commit\": \"1a238faf5827dce34d6dbd7dffa839b1c3ff459f\",\n  \"audited_core_commit\": \"dc0f4b563bcef516a6f827fca22b46973240e380\",\n  \"entries\": 6412,\n  \"migration_rows\": 1204,\n  \"scope_hash\": \"8a056cbf3906ec098af392f595f62cee36f42d434771d37247313e09ab38f556\",\n  \"source_files\": 886,\n  \"status_counts\": {\n    \"IMPLEMENTED\": 6209,\n    \"MISSING\": 129,\n    \"PARTIAL\": 74\n  }\n}",
       "exit_code": 0,
-      "recorded_at": "2026-12-18T06:14:49+00:00"
+      "recorded_at": "2026-12-18T06:52:45+00:00"
     },
     "audit": {
       "status": "PASS",
       "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/audit_p2_inventory.py",
       "environment": "python=/opt/homebrew/opt/python@3.15/bin/python3.15",
-      "commit": "751305e96c69d9459f665bde84911c3be4598916",
-      "evidence": "exit=0; sha256=aecf7cb08de9f8318008b7133e88c956eec87a15675daf2c9d522ff137572b5b; output_tail=\"0396d6cc832c0f1534a864299ab499c1291fdc5a\",\n    \"koko-idl\": \"751305e96c69d9459f665bde84911c3be4598916\",\n    \"koko-v8\": null,\n    \"mdn-browser-compat-data\": null,\n    \"webidl2\": null,\n    \"webref\": \"fbf4756ee9a95eedf4ef55a3286b6f8b1c7d8731\",\n    \"whatwg-webidl\": null,\n    \"wpt\": null\n  },\n  \"status\": {\n    \"BLOCKED\": 0,\n    \"FAILED\": 0,\n    \"IMPLEMENTED\": 6200,\n    \"MISSING\": 129,\n    \"NOT_APPLICABLE\": 0,\n    \"PARTIAL\": 74,\n    \"STUB\": 0,\n    \"VERIFIED\": 0\n  },\n  \"valid\": true,\n  \"warnings\": [\n    \"wpt: source checkout/commit unavailable; comparison remains blocked\",\n    \"chromium-blink: source checkout/commit unavailable; comparison remains blocked\",\n    \"mdn-browser-compat-data: source checkout/commit unavailable; comparison remains blocked\",\n    \"whatwg-webidl: source checkout/commit unavailable; comparison remains blocked\",\n    \"gecko: source checkout/commit unavailable; comparison remains blocked\",\n    \"webidl2: source checkout/commit unavailable; comparison remains blocked\"\n  ]\n}",
+      "commit": "1a238faf5827dce34d6dbd7dffa839b1c3ff459f",
+      "evidence": "exit=0; sha256=e452b8562694bcefcf402bd0f59826dccc41092ffbfd62f6c7a90d63725a20b9; output_tail=\"dc0f4b563bcef516a6f827fca22b46973240e380\",\n    \"koko-idl\": \"1a238faf5827dce34d6dbd7dffa839b1c3ff459f\",\n    \"koko-v8\": null,\n    \"mdn-browser-compat-data\": null,\n    \"webidl2\": null,\n    \"webref\": \"fbf4756ee9a95eedf4ef55a3286b6f8b1c7d8731\",\n    \"whatwg-webidl\": null,\n    \"wpt\": null\n  },\n  \"status\": {\n    \"BLOCKED\": 0,\n    \"FAILED\": 0,\n    \"IMPLEMENTED\": 6209,\n    \"MISSING\": 129,\n    \"NOT_APPLICABLE\": 0,\n    \"PARTIAL\": 74,\n    \"STUB\": 0,\n    \"VERIFIED\": 0\n  },\n  \"valid\": true,\n  \"warnings\": [\n    \"wpt: source checkout/commit unavailable; comparison remains blocked\",\n    \"chromium-blink: source checkout/commit unavailable; comparison remains blocked\",\n    \"mdn-browser-compat-data: source checkout/commit unavailable; comparison remains blocked\",\n    \"whatwg-webidl: source checkout/commit unavailable; comparison remains blocked\",\n    \"gecko: source checkout/commit unavailable; comparison remains blocked\",\n    \"webidl2: source checkout/commit unavailable; comparison remains blocked\"\n  ]\n}",
       "exit_code": 0,
-      "recorded_at": "2026-12-18T06:14:49+00:00"
+      "recorded_at": "2026-12-18T06:52:45+00:00"
     },
     "determinism": {
       "status": "PASS",
       "command": "extract twice and compare conformance/p2 JSON snapshot",
       "environment": "python=/opt/homebrew/opt/python@3.15/bin/python3.15",
-      "commit": "751305e96c69d9459f665bde84911c3be4598916",
-      "evidence": "first=ae45045b66a12987abe1e1f44ad6c292999125cba30612ce43be8f6c0f52cb85; second=ae45045b66a12987abe1e1f44ad6c292999125cba30612ce43be8f6c0f52cb85",
+      "commit": "1a238faf5827dce34d6dbd7dffa839b1c3ff459f",
+      "evidence": "first=3b50a75b564b72ab19d913e5a5144eadf05ce09454e53c5112d1366be887ae15; second=3b50a75b564b72ab19d913e5a5144eadf05ce09454e53c5112d1366be887ae15",
       "exit_code": 0,
-      "recorded_at": "2026-12-18T06:15:24+00:00"
+      "recorded_at": "2026-12-18T06:53:19+00:00"
     }
   }
 }

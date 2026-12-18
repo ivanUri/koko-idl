@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
   "scope": "P2 source-derived integration inventory; denominator is generated from discovered current checkout artifacts.",
-  "generated_at": "2026-12-18T13:12:05+07:00",
-  "audited_commit": "751305e96c69d9459f665bde84911c3be4598916",
-  "audited_core_commit": "0396d6cc832c0f1534a864299ab499c1291fdc5a",
+  "generated_at": "2026-12-18T13:51:19+07:00",
+  "audited_commit": "1a238faf5827dce34d6dbd7dffa839b1c3ff459f",
+  "audited_core_commit": "dc0f4b563bcef516a6f827fca22b46973240e380",
   "source_pins": {
     "koko-idl": {
       "repository": "git@github-ivan:ivanUri/koko-idl.git",
       "checkout": "/Users/huydev/Desktop/koko-base/koko-idl",
-      "commit": "751305e96c69d9459f665bde84911c3be4598916",
-      "tree": "eeebdbec18361e2dc1d9cbfe5e1fe5f723c26692",
+      "commit": "1a238faf5827dce34d6dbd7dffa839b1c3ff459f",
+      "tree": "58e23183b6caf76619e07ebf620da52b6772329d",
       "dirty": true,
       "status": "LOCAL_CHECKOUT"
     },
     "koko-core": {
       "repository": "git@github-ivan:ivanUri/koko-core.git",
       "checkout": "/Users/huydev/Desktop/koko-base/koko-core",
-      "commit": "0396d6cc832c0f1534a864299ab499c1291fdc5a",
-      "tree": "9b0173c9c43b4c483669b056ae0da18c22671619",
+      "commit": "dc0f4b563bcef516a6f827fca22b46973240e380",
+      "tree": "c47987416b55b7b94f896c4f5dce50dbd7876b58",
       "dirty": true,
       "status": "LOCAL_CHECKOUT"
     },
@@ -908,17 +908,17 @@
       "repository": "koko-idl",
       "path": "src/binding.zig",
       "scope": "binding",
-      "sha256": "087e4e4ab8ea62460efb3dab3364f0b9c1bf01bc89acd8ea1944f844cbb48379",
-      "bytes": 26518,
-      "lines": 629
+      "sha256": "dddf7527a3d35c820aa1b7f6ad13cb4ea96dd6711dad1326aaf7663fc1bb4820",
+      "bytes": 27092,
+      "lines": 641
     },
     {
       "repository": "koko-idl",
       "path": "src/binding_codegen.zig",
       "scope": "binding",
-      "sha256": "75cc6124820bbffb8ab7f67a9b1e211a9171f701a5122efdfbfe9f6907529c29",
-      "bytes": 16335,
-      "lines": 257
+      "sha256": "b6bbf6c6eecc2690dab584da5fa9c39fbd76b2d24a8d8241814b9bd94e82454d",
+      "bytes": 16477,
+      "lines": 259
     },
     {
       "repository": "koko-idl",
@@ -1084,9 +1084,9 @@
       "repository": "koko-core",
       "path": ".github/workflows/quality.yml",
       "scope": "build-ci",
-      "sha256": "3524f112cbbdf5dc983aca6db1e70bf26fd0cb58fc9dadc187944afe1e11b6e0",
-      "bytes": 4896,
-      "lines": 129
+      "sha256": "c8e94fc67a6612216c80503c0cdd898d05c346040f317809777fa55290c9d6d4",
+      "bytes": 5009,
+      "lines": 131
     },
     {
       "repository": "koko-core",
@@ -1804,15 +1804,15 @@
       "repository": "koko-core",
       "path": "build.zig",
       "scope": "build-ci",
-      "sha256": "7cd2b3bd378524decbb7131a5abec6c4f06fddeb3112ef088790b8804fe211b2",
-      "bytes": 69465,
-      "lines": 1560
+      "sha256": "4b72bfe157cb5ba0043ce6a5363fe7f625f4897c470bd3ba64206e901ec433ac",
+      "bytes": 69928,
+      "lines": 1566
     },
     {
       "repository": "koko-core",
       "path": "build.zig.zon",
       "scope": "build-ci",
-      "sha256": "937b21f773dab4899c147f0bc4e0f3f6d0849f38f3377ee048d7633b7c294edb",
+      "sha256": "aa5cae017698a38f1928fa268dc351c25d2ada4f5458825f9526b5d6840cb980",
       "bytes": 3490,
       "lines": 69
     },
@@ -2604,9 +2604,9 @@
       "repository": "koko-core",
       "path": "scripts/local-ci.mjs",
       "scope": "supporting-source",
-      "sha256": "7095b88ea948ecd9870ab6628148c9b80ad2077d0a682475fe194a25cf38356f",
-      "bytes": 5622,
-      "lines": 144
+      "sha256": "69d81700fd21ee21152db97849f07b43e6823ae2fbb9c417f366017f5991e66c",
+      "bytes": 5740,
+      "lines": 145
     },
     {
       "repository": "koko-core",
@@ -3490,6 +3490,14 @@
     },
     {
       "repository": "koko-core",
+      "path": "src/core/js/WebIDLAdapter.zig",
+      "scope": "webidl",
+      "sha256": "4e1dfa46da07585e0417d8e3c8b257a8f8944117e135595f59cd7cdb1b232cfb",
+      "bytes": 4289,
+      "lines": 103
+    },
+    {
+      "repository": "koko-core",
       "path": "src/core/js/WebIDLCallback.zig",
       "scope": "webidl",
       "sha256": "363fbc9791c0d9ba268bdf6d94db0d7303cfcb12a15c9d9c7cf642d875fe7238",
@@ -3612,9 +3620,9 @@
       "repository": "koko-core",
       "path": "src/core/js/webidl_native.zig",
       "scope": "webidl",
-      "sha256": "d996b35df5c91c069ff2ad024bb0c52e83dd02767e50370efbecf54daad37546",
-      "bytes": 1713,
-      "lines": 39
+      "sha256": "68cfc40af44d8dd9b5cd9c62c0b33effac7b0374b38624abff63ce60112d7d76",
+      "bytes": 1822,
+      "lines": 41
     },
     {
       "repository": "koko-core",
@@ -7300,9 +7308,9 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "build-ci",
-        "sha256": "3524f112cbbdf5dc983aca6db1e70bf26fd0cb58fc9dadc187944afe1e11b6e0",
-        "bytes": 4896,
-        "lines": 129
+        "sha256": "c8e94fc67a6612216c80503c0cdd898d05c346040f317809777fa55290c9d6d4",
+        "bytes": 5009,
+        "lines": 131
       }
     },
     {
@@ -7380,9 +7388,9 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "build-ci",
-        "sha256": "7cd2b3bd378524decbb7131a5abec6c4f06fddeb3112ef088790b8804fe211b2",
-        "bytes": 69465,
-        "lines": 1560
+        "sha256": "4b72bfe157cb5ba0043ce6a5363fe7f625f4897c470bd3ba64206e901ec433ac",
+        "bytes": 69928,
+        "lines": 1566
       }
     },
     {
@@ -7420,7 +7428,7 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "build-ci",
-        "sha256": "937b21f773dab4899c147f0bc4e0f3f6d0849f38f3377ee048d7633b7c294edb",
+        "sha256": "aa5cae017698a38f1928fa268dc351c25d2ada4f5458825f9526b5d6840cb980",
         "bytes": 3490,
         "lines": 69
       }
@@ -8146,6 +8154,46 @@
       }
     },
     {
+      "id": "P2-01-8262ee5fdd17",
+      "group_id": "01",
+      "group": "P2.01: Inventory & Conformance Infrastructure",
+      "kind": "source-artifact",
+      "name": "src/core/js/WebIDLAdapter.zig",
+      "requirement": "Track discovered source-artifact src/core/js/WebIDLAdapter.zig",
+      "owner": "conformance",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLAdapter.zig",
+          "anchor": "file",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:src/core/js/WebIDLAdapter.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "scope": "webidl",
+        "sha256": "4e1dfa46da07585e0417d8e3c8b257a8f8944117e135595f59cd7cdb1b232cfb",
+        "bytes": 4289,
+        "lines": 103
+      }
+    },
+    {
       "id": "P2-01-aa780e71e7c1",
       "group_id": "01",
       "group": "P2.01: Inventory & Conformance Infrastructure",
@@ -8500,9 +8548,9 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "webidl",
-        "sha256": "d996b35df5c91c069ff2ad024bb0c52e83dd02767e50370efbecf54daad37546",
-        "bytes": 1713,
-        "lines": 39
+        "sha256": "68cfc40af44d8dd9b5cd9c62c0b33effac7b0374b38624abff63ce60112d7d76",
+        "bytes": 1822,
+        "lines": 41
       }
     },
     {
@@ -8820,9 +8868,9 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "binding",
-        "sha256": "087e4e4ab8ea62460efb3dab3364f0b9c1bf01bc89acd8ea1944f844cbb48379",
-        "bytes": 26518,
-        "lines": 629
+        "sha256": "dddf7527a3d35c820aa1b7f6ad13cb4ea96dd6711dad1326aaf7663fc1bb4820",
+        "bytes": 27092,
+        "lines": 641
       }
     },
     {
@@ -8860,9 +8908,9 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "binding",
-        "sha256": "75cc6124820bbffb8ab7f67a9b1e211a9171f701a5122efdfbfe9f6907529c29",
-        "bytes": 16335,
-        "lines": 257
+        "sha256": "b6bbf6c6eecc2690dab584da5fa9c39fbd76b2d24a8d8241814b9bd94e82454d",
+        "bytes": 16477,
+        "lines": 259
       }
     },
     {
@@ -13685,10 +13733,12 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 2,
+        "match_count": 4,
         "sample_lines": [
           60,
-          61
+          61,
+          62,
+          63
         ]
       }
     },
@@ -13728,15 +13778,17 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 9,
+        "match_count": 13,
         "sample_lines": [
           171,
           176,
-          182,
+          177,
           183,
-          187,
-          198,
-          235
+          184,
+          190,
+          203,
+          240,
+          241
         ]
       }
     },
@@ -16261,9 +16313,10 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 2,
+        "match_count": 4,
         "sample_lines": [
-          42
+          42,
+          43
         ]
       }
     },
@@ -16726,6 +16779,52 @@
         "match_count": 1,
         "sample_lines": [
           643
+        ]
+      }
+    },
+    {
+      "id": "P2-02-56de36dacc63",
+      "group_id": "02",
+      "group": "P2.02: Compiler Integration",
+      "kind": "type-conversion",
+      "name": "type-conversion in src/core/js/WebIDLAdapter.zig",
+      "requirement": "Track discovered type-conversion type-conversion in src/core/js/WebIDLAdapter.zig",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLAdapter.zig",
+          "anchor": "line:1",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [
+        "p2_01_inventory"
+      ],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:src/core/js/WebIDLAdapter.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "match_count": 5,
+        "sample_lines": [
+          1,
+          39,
+          64,
+          86,
+          96
         ]
       }
     },
@@ -17287,11 +17386,12 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 3,
+        "match_count": 4,
         "sample_lines": [
           1,
-          9,
-          22
+          8,
+          11,
+          24
         ]
       }
     },
@@ -21731,21 +21831,21 @@
           35,
           37,
           38,
-          46,
-          54,
-          67,
-          74,
-          95,
-          101,
-          115,
-          116,
-          245,
-          260,
-          270,
-          277,
-          279,
-          298,
-          300
+          47,
+          56,
+          69,
+          76,
+          97,
+          103,
+          117,
+          118,
+          247,
+          262,
+          273,
+          280,
+          282,
+          301,
+          303
         ]
       }
     },
@@ -21789,12 +21889,12 @@
         "sample_lines": [
           4,
           60,
-          99,
-          126,
-          179,
-          204,
-          223,
-          250
+          100,
+          127,
+          180,
+          205,
+          224,
+          252
         ]
       }
     },
@@ -117211,7 +117311,7 @@
       }
     },
     {
-      "id": "P2-04-814cf9e23e59",
+      "id": "P2-04-fc4a88cec6e1",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "callback",
@@ -117222,7 +117322,7 @@
         {
           "source_id": "koko-core",
           "path": ".github/workflows/quality.yml",
-          "anchor": "line:76",
+          "anchor": "line:78",
           "role": "runtime-observation"
         }
       ],
@@ -117249,7 +117349,7 @@
       "observation": {
         "match_count": 1,
         "sample_lines": [
-          76
+          78
         ]
       }
     },
@@ -117426,7 +117526,7 @@
       }
     },
     {
-      "id": "P2-04-745c1daac621",
+      "id": "P2-04-f050cfc71923",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "callback",
@@ -117437,7 +117537,7 @@
         {
           "source_id": "koko-core",
           "path": "build.zig",
-          "anchor": "line:469",
+          "anchor": "line:475",
           "role": "runtime-observation"
         }
       ],
@@ -117464,8 +117564,8 @@
       "observation": {
         "match_count": 2,
         "sample_lines": [
-          469,
-          810
+          475,
+          816
         ]
       }
     },
@@ -120395,6 +120495,51 @@
         "match_count": 1,
         "sample_lines": [
           351
+        ]
+      }
+    },
+    {
+      "id": "P2-04-de53799e581c",
+      "group_id": "04",
+      "group": "P2.04: V8 Runtime Integration",
+      "kind": "callback",
+      "name": "callback in src/core/js/WebIDLAdapter.zig",
+      "requirement": "Track discovered callback callback in src/core/js/WebIDLAdapter.zig",
+      "owner": "runtime integration",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLAdapter.zig",
+          "anchor": "line:5",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:src/core/js/WebIDLAdapter.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "match_count": 3,
+        "sample_lines": [
+          5,
+          27,
+          40
         ]
       }
     },
@@ -126050,7 +126195,7 @@
         "sample_lines": [
           5,
           37,
-          270
+          273
         ]
       }
     },
@@ -126094,8 +126239,8 @@
         "match_count": 3,
         "sample_lines": [
           4,
-          203,
-          208
+          204,
+          209
         ]
       }
     },
@@ -148511,22 +148656,22 @@
           40,
           55,
           66,
-          267,
-          394,
-          414,
-          428,
-          496,
-          510,
-          522,
-          526,
-          906,
-          951,
-          958,
-          970,
-          1031,
-          1081,
-          1339,
-          1341
+          273,
+          400,
+          420,
+          434,
+          502,
+          516,
+          528,
+          532,
+          912,
+          957,
+          964,
+          976,
+          1037,
+          1087,
+          1345,
+          1347
         ]
       }
     },
@@ -154381,6 +154526,49 @@
       }
     },
     {
+      "id": "P2-04-33f9a657cdbb",
+      "group_id": "04",
+      "group": "P2.04: V8 Runtime Integration",
+      "kind": "ownership-lifetime",
+      "name": "ownership-lifetime in src/core/js/WebIDLAdapter.zig",
+      "requirement": "Track discovered ownership-lifetime ownership-lifetime in src/core/js/WebIDLAdapter.zig",
+      "owner": "runtime integration",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLAdapter.zig",
+          "anchor": "line:70",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:src/core/js/WebIDLAdapter.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "match_count": 1,
+        "sample_lines": [
+          70
+        ]
+      }
+    },
+    {
       "id": "P2-04-584fb8e6a6ba",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
@@ -154803,7 +154991,7 @@
       }
     },
     {
-      "id": "P2-04-efccf904e8a4",
+      "id": "P2-04-4838fd149efb",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "ownership-lifetime",
@@ -154814,7 +155002,7 @@
         {
           "source_id": "koko-core",
           "path": "src/core/js/webidl_native.zig",
-          "anchor": "line:10",
+          "anchor": "line:12",
           "role": "runtime-observation"
         }
       ],
@@ -154841,14 +155029,14 @@
       "observation": {
         "match_count": 20,
         "sample_lines": [
-          10,
-          11,
+          12,
           13,
-          17,
-          23,
-          24,
+          15,
+          19,
+          25,
           26,
-          31
+          28,
+          33
         ]
       }
     },
@@ -172231,28 +172419,28 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 58,
+        "match_count": 62,
         "sample_lines": [
           7,
-          53,
           55,
-          58,
-          59,
+          57,
           60,
           61,
-          110,
-          123,
-          140,
-          176,
-          212,
-          218,
+          62,
+          63,
+          112,
+          125,
+          142,
+          178,
+          214,
           220,
-          226,
-          235,
-          239,
+          222,
+          228,
+          237,
           241,
-          246,
-          278
+          243,
+          248,
+          281
         ]
       }
     },
@@ -176408,7 +176596,7 @@
       }
     },
     {
-      "id": "P2-04-bceea211c542",
+      "id": "P2-04-cd0c47b23999",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "promise",
@@ -176419,7 +176607,7 @@
         {
           "source_id": "koko-core",
           "path": "scripts/local-ci.mjs",
-          "anchor": "line:84",
+          "anchor": "line:85",
           "role": "runtime-observation"
         }
       ],
@@ -176446,7 +176634,7 @@
       "observation": {
         "match_count": 1,
         "sample_lines": [
-          84
+          85
         ]
       }
     },
@@ -181090,7 +181278,7 @@
       }
     },
     {
-      "id": "P2-04-ff25ce38894e",
+      "id": "P2-04-f66f1f3677e8",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "promise",
@@ -181101,7 +181289,7 @@
         {
           "source_id": "koko-idl",
           "path": "src/binding_codegen.zig",
-          "anchor": "line:242",
+          "anchor": "line:244",
           "role": "runtime-observation"
         }
       ],
@@ -181128,7 +181316,7 @@
       "observation": {
         "match_count": 1,
         "sample_lines": [
-          242
+          244
         ]
       }
     },
@@ -181838,7 +182026,7 @@
         "match_count": 2,
         "sample_lines": [
           42,
-          115
+          117
         ]
       }
     },
@@ -184719,7 +184907,7 @@
       }
     },
     {
-      "id": "P2-04-cfd3a73a8c86",
+      "id": "P2-04-4959f3cf26bd",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "runtime-adapter",
@@ -184730,7 +184918,7 @@
         {
           "source_id": "koko-core",
           "path": "build.zig",
-          "anchor": "line:254",
+          "anchor": "line:260",
           "role": "runtime-observation"
         }
       ],
@@ -184757,26 +184945,26 @@
       "observation": {
         "match_count": 30,
         "sample_lines": [
-          254,
-          335,
-          379,
-          382,
-          404,
-          418,
-          419,
+          260,
+          341,
+          385,
+          388,
+          410,
           424,
-          543,
-          733,
-          897,
-          1074,
-          1075,
-          1076,
-          1136,
-          1196,
-          1197,
-          1198,
-          1199,
-          1200
+          425,
+          430,
+          549,
+          739,
+          903,
+          1080,
+          1081,
+          1082,
+          1142,
+          1202,
+          1203,
+          1204,
+          1205,
+          1206
         ]
       }
     },
@@ -188488,9 +188676,9 @@
           25,
           27,
           28,
-          51,
-          83,
-          89
+          52,
+          84,
+          90
         ]
       }
     },
@@ -192754,6 +192942,61 @@
       }
     },
     {
+      "id": "P2-04-94749410a0f7",
+      "group_id": "04",
+      "group": "P2.04: V8 Runtime Integration",
+      "kind": "runtime-adapter",
+      "name": "runtime-adapter in src/core/js/WebIDLAdapter.zig",
+      "requirement": "Track discovered runtime-adapter runtime-adapter in src/core/js/WebIDLAdapter.zig",
+      "owner": "runtime integration",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLAdapter.zig",
+          "anchor": "line:1",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:src/core/js/WebIDLAdapter.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "match_count": 17,
+        "sample_lines": [
+          1,
+          3,
+          5,
+          11,
+          16,
+          28,
+          32,
+          39,
+          42,
+          47,
+          95,
+          100,
+          101
+        ]
+      }
+    },
+    {
       "id": "P2-04-8a63c7fb4ea6",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
@@ -193085,6 +193328,49 @@
         "sample_lines": [
           24,
           28
+        ]
+      }
+    },
+    {
+      "id": "P2-04-3c40f5a284dc",
+      "group_id": "04",
+      "group": "P2.04: V8 Runtime Integration",
+      "kind": "runtime-adapter",
+      "name": "runtime-adapter in src/core/js/webidl_native.zig",
+      "requirement": "Track discovered runtime-adapter runtime-adapter in src/core/js/webidl_native.zig",
+      "owner": "runtime integration",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/webidl_native.zig",
+          "anchor": "line:8",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:src/core/js/webidl_native.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "match_count": 2,
+        "sample_lines": [
+          8
         ]
       }
     },
@@ -215147,24 +215433,24 @@
         "sample_lines": [
           4,
           37,
-          55,
-          58,
-          61,
-          71,
-          76,
-          108,
-          113,
-          181,
-          186,
-          218,
-          224,
+          57,
+          60,
+          63,
+          73,
+          78,
+          110,
+          115,
+          183,
+          188,
+          220,
           226,
-          239,
-          248,
+          228,
+          241,
           250,
-          270,
-          289,
-          359
+          252,
+          273,
+          292,
+          363
         ]
       }
     },
@@ -215208,14 +215494,14 @@
         "match_count": 18,
         "sample_lines": [
           4,
-          130,
           131,
-          153,
-          167,
+          132,
+          154,
           168,
-          182,
+          169,
           183,
-          203
+          184,
+          204
         ]
       }
     },
@@ -216121,17 +216407,17 @@
           39,
           58,
           59,
-          63,
-          66,
+          65,
           68,
-          73,
-          74,
+          70,
           75,
           76,
           77,
           78,
-          84,
-          89
+          79,
+          80,
+          86,
+          91
         ]
       }
     },
@@ -219437,18 +219723,18 @@
           34,
           35,
           36,
-          43,
           44,
-          47,
-          51,
+          45,
+          48,
           52,
           53,
-          79,
-          123,
-          128,
+          54,
+          80,
+          124,
           129,
-          138,
-          140
+          130,
+          139,
+          141
         ]
       }
     },
@@ -222865,6 +223151,59 @@
           102,
           106,
           110
+        ]
+      }
+    },
+    {
+      "id": "P2-04-5ccbe16aaed3",
+      "group_id": "04",
+      "group": "P2.04: V8 Runtime Integration",
+      "kind": "v8-bridge",
+      "name": "v8-bridge in src/core/js/WebIDLAdapter.zig",
+      "requirement": "Track discovered v8-bridge v8-bridge in src/core/js/WebIDLAdapter.zig",
+      "owner": "runtime integration",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLAdapter.zig",
+          "anchor": "line:4",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:src/core/js/WebIDLAdapter.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "match_count": 14,
+        "sample_lines": [
+          4,
+          13,
+          27,
+          34,
+          70,
+          82,
+          84,
+          85,
+          86,
+          96,
+          98
         ]
       }
     },
@@ -232456,7 +232795,7 @@
       }
     },
     {
-      "id": "P2-05-4f97586a2750",
+      "id": "P2-05-1d2d2abd5aeb",
       "group_id": "05",
       "group": "P2.05: Automated Web API Binding Generation",
       "kind": "binding-registration",
@@ -232467,7 +232806,7 @@
         {
           "source_id": "koko-core",
           "path": ".github/workflows/quality.yml",
-          "anchor": "line:74",
+          "anchor": "line:76",
           "role": "runtime-observation"
         }
       ],
@@ -232494,7 +232833,7 @@
       "observation": {
         "match_count": 1,
         "sample_lines": [
-          74
+          76
         ]
       }
     },
@@ -232539,8 +232878,8 @@
         "sample_lines": [
           174,
           175,
-          500,
-          899
+          506,
+          905
         ]
       }
     },
@@ -249044,6 +249383,49 @@
       }
     },
     {
+      "id": "P2-05-f6339c9a3622",
+      "group_id": "05",
+      "group": "P2.05: Automated Web API Binding Generation",
+      "kind": "generated-binding",
+      "name": "generated-binding in .github/workflows/quality.yml",
+      "requirement": "Track discovered generated-binding generated-binding in .github/workflows/quality.yml",
+      "owner": "code generation",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": ".github/workflows/quality.yml",
+          "anchor": "line:62",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [
+        "p2_02_compiler",
+        "p2_03_migration"
+      ],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:.github/workflows/quality.yml"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "match_count": 1,
+        "sample_lines": [
+          62
+        ]
+      }
+    },
+    {
       "id": "P2-05-025d59c3b5a7",
       "group_id": "05",
       "group": "P2.05: Automated Web API Binding Generation",
@@ -249517,6 +249899,49 @@
         "sample_lines": [
           35,
           45
+        ]
+      }
+    },
+    {
+      "id": "P2-05-846bb81a84be",
+      "group_id": "05",
+      "group": "P2.05: Automated Web API Binding Generation",
+      "kind": "generated-binding",
+      "name": "generated-binding in scripts/local-ci.mjs",
+      "requirement": "Track discovered generated-binding generated-binding in scripts/local-ci.mjs",
+      "owner": "code generation",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "scripts/local-ci.mjs",
+          "anchor": "line:43",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [
+        "p2_02_compiler",
+        "p2_03_migration"
+      ],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:scripts/local-ci.mjs"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "match_count": 1,
+        "sample_lines": [
+          43
         ]
       }
     },
@@ -312602,9 +313027,9 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "supporting-source",
-        "sha256": "7095b88ea948ecd9870ab6628148c9b80ad2077d0a682475fe194a25cf38356f",
-        "bytes": 5622,
-        "lines": 144
+        "sha256": "69d81700fd21ee21152db97849f07b43e6823ae2fbb9c417f366017f5991e66c",
+        "bytes": 5740,
+        "lines": 145
       }
     },
     {

@@ -551,6 +551,31 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
+    "P2-01-8262ee5fdd17": {
+      "package": "p2_01_inventory",
+      "kind": "source-artifact",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLAdapter.zig",
+          "anchor": "file",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/js/WebIDLAdapter.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
     "P2-01-aa780e71e7c1": {
       "package": "p2_01_inventory",
       "kind": "source-artifact",
@@ -5750,6 +5775,33 @@
       ],
       "implementation": [
         "koko-core:src/core/js/Snapshot.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_01_inventory"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
+    "P2-02-56de36dacc63": {
+      "package": "p2_02_compiler",
+      "kind": "type-conversion",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLAdapter.zig",
+          "anchor": "line:1",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/js/WebIDLAdapter.zig"
       ],
       "tests": [
         "koko-core:tests"
@@ -67774,14 +67826,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-814cf9e23e59": {
+    "P2-04-fc4a88cec6e1": {
       "package": "p2_04_v8_runtime",
       "kind": "callback",
       "source": [
         {
           "source_id": "koko-core",
           "path": ".github/workflows/quality.yml",
-          "anchor": "line:76",
+          "anchor": "line:78",
           "role": "runtime-observation"
         }
       ],
@@ -67914,14 +67966,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-745c1daac621": {
+    "P2-04-f050cfc71923": {
       "package": "p2_04_v8_runtime",
       "kind": "callback",
       "source": [
         {
           "source_id": "koko-core",
           "path": "build.zig",
-          "anchor": "line:469",
+          "anchor": "line:475",
           "role": "runtime-observation"
         }
       ],
@@ -69523,6 +69575,34 @@
       ],
       "implementation": [
         "koko-core:src/core/js/Value.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
+    "P2-04-de53799e581c": {
+      "package": "p2_04_v8_runtime",
+      "kind": "callback",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLAdapter.zig",
+          "anchor": "line:5",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/js/WebIDLAdapter.zig"
       ],
       "tests": [
         "koko-core:tests"
@@ -88718,6 +88798,34 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
+    "P2-04-33f9a657cdbb": {
+      "package": "p2_04_v8_runtime",
+      "kind": "ownership-lifetime",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLAdapter.zig",
+          "anchor": "line:70",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/js/WebIDLAdapter.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
     "P2-04-584fb8e6a6ba": {
       "package": "p2_04_v8_runtime",
       "kind": "ownership-lifetime",
@@ -88970,14 +89078,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-efccf904e8a4": {
+    "P2-04-4838fd149efb": {
       "package": "p2_04_v8_runtime",
       "kind": "ownership-lifetime",
       "source": [
         {
           "source_id": "koko-core",
           "path": "src/core/js/webidl_native.zig",
-          "anchor": "line:10",
+          "anchor": "line:12",
           "role": "runtime-observation"
         }
       ],
@@ -100618,14 +100726,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-bceea211c542": {
+    "P2-04-cd0c47b23999": {
       "package": "p2_04_v8_runtime",
       "kind": "promise",
       "source": [
         {
           "source_id": "koko-core",
           "path": "scripts/local-ci.mjs",
-          "anchor": "line:84",
+          "anchor": "line:85",
           "role": "runtime-observation"
         }
       ],
@@ -103250,14 +103358,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-ff25ce38894e": {
+    "P2-04-f66f1f3677e8": {
       "package": "p2_04_v8_runtime",
       "kind": "promise",
       "source": [
         {
           "source_id": "koko-idl",
           "path": "src/binding_codegen.zig",
-          "anchor": "line:242",
+          "anchor": "line:244",
           "role": "runtime-observation"
         }
       ],
@@ -105322,14 +105430,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-cfd3a73a8c86": {
+    "P2-04-4959f3cf26bd": {
       "package": "p2_04_v8_runtime",
       "kind": "runtime-adapter",
       "source": [
         {
           "source_id": "koko-core",
           "path": "build.zig",
-          "anchor": "line:254",
+          "anchor": "line:260",
           "role": "runtime-observation"
         }
       ],
@@ -109718,6 +109826,34 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
+    "P2-04-94749410a0f7": {
+      "package": "p2_04_v8_runtime",
+      "kind": "runtime-adapter",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLAdapter.zig",
+          "anchor": "line:1",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/js/WebIDLAdapter.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
     "P2-04-8a63c7fb4ea6": {
       "package": "p2_04_v8_runtime",
       "kind": "runtime-adapter",
@@ -109899,6 +110035,34 @@
       ],
       "implementation": [
         "koko-core:src/core/js/usp_constructor_shim.js"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
+    "P2-04-3c40f5a284dc": {
+      "package": "p2_04_v8_runtime",
+      "kind": "runtime-adapter",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/webidl_native.zig",
+          "anchor": "line:8",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/js/webidl_native.zig"
       ],
       "tests": [
         "koko-core:tests"
@@ -126266,6 +126430,34 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
+    "P2-04-5ccbe16aaed3": {
+      "package": "p2_04_v8_runtime",
+      "kind": "v8-bridge",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLAdapter.zig",
+          "anchor": "line:4",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/js/WebIDLAdapter.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
     "P2-04-66bb0e695898": {
       "package": "p2_04_v8_runtime",
       "kind": "v8-bridge",
@@ -131698,14 +131890,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-05-4f97586a2750": {
+    "P2-05-1d2d2abd5aeb": {
       "package": "p2_05_codegen",
       "kind": "binding-registration",
       "source": [
         {
           "source_id": "koko-core",
           "path": ".github/workflows/quality.yml",
-          "anchor": "line:74",
+          "anchor": "line:76",
           "role": "runtime-observation"
         }
       ],
@@ -142058,6 +142250,34 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
+    "P2-05-f6339c9a3622": {
+      "package": "p2_05_codegen",
+      "kind": "generated-binding",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": ".github/workflows/quality.yml",
+          "anchor": "line:62",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:.github/workflows/quality.yml"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_02_compiler",
+        "p2_03_migration"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
     "P2-05-025d59c3b5a7": {
       "package": "p2_05_codegen",
       "kind": "generated-binding",
@@ -142351,6 +142571,34 @@
       ],
       "implementation": [
         "koko-core:compatibility/webidl/binding-metadata.mjs"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_02_compiler",
+        "p2_03_migration"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
+    "P2-05-846bb81a84be": {
+      "package": "p2_05_codegen",
+      "kind": "generated-binding",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "scripts/local-ci.mjs",
+          "anchor": "line:43",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:scripts/local-ci.mjs"
       ],
       "tests": [
         "koko-core:tests"

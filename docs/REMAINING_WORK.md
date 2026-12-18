@@ -1,8 +1,8 @@
 # Remaining work
 
-- Extend structured diagnostics with nested/member-level recovery and richer
-  source-map-aware multi-file output (top-level definition recovery is now
-  implemented).
+- Extend structured diagnostics with richer source-map-aware multi-file output;
+  top-level and interface/dictionary/namespace member recovery are now
+  implemented.
 - Pin a WebIDL2.js/WebRef grammar corpus and close the remaining grammar edge cases (especially nested extended-attribute values and the full constant/default-value productions); the current parser now covers the main current definition/member/type forms.
 - Implement the complete WebIDL distinguishability/overload-resolution rules; the current pass rejects common optional-arity ambiguities but is not the full algorithm.
 - Add import/dependency diagnostics and source-map-aware multi-file CLI output; the compiler now exposes deterministic dependency metadata for planning.

@@ -32,6 +32,9 @@ const Parser = struct {
     current: lexer.Token,
     last_end: usize,
     allocator: std.mem.Allocator,
+    recovery_report: ?*diagnostic.Report = null,
+    recovery_path: ?[]const u8 = null,
+    recovery_first_error: ?Error = null,
 
     fn init(allocator: std.mem.Allocator, source: []const u8) Error!Parser {
         var scanner = lexer.Scanner.init(source);
@@ -454,7 +457,12 @@ const Parser = struct {
         var members: std.ArrayList(ast.Member) = .empty;
         while (!self.matches("}")) {
             if (self.current.kind == .eof) return error.UnexpectedToken;
-            try members.append(self.allocator, try self.parseMember());
+            const member = self.parseMember() catch |err| {
+                if (self.recovery_report == null) return err;
+                try self.recoverMember(err);
+                continue;
+            };
+            try members.append(self.allocator, member);
         }
         try self.expect("}");
         try self.expect(";");
@@ -473,23 +481,32 @@ const Parser = struct {
         var members: std.ArrayList(ast.DictionaryMember) = .empty;
         while (!self.matches("}")) {
             if (self.current.kind == .eof) return error.UnexpectedToken;
-            const member_start = ast.Span{ .start = self.current.offset, .line = self.current.line, .column = self.current.column };
-            const extended_attributes = try self.parseExtendedAttributes();
-            const required = self.matches("required");
-            if (required) try self.take();
-            const ty = try self.parseType();
-            const member_name = try self.identifier();
-            var default_value: ?[]const u8 = null;
-            if (self.matches("=")) {
-                try self.take();
-                default_value = try self.defaultValue();
-            }
-            try self.expect(";");
-            try members.append(self.allocator, .{ .name = member_name, .ty = ty, .required = required, .default_value = default_value, .extended_attributes = extended_attributes, .span = self.finishSpan(member_start) });
+            const member = self.parseDictionaryMember() catch |err| {
+                if (self.recovery_report == null) return err;
+                try self.recoverMember(err);
+                continue;
+            };
+            try members.append(self.allocator, member);
         }
         try self.expect("}");
         try self.expect(";");
         return .{ .name = name, .inheritance = inheritance, .members = try members.toOwnedSlice(self.allocator), .partial = partial, .extended_attributes = attrs, .span = self.finishSpan(start) };
+    }
+
+    fn parseDictionaryMember(self: *Parser) Error!ast.DictionaryMember {
+        const member_start = ast.Span{ .start = self.current.offset, .line = self.current.line, .column = self.current.column };
+        const extended_attributes = try self.parseExtendedAttributes();
+        const required = self.matches("required");
+        if (required) try self.take();
+        const ty = try self.parseType();
+        const member_name = try self.identifier();
+        var default_value: ?[]const u8 = null;
+        if (self.matches("=")) {
+            try self.take();
+            default_value = try self.defaultValue();
+        }
+        try self.expect(";");
+        return .{ .name = member_name, .ty = ty, .required = required, .default_value = default_value, .extended_attributes = extended_attributes, .span = self.finishSpan(member_start) };
     }
 
     fn parseEnum(self: *Parser, attrs: []const ast.ExtendedAttribute, start: ast.Span) Error!ast.Enum {
@@ -522,7 +539,12 @@ const Parser = struct {
             var members: std.ArrayList(ast.Member) = .empty;
             while (!self.matches("}")) {
                 if (self.current.kind == .eof) return error.UnexpectedToken;
-                try members.append(self.allocator, try self.parseMember());
+                const member = self.parseMember() catch |err| {
+                    if (self.recovery_report == null) return err;
+                    try self.recoverMember(err);
+                    continue;
+                };
+                try members.append(self.allocator, member);
             }
             try self.expect("}");
             try self.expect(";");
@@ -618,6 +640,53 @@ const Parser = struct {
         }
     }
 
+    /// Recover at a member boundary without consuming a closing definition
+    /// brace.  A malformed nested type/default/extended attribute may leave
+    /// arbitrary punctuation in the token stream, so only a semicolon at the
+    /// current member nesting level is a safe resume point.  The brace
+    /// counters also keep aggregate defaults and nested extended attributes
+    /// from turning their interior tokens into fake member starts.
+    fn synchronizeMember(self: *Parser) Error!void {
+        var parentheses: usize = 0;
+        var brackets: usize = 0;
+        var braces: usize = 0;
+        while (self.current.kind != .eof) {
+            if (parentheses == 0 and brackets == 0 and braces == 0) {
+                if (self.matches(";")) {
+                    try self.take();
+                    return;
+                }
+                if (self.matches("}")) return;
+            }
+            if (self.matches("(")) parentheses += 1;
+            if (self.matches(")")) {
+                if (parentheses != 0) parentheses -= 1;
+            }
+            if (self.matches("[")) brackets += 1;
+            if (self.matches("]")) {
+                if (brackets != 0) brackets -= 1;
+            }
+            if (self.matches("{")) braces += 1;
+            if (self.matches("}")) {
+                if (braces != 0) braces -= 1;
+            }
+            try self.take();
+        }
+    }
+
+    fn recordRecoveryError(self: *Parser, err: Error) Error!void {
+        if (self.recovery_first_error == null) self.recovery_first_error = err;
+        if (self.recovery_report) |report| {
+            try report.addError(self.recovery_path, self.current, diagnostic.codeFor(err), @errorName(err));
+        }
+    }
+
+    fn recoverMember(self: *Parser, err: Error) Error!void {
+        if (err == error.OutOfMemory) return err;
+        try self.recordRecoveryError(err);
+        try self.synchronizeMember();
+    }
+
     fn documentWithDiagnostics(self: *Parser, report: *diagnostic.Report, path: ?[]const u8) Error!ast.Document {
         var definitions: std.ArrayList(ast.Definition) = .empty;
         var interfaces: std.ArrayList(ast.Interface) = .empty;
@@ -627,13 +696,14 @@ const Parser = struct {
         var callbacks: std.ArrayList(ast.Callback) = .empty;
         var namespaces: std.ArrayList(ast.Namespace) = .empty;
         var includes: std.ArrayList(ast.Include) = .empty;
-        var first_error: ?Error = null;
+        self.recovery_report = report;
+        self.recovery_path = path;
+        self.recovery_first_error = null;
         while (self.current.kind != .eof) {
             if (definitions.items.len >= 100000) return error.TooManyDefinitions;
             const definition = self.parseDefinition() catch |err| {
                 if (err == error.OutOfMemory) return err;
-                if (first_error == null) first_error = err;
-                try report.addError(path, self.current, diagnostic.codeFor(err), @errorName(err));
+                try self.recordRecoveryError(err);
                 try self.synchronizeDefinition();
                 continue;
             };
@@ -648,7 +718,7 @@ const Parser = struct {
                 .include => |item| try includes.append(self.allocator, item),
             }
         }
-        if (first_error) |err| return err;
+        if (self.recovery_first_error) |err| return err;
         return .{
             .interfaces = try interfaces.toOwnedSlice(self.allocator),
             .dictionaries = try dictionaries.toOwnedSlice(self.allocator),

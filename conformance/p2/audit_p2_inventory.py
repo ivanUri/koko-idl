@@ -39,6 +39,12 @@ def git_exists(repo: Path, commit: str | None) -> bool:
     return subprocess.run(["git", "-C", str(repo), "cat-file", "-e", f"{commit}^{{commit}}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False).returncode == 0
 
 
+def git_is_ancestor(repo: Path, ancestor: str | None, descendant: str | None) -> bool:
+    if not ancestor or not descendant:
+        return False
+    return subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", ancestor, descendant], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False).returncode == 0
+
+
 def audit() -> dict[str, Any]:
     from extract_p2_inventory import source_scan, source_scope, scope_hash
 
@@ -126,14 +132,15 @@ def audit() -> dict[str, Any]:
     for source_id, pin in pins.items():
         if pin.get("status") == "UNAVAILABLE":
             warnings.append(f"{source_id}: source checkout/commit unavailable; comparison remains blocked")
-    if pins.get("koko-idl", {}).get("commit") != git_head(REPO):
-        errors.append("koko-idl source lock commit is stale")
-    if pins.get("koko-core", {}).get("commit") != git_head(CORE):
-        errors.append("koko-core source lock commit is stale")
-    if not git_exists(REPO, pins.get("koko-idl", {}).get("commit")):
-        errors.append("koko-idl source lock commit is not a Git commit")
-    if not git_exists(CORE, pins.get("koko-core", {}).get("commit")):
-        errors.append("koko-core source lock commit is not a Git commit")
+    for source_id, repo in (("koko-idl", REPO), ("koko-core", CORE)):
+        pinned = pins.get(source_id, {}).get("commit")
+        current = git_head(repo)
+        if not git_exists(repo, pinned):
+            errors.append(f"{source_id} source lock commit is not a Git commit")
+        elif pinned != current and not git_is_ancestor(repo, pinned, current):
+            errors.append(f"{source_id} source lock commit is not an ancestor of the current checkout")
+        elif pinned != current:
+            warnings.append(f"{source_id}: lock points to an earlier source commit; current source hashes must remain unchanged")
     current_scan = source_scan()
     recorded_scan = inventory.get("source_scan", [])
     current_keys = {(item["repository"], item["path"]): item for item in current_scan}

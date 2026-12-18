@@ -49,6 +49,20 @@
       "commit": "f7e4e757df2ad027bfb8659ec85f2a687a270c57",
       "core_commit": "7cfaf6e0d9e6437745364c03dec1a9b959cfcade",
       "recorded_at": "2026-12-18T07:43:39+00:00"
+    },
+    {
+      "package": "p2_04_v8_runtime",
+      "note": "Core f58ca2a7 refreshes the spa-core compatibility inventory and records a committed Koko-only runtime artifact with 18/18 behavior cases passing; 8 composite WebIDL surfaces (DOMStringMap special operations, FormData, Headers, NodeList, ReadableStream async iterable, URLSearchParams) are now VERIFIED with reproducible evidence. Chromium oracle was unavailable on this host, so this is local host-integration evidence, not differential conformance.",
+      "commit": "8d941d792111cfede46819c741dc21b2a662aa1f",
+      "core_commit": "f58ca2a70915096c06dad02f2d38e5a4ae313a9d",
+      "recorded_at": "2026-12-18T08:16:31+00:00"
+    },
+    {
+      "package": "p2_06_browser_compat",
+      "note": "Core source inventory is refreshed to 74 MISSING API surfaces and 0 PARTIAL API surfaces; remaining 66 PARTIAL rows are generated-binding metadata requiring manual review. Runtime evidence is committed, while WPT/idlharness and Chromium differential coverage remain open.",
+      "commit": "8d941d792111cfede46819c741dc21b2a662aa1f",
+      "core_commit": "f58ca2a70915096c06dad02f2d38e5a4ae313a9d",
+      "recorded_at": "2026-12-18T08:16:32+00:00"
     }
   ]
 }

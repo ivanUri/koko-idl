@@ -19,6 +19,12 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   factories and call entry points for `long`, string, object and `undefined`
   slices. Unsupported unions, Promise, collections, variadics and other shapes
   are rejected with `UnsupportedBindingType`; they are not emitted as stubs.
+- The runtime async-iterable contract now exposes
+  `createDefaultAsyncIterator`: generated-method preflight completes before a
+  host factory is called, the returned handle must be an object, and an
+  available realm hook rejects cross-realm iterator objects. Object creation,
+  `next` installation, Promise scheduling and engine observability remain
+  host-owned.
 - Evidence for this checkpoint: binding ABI `4/4`, binding-codegen module
   `130/130`, compiler integration `130/130`, IR `127/127`, codegen `169/169`,
   runtime `68/68`, full root suite `395/395`; `conformance/test_binding_codegen.py`

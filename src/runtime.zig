@@ -584,6 +584,15 @@ pub const DefaultAsyncIteratorState = struct {
     is_finished: bool = false,
 };
 
+/// The host-created JavaScript object paired with the runtime-neutral state
+/// for a default asynchronous iterator. The object remains opaque: the host
+/// must install the `next` method and internal slots, while this package owns
+/// only the ordering and lifetime contract around its creation.
+pub const DefaultAsyncIterator = struct {
+    object: Value,
+    state: DefaultAsyncIteratorState,
+};
+
 /// The engine-neutral preflight inputs for a generated asynchronous iterable
 /// method. The host still creates the JavaScript iterator object and performs
 /// argument conversion/initialization, but the binding must first execute the
@@ -791,6 +800,11 @@ pub const Adapter = struct {
     /// Async iterator operations are host capabilities. `asyncIteratorNext`
     /// and `asyncIteratorClose` return host-owned Promise resolutions; this
     /// layer does not schedule, adopt, or synchronously inspect them.
+    /// `createDefaultAsyncIterator` is called only after the shared generated
+    /// method preflight has succeeded. The host creates the object in the
+    /// target's realm, installs its `next` method and stores the supplied
+    /// target/kind as the Web IDL internal state.
+    createDefaultAsyncIterator: ?*const fn (userdata: *anyopaque, target: Value, kind: AsyncIteratorKind) Error!Value = null,
     getAsyncIterator: ?*const fn (userdata: *anyopaque, value: Value) Error!Value = null,
     asyncIteratorNext: ?*const fn (userdata: *anyopaque, iterator: Value) Error!PromiseResolution = null,
     asyncIteratorClose: ?*const fn (userdata: *anyopaque, iterator: Value, completion: IteratorCompletion) Error!AsyncIteratorCloseResult = null,
@@ -4003,6 +4017,36 @@ pub fn prepareDefaultAsyncIteratorMethod(
         .method,
     );
     return createDefaultAsyncIteratorState(adapter, target, descriptor.kind);
+}
+
+/// Run the shared generated-method preflight and ask the host to materialize
+/// the default async iterator object. This is the narrow integration point
+/// between the engine-neutral Web IDL algorithm and an engine's object
+/// creation machinery: no object is requested until ToObject, security, and
+/// interface-membership checks have all succeeded.
+///
+/// If the host exposes realm inspection, the returned iterator must belong to
+/// the same realm as the target. Hosts without that capability still receive
+/// the explicit same-realm requirement in the callback contract, but cannot
+/// have it checked by this standalone package.
+pub fn createDefaultAsyncIterator(
+    adapter: *const Adapter,
+    js_value: Value,
+    descriptor: AsyncIteratorMethodDescriptor,
+) Error!DefaultAsyncIterator {
+    const state = try prepareDefaultAsyncIteratorMethod(adapter, js_value, descriptor);
+    const create = adapter.createDefaultAsyncIterator orelse return error.Unsupported;
+    const object = try create(adapter.userdata, state.target, state.kind);
+    if (!(try isObject(adapter, object))) return error.TypeError;
+
+    if (adapter.getRealm) |get_realm| {
+        const target_realm = try get_realm(adapter.userdata, state.target);
+        const iterator_realm = try get_realm(adapter.userdata, object);
+        if (!(try isObject(adapter, target_realm)) or !(try isObject(adapter, iterator_realm))) return error.TypeError;
+        if (!sameValue(target_realm, iterator_realm)) return error.TypeError;
+    }
+
+    return .{ .object = object, .state = state };
 }
 
 /// Start or chain an asynchronous iterator operation. A second operation is
@@ -10112,11 +10156,18 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 asy
     const State = struct {
         object: Value,
         primitive: Value,
+        iterator: Value,
+        target_realm: Value,
+        foreign_realm: Value,
         platform: bool = true,
         implements: bool = true,
+        cross_realm: bool = false,
         platform_calls: usize = 0,
         interface_calls: usize = 0,
         security_calls: usize = 0,
+        create_calls: usize = 0,
+        created_target: ?Value = null,
+        created_kind: ?AsyncIteratorKind = null,
         last_interface: PropertyKey = "",
         last_name: PropertyKey = "",
     };
@@ -10156,12 +10207,30 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 asy
             value_state.last_name = identifier;
             if (operation != .method) return error.TypeError;
         }
+        fn createAsyncIterator(userdata: *anyopaque, target: Value, kind: AsyncIteratorKind) Error!Value {
+            const value_state = state(userdata);
+            value_state.create_calls += 1;
+            value_state.created_target = target;
+            value_state.created_kind = kind;
+            return value_state.iterator;
+        }
+        fn realm(userdata: *anyopaque, value: Value) Error!Value {
+            const value_state = state(userdata);
+            if (sameValue(value, value_state.object)) return value_state.target_realm;
+            if (sameValue(value, value_state.iterator)) {
+                return if (value_state.cross_realm) value_state.foreign_realm else value_state.target_realm;
+            }
+            return error.TypeError;
+        }
     };
 
-    var markers: [2]u8 = .{ 0, 1 };
+    var markers: [5]u8 = .{ 0, 1, 2, 3, 4 };
     var state = State{
         .object = .{ .handle = @ptrCast(&markers[0]) },
         .primitive = .{ .handle = @ptrCast(&markers[1]) },
+        .iterator = .{ .handle = @ptrCast(&markers[2]) },
+        .target_realm = .{ .handle = @ptrCast(&markers[3]) },
+        .foreign_realm = .{ .handle = @ptrCast(&markers[4]) },
     };
     const adapter = Adapter{
         .userdata = @ptrCast(&state),
@@ -10173,6 +10242,8 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 asy
         .isPlatformObject = Host.platform,
         .implementsInterface = Host.implements,
         .securityCheck = Host.security,
+        .createDefaultAsyncIterator = Host.createAsyncIterator,
+        .getRealm = Host.realm,
     };
     const descriptor = AsyncIteratorMethodDescriptor{
         .interface_identifier = "AsyncCollection",
@@ -10189,21 +10260,36 @@ test "runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 asy
     try std.testing.expectEqualStrings("AsyncCollection", state.last_interface);
     try std.testing.expectEqualStrings("keys", state.last_name);
 
+    const created = try createDefaultAsyncIterator(&adapter, state.object, descriptor);
+    try std.testing.expect(sameValue(state.iterator, created.object));
+    try std.testing.expect(sameValue(state.object, created.state.target));
+    try std.testing.expectEqual(AsyncIteratorKind.key, created.state.kind);
+    try std.testing.expectEqual(@as(usize, 1), state.create_calls);
+    try std.testing.expect(sameValue(state.object, state.created_target.?));
+    try std.testing.expectEqual(AsyncIteratorKind.key, state.created_kind.?);
+
+    state.cross_realm = true;
+    try std.testing.expectError(error.TypeError, createDefaultAsyncIterator(&adapter, state.object, descriptor));
+    try std.testing.expectEqual(@as(usize, 2), state.create_calls);
+
     state.platform = false;
     try std.testing.expectError(error.TypeError, prepareDefaultAsyncIteratorMethod(&adapter, state.object, descriptor));
-    try std.testing.expectEqual(@as(usize, 2), state.platform_calls);
-    try std.testing.expectEqual(@as(usize, 1), state.interface_calls);
-    try std.testing.expectEqual(@as(usize, 1), state.security_calls);
+    try std.testing.expectEqual(@as(usize, 4), state.platform_calls);
+    try std.testing.expectEqual(@as(usize, 3), state.interface_calls);
+    try std.testing.expectEqual(@as(usize, 3), state.security_calls);
+
+    try std.testing.expectError(error.TypeError, createDefaultAsyncIterator(&adapter, state.object, descriptor));
+    try std.testing.expectEqual(@as(usize, 2), state.create_calls);
 
     state.platform = true;
     state.implements = false;
     try std.testing.expectError(error.TypeError, prepareDefaultAsyncIteratorMethod(&adapter, state.object, descriptor));
-    try std.testing.expectEqual(@as(usize, 3), state.platform_calls);
-    try std.testing.expectEqual(@as(usize, 2), state.interface_calls);
-    try std.testing.expectEqual(@as(usize, 2), state.security_calls);
+    try std.testing.expectEqual(@as(usize, 6), state.platform_calls);
+    try std.testing.expectEqual(@as(usize, 4), state.interface_calls);
+    try std.testing.expectEqual(@as(usize, 4), state.security_calls);
 
     try std.testing.expectError(error.TypeError, prepareDefaultAsyncIteratorMethod(&adapter, state.primitive, descriptor));
-    try std.testing.expectEqual(@as(usize, 3), state.platform_calls);
+    try std.testing.expectEqual(@as(usize, 6), state.platform_calls);
     try std.testing.expectError(error.TypeError, prepareDefaultAsyncIteratorMethod(&adapter, state.object, .{
         .interface_identifier = "",
         .method_identifier = "keys",

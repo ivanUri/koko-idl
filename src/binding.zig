@@ -54,6 +54,9 @@ pub const NativeValue = struct {
         long: i32,
         string: []const u8,
     },
+    /// Original borrowed argument when a host conversion wants to apply an
+    /// IDL default based on an explicit `undefined` input.
+    source: ?Value = null,
     /// The owner that produced this value supplies cleanup. The binding calls
     /// it at most once, even when a later conversion or dispatch step fails.
     release: ?*const fn (context: *anyopaque, value: *const NativeValue) void = null,

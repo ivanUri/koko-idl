@@ -151,6 +151,9 @@ pub const CallbackDescriptor = struct {
 pub const TypeDescriptor = struct {
     kind: ConversionKind,
     nullable: bool = false,
+    numeric_policy: NumericPolicy = .modulo,
+    string_policy: StringPolicy = .normal,
+    buffer_policy: BufferSourcePolicy = .{},
     name: []const u8 = "",
     reference: ?[]const u8 = null,
     inheritance: ?[]const u8 = null,
@@ -1059,13 +1062,14 @@ fn nativeValueMatchesResult(value: NativeValue, expected: ConversionKind, nullab
 }
 
 fn nativeValueMatchesDescriptor(value: NativeValue, expected: ConversionKind, nullable: bool, buffer_policy: BufferSourcePolicy, descriptor: TypeDescriptor) bool {
-    if (!nativeValueMatches(value, expected, nullable, buffer_policy)) return false;
+    const descriptor_buffer_policy = mergeBufferSourcePolicy(buffer_policy, descriptor.buffer_policy);
+    if (!nativeValueMatches(value, expected, nullable, descriptor_buffer_policy)) return false;
     return switch (value.value) {
         .sequence, .frozen_array, .observable_array => |sequence| {
             if (descriptor.arguments.len == 0) return true;
             if (descriptor.arguments.len != 1) return false;
             for (sequence.elements) |element| {
-                if (!nativeValueMatchesDescriptor(element, descriptor.arguments[0].kind, descriptor.arguments[0].nullable, buffer_policy, descriptor.arguments[0])) return false;
+                if (!nativeValueMatchesDescriptor(element, descriptor.arguments[0].kind, descriptor.arguments[0].nullable, descriptor_buffer_policy, descriptor.arguments[0])) return false;
             }
             return true;
         },
@@ -1073,8 +1077,8 @@ fn nativeValueMatchesDescriptor(value: NativeValue, expected: ConversionKind, nu
             if (descriptor.arguments.len == 0) return true;
             if (descriptor.arguments.len != 2) return false;
             for (record.entries) |entry| {
-                if (!nativeValueMatchesDescriptor(entry.key, descriptor.arguments[0].kind, descriptor.arguments[0].nullable, buffer_policy, descriptor.arguments[0])) return false;
-                if (!nativeValueMatchesDescriptor(entry.value, descriptor.arguments[1].kind, descriptor.arguments[1].nullable, buffer_policy, descriptor.arguments[1])) return false;
+                if (!nativeValueMatchesDescriptor(entry.key, descriptor.arguments[0].kind, descriptor.arguments[0].nullable, descriptor_buffer_policy, descriptor.arguments[0])) return false;
+                if (!nativeValueMatchesDescriptor(entry.value, descriptor.arguments[1].kind, descriptor.arguments[1].nullable, descriptor_buffer_policy, descriptor.arguments[1])) return false;
             }
             return true;
         },
@@ -1090,7 +1094,7 @@ fn nativeValueMatchesDescriptor(value: NativeValue, expected: ConversionKind, nu
                     }
                 }
                 const candidate = matched orelse return false;
-                if (!nativeValueMatchesDescriptor(field.value, candidate.type_descriptor.kind, candidate.type_descriptor.nullable, buffer_policy, candidate.type_descriptor)) return false;
+                if (!nativeValueMatchesDescriptor(field.value, candidate.type_descriptor.kind, candidate.type_descriptor.nullable, descriptor_buffer_policy, candidate.type_descriptor)) return false;
             }
             for (descriptor.fields) |candidate| {
                 if (!candidate.required) continue;
@@ -1110,9 +1114,16 @@ fn nativeValueMatchesDescriptor(value: NativeValue, expected: ConversionKind, nu
             if (union_value.branch >= descriptor.arguments.len) return false;
             const nested = union_value.value orelse return false;
             const branch = descriptor.arguments[union_value.branch];
-            return nativeValueMatchesDescriptor(nested.*, branch.kind, branch.nullable, buffer_policy, branch);
+            return nativeValueMatchesDescriptor(nested.*, branch.kind, branch.nullable, descriptor_buffer_policy, branch);
         },
         else => true,
+    };
+}
+
+fn mergeBufferSourcePolicy(base: BufferSourcePolicy, nested: BufferSourcePolicy) BufferSourcePolicy {
+    return .{
+        .allow_shared = base.allow_shared or nested.allow_shared,
+        .allow_resizable = base.allow_resizable or nested.allow_resizable,
     };
 }
 

@@ -236,6 +236,17 @@ fn emitTypeDescriptorDepth(out: *std.ArrayList(u8), allocator: std.mem.Allocator
     try emit(out, allocator, ".{ .kind = .");
     try emit(out, allocator, kind);
     if (ty.nullable) try emit(out, allocator, ", .nullable = true");
+    const type_numeric_policy = try numericPolicy(ty, &.{});
+    if (!std.mem.eql(u8, type_numeric_policy, "modulo")) {
+        try emit(out, allocator, ", .numeric_policy = .");
+        try emit(out, allocator, type_numeric_policy);
+    }
+    const type_string_policy = stringPolicy(ty, &.{});
+    if (!std.mem.eql(u8, type_string_policy, "normal")) {
+        try emit(out, allocator, ", .string_policy = .");
+        try emit(out, allocator, type_string_policy);
+    }
+    try emitBufferPolicy(out, allocator, bufferPolicy(ty, &.{}), "buffer_policy");
     if (ty.name.len != 0) {
         try emit(out, allocator, ", .name = ");
         try emitStringLiteral(out, allocator, ty.name);

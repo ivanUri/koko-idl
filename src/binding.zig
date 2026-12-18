@@ -399,6 +399,17 @@ pub const Parameter = struct {
     type_descriptor: TypeDescriptor = .{ .kind = .any },
 };
 
+/// Candidate metadata supplied to a host-side Web IDL overload resolver. The
+/// resolver receives the complete parameter descriptors, including nullable,
+/// optional, variadic, default and recursive type metadata, and must return
+/// an index without invoking conversion or user code. Keeping this contract
+/// separate from MethodDescriptor also lets it be used for constructors.
+pub const OverloadCandidate = struct {
+    name: []const u8,
+    parameters: []const Parameter,
+    static: bool = false,
+};
+
 pub const Host = struct {
     userdata: *anyopaque,
     typeOf: *const fn (userdata: *anyopaque, value: Value) Error!ValueKind,
@@ -416,6 +427,13 @@ pub const Host = struct {
     /// Optional side-effect-free WebIDL type predicate used by overload
     /// selection. It must not perform conversion or invoke user code.
     matchType: ?*const fn (userdata: *anyopaque, value: Value, descriptor: *const TypeDescriptor) Error!?u16 = null,
+    /// Preferred effective-overload resolver. The host applies the pinned
+    /// WebIDL distinguishability algorithm to the supplied descriptors and
+    /// returns one candidate index before any conversion occurs. Returning
+    /// null is a definitive no-match/ambiguity result; the binding does not
+    /// retry with a second algorithm. A null hook preserves the legacy
+    /// descriptor/rank fallback below.
+    resolveOverload: ?*const fn (userdata: *anyopaque, arguments: []const Value, candidates: []const OverloadCandidate, constructor: bool) Error!?usize = null,
     /// Optional receiver brand predicate for generated interface members.
     /// Legacy descriptors use the default plain-object receiver contract.
     isInstanceOf: ?*const fn (userdata: *anyopaque, value: Value, descriptor: *const TypeDescriptor) Error!bool = null,
@@ -565,6 +583,21 @@ pub const Binding = struct {
     }
 
     fn selectMethod(self: *const Binding, arguments: []const Value, static: bool) Error!MethodDescriptor {
+        if (self.host.resolveOverload) |resolve| {
+            const candidates = self.allocator.alloc(OverloadCandidate, self.methods.len) catch |err| return self.fail(err);
+            defer self.allocator.free(candidates);
+            for (self.methods, candidates) |method, *candidate| {
+                candidate.* = .{ .name = method.name, .parameters = method.parameters, .static = method.static };
+            }
+            const selected_index = resolve(self.host.userdata, arguments, candidates, false) catch |err| return self.fail(err);
+            const index = selected_index orelse return self.fail(error.TypeError);
+            if (index >= self.methods.len) return self.fail(error.InvalidBinding);
+            const selected = self.methods[index];
+            if (selected.static != static) return self.fail(error.InvalidBinding);
+            validateParameters(selected.parameters) catch |err| return self.fail(err);
+            if (!arityMatches(arguments.len, selected.parameters)) return self.fail(error.TypeError);
+            return selected;
+        }
         var selected: ?MethodDescriptor = null;
         var ambiguous = false;
         for (self.methods) |candidate| {
@@ -591,6 +624,20 @@ pub const Binding = struct {
     }
 
     fn selectConstructor(self: *const Binding, arguments: []const Value) Error!ConstructorDescriptor {
+        if (self.host.resolveOverload) |resolve| {
+            const candidates = self.allocator.alloc(OverloadCandidate, self.constructors.len) catch |err| return self.fail(err);
+            defer self.allocator.free(candidates);
+            for (self.constructors, candidates) |constructor, *candidate| {
+                candidate.* = .{ .name = constructor.name, .parameters = constructor.parameters };
+            }
+            const selected_index = resolve(self.host.userdata, arguments, candidates, true) catch |err| return self.fail(err);
+            const index = selected_index orelse return self.fail(error.TypeError);
+            if (index >= self.constructors.len) return self.fail(error.InvalidBinding);
+            const selected = self.constructors[index];
+            validateParameters(selected.parameters) catch |err| return self.fail(err);
+            if (!arityMatches(arguments.len, selected.parameters)) return self.fail(error.TypeError);
+            return selected;
+        }
         var selected: ?ConstructorDescriptor = null;
         var ambiguous = false;
         for (self.constructors) |candidate| {

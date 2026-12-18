@@ -61,6 +61,7 @@ fn conversionKind(ty: ir.Type) Error![]const u8 {
     if (ty.nullable) return error.UnsupportedBindingType;
     return switch (ty.kind) {
         .undefined => "void",
+        .boolean => "boolean",
         .byte, .octet, .short, .unsigned_short, .long => "long",
         .dom_string, .usv_string, .byte_string => "dom_string",
         .named, .object => "object",
@@ -220,7 +221,7 @@ test "generate executable wrappers for constructor method and attribute slices" 
     const parser = @import("parser.zig");
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
-    const module = try ir.lower(arena.allocator(), try parser.parseDocument(arena.allocator(), "interface Example { constructor(long seed); long repeat(DOMString label, optional long count); readonly attribute long size; };"));
+    const module = try ir.lower(arena.allocator(), try parser.parseDocument(arena.allocator(), "interface Example { constructor(long seed); long repeat(DOMString label, optional long count); readonly attribute long size; attribute boolean enabled; };"));
     const first = try generateIR(std.testing.allocator, module, "src/binding.zig");
     defer std.testing.allocator.free(first);
     const second = try generateIR(std.testing.allocator, module, "src/binding.zig");
@@ -232,6 +233,7 @@ test "generate executable wrappers for constructor method and attribute slices" 
     try std.testing.expect(std.mem.indexOf(u8, first, ".kind = .dom_string") != null);
     try std.testing.expect(std.mem.indexOf(u8, first, "make_repeat") != null);
     try std.testing.expect(std.mem.indexOf(u8, first, "get_size") != null);
+    try std.testing.expect(std.mem.indexOf(u8, first, ".kind = .boolean") != null);
     try std.testing.expect(std.mem.indexOf(u8, first, "instance.invokeMethod") != null);
 }
 

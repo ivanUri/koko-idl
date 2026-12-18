@@ -37,6 +37,7 @@ pub const ValueKind = enum {
 /// an explicit host conversion callback and a native representation.
 pub const ConversionKind = enum {
     object,
+    boolean,
     long,
     dom_string,
     void,
@@ -47,6 +48,7 @@ pub const NativeValue = struct {
     value: union(enum) {
         void,
         object: Value,
+        boolean: bool,
         long: i32,
         string: []const u8,
     },
@@ -262,6 +264,7 @@ fn nativeValueMatches(value: NativeValue, expected: ConversionKind) bool {
     return switch (value.value) {
         .void => expected == .void,
         .object => expected == .object,
+        .boolean => expected == .boolean,
         .long => expected == .long,
         .string => expected == .dom_string,
     };
@@ -299,6 +302,7 @@ test "binding ABI executes constructor method and attribute through explicit hos
             const current = state(userdata);
             current.conversions += 1;
             return switch (kind) {
+                .boolean => .{ .kind = .boolean, .value = .{ .boolean = true }, .release = release },
                 .long => .{ .kind = .long, .value = .{ .long = 7 }, .release = release },
                 .dom_string => .{ .kind = .dom_string, .value = .{ .string = "converted" }, .release = release },
                 .object => .{ .kind = .object, .value = .{ .object = current.object }, .release = release },
@@ -314,7 +318,7 @@ test "binding ABI executes constructor method and attribute through explicit hos
             return switch (value.value) {
                 .void => current.undefined_value,
                 .object => |object| object,
-                .long, .string => current.result,
+                .boolean, .long, .string => current.result,
             };
         }
         fn report(userdata: *anyopaque, error_code: Error) void {
@@ -418,7 +422,11 @@ test "binding ABI releases converted arguments in reverse order and preserves ho
             const index = current.convert_calls;
             current.convert_calls += 1;
             if (current.fail_conversion_at == index) return error.Exception;
-            return .{ .kind = kind, .value = .{ .long = 1 }, .release = release };
+            return switch (kind) {
+                .boolean => .{ .kind = .boolean, .value = .{ .boolean = true }, .release = release },
+                .long => .{ .kind = .long, .value = .{ .long = 1 }, .release = release },
+                else => error.Unsupported,
+            };
         }
         fn release(userdata: *anyopaque, _: *const NativeValue) void {
             state(userdata).releases += 1;
@@ -500,7 +508,11 @@ test "binding ABI rejects primitive constructor results and readonly attribute w
             return if (same(value, state(userdata).primitive)) .number else .object;
         }
         fn convert(_: *anyopaque, _: Value, kind: ConversionKind) Error!NativeValue {
-            return .{ .kind = kind, .value = .{ .long = 1 } };
+            return switch (kind) {
+                .boolean => .{ .kind = .boolean, .value = .{ .boolean = true } },
+                .long => .{ .kind = .long, .value = .{ .long = 1 } },
+                else => error.Unsupported,
+            };
         }
         fn toJs(userdata: *anyopaque, _: *const NativeValue) Error!Value {
             return state(userdata).primitive;

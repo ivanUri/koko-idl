@@ -537,44 +537,75 @@ pub const Binding = struct {
 
     fn selectMethod(self: *const Binding, arguments: []const Value, static: bool) Error!MethodDescriptor {
         var selected: ?MethodDescriptor = null;
-        var selected_score: u16 = 0;
+        var ambiguous = false;
         for (self.methods) |candidate| {
             if (candidate.static != static) continue;
             validateParameters(candidate.parameters) catch |err| return self.fail(err);
             if (!arityMatches(arguments.len, candidate.parameters)) continue;
-            const score = self.matchParameters(arguments, candidate.parameters) catch |err| return self.fail(err);
-            if (score == null) continue;
-            if (selected == null or score.? > selected_score) {
+            if (!(self.parametersMatch(arguments, candidate.parameters) catch |err| return self.fail(err))) continue;
+            if (selected == null) {
                 selected = candidate;
-                selected_score = score.?;
-            } else if (score.? == selected_score) return self.fail(error.TypeError);
+                ambiguous = false;
+                continue;
+            }
+            switch (self.compareParameters(arguments, candidate.parameters, selected.?.parameters) catch |err| return self.fail(err)) {
+                .left => {
+                    selected = candidate;
+                    ambiguous = false;
+                },
+                .right => {},
+                .equal => ambiguous = true,
+            }
         }
+        if (ambiguous) return self.fail(error.TypeError);
         return selected orelse self.fail(error.TypeError);
     }
 
     fn selectConstructor(self: *const Binding, arguments: []const Value) Error!ConstructorDescriptor {
         var selected: ?ConstructorDescriptor = null;
-        var selected_score: u16 = 0;
+        var ambiguous = false;
         for (self.constructors) |candidate| {
             validateParameters(candidate.parameters) catch |err| return self.fail(err);
             if (!arityMatches(arguments.len, candidate.parameters)) continue;
-            const score = (self.matchParameters(arguments, candidate.parameters) catch |err| return self.fail(err)) orelse continue;
-            if (selected == null or score > selected_score) {
+            if (!(self.parametersMatch(arguments, candidate.parameters) catch |err| return self.fail(err))) continue;
+            if (selected == null) {
                 selected = candidate;
-                selected_score = score;
-            } else if (score == selected_score) return self.fail(error.TypeError);
+                ambiguous = false;
+                continue;
+            }
+            switch (self.compareParameters(arguments, candidate.parameters, selected.?.parameters) catch |err| return self.fail(err)) {
+                .left => {
+                    selected = candidate;
+                    ambiguous = false;
+                },
+                .right => {},
+                .equal => ambiguous = true,
+            }
         }
+        if (ambiguous) return self.fail(error.TypeError);
         return selected orelse self.fail(error.TypeError);
     }
 
-    fn matchParameters(self: *const Binding, arguments: []const Value, parameters: []const Parameter) Error!?u16 {
-        var score: u16 = 0;
+    const ParameterOrder = enum { left, right, equal };
+
+    fn parametersMatch(self: *const Binding, arguments: []const Value, parameters: []const Parameter) Error!bool {
         for (arguments, 0..) |argument, index| {
             const parameter = parameters[if (index < parameters.len) index else parameters.len - 1];
-            const contribution = (self.matchParameter(argument, parameter) catch |err| return self.fail(err)) orelse return null;
-            score +|= contribution;
+            if ((self.matchParameter(argument, parameter) catch |err| return self.fail(err)) == null) return false;
         }
-        return score;
+        return true;
+    }
+
+    fn compareParameters(self: *const Binding, arguments: []const Value, left: []const Parameter, right: []const Parameter) Error!ParameterOrder {
+        for (arguments, 0..) |argument, index| {
+            const left_parameter = left[if (index < left.len) index else left.len - 1];
+            const right_parameter = right[if (index < right.len) index else right.len - 1];
+            const left_rank = (self.matchParameter(argument, left_parameter) catch |err| return self.fail(err)) orelse 0;
+            const right_rank = (self.matchParameter(argument, right_parameter) catch |err| return self.fail(err)) orelse 0;
+            if (left_rank > right_rank) return .left;
+            if (right_rank > left_rank) return .right;
+        }
+        return .equal;
     }
 
     fn matchParameter(self: *const Binding, argument: Value, parameter: Parameter) Error!?u16 {

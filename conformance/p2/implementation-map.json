@@ -1176,6 +1176,31 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
+    "P2-01-49875f862b0a": {
+      "package": "p2_01_inventory",
+      "kind": "webidl-definition",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/fixtures/webidl/koko-idl-smoke.idl",
+          "anchor": "dictionary:TextEncoderEncodeIntoResult",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:compatibility/fixtures/webidl/koko-idl-smoke.idl"
+      ],
+      "tests": [
+        "koko-core:compatibility/tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
     "P2-01-c35bf2da48a3": {
       "package": "p2_01_inventory",
       "kind": "webidl-definition",
@@ -1184,6 +1209,31 @@
           "source_id": "koko-core",
           "path": "compatibility/fixtures/webidl/koko-idl-smoke.idl",
           "anchor": "interface:KokoIdlSmoke",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:compatibility/fixtures/webidl/koko-idl-smoke.idl"
+      ],
+      "tests": [
+        "koko-core:compatibility/tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
+    "P2-01-59f1805ebf75": {
+      "package": "p2_01_inventory",
+      "kind": "webidl-definition",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/fixtures/webidl/koko-idl-smoke.idl",
+          "anchor": "interface:TextEncoder",
           "role": "runtime-observation"
         }
       ],
@@ -7056,14 +7106,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-02-46a613101faf": {
+    "P2-02-92eef6a24b4e": {
       "package": "p2_02_compiler",
       "kind": "type-conversion",
       "source": [
         {
           "source_id": "koko-core",
           "path": "src/core/webapi/encoding/TextEncoder.zig",
-          "anchor": "line:36",
+          "anchor": "line:19",
           "role": "runtime-observation"
         }
       ],
@@ -71040,6 +71090,34 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
+    "P2-04-9d8a7bb2de08": {
+      "package": "p2_04_v8_runtime",
+      "kind": "callback",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/webapi/encoding/TextEncoder.zig",
+          "anchor": "line:81",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/webapi/encoding/TextEncoder.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
     "P2-04-b642cb5cad13": {
       "package": "p2_04_v8_runtime",
       "kind": "callback",
@@ -88960,14 +89038,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-33f9a657cdbb": {
+    "P2-04-f0cc1bd1849a": {
       "package": "p2_04_v8_runtime",
       "kind": "ownership-lifetime",
       "source": [
         {
           "source_id": "koko-core",
           "path": "src/core/js/WebIDLAdapter.zig",
-          "anchor": "line:70",
+          "anchor": "line:81",
           "role": "runtime-observation"
         }
       ],
@@ -89268,14 +89346,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-4838fd149efb": {
+    "P2-04-fe0174b29111": {
       "package": "p2_04_v8_runtime",
       "kind": "ownership-lifetime",
       "source": [
         {
           "source_id": "koko-core",
           "path": "src/core/js/webidl_native.zig",
-          "anchor": "line:12",
+          "anchor": "line:13",
           "role": "runtime-observation"
         }
       ],
@@ -93033,6 +93111,34 @@
       ],
       "implementation": [
         "koko-core:src/core/webapi/encoding/TextDecoder.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
+    "P2-04-41c240c48f49": {
+      "package": "p2_04_v8_runtime",
+      "kind": "ownership-lifetime",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/webapi/encoding/TextEncoder.zig",
+          "anchor": "line:82",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/webapi/encoding/TextEncoder.zig"
       ],
       "tests": [
         "koko-core:tests"
@@ -103576,14 +103682,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-f66f1f3677e8": {
+    "P2-04-bb67546d5cd5": {
       "package": "p2_04_v8_runtime",
       "kind": "promise",
       "source": [
         {
           "source_id": "koko-idl",
           "path": "src/binding_codegen.zig",
-          "anchor": "line:244",
+          "anchor": "line:249",
           "role": "runtime-observation"
         }
       ],
@@ -116764,14 +116870,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-1eb55a8d88ae": {
+    "P2-04-41a40d2effac": {
       "package": "p2_04_v8_runtime",
       "kind": "runtime-adapter",
       "source": [
         {
           "source_id": "koko-core",
           "path": "src/core/webapi/encoding/TextEncoder.zig",
-          "anchor": "line:43",
+          "anchor": "line:18",
           "role": "runtime-observation"
         }
       ],
@@ -134012,6 +134118,34 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
+    "P2-05-2423bb7f3f8d": {
+      "package": "p2_05_codegen",
+      "kind": "binding-registration",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLAdapter.zig",
+          "anchor": "line:45",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/js/WebIDLAdapter.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_02_compiler",
+        "p2_03_migration"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
     "P2-05-fba69ac18825": {
       "package": "p2_05_codegen",
       "kind": "binding-registration",
@@ -140060,14 +140194,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-05-60ab303dd895": {
+    "P2-05-ce8ab9fa167a": {
       "package": "p2_05_codegen",
       "kind": "binding-registration",
       "source": [
         {
           "source_id": "koko-core",
           "path": "src/core/webapi/encoding/TextEncoder.zig",
-          "anchor": "line:73",
+          "anchor": "line:231",
           "role": "runtime-observation"
         }
       ],

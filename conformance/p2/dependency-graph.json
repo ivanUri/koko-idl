@@ -1016,7 +1016,7 @@
       "kind": "package-prerequisite"
     },
     {
-      "from": "P2-02-46a613101faf",
+      "from": "P2-02-92eef6a24b4e",
       "to": [
         "p2_01_inventory"
       ],
@@ -16488,6 +16488,14 @@
       "kind": "package-prerequisite"
     },
     {
+      "from": "P2-04-9d8a7bb2de08",
+      "to": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
       "from": "P2-04-b642cb5cad13",
       "to": [
         "p2_01_inventory",
@@ -21608,7 +21616,7 @@
       "kind": "package-prerequisite"
     },
     {
-      "from": "P2-04-33f9a657cdbb",
+      "from": "P2-04-f0cc1bd1849a",
       "to": [
         "p2_01_inventory",
         "p2_03_migration"
@@ -21696,7 +21704,7 @@
       "kind": "package-prerequisite"
     },
     {
-      "from": "P2-04-4838fd149efb",
+      "from": "P2-04-fe0174b29111",
       "to": [
         "p2_01_inventory",
         "p2_03_migration"
@@ -22769,6 +22777,14 @@
     },
     {
       "from": "P2-04-258bf8bef9bc",
+      "to": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
+      "from": "P2-04-41c240c48f49",
       "to": [
         "p2_01_inventory",
         "p2_03_migration"
@@ -25784,7 +25800,7 @@
       "kind": "package-prerequisite"
     },
     {
-      "from": "P2-04-f66f1f3677e8",
+      "from": "P2-04-bb67546d5cd5",
       "to": [
         "p2_01_inventory",
         "p2_03_migration"
@@ -29552,7 +29568,7 @@
       "kind": "package-prerequisite"
     },
     {
-      "from": "P2-04-1eb55a8d88ae",
+      "from": "P2-04-41a40d2effac",
       "to": [
         "p2_01_inventory",
         "p2_03_migration"
@@ -34480,6 +34496,14 @@
       "kind": "package-prerequisite"
     },
     {
+      "from": "P2-05-2423bb7f3f8d",
+      "to": [
+        "p2_02_compiler",
+        "p2_03_migration"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
       "from": "P2-05-fba69ac18825",
       "to": [
         "p2_02_compiler",
@@ -36208,7 +36232,7 @@
       "kind": "package-prerequisite"
     },
     {
-      "from": "P2-05-60ab303dd895",
+      "from": "P2-05-ce8ab9fa167a",
       "to": [
         "p2_02_compiler",
         "p2_03_migration"

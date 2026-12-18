@@ -1,20 +1,20 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-18T14:10:14+07:00",
-  "audited_commit": "f5571588cecaf64a71ce59839e5b3c9780745c63",
-  "audited_core_commit": "f7023a208afbd935f82fe14a4f21f5f379aac19f",
-  "inventory": 6426,
+  "generated_at": "2026-12-18T14:41:00+07:00",
+  "audited_commit": "f7e4e757df2ad027bfb8659ec85f2a687a270c57",
+  "audited_core_commit": "7cfaf6e0d9e6437745364c03dec1a9b959cfcade",
+  "inventory": 6431,
   "status": {
-    "IMPLEMENTED": 6223,
+    "IMPLEMENTED": 6228,
     "MISSING": 129,
     "PARTIAL": 74
   },
   "groups": {
     "01": {
       "name": "P2.01: Inventory & Conformance Infrastructure",
-      "total": 128,
+      "total": 130,
       "status": {
-        "IMPLEMENTED": 128
+        "IMPLEMENTED": 130
       },
       "verified": [],
       "remaining": [
@@ -65,7 +65,9 @@
         "P2-01-e8f11d57096d",
         "P2-01-29057b755227",
         "P2-01-22efbd6ec3af",
+        "P2-01-49875f862b0a",
         "P2-01-c35bf2da48a3",
+        "P2-01-59f1805ebf75",
         "P2-01-711460bd9c56",
         "P2-01-1521b699c14f",
         "P2-01-f31cfe51f0fc",
@@ -281,7 +283,7 @@
         "P2-02-25f823cbfc6d",
         "P2-02-f605e7cc3363",
         "P2-02-a05f844f78fa",
-        "P2-02-46a613101faf",
+        "P2-02-92eef6a24b4e",
         "P2-02-cb263a90b94f",
         "P2-02-71fbba61035f",
         "P2-02-e362d6445111",
@@ -2131,9 +2133,9 @@
     },
     "04": {
       "name": "P2.04: V8 Runtime Integration",
-      "total": 2294,
+      "total": 2296,
       "status": {
-        "IMPLEMENTED": 2294
+        "IMPLEMENTED": 2296
       },
       "verified": [],
       "remaining": [
@@ -2247,6 +2249,7 @@
         "P2-04-d43a5770445a",
         "P2-04-2b6a06b2ac38",
         "P2-04-c6d81bb9221a",
+        "P2-04-9d8a7bb2de08",
         "P2-04-b642cb5cad13",
         "P2-04-e0ea86fcc4cb",
         "P2-04-36e9ff26242c",
@@ -2887,7 +2890,7 @@
         "P2-04-4611963a9450",
         "P2-04-120114ea269a",
         "P2-04-0d218577256b",
-        "P2-04-33f9a657cdbb",
+        "P2-04-f0cc1bd1849a",
         "P2-04-584fb8e6a6ba",
         "P2-04-378541572445",
         "P2-04-a6e9b07f94c7",
@@ -2898,7 +2901,7 @@
         "P2-04-531556706083",
         "P2-04-d4011bb5efd1",
         "P2-04-b1f9e8640d23",
-        "P2-04-4838fd149efb",
+        "P2-04-fe0174b29111",
         "P2-04-513b9127be39",
         "P2-04-98c4101a1639",
         "P2-04-02bfd828544e",
@@ -3033,6 +3036,7 @@
         "P2-04-8f67a9d0d93f",
         "P2-04-19a15eb482a9",
         "P2-04-258bf8bef9bc",
+        "P2-04-41c240c48f49",
         "P2-04-86aefd88402e",
         "P2-04-e81dc81c5e00",
         "P2-04-3ad64a8f5cc4",
@@ -3409,7 +3413,7 @@
         "P2-04-df00ebbd817f",
         "P2-04-c8de7d0b32db",
         "P2-04-b7b29b8ec310",
-        "P2-04-f66f1f3677e8",
+        "P2-04-bb67546d5cd5",
         "P2-04-a6bbe18382b4",
         "P2-04-49e284aaf70c",
         "P2-04-41fe35dacd22",
@@ -3880,7 +3884,7 @@
         "P2-04-0f4cf41de575",
         "P2-04-07b6d066cbaa",
         "P2-04-39217fe97a0e",
-        "P2-04-1eb55a8d88ae",
+        "P2-04-41a40d2effac",
         "P2-04-231b09b02c4a",
         "P2-04-ca5b4f397e7e",
         "P2-04-116bf784f5d9",
@@ -4435,9 +4439,9 @@
     },
     "05": {
       "name": "P2.05: Automated Web API Binding Generation",
-      "total": 1433,
+      "total": 1434,
       "status": {
-        "IMPLEMENTED": 1367,
+        "IMPLEMENTED": 1368,
         "PARTIAL": 66
       },
       "verified": [],
@@ -4507,6 +4511,7 @@
         "P2-05-dda0e6d675a0",
         "P2-05-622753651d55",
         "P2-05-f563ca3494b7",
+        "P2-05-2423bb7f3f8d",
         "P2-05-fba69ac18825",
         "P2-05-9533ae35c113",
         "P2-05-5d70a953a8ad",
@@ -4723,7 +4728,7 @@
         "P2-05-14d2f22fe6b9",
         "P2-05-a4d0ac5f9e69",
         "P2-05-f325b2e44fa9",
-        "P2-05-60ab303dd895",
+        "P2-05-ce8ab9fa167a",
         "P2-05-c2181c55bca5",
         "P2-05-bfd6a4acc81b",
         "P2-05-cc52b9b21f23",
@@ -6521,8 +6526,8 @@
     }
   },
   "source_pins": {
-    "koko-idl": "f5571588cecaf64a71ce59839e5b3c9780745c63",
-    "koko-core": "f7023a208afbd935f82fe14a4f21f5f379aac19f",
+    "koko-idl": "f7e4e757df2ad027bfb8659ec85f2a687a270c57",
+    "koko-core": "7cfaf6e0d9e6437745364c03dec1a9b959cfcade",
     "webref": "fbf4756ee9a95eedf4ef55a3286b6f8b1c7d8731",
     "wpt": null,
     "chromium-blink": null,

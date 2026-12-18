@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
   "scope": "P2 source-derived integration inventory; denominator is generated from discovered current checkout artifacts.",
-  "generated_at": "2026-12-18T14:10:14+07:00",
-  "audited_commit": "f5571588cecaf64a71ce59839e5b3c9780745c63",
-  "audited_core_commit": "f7023a208afbd935f82fe14a4f21f5f379aac19f",
+  "generated_at": "2026-12-18T14:41:00+07:00",
+  "audited_commit": "f7e4e757df2ad027bfb8659ec85f2a687a270c57",
+  "audited_core_commit": "7cfaf6e0d9e6437745364c03dec1a9b959cfcade",
   "source_pins": {
     "koko-idl": {
       "repository": "git@github-ivan:ivanUri/koko-idl.git",
       "checkout": "/Users/huydev/Desktop/koko-base/koko-idl",
-      "commit": "f5571588cecaf64a71ce59839e5b3c9780745c63",
-      "tree": "89cabdc263b359825ce9f30694529ea8de4c4624",
+      "commit": "f7e4e757df2ad027bfb8659ec85f2a687a270c57",
+      "tree": "d4f435cf7697a96a46e092dd5c1b40134f003e41",
       "dirty": true,
       "status": "LOCAL_CHECKOUT"
     },
     "koko-core": {
       "repository": "git@github-ivan:ivanUri/koko-core.git",
       "checkout": "/Users/huydev/Desktop/koko-base/koko-core",
-      "commit": "f7023a208afbd935f82fe14a4f21f5f379aac19f",
-      "tree": "05e29975d8b64335f36e469f81b662c4999f9c2e",
+      "commit": "7cfaf6e0d9e6437745364c03dec1a9b959cfcade",
+      "tree": "75697544ed3ec5f9afb2058901a6f8614196f683",
       "dirty": true,
       "status": "LOCAL_CHECKOUT"
     },
@@ -908,17 +908,17 @@
       "repository": "koko-idl",
       "path": "src/binding.zig",
       "scope": "binding",
-      "sha256": "dddf7527a3d35c820aa1b7f6ad13cb4ea96dd6711dad1326aaf7663fc1bb4820",
-      "bytes": 27092,
-      "lines": 641
+      "sha256": "7637605ae0dca1462376066fe99d2459c3b226c50e5c7f56f338d62b2e6fbd4c",
+      "bytes": 27636,
+      "lines": 649
     },
     {
       "repository": "koko-idl",
       "path": "src/binding_codegen.zig",
       "scope": "binding",
-      "sha256": "b6bbf6c6eecc2690dab584da5fa9c39fbd76b2d24a8d8241814b9bd94e82454d",
-      "bytes": 16477,
-      "lines": 259
+      "sha256": "cfcd3e1926db66399794175ca0634a1d68ff6f519800a9963d2fc9b9b2fa5222",
+      "bytes": 16735,
+      "lines": 264
     },
     {
       "repository": "koko-idl",
@@ -1812,7 +1812,7 @@
       "repository": "koko-core",
       "path": "build.zig.zon",
       "scope": "build-ci",
-      "sha256": "aa5cae017698a38f1928fa268dc351c25d2ada4f5458825f9526b5d6840cb980",
+      "sha256": "3d06627dcde7406e3e8205b2638f2b5291f1a06deca529b31a6d19a4c3775798",
       "bytes": 3490,
       "lines": 69
     },
@@ -1908,9 +1908,9 @@
       "repository": "koko-core",
       "path": "compatibility/fixtures/webidl/koko-idl-smoke.idl",
       "scope": "webidl",
-      "sha256": "388fc010de51e8f10e428bead845fbfa4a10e2f0a49ad21db482a18b400577c0",
-      "bytes": 160,
-      "lines": 6
+      "sha256": "551d4e8d00aef47d281b852fa808b7fca475166c71ce75779360a1899a732b9d",
+      "bytes": 707,
+      "lines": 21
     },
     {
       "repository": "koko-core",
@@ -3244,9 +3244,9 @@
       "repository": "koko-core",
       "path": "src/core/js/Caller.zig",
       "scope": "runtime-source",
-      "sha256": "cfa3a71bc2e82bb2f0e1b3ae4a9b9c391854ae8ab7c2a6dce3535f05b4222b78",
-      "bytes": 51767,
-      "lines": 1249
+      "sha256": "b16a110a7829f7134566f78749649091d9201f9314fb9148b7bdb0b1e2ede0f9",
+      "bytes": 51815,
+      "lines": 1250
     },
     {
       "repository": "koko-core",
@@ -3492,9 +3492,9 @@
       "repository": "koko-core",
       "path": "src/core/js/WebIDLAdapter.zig",
       "scope": "webidl",
-      "sha256": "4e1dfa46da07585e0417d8e3c8b257a8f8944117e135595f59cd7cdb1b232cfb",
-      "bytes": 4289,
-      "lines": 103
+      "sha256": "ae8a4576d1e6a1fc0bbfd859cecf2a38b6ffd42014fd7097817bba2361d8ae55",
+      "bytes": 5119,
+      "lines": 119
     },
     {
       "repository": "koko-core",
@@ -3628,9 +3628,9 @@
       "repository": "koko-core",
       "path": "src/core/js/webidl_native.zig",
       "scope": "webidl",
-      "sha256": "68cfc40af44d8dd9b5cd9c62c0b33effac7b0374b38624abff63ce60112d7d76",
-      "bytes": 1822,
-      "lines": 41
+      "sha256": "9a9933d403cfd0b388db74c7e2cbb9f9d7270717abbf53c339b16b87acf12248",
+      "bytes": 1855,
+      "lines": 42
     },
     {
       "repository": "koko-core",
@@ -5676,9 +5676,9 @@
       "repository": "koko-core",
       "path": "src/core/webapi/encoding/TextEncoder.zig",
       "scope": "runtime-source",
-      "sha256": "345570d032bc089594de34c829d709de58f68c87b0aab4d397bac2d01883c08d",
-      "bytes": 3730,
-      "lines": 96
+      "sha256": "4c2688a599a1052fb77db5554c504f893ca63283b278112d2841ed66ddae3ed7",
+      "bytes": 11473,
+      "lines": 258
     },
     {
       "repository": "koko-core",
@@ -7444,7 +7444,7 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "build-ci",
-        "sha256": "aa5cae017698a38f1928fa268dc351c25d2ada4f5458825f9526b5d6840cb980",
+        "sha256": "3d06627dcde7406e3e8205b2638f2b5291f1a06deca529b31a6d19a4c3775798",
         "bytes": 3490,
         "lines": 69
       }
@@ -7604,9 +7604,9 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "webidl",
-        "sha256": "388fc010de51e8f10e428bead845fbfa4a10e2f0a49ad21db482a18b400577c0",
-        "bytes": 160,
-        "lines": 6
+        "sha256": "551d4e8d00aef47d281b852fa808b7fca475166c71ce75779360a1899a732b9d",
+        "bytes": 707,
+        "lines": 21
       }
     },
     {
@@ -8204,9 +8204,9 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "webidl",
-        "sha256": "4e1dfa46da07585e0417d8e3c8b257a8f8944117e135595f59cd7cdb1b232cfb",
-        "bytes": 4289,
-        "lines": 103
+        "sha256": "ae8a4576d1e6a1fc0bbfd859cecf2a38b6ffd42014fd7097817bba2361d8ae55",
+        "bytes": 5119,
+        "lines": 119
       }
     },
     {
@@ -8604,9 +8604,9 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "webidl",
-        "sha256": "68cfc40af44d8dd9b5cd9c62c0b33effac7b0374b38624abff63ce60112d7d76",
-        "bytes": 1822,
-        "lines": 41
+        "sha256": "9a9933d403cfd0b388db74c7e2cbb9f9d7270717abbf53c339b16b87acf12248",
+        "bytes": 1855,
+        "lines": 42
       }
     },
     {
@@ -8924,9 +8924,9 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "binding",
-        "sha256": "dddf7527a3d35c820aa1b7f6ad13cb4ea96dd6711dad1326aaf7663fc1bb4820",
-        "bytes": 27092,
-        "lines": 641
+        "sha256": "7637605ae0dca1462376066fe99d2459c3b226c50e5c7f56f338d62b2e6fbd4c",
+        "bytes": 27636,
+        "lines": 649
       }
     },
     {
@@ -8964,9 +8964,9 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "binding",
-        "sha256": "b6bbf6c6eecc2690dab584da5fa9c39fbd76b2d24a8d8241814b9bd94e82454d",
-        "bytes": 16477,
-        "lines": 259
+        "sha256": "cfcd3e1926db66399794175ca0634a1d68ff6f519800a9963d2fc9b9b2fa5222",
+        "bytes": 16735,
+        "lines": 264
       }
     },
     {
@@ -9165,6 +9165,45 @@
       }
     },
     {
+      "id": "P2-01-49875f862b0a",
+      "group_id": "01",
+      "group": "P2.01: Inventory & Conformance Infrastructure",
+      "kind": "webidl-definition",
+      "name": "TextEncoderEncodeIntoResult",
+      "requirement": "Track discovered webidl-definition TextEncoderEncodeIntoResult",
+      "owner": "conformance",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/fixtures/webidl/koko-idl-smoke.idl",
+          "anchor": "dictionary:TextEncoderEncodeIntoResult",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:compatibility/fixtures/webidl/koko-idl-smoke.idl"
+      ],
+      "tests": [
+        "koko-core:compatibility/tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "definition_kind": "dictionary",
+        "partial": false,
+        "line": 11
+      }
+    },
+    {
       "id": "P2-01-c35bf2da48a3",
       "group_id": "01",
       "group": "P2.01: Inventory & Conformance Infrastructure",
@@ -9201,6 +9240,45 @@
         "definition_kind": "interface",
         "partial": false,
         "line": 1
+      }
+    },
+    {
+      "id": "P2-01-59f1805ebf75",
+      "group_id": "01",
+      "group": "P2.01: Inventory & Conformance Infrastructure",
+      "kind": "webidl-definition",
+      "name": "TextEncoder",
+      "requirement": "Track discovered webidl-definition TextEncoder",
+      "owner": "conformance",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/fixtures/webidl/koko-idl-smoke.idl",
+          "anchor": "interface:TextEncoder",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:compatibility/fixtures/webidl/koko-idl-smoke.idl"
+      ],
+      "tests": [
+        "koko-core:compatibility/tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "definition_kind": "interface",
+        "partial": false,
+        "line": 15
       }
     },
     {
@@ -14227,10 +14305,13 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 2,
+        "match_count": 5,
         "sample_lines": [
           2,
-          3
+          3,
+          18,
+          19,
+          20
         ]
       }
     },
@@ -16677,21 +16758,21 @@
           640,
           706,
           709,
-          718,
-          890,
-          892,
+          719,
+          891,
           893,
-          989,
-          992,
-          995,
-          998,
-          1001,
-          1119,
-          1127,
-          1145,
-          1187,
-          1217,
-          1218
+          894,
+          990,
+          993,
+          996,
+          999,
+          1002,
+          1120,
+          1128,
+          1146,
+          1188,
+          1218,
+          1219
         ]
       }
     },
@@ -16918,13 +16999,17 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 5,
+        "match_count": 11,
         "sample_lines": [
           1,
           39,
-          64,
-          86,
-          96
+          54,
+          75,
+          80,
+          81,
+          82,
+          102,
+          112
         ]
       }
     },
@@ -17532,8 +17617,8 @@
         "sample_lines": [
           1,
           8,
-          11,
-          24
+          12,
+          25
         ]
       }
     },
@@ -18918,7 +19003,7 @@
       }
     },
     {
-      "id": "P2-02-46a613101faf",
+      "id": "P2-02-92eef6a24b4e",
       "group_id": "02",
       "group": "P2.02: Compiler Integration",
       "kind": "type-conversion",
@@ -18929,7 +19014,7 @@
         {
           "source_id": "koko-core",
           "path": "src/core/webapi/encoding/TextEncoder.zig",
-          "anchor": "line:36",
+          "anchor": "line:19",
           "role": "runtime-observation"
         }
       ],
@@ -18953,13 +19038,23 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 9,
+        "match_count": 20,
         "sample_lines": [
-          36,
-          69,
-          85,
-          94,
-          95
+          19,
+          20,
+          40,
+          77,
+          84,
+          91,
+          95,
+          99,
+          103,
+          160,
+          180,
+          196,
+          216,
+          252,
+          253
         ]
       }
     },
@@ -22019,28 +22114,28 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 30,
+        "match_count": 31,
         "sample_lines": [
           1,
           4,
-          35,
-          37,
+          36,
           38,
-          47,
-          56,
-          69,
-          76,
-          97,
+          39,
+          50,
+          58,
+          62,
+          75,
+          82,
           103,
-          117,
-          118,
-          247,
-          262,
-          273,
-          280,
-          282,
-          301,
-          303
+          109,
+          123,
+          124,
+          253,
+          268,
+          279,
+          286,
+          288,
+          307
         ]
       }
     },
@@ -22084,12 +22179,12 @@
         "sample_lines": [
           4,
           60,
-          100,
-          127,
-          180,
-          205,
-          224,
-          252
+          102,
+          129,
+          182,
+          207,
+          229,
+          257
         ]
       }
     },
@@ -96946,9 +97041,9 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "runtime-source",
-        "sha256": "cfa3a71bc2e82bb2f0e1b3ae4a9b9c391854ae8ab7c2a6dce3535f05b4222b78",
-        "bytes": 51767,
-        "lines": 1249
+        "sha256": "b16a110a7829f7134566f78749649091d9201f9314fb9148b7bdb0b1e2ede0f9",
+        "bytes": 51815,
+        "lines": 1250
       }
     },
     {
@@ -109459,9 +109554,9 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "runtime-source",
-        "sha256": "345570d032bc089594de34c829d709de58f68c87b0aab4d397bac2d01883c08d",
-        "bytes": 3730,
-        "lines": 96
+        "sha256": "4c2688a599a1052fb77db5554c504f893ca63283b278112d2841ed66ddae3ed7",
+        "bytes": 11473,
+        "lines": 258
       }
     },
     {
@@ -123119,6 +123214,68 @@
       }
     },
     {
+      "id": "P2-04-9d8a7bb2de08",
+      "group_id": "04",
+      "group": "P2.04: V8 Runtime Integration",
+      "kind": "callback",
+      "name": "callback in src/core/webapi/encoding/TextEncoder.zig",
+      "requirement": "Track discovered callback callback in src/core/webapi/encoding/TextEncoder.zig",
+      "owner": "runtime integration",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/webapi/encoding/TextEncoder.zig",
+          "anchor": "line:81",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:src/core/webapi/encoding/TextEncoder.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "match_count": 24,
+        "sample_lines": [
+          81,
+          89,
+          94,
+          98,
+          115,
+          121,
+          135,
+          151,
+          155,
+          175,
+          179,
+          181,
+          191,
+          195,
+          197,
+          211,
+          215,
+          217,
+          241,
+          242
+        ]
+      }
+    },
+    {
       "id": "P2-04-b642cb5cad13",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
@@ -126489,8 +126646,8 @@
         "match_count": 4,
         "sample_lines": [
           5,
-          37,
-          273
+          38,
+          279
         ]
       }
     },
@@ -126534,8 +126691,8 @@
         "match_count": 3,
         "sample_lines": [
           4,
-          204,
-          209
+          206,
+          214
         ]
       }
     },
@@ -154821,7 +154978,7 @@
       }
     },
     {
-      "id": "P2-04-33f9a657cdbb",
+      "id": "P2-04-f0cc1bd1849a",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "ownership-lifetime",
@@ -154832,7 +154989,7 @@
         {
           "source_id": "koko-core",
           "path": "src/core/js/WebIDLAdapter.zig",
-          "anchor": "line:70",
+          "anchor": "line:81",
           "role": "runtime-observation"
         }
       ],
@@ -154859,7 +155016,7 @@
       "observation": {
         "match_count": 1,
         "sample_lines": [
-          70
+          81
         ]
       }
     },
@@ -155329,7 +155486,7 @@
       }
     },
     {
-      "id": "P2-04-4838fd149efb",
+      "id": "P2-04-fe0174b29111",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "ownership-lifetime",
@@ -155340,7 +155497,7 @@
         {
           "source_id": "koko-core",
           "path": "src/core/js/webidl_native.zig",
-          "anchor": "line:12",
+          "anchor": "line:13",
           "role": "runtime-observation"
         }
       ],
@@ -155367,14 +155524,14 @@
       "observation": {
         "match_count": 20,
         "sample_lines": [
-          12,
           13,
-          15,
-          19,
-          25,
+          14,
+          16,
+          20,
           26,
-          28,
-          33
+          27,
+          29,
+          34
         ]
       }
     },
@@ -162255,6 +162412,57 @@
           82,
           103,
           156
+        ]
+      }
+    },
+    {
+      "id": "P2-04-41c240c48f49",
+      "group_id": "04",
+      "group": "P2.04: V8 Runtime Integration",
+      "kind": "ownership-lifetime",
+      "name": "ownership-lifetime in src/core/webapi/encoding/TextEncoder.zig",
+      "requirement": "Track discovered ownership-lifetime ownership-lifetime in src/core/webapi/encoding/TextEncoder.zig",
+      "owner": "runtime integration",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/webapi/encoding/TextEncoder.zig",
+          "anchor": "line:82",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:src/core/webapi/encoding/TextEncoder.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "match_count": 9,
+        "sample_lines": [
+          82,
+          154,
+          163,
+          178,
+          183,
+          194,
+          199,
+          214,
+          219
         ]
       }
     },
@@ -172812,28 +173020,28 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 62,
+        "match_count": 66,
         "sample_lines": [
           7,
-          55,
-          57,
-          60,
           61,
-          62,
           63,
-          112,
-          125,
-          142,
-          178,
-          214,
+          66,
+          67,
+          68,
+          69,
+          118,
+          131,
+          148,
+          184,
           220,
-          222,
+          226,
           228,
-          237,
-          241,
+          234,
           243,
-          248,
-          281
+          247,
+          249,
+          254,
+          287
         ]
       }
     },
@@ -172874,7 +173082,7 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 167,
+        "match_count": 168,
         "sample_lines": [
           13,
           14,
@@ -181671,7 +181879,7 @@
       }
     },
     {
-      "id": "P2-04-f66f1f3677e8",
+      "id": "P2-04-bb67546d5cd5",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "promise",
@@ -181682,7 +181890,7 @@
         {
           "source_id": "koko-idl",
           "path": "src/binding_codegen.zig",
-          "anchor": "line:244",
+          "anchor": "line:249",
           "role": "runtime-observation"
         }
       ],
@@ -181709,7 +181917,7 @@
       "observation": {
         "match_count": 1,
         "sample_lines": [
-          244
+          249
         ]
       }
     },
@@ -193371,7 +193579,7 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 17,
+        "match_count": 19,
         "sample_lines": [
           1,
           3,
@@ -193382,10 +193590,12 @@
           32,
           39,
           42,
-          47,
-          95,
-          100,
-          101
+          45,
+          46,
+          50,
+          111,
+          116,
+          117
         ]
       }
     },
@@ -205670,7 +205880,7 @@
       }
     },
     {
-      "id": "P2-04-1eb55a8d88ae",
+      "id": "P2-04-41a40d2effac",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "runtime-adapter",
@@ -205681,7 +205891,7 @@
         {
           "source_id": "koko-core",
           "path": "src/core/webapi/encoding/TextEncoder.zig",
-          "anchor": "line:43",
+          "anchor": "line:18",
           "role": "runtime-observation"
         }
       ],
@@ -205706,18 +205916,28 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 11,
+        "match_count": 114,
         "sample_lines": [
-          43,
-          67,
-          68,
-          74,
-          78,
-          79,
-          83,
+          18,
+          19,
+          71,
+          75,
+          76,
+          81,
           84,
-          85,
-          86
+          89,
+          91,
+          94,
+          95,
+          99,
+          103,
+          110,
+          111,
+          116,
+          122,
+          124,
+          130,
+          131
         ]
       }
     },
@@ -215927,28 +216147,28 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 74,
+        "match_count": 75,
         "sample_lines": [
           4,
-          37,
-          57,
-          60,
+          38,
+          58,
           63,
-          73,
-          78,
-          110,
-          115,
-          183,
-          188,
-          220,
+          66,
+          69,
+          79,
+          84,
+          116,
+          121,
+          189,
+          194,
           226,
-          228,
-          241,
-          250,
-          252,
-          273,
-          292,
-          363
+          232,
+          234,
+          247,
+          256,
+          258,
+          279,
+          298
         ]
       }
     },
@@ -215989,17 +216209,18 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 18,
+        "match_count": 19,
         "sample_lines": [
           4,
-          131,
-          132,
-          154,
-          168,
-          169,
-          183,
-          184,
-          204
+          133,
+          134,
+          156,
+          170,
+          171,
+          185,
+          186,
+          206,
+          213
         ]
       }
     },
@@ -223695,13 +223916,13 @@
           13,
           27,
           34,
-          70,
-          82,
-          84,
-          85,
-          86,
-          96,
-          98
+          81,
+          98,
+          100,
+          101,
+          102,
+          112,
+          114
         ]
       }
     },
@@ -227543,10 +227764,28 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 3,
+        "match_count": 60,
         "sample_lines": [
           43,
-          61
+          61,
+          71,
+          72,
+          81,
+          82,
+          84,
+          89,
+          90,
+          91,
+          94,
+          95,
+          104,
+          110,
+          130,
+          147,
+          151,
+          157,
+          160,
+          163
         ]
       }
     },
@@ -236485,6 +236724,50 @@
         "match_count": 2,
         "sample_lines": [
           74
+        ]
+      }
+    },
+    {
+      "id": "P2-05-2423bb7f3f8d",
+      "group_id": "05",
+      "group": "P2.05: Automated Web API Binding Generation",
+      "kind": "binding-registration",
+      "name": "binding-registration in src/core/js/WebIDLAdapter.zig",
+      "requirement": "Track discovered binding-registration binding-registration in src/core/js/WebIDLAdapter.zig",
+      "owner": "code generation",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/WebIDLAdapter.zig",
+          "anchor": "line:45",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [
+        "p2_02_compiler",
+        "p2_03_migration"
+      ],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:src/core/js/WebIDLAdapter.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "match_count": 2,
+        "sample_lines": [
+          45,
+          46
         ]
       }
     },
@@ -246004,7 +246287,7 @@
       }
     },
     {
-      "id": "P2-05-60ab303dd895",
+      "id": "P2-05-ce8ab9fa167a",
       "group_id": "05",
       "group": "P2.05: Automated Web API Binding Generation",
       "kind": "binding-registration",
@@ -246015,7 +246298,7 @@
         {
           "source_id": "koko-core",
           "path": "src/core/webapi/encoding/TextEncoder.zig",
-          "anchor": "line:73",
+          "anchor": "line:231",
           "role": "runtime-observation"
         }
       ],
@@ -246042,7 +246325,7 @@
       "observation": {
         "match_count": 1,
         "sample_lines": [
-          73
+          231
         ]
       }
     },
@@ -326006,8 +326289,9 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "test_count": 2,
+        "test_count": 3,
         "test_names": [
+          "V8 migration: generated TextEncoder binding executes through Core",
           "WebApi: TextEncoder",
           "WebApi: native WebIDL string conversions"
         ]

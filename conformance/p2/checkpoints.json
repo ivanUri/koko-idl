@@ -35,6 +35,20 @@
       "commit": "f5571588cecaf64a71ce59839e5b3c9780745c63",
       "core_commit": "f7023a208afbd935f82fe14a4f21f5f379aac19f",
       "recorded_at": "2026-12-18T07:13:00+00:00"
+    },
+    {
+      "package": "p2_04_v8_runtime",
+      "note": "Core 7cfaf6e0 now runs the generated TextEncoder constructor, encoding accessor, USVString encode and Uint8Array encodeInto through V8; focused and full Core regressions pass (953/953, 124 skipped), with default undefined and pending JS exception identity covered. This is a bounded production-surface pilot; broad migration, dictionary member generation, BufferSource coverage, lifetime policy and WPT/idlharness evidence remain open.",
+      "commit": "f7e4e757df2ad027bfb8659ec85f2a687a270c57",
+      "core_commit": "7cfaf6e0d9e6437745364c03dec1a9b959cfcade",
+      "recorded_at": "2026-12-18T07:43:39+00:00"
+    },
+    {
+      "package": "p2_05_codegen",
+      "note": "Generated koko-idl TextEncoder bindings are pinned and instantiated by Core commit 7cfaf6e0; the live regression covers UTF-8 output, UTF-16 read counts, descriptors, brand rejection and conversion exception identity. Production-wide generated migration remains deferred.",
+      "commit": "f7e4e757df2ad027bfb8659ec85f2a687a270c57",
+      "core_commit": "7cfaf6e0d9e6437745364c03dec1a9b959cfcade",
+      "recorded_at": "2026-12-18T07:43:39+00:00"
     }
   ]
 }

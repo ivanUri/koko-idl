@@ -13,14 +13,13 @@ except ModuleNotFoundError:  # Direct execution from conformance/p1.
 
 
 class CoreParityAuditTests(unittest.TestCase):
-    def test_locked_sibling_core_reports_current_anchor_gaps(self) -> None:
+    def test_locked_sibling_core_matches_all_declared_anchors(self) -> None:
         result = core_parity_audit.audit()
-        self.assertFalse(result["valid"])
+        self.assertTrue(result["valid"], result)
         self.assertEqual(result["matrix"]["rows"], 4)
-        self.assertEqual(result["matrix"]["valid_rows"], 1)
+        self.assertEqual(result["matrix"]["valid_rows"], 4)
         self.assertFalse(result["repository"]["core_dirty"])
-        self.assertEqual(len(result["errors"]), 3)
-        self.assertTrue(all("anchor not found" in error for error in result["errors"]))
+        self.assertEqual(result["errors"], [])
 
     def test_relative_path_rejects_traversal(self) -> None:
         self.assertIsNone(core_parity_audit.relative_path("../koko-core/src/core/js/bridge.zig"))

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "scope": "P1 normalized capability inventory; independent compiler, host and engine responsibilities are separated",
-  "generated_at": "2026-12-18T01:59:10+00:00",
-  "audited_commit": "3ab5d853e57770aa54343cb7d018a619a532dbeb",
+  "generated_at": "2026-12-18T02:01:18+00:00",
+  "audited_commit": "a7488d4fbc9f6d9481b098b62c8339d20ec929dd",
   "source_pins": {
     "whatwg": {
       "repository": "https://github.com/whatwg/webidl.git",
@@ -179,10 +179,22 @@
       "bytes": 5515
     },
     {
+      "path": "conformance/p1/core_parity_audit.py",
+      "repository": "koko-idl",
+      "sha256": "339e47079c169e3f89955bc9c3de9496a4187b6b5caea1277c47161470b5adbf",
+      "bytes": 10288
+    },
+    {
       "path": "conformance/p1/extract_p1_inventory.py",
       "repository": "koko-idl",
-      "sha256": "0e86c94ad42cdcf2590a4fa7843a92a92a92479cf74f6b3ff6ea94b073e1ec40",
-      "bytes": 34834
+      "sha256": "da95abea82ad9b7e2d9a13c10f3fc89490a5e0a1d5fe6c37cecce697bd8c2430",
+      "bytes": 34846
+    },
+    {
+      "path": "conformance/p1/test_core_parity_audit.py",
+      "repository": "koko-idl",
+      "sha256": "915dfce31b90c7ce89917b1ae69e36c91a793fd3bc3381023e00774c962a937b",
+      "bytes": 1569
     },
     {
       "path": "conformance/p1/workflow_p1.py",
@@ -511,8 +523,8 @@
     {
       "path": "conformance/p1/baseline.lock.json",
       "repository": "koko-idl",
-      "sha256": "4457d8da406ab3b4dc868c36eb390d61a86c412f8a84d5b23f6b946434e18a53",
-      "bytes": 788
+      "sha256": "b99627bd2498bba1eb0cc0d6593dd3fd31eb5c7985b5a27528eaa89c9d18741b",
+      "bytes": 799
     },
     {
       "path": "conformance/p1/checkpoints.json",
@@ -523,44 +535,44 @@
     {
       "path": "conformance/p1/core-parity.json",
       "repository": "koko-idl",
-      "sha256": "c9facc47fc247418f633870653c28472b06db46fe7b03d6722ecafeb85ca6c05",
-      "bytes": 3120
+      "sha256": "ef86df5179f1c0db22000a2210246336f653ea93320d9401478db3d917f048f1",
+      "bytes": 3132
     },
     {
       "path": "conformance/p1/implementation-map.json",
       "repository": "koko-idl",
-      "sha256": "9f153768433bcd4b6e604e93865e3debfe311231499c5e89a424b6fe64caf06c",
-      "bytes": 44478
+      "sha256": "a29180f3a8ee855d5a3e450be0d76801ab4015a085b6524257f6b87e9c0d094c",
+      "bytes": 45155
     },
     {
       "path": "conformance/p1/inventory.json",
       "repository": "koko-idl",
-      "sha256": "23f0554d6a76a845c33ec74ad5b87673afdd9200a3255a29ccaeb9444ebb166b",
-      "bytes": 120384
+      "sha256": "a5f784791dffa2b6ba2fcef1890e00c35f909bc2e77007ccaf29a643c9868ea3",
+      "bytes": 123633
     },
     {
       "path": "conformance/p1/progress.json",
       "repository": "koko-idl",
-      "sha256": "258147a3ba0a44bb9e4e83f0db32cbabc1405ff24848d8e751639a65e1138bb0",
-      "bytes": 37019
+      "sha256": "b9b64ba6269333e5fe5de5eaa06fbf144c2794fff7ab467857332e8179d72f93",
+      "bytes": 38003
     },
     {
       "path": "conformance/p1/report.json",
       "repository": "koko-idl",
-      "sha256": "2bf854ec39fd7db90cde43273cef37077bdbea058b3aa829ddbf170c70dd1407",
-      "bytes": 4100
+      "sha256": "704a105d8f9d325995e2b98b7fa326a6435677840c67a32079cc11b661cc3db9",
+      "bytes": 4121
     },
     {
       "path": "conformance/p1/scope-changes.json",
       "repository": "koko-idl",
-      "sha256": "8a0f5ea1398c76ce326203a8fe6d33757293e540b7294d47a33f0c9c3043597f",
-      "bytes": 414
+      "sha256": "8d4b71337eb7d7d1992e80ddf76a3c42a9a30b893568de6fe7e8a62f17628af6",
+      "bytes": 904
     },
     {
       "path": "conformance/p1/sources.json",
       "repository": "koko-idl",
-      "sha256": "35862046c472b12af30ece622456abf620fe7657156a966506100a3cd0646bf7",
-      "bytes": 1983
+      "sha256": "ef5ccaf87ca980940f8a2e94c1019e4d7054fa096bb0543d8db57cdc3a7dda09",
+      "bytes": 2415
     },
     {
       "path": "conformance/p1/test-evidence.json",
@@ -2535,7 +2547,7 @@
         {
           "source_id": "koko-core",
           "path": "compatibility/bindings/generate.mjs",
-          "anchor": "binding metadata",
+          "anchor": "verifyInventory",
           "role": "core-reference"
         },
         {
@@ -2586,13 +2598,13 @@
         {
           "source_id": "koko-core",
           "path": "src/core/js/WebIDLInteger.zig",
-          "anchor": "conversion",
+          "anchor": "integer conversion",
           "role": "core-reference"
         },
         {
           "source_id": "koko-core",
           "path": "WEBIDL_CORE_HANDOFF.md",
-          "anchor": "contract",
+          "anchor": "4.3 Integer conversion",
           "role": "core-reference"
         }
       ],
@@ -2636,7 +2648,7 @@
         {
           "source_id": "koko-core",
           "path": "src/core/js/bridge.zig",
-          "anchor": "runtime adapter",
+          "anchor": "Caller",
           "role": "core-reference"
         },
         {

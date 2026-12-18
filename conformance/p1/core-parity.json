@@ -36,7 +36,7 @@
         {
           "source_id": "koko-core",
           "path": "compatibility/bindings/generate.mjs",
-          "anchor": "binding metadata",
+          "anchor": "verifyInventory",
           "role": "core-reference"
         }
       ],
@@ -58,13 +58,13 @@
         {
           "source_id": "koko-core",
           "path": "src/core/js/WebIDLInteger.zig",
-          "anchor": "conversion",
+          "anchor": "integer conversion",
           "role": "core-reference"
         },
         {
           "source_id": "koko-core",
           "path": "WEBIDL_CORE_HANDOFF.md",
-          "anchor": "contract",
+          "anchor": "4.3 Integer conversion",
           "role": "core-reference"
         }
       ],
@@ -86,7 +86,7 @@
         {
           "source_id": "koko-core",
           "path": "src/core/js/bridge.zig",
-          "anchor": "runtime adapter",
+          "anchor": "Caller",
           "role": "core-reference"
         },
         {

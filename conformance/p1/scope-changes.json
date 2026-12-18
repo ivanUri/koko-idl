@@ -39,7 +39,7 @@
       "new_scope_hash": "6b6ee9810805c2b92884a2a3f1a792a52bb654ac1139b18f18374297685c77ef",
       "reason": "Added an independent external corpus replay harness and its executable test mapping for bounded fuzz/mutation reproducibility; no capability count or P0 baseline changed.",
       "recorded_at": "2026-12-18T03:51:08+00:00",
-      "commit": "7ff0321326a19e76d04a8c163ebf15ffeb328726"
+      "commit": "9bb292772edcc4a443cba0082c6d07243eb9d1f7"
     }
   ]
 }

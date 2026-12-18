@@ -368,6 +368,9 @@ pub const Host = struct {
     /// Optional side-effect-free WebIDL type predicate used by overload
     /// selection. It must not perform conversion or invoke user code.
     matchType: ?*const fn (userdata: *anyopaque, value: Value, descriptor: *const TypeDescriptor) Error!?u16 = null,
+    /// Optional receiver brand predicate for generated interface members.
+    /// Legacy descriptors use the default plain-object receiver contract.
+    isInstanceOf: ?*const fn (userdata: *anyopaque, value: Value, descriptor: *const TypeDescriptor) Error!bool = null,
     /// Typed-array identity cannot be inferred from the generic object kind.
     /// A Uint8Array binding must opt into this host capability explicitly.
     isUint8Array: ?*const fn (userdata: *anyopaque, value: Value) Error!bool = null,
@@ -412,6 +415,7 @@ pub const MethodDescriptor = struct {
     return_string_policy: StringPolicy = .normal,
     return_buffer_policy: BufferSourcePolicy = .{},
     result_type: TypeDescriptor = .{ .kind = .undefined },
+    receiver_type: TypeDescriptor = .{ .kind = .object },
     invoke: NativeMethod,
 };
 
@@ -427,6 +431,7 @@ pub const AttributeDescriptor = struct {
     buffer_policy: BufferSourcePolicy = .{},
     extended_attributes: []const ExtendedAttribute = &.{},
     type_descriptor: TypeDescriptor = .{ .kind = .any },
+    receiver_type: TypeDescriptor = .{ .kind = .object },
     get: NativeGetter,
     set: ?NativeSetter = null,
 };
@@ -494,7 +499,7 @@ pub const Binding = struct {
     }
 
     fn invokeMethodDescriptor(self: *const Binding, descriptor: MethodDescriptor, receiver: Value, arguments: []const Value) Error!Value {
-        if (!descriptor.static) try self.requireReceiver(receiver);
+        if (!descriptor.static) try self.requireReceiver(receiver, &descriptor.receiver_type);
         var converted = try self.convertArguments(arguments, descriptor.parameters);
         defer self.releaseArguments(&converted);
 
@@ -562,7 +567,7 @@ pub const Binding = struct {
     pub fn getAttribute(self: *const Binding, receiver: Value) Error!Value {
         const descriptor = self.attribute orelse return self.fail(error.Unsupported);
         if (descriptor.static) return self.fail(error.Unsupported);
-        try self.requireReceiver(receiver);
+        try self.requireReceiver(receiver, &descriptor.receiver_type);
 
         var result = descriptor.get(self.native_userdata, receiver) catch |err| return self.fail(err);
         return self.finishResult(&result, descriptor.kind, descriptor.nullable, descriptor.numeric_policy, descriptor.string_policy, descriptor.buffer_policy, &descriptor.type_descriptor);
@@ -580,7 +585,7 @@ pub const Binding = struct {
     pub fn setAttribute(self: *const Binding, receiver: Value, value: Value) Error!void {
         const descriptor = self.attribute orelse return self.fail(error.Unsupported);
         if (descriptor.static) return self.fail(error.Unsupported);
-        try self.requireReceiver(receiver);
+        try self.requireReceiver(receiver, &descriptor.receiver_type);
         if (descriptor.readonly or descriptor.set == null) return self.fail(error.TypeError);
 
         const parameters = [_]Parameter{.{
@@ -630,12 +635,15 @@ pub const Binding = struct {
         return error_code;
     }
 
-    fn requireReceiver(self: *const Binding, receiver: Value) Error!void {
+    fn requireReceiver(self: *const Binding, receiver: Value, descriptor: *const TypeDescriptor) Error!void {
         const kind = self.host.typeOf(self.host.userdata, receiver) catch |err| return self.fail(err);
-        return switch (kind) {
+        switch (kind) {
             .object, .function => {},
-            else => self.fail(error.TypeError),
-        };
+            else => return self.fail(error.TypeError),
+        }
+        if (descriptor.kind == .object and descriptor.name.len == 0) return;
+        const is_instance_of = self.host.isInstanceOf orelse return self.fail(error.Unsupported);
+        if (!(is_instance_of(self.host.userdata, receiver, descriptor) catch |err| return self.fail(err))) return self.fail(error.TypeError);
     }
 
     fn validateParameters(parameters: []const Parameter) Error!void {

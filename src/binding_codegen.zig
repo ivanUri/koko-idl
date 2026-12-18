@@ -261,6 +261,16 @@ fn emitTypeDescriptor(out: *std.ArrayList(u8), allocator: std.mem.Allocator, mod
     try emit(out, allocator, " }");
 }
 
+fn emitReceiverDescriptor(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, interface_name: []const u8) Error!void {
+    try emit(out, allocator, ", .receiver_type = .{ .kind = .interface, .name = ");
+    try emitStringLiteral(out, allocator, interface_name);
+    if (namedInheritance(module, interface_name)) |inheritance| {
+        try emit(out, allocator, ", .inheritance = ");
+        try emitStringLiteral(out, allocator, inheritance);
+    }
+    try emit(out, allocator, " }");
+}
+
 fn membersFor(interface: ir.Interface) []const ir.Member {
     return if (interface.materialized) interface.effective_members else interface.members;
 }
@@ -287,7 +297,7 @@ fn operationSuffix(out: *std.ArrayList(u8), allocator: std.mem.Allocator, operat
     }
 }
 
-fn emitGeneratedOperation(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, operation: ir.Operation) Error!void {
+fn emitGeneratedOperation(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, interface_name: []const u8, operation: ir.Operation) Error!void {
     const result_kind = try conversionKind(module, operation.result);
     const result_numeric_policy = try numericPolicy(operation.result, &.{});
     const result_string_policy = stringPolicy(operation.result, &.{});
@@ -303,6 +313,7 @@ fn emitGeneratedOperation(out: *std.ArrayList(u8), allocator: std.mem.Allocator,
     try emit(out, allocator, result_kind);
     try emit(out, allocator, ", .result_type = ");
     try emitTypeDescriptor(out, allocator, module, operation.result);
+    try emitReceiverDescriptor(out, allocator, module, interface_name);
     if (operation.result.nullable) try emit(out, allocator, ", .return_nullable = true");
     if (!std.mem.eql(u8, result_numeric_policy, "modulo")) {
         try emit(out, allocator, ", .return_numeric_policy = .");
@@ -336,6 +347,7 @@ fn emitGeneratedOperation(out: *std.ArrayList(u8), allocator: std.mem.Allocator,
     try emit(out, allocator, result_kind);
     try emit(out, allocator, ", .result_type = ");
     try emitTypeDescriptor(out, allocator, module, operation.result);
+    try emitReceiverDescriptor(out, allocator, module, interface_name);
     if (operation.result.nullable) try emit(out, allocator, ", .return_nullable = true");
     if (!std.mem.eql(u8, result_numeric_policy, "modulo")) {
         try emit(out, allocator, ", .return_numeric_policy = .");
@@ -359,8 +371,8 @@ fn collectionType(kind: ir.Kind, name: []const u8) ir.Type {
     return .{ .kind = kind, .nullable = false, .name = name };
 }
 
-fn emitCollectionOperation(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, name: []const u8, result: ir.Type, parameters: []const ir.Parameter, special: []const u8, extended_attributes: []const ast.ExtendedAttribute) Error!void {
-    try emitGeneratedOperation(out, allocator, module, .{ .name = name, .result = result, .parameters = parameters, .special = special, .extended_attributes = extended_attributes });
+fn emitCollectionOperation(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, interface_name: []const u8, name: []const u8, result: ir.Type, parameters: []const ir.Parameter, special: []const u8, extended_attributes: []const ast.ExtendedAttribute) Error!void {
+    try emitGeneratedOperation(out, allocator, module, interface_name, .{ .name = name, .result = result, .parameters = parameters, .special = special, .extended_attributes = extended_attributes });
 }
 
 fn emitMaplikeOperations(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, interface_name: []const u8, item: ir.Maplike) Error!void {
@@ -374,20 +386,20 @@ fn emitMaplikeOperations(out: *std.ArrayList(u8), allocator: std.mem.Allocator, 
     const has_parameters = get_parameters;
     const set_parameters = [_]ir.Parameter{ .{ .name = "key", .ty = item.key }, .{ .name = "value", .ty = item.value } };
     const callback_parameters = [_]ir.Parameter{.{ .name = "callback", .ty = function_type }};
-    try emitCollectionOperation(out, allocator, module, "maplike_size", size_type, &.{}, "maplike.size", item.extended_attributes);
+    try emitCollectionOperation(out, allocator, module, interface_name, "maplike_size", size_type, &.{}, "maplike.size", item.extended_attributes);
     var optional_value = item.value;
     optional_value.nullable = true;
-    try emitCollectionOperation(out, allocator, module, "maplike_get", optional_value, &get_parameters, "maplike.get", item.extended_attributes);
-    try emitCollectionOperation(out, allocator, module, "maplike_has", boolean_type, &has_parameters, "maplike.has", item.extended_attributes);
-    try emitCollectionOperation(out, allocator, module, "maplike_keys", object_type, &.{}, "maplike.keys", item.extended_attributes);
-    try emitCollectionOperation(out, allocator, module, "maplike_values", object_type, &.{}, "maplike.values", item.extended_attributes);
-    try emitCollectionOperation(out, allocator, module, "maplike_entries", object_type, &.{}, "maplike.entries", item.extended_attributes);
-    try emitCollectionOperation(out, allocator, module, "maplike_iterator", object_type, &.{}, "maplike.iterator", item.extended_attributes);
-    try emitCollectionOperation(out, allocator, module, "maplike_for_each", undefined_type, &callback_parameters, "maplike.forEach", item.extended_attributes);
+    try emitCollectionOperation(out, allocator, module, interface_name, "maplike_get", optional_value, &get_parameters, "maplike.get", item.extended_attributes);
+    try emitCollectionOperation(out, allocator, module, interface_name, "maplike_has", boolean_type, &has_parameters, "maplike.has", item.extended_attributes);
+    try emitCollectionOperation(out, allocator, module, interface_name, "maplike_keys", object_type, &.{}, "maplike.keys", item.extended_attributes);
+    try emitCollectionOperation(out, allocator, module, interface_name, "maplike_values", object_type, &.{}, "maplike.values", item.extended_attributes);
+    try emitCollectionOperation(out, allocator, module, interface_name, "maplike_entries", object_type, &.{}, "maplike.entries", item.extended_attributes);
+    try emitCollectionOperation(out, allocator, module, interface_name, "maplike_iterator", object_type, &.{}, "maplike.iterator", item.extended_attributes);
+    try emitCollectionOperation(out, allocator, module, interface_name, "maplike_for_each", undefined_type, &callback_parameters, "maplike.forEach", item.extended_attributes);
     if (!item.readonly) {
-        try emitCollectionOperation(out, allocator, module, "maplike_set", self_type, &set_parameters, "maplike.set", item.extended_attributes);
-        try emitCollectionOperation(out, allocator, module, "maplike_delete", boolean_type, &get_parameters, "maplike.delete", item.extended_attributes);
-        try emitCollectionOperation(out, allocator, module, "maplike_clear", undefined_type, &.{}, "maplike.clear", item.extended_attributes);
+        try emitCollectionOperation(out, allocator, module, interface_name, "maplike_set", self_type, &set_parameters, "maplike.set", item.extended_attributes);
+        try emitCollectionOperation(out, allocator, module, interface_name, "maplike_delete", boolean_type, &get_parameters, "maplike.delete", item.extended_attributes);
+        try emitCollectionOperation(out, allocator, module, interface_name, "maplike_clear", undefined_type, &.{}, "maplike.clear", item.extended_attributes);
     }
 }
 
@@ -400,27 +412,27 @@ fn emitSetlikeOperations(out: *std.ArrayList(u8), allocator: std.mem.Allocator, 
     const function_type = collectionType(.named, "Function");
     const value_parameters = [_]ir.Parameter{.{ .name = "value", .ty = item.value }};
     const callback_parameters = [_]ir.Parameter{.{ .name = "callback", .ty = function_type }};
-    try emitCollectionOperation(out, allocator, module, "setlike_size", size_type, &.{}, "setlike.size", item.extended_attributes);
-    try emitCollectionOperation(out, allocator, module, "setlike_has", boolean_type, &value_parameters, "setlike.has", item.extended_attributes);
-    try emitCollectionOperation(out, allocator, module, "setlike_keys", object_type, &.{}, "setlike.keys", item.extended_attributes);
-    try emitCollectionOperation(out, allocator, module, "setlike_values", object_type, &.{}, "setlike.values", item.extended_attributes);
-    try emitCollectionOperation(out, allocator, module, "setlike_entries", object_type, &.{}, "setlike.entries", item.extended_attributes);
-    try emitCollectionOperation(out, allocator, module, "setlike_iterator", object_type, &.{}, "setlike.iterator", item.extended_attributes);
-    try emitCollectionOperation(out, allocator, module, "setlike_for_each", undefined_type, &callback_parameters, "setlike.forEach", item.extended_attributes);
+    try emitCollectionOperation(out, allocator, module, interface_name, "setlike_size", size_type, &.{}, "setlike.size", item.extended_attributes);
+    try emitCollectionOperation(out, allocator, module, interface_name, "setlike_has", boolean_type, &value_parameters, "setlike.has", item.extended_attributes);
+    try emitCollectionOperation(out, allocator, module, interface_name, "setlike_keys", object_type, &.{}, "setlike.keys", item.extended_attributes);
+    try emitCollectionOperation(out, allocator, module, interface_name, "setlike_values", object_type, &.{}, "setlike.values", item.extended_attributes);
+    try emitCollectionOperation(out, allocator, module, interface_name, "setlike_entries", object_type, &.{}, "setlike.entries", item.extended_attributes);
+    try emitCollectionOperation(out, allocator, module, interface_name, "setlike_iterator", object_type, &.{}, "setlike.iterator", item.extended_attributes);
+    try emitCollectionOperation(out, allocator, module, interface_name, "setlike_for_each", undefined_type, &callback_parameters, "setlike.forEach", item.extended_attributes);
     if (!item.readonly) {
-        try emitCollectionOperation(out, allocator, module, "setlike_add", self_type, &value_parameters, "setlike.add", item.extended_attributes);
-        try emitCollectionOperation(out, allocator, module, "setlike_delete", boolean_type, &value_parameters, "setlike.delete", item.extended_attributes);
-        try emitCollectionOperation(out, allocator, module, "setlike_clear", undefined_type, &.{}, "setlike.clear", item.extended_attributes);
+        try emitCollectionOperation(out, allocator, module, interface_name, "setlike_add", self_type, &value_parameters, "setlike.add", item.extended_attributes);
+        try emitCollectionOperation(out, allocator, module, interface_name, "setlike_delete", boolean_type, &value_parameters, "setlike.delete", item.extended_attributes);
+        try emitCollectionOperation(out, allocator, module, interface_name, "setlike_clear", undefined_type, &.{}, "setlike.clear", item.extended_attributes);
     }
 }
 
-fn emitIterableOperations(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, item: ir.Iterable) Error!void {
+fn emitIterableOperations(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, interface_name: []const u8, item: ir.Iterable) Error!void {
     const object_type = collectionType(.object, "object");
-    try emitCollectionOperation(out, allocator, module, "iterable_values", object_type, &.{}, "iterable.values", item.extended_attributes);
-    if (item.key != null) try emitCollectionOperation(out, allocator, module, "iterable_keys", object_type, &.{}, "iterable.keys", item.extended_attributes);
-    try emitCollectionOperation(out, allocator, module, "iterable_entries", object_type, &.{}, "iterable.entries", item.extended_attributes);
-    try emitCollectionOperation(out, allocator, module, "iterable_iterator", object_type, item.parameters, "iterable.iterator", item.extended_attributes);
-    if (item.async) try emitCollectionOperation(out, allocator, module, "iterable_async_iterator", object_type, item.parameters, "iterable.async_iterator", item.extended_attributes);
+    try emitCollectionOperation(out, allocator, module, interface_name, "iterable_values", object_type, &.{}, "iterable.values", item.extended_attributes);
+    if (item.key != null) try emitCollectionOperation(out, allocator, module, interface_name, "iterable_keys", object_type, &.{}, "iterable.keys", item.extended_attributes);
+    try emitCollectionOperation(out, allocator, module, interface_name, "iterable_entries", object_type, &.{}, "iterable.entries", item.extended_attributes);
+    try emitCollectionOperation(out, allocator, module, interface_name, "iterable_iterator", object_type, item.parameters, "iterable.iterator", item.extended_attributes);
+    if (item.async) try emitCollectionOperation(out, allocator, module, interface_name, "iterable_async_iterator", object_type, item.parameters, "iterable.async_iterator", item.extended_attributes);
 }
 
 fn emitParameters(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, parameters: []const ir.Parameter, member_name: []const u8, operation: ?ir.Operation, ordinal: usize) Error!void {
@@ -491,6 +503,7 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: 
             try emit(out, allocator, result_kind);
             try emit(out, allocator, ", .result_type = ");
             try emitTypeDescriptor(out, allocator, module, operation.result);
+            if (!operation.static) try emitReceiverDescriptor(out, allocator, module, interface.name);
             if (operation.result.nullable) try emit(out, allocator, ", .return_nullable = true");
             if (!std.mem.eql(u8, result_numeric_policy, "modulo")) {
                 try emit(out, allocator, ", .return_numeric_policy = .");
@@ -524,6 +537,7 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: 
             try emit(out, allocator, result_kind);
             try emit(out, allocator, ", .result_type = ");
             try emitTypeDescriptor(out, allocator, module, operation.result);
+            if (!operation.static) try emitReceiverDescriptor(out, allocator, module, interface.name);
             if (operation.result.nullable) try emit(out, allocator, ", .return_nullable = true");
             if (!std.mem.eql(u8, result_numeric_policy, "modulo")) {
                 try emit(out, allocator, ", .return_numeric_policy = .");
@@ -614,6 +628,7 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: 
             try emit(out, allocator, kind);
             try emit(out, allocator, ", .type_descriptor = ");
             try emitTypeDescriptor(out, allocator, module, attribute.ty);
+            if (!attribute.static) try emitReceiverDescriptor(out, allocator, module, interface.name);
             if (attribute.readonly) try emit(out, allocator, ", .readonly = true");
             if (attribute.ty.nullable) try emit(out, allocator, ", .nullable = true");
             if (!std.mem.eql(u8, attribute_numeric_policy, "modulo")) {
@@ -673,7 +688,7 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: 
             try emitIdentifier(out, allocator, constant.name);
             try emit(out, allocator, "(instance: *const binding.Binding) binding.Error!binding.Value {\n        return instance.getConstant();\n    }\n\n");
         },
-        .iterable => |item| try emitIterableOperations(out, allocator, module, item),
+        .iterable => |item| try emitIterableOperations(out, allocator, module, interface.name, item),
         .maplike => |item| try emitMaplikeOperations(out, allocator, module, interface.name, item),
         .setlike => |item| try emitSetlikeOperations(out, allocator, module, interface.name, item),
     };

@@ -316,11 +316,19 @@ pub const NativeValue = struct {
     /// by the structural payload fields below. The binding calls it at most
     /// once; nested values and allocator-owned composite storage are always
     /// released by this ABI before the root callback runs.
+    /// When set, this context is used for this value's cleanup callback and
+    /// for nested values that carry their own context. It lets one native
+    /// result cross a host-conversion boundary without forcing both sides to
+    /// share the same userdata pointer. A null value preserves the legacy
+    /// caller-context contract.
+    release_context: ?*anyopaque = null,
     release: ?*const fn (context: *anyopaque, value: *const NativeValue) void = null,
 };
 
 pub fn releaseNativeValue(context: *anyopaque, value: *NativeValue) void {
+    const cleanup_context = value.release_context orelse context;
     const release = value.release;
+    value.release_context = null;
     value.release = null;
     switch (value.value) {
         .bigint => |*owned| owned.deinit(),
@@ -333,7 +341,7 @@ pub fn releaseNativeValue(context: *anyopaque, value: *NativeValue) void {
         else => {},
     }
     if (release) |cleanup| {
-        cleanup(context, value);
+        cleanup(cleanup_context, value);
     }
 }
 

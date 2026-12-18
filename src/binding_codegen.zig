@@ -11,6 +11,8 @@ const ir = @import("ir.zig");
 
 pub const Error = ir.Error || error{ OutOfMemory, UnsupportedBindingType, InvalidBindingImport };
 
+const BufferPolicy = struct { shared: bool, resizable: bool };
+
 fn emit(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: []const u8) Error!void {
     try out.appendSlice(allocator, value);
 }
@@ -79,7 +81,34 @@ fn stringPolicy(ty: ir.Type, extra: []const ast.ExtendedAttribute) []const u8 {
         "normal";
 }
 
-fn conversionKind(ty: ir.Type) Error![]const u8 {
+fn namedConversionKind(module: ir.Module, name: []const u8) ?[]const u8 {
+    for (module.dictionaries) |item| if (std.mem.eql(u8, item.name, name)) return "dictionary";
+    for (module.enumerations) |item| if (std.mem.eql(u8, item.name, name)) return "enumeration";
+    for (module.callbacks) |item| if (std.mem.eql(u8, item.name, name)) return "callback_function";
+    for (module.interfaces) |item| {
+        if (std.mem.eql(u8, item.name, name)) return if (item.callback) "callback_interface" else "interface";
+    }
+    return null;
+}
+
+fn bufferPolicy(ty: ir.Type, extra: []const ast.ExtendedAttribute) BufferPolicy {
+    return .{
+        .shared = hasAttribute(ty.extended_attributes, "AllowShared") or hasAttribute(extra, "AllowShared"),
+        .resizable = hasAttribute(ty.extended_attributes, "AllowResizable") or hasAttribute(extra, "AllowResizable"),
+    };
+}
+
+fn emitBufferPolicy(out: *std.ArrayList(u8), allocator: std.mem.Allocator, policy: BufferPolicy, field_name: []const u8) Error!void {
+    if (!policy.shared and !policy.resizable) return;
+    try emit(out, allocator, ", .");
+    try emit(out, allocator, field_name);
+    try emit(out, allocator, " = .{");
+    if (policy.shared) try emit(out, allocator, " .allow_shared = true,");
+    if (policy.resizable) try emit(out, allocator, " .allow_resizable = true,");
+    try emit(out, allocator, " }");
+}
+
+fn conversionKind(module: ir.Module, ty: ir.Type) Error![]const u8 {
     return switch (ty.kind) {
         .undefined => "undefined",
         .boolean => "boolean",
@@ -99,11 +128,21 @@ fn conversionKind(ty: ir.Type) Error![]const u8 {
         .dom_string => "dom_string",
         .byte_string => "byte_string",
         .usv_string => "usv_string",
-        .typed_array => if (std.mem.eql(u8, ty.name, "Uint8Array")) "typed_array_u8" else error.UnsupportedBindingType,
+        .array_buffer => "array_buffer",
+        .data_view => "data_view",
+        .array_buffer_view => "array_buffer_view",
+        .buffer_source => "buffer_source",
+        .typed_array => if (std.mem.eql(u8, ty.name, "Int8Array")) "int8_array" else if (std.mem.eql(u8, ty.name, "Uint8Array")) "uint8_array" else if (std.mem.eql(u8, ty.name, "Uint8ClampedArray")) "uint8_clamped_array" else if (std.mem.eql(u8, ty.name, "Int16Array")) "int16_array" else if (std.mem.eql(u8, ty.name, "Uint16Array")) "uint16_array" else if (std.mem.eql(u8, ty.name, "Int32Array")) "int32_array" else if (std.mem.eql(u8, ty.name, "Uint32Array")) "uint32_array" else if (std.mem.eql(u8, ty.name, "Float16Array")) "float16_array" else if (std.mem.eql(u8, ty.name, "Float32Array")) "float32_array" else if (std.mem.eql(u8, ty.name, "Float64Array")) "float64_array" else if (std.mem.eql(u8, ty.name, "BigInt64Array")) "bigint64_array" else if (std.mem.eql(u8, ty.name, "BigUint64Array")) "biguint64_array" else if (std.mem.eql(u8, ty.name, "SharedArrayBuffer")) "shared_array_buffer" else error.UnsupportedBindingType,
+        .sequence => "sequence",
+        .frozen_array => "frozen_array",
+        .observable_array => "observable_array",
+        .record => "record",
+        .promise => "promise",
+        .union_type => "union_type",
+        .named => namedConversionKind(module, ty.name) orelse error.UnsupportedBindingType,
         .object => "object",
         .any => "any",
         .symbol => "symbol",
-        else => error.UnsupportedBindingType,
     };
 }
 
@@ -129,14 +168,15 @@ fn operationSuffix(out: *std.ArrayList(u8), allocator: std.mem.Allocator, operat
     }
 }
 
-fn emitParameters(out: *std.ArrayList(u8), allocator: std.mem.Allocator, parameters: []const ir.Parameter, member_name: []const u8, operation: ?ir.Operation, ordinal: usize) Error!void {
+fn emitParameters(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, parameters: []const ir.Parameter, member_name: []const u8, operation: ?ir.Operation, ordinal: usize) Error!void {
     try emit(out, allocator, "    pub const ");
     if (operation) |item| try operationSuffix(out, allocator, item, ordinal) else try emitIdentifier(out, allocator, member_name);
     try emit(out, allocator, "_parameters = [_]binding.Parameter{\n");
     for (parameters) |parameter| {
-        const kind = try conversionKind(parameter.ty);
+        const kind = try conversionKind(module, parameter.ty);
         const parameter_numeric_policy = try numericPolicy(parameter.ty, parameter.extended_attributes);
         const parameter_string_policy = stringPolicy(parameter.ty, parameter.extended_attributes);
+        const parameter_buffer_policy = bufferPolicy(parameter.ty, parameter.extended_attributes);
         try emit(out, allocator, "        .{ .name = ");
         try emitStringLiteral(out, allocator, parameter.name);
         try emit(out, allocator, ", .kind = .");
@@ -152,6 +192,7 @@ fn emitParameters(out: *std.ArrayList(u8), allocator: std.mem.Allocator, paramet
             try emit(out, allocator, ", .string_policy = .");
             try emit(out, allocator, parameter_string_policy);
         }
+        try emitBufferPolicy(out, allocator, parameter_buffer_policy, "buffer_policy");
         if (parameter.default_value) |default_value| {
             try emit(out, allocator, ", .default_value = ");
             try emitStringLiteral(out, allocator, default_value);
@@ -161,7 +202,7 @@ fn emitParameters(out: *std.ArrayList(u8), allocator: std.mem.Allocator, paramet
     try emit(out, allocator, "    };\n");
 }
 
-fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, interface: ir.Interface) Error!void {
+fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, interface: ir.Interface) Error!void {
     if (interface.partial) return;
     try emit(out, allocator, "pub const ");
     try emitIdentifier(out, allocator, interface.name);
@@ -177,10 +218,11 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, interfac
             const ordinal = operation_counts.get(operation.name) orelse 0;
             try operation_counts.put(operation.name, ordinal + 1);
             const name = operationName(operation, ordinal);
-            const result_kind = try conversionKind(operation.result);
+            const result_kind = try conversionKind(module, operation.result);
             const result_numeric_policy = try numericPolicy(operation.result, &.{});
             const result_string_policy = stringPolicy(operation.result, &.{});
-            try emitParameters(out, allocator, operation.parameters, name, operation, ordinal);
+            const result_buffer_policy = bufferPolicy(operation.result, &.{});
+            try emitParameters(out, allocator, module, operation.parameters, name, operation, ordinal);
             try emit(out, allocator, "    pub fn make_");
             try operationSuffix(out, allocator, operation, ordinal);
             try emit(out, allocator, "(host: *const binding.Host, native_userdata: *anyopaque, allocator: std.mem.Allocator, invoke: binding.NativeMethod) binding.Binding {\n");
@@ -199,6 +241,7 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, interfac
                 try emit(out, allocator, ", .return_string_policy = .");
                 try emit(out, allocator, result_string_policy);
             }
+            try emitBufferPolicy(out, allocator, result_buffer_policy, "return_buffer_policy");
             try emit(out, allocator, ", .invoke = invoke } };\n    }\n\n    pub fn call_");
             try operationSuffix(out, allocator, operation, ordinal);
             try emit(out, allocator, "(instance: *const binding.Binding, receiver: binding.Value, arguments: []const binding.Value) binding.Error!binding.Value {\n        return instance.invokeMethod(receiver, arguments);\n    }\n\n");
@@ -219,6 +262,7 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, interfac
                 try emit(out, allocator, ", .return_string_policy = .");
                 try emit(out, allocator, result_string_policy);
             }
+            try emitBufferPolicy(out, allocator, result_buffer_policy, "return_buffer_policy");
             try emit(out, allocator, ", .invoke = invoke };\n    }\n\n");
             if (overload_factories.get(operation.name) == null) {
                 try overload_factories.put(operation.name, {});
@@ -235,7 +279,7 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, interfac
                 std.fmt.bufPrint(&name, "init", .{}) catch return error.OutOfMemory
             else
                 std.fmt.bufPrint(&name, "init_overload_{d}", .{constructor_ordinal}) catch return error.OutOfMemory;
-            try emitParameters(out, allocator, constructor.parameters, name_text, null, 0);
+            try emitParameters(out, allocator, module, constructor.parameters, name_text, null, 0);
             try emit(out, allocator, "    pub fn make_");
             try emit(out, allocator, name_text);
             try emit(out, allocator, "(host: *const binding.Host, native_userdata: *anyopaque, allocator: std.mem.Allocator, invoke: binding.NativeConstructor) binding.Binding {\n");
@@ -250,9 +294,10 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, interfac
         },
         .attribute => |attribute| {
             if (attribute.static) return error.UnsupportedBindingType;
-            const kind = try conversionKind(attribute.ty);
+            const kind = try conversionKind(module, attribute.ty);
             const attribute_numeric_policy = try numericPolicy(attribute.ty, attribute.extended_attributes);
             const attribute_string_policy = stringPolicy(attribute.ty, attribute.extended_attributes);
+            const attribute_buffer_policy = bufferPolicy(attribute.ty, attribute.extended_attributes);
             try emit(out, allocator, "    pub fn make_");
             try emitIdentifier(out, allocator, attribute.name);
             try emit(out, allocator, "(host: *const binding.Host, native_userdata: *anyopaque, allocator: std.mem.Allocator, get: binding.NativeGetter, set: ?binding.NativeSetter) binding.Binding {\n");
@@ -270,6 +315,7 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, interfac
                 try emit(out, allocator, ", .string_policy = .");
                 try emit(out, allocator, attribute_string_policy);
             }
+            try emitBufferPolicy(out, allocator, attribute_buffer_policy, "buffer_policy");
             try emit(out, allocator, ", .get = get, .set = set } };\n    }\n\n    pub fn get_");
             try emitIdentifier(out, allocator, attribute.name);
             try emit(out, allocator, "(instance: *const binding.Binding, receiver: binding.Value) binding.Error!binding.Value {\n        return instance.getAttribute(receiver);\n    }\n\n");
@@ -290,17 +336,17 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, interfac
 /// and error propagation through `binding.Binding`.
 pub fn generateIR(allocator: std.mem.Allocator, module: ir.Module, runtime_import: []const u8) Error![]u8 {
     if (runtime_import.len == 0) return error.InvalidBindingImport;
-    // Dictionary declarations are currently opaque object results at this
-    // ABI boundary. Their members are still validated by the compiler, while
-    // the host owns synthesis and lifetime of the returned JS object.
-    if (module.enumerations.len != 0 or module.typedefs.len != 0 or module.callbacks.len != 0 or module.namespaces.len != 0) return error.UnsupportedBindingType;
+    // Namespaces do not have a receiver descriptor in the current ABI. Other
+    // declaration forms remain visible through named conversion categories;
+    // their host conversion callback owns the concrete representation.
+    if (module.namespaces.len != 0) return error.UnsupportedBindingType;
     var out: std.ArrayList(u8) = .empty;
     errdefer out.deinit(allocator);
     try emit(&out, allocator, "//! Generated by koko-idl. Executable native binding wrappers.\n");
     try emit(&out, allocator, "const std = @import(\"std\");\nconst binding = @import(");
     try emitStringLiteral(&out, allocator, runtime_import);
     try emit(&out, allocator, ");\n\n");
-    for (module.interfaces) |interface| try emitInterface(&out, allocator, interface);
+    for (module.interfaces) |interface| try emitInterface(&out, allocator, module, interface);
     return out.toOwnedSlice(allocator);
 }
 
@@ -328,11 +374,11 @@ test "reject unsupported executable binding shapes" {
     const parser = @import("parser.zig");
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
-    const module = try ir.lower(arena.allocator(), try parser.parseDocument(arena.allocator(), "interface Unsupported { Promise<long> fetch(); };"));
+    const module = try ir.lower(arena.allocator(), try parser.parseDocument(arena.allocator(), "namespace Unsupported { long fetch(); };"));
     try std.testing.expectError(error.UnsupportedBindingType, generateIR(std.testing.allocator, module, "src/binding.zig"));
 }
 
-test "preserve primitive width and reject non-Uint8 typed-array mappings" {
+test "preserve primitive width and map every typed-array kind" {
     const parser = @import("parser.zig");
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
@@ -348,8 +394,25 @@ test "preserve primitive width and reject non-Uint8 typed-array mappings" {
     try std.testing.expect(std.mem.indexOf(u8, generated, ".kind = .bigint") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, ".kind = .byte_string") != null);
 
-    const bad = try ir.lower(arena.allocator(), try parser.parseDocument(arena.allocator(), "interface Views { Uint16Array view(Uint16Array input); };"));
-    try std.testing.expectError(error.UnsupportedBindingType, generateIR(std.testing.allocator, bad, "src/binding.zig"));
+    const views = try ir.lower(arena.allocator(), try parser.parseDocument(arena.allocator(), "interface Views { Int8Array i8(Int8Array input); Uint8Array u8(Uint8Array input); Uint8ClampedArray c8(Uint8ClampedArray input); Int16Array i16(Int16Array input); Uint16Array u16(Uint16Array input); Int32Array i32(Int32Array input); Uint32Array u32(Uint32Array input); Float16Array f16(Float16Array input); Float32Array f32(Float32Array input); Float64Array f64(Float64Array input); BigInt64Array bi64(BigInt64Array input); BigUint64Array bu64(BigUint64Array input); SharedArrayBuffer shared(SharedArrayBuffer input); };"));
+    const views_generated = try generateIR(std.testing.allocator, views, "src/binding.zig");
+    defer std.testing.allocator.free(views_generated);
+    for ([_][]const u8{ ".kind = .int8_array", ".kind = .uint8_array", ".kind = .uint8_clamped_array", ".kind = .int16_array", ".kind = .uint16_array", ".kind = .int32_array", ".kind = .uint32_array", ".kind = .float16_array", ".kind = .float32_array", ".kind = .float64_array", ".kind = .bigint64_array", ".kind = .biguint64_array", ".kind = .shared_array_buffer" }) |expected| {
+        try std.testing.expect(std.mem.indexOf(u8, views_generated, expected) != null);
+    }
+}
+
+test "map composite and named declarations without object fallback" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const source = "enum Mode { \"fast\" }; dictionary Options { long count; }; callback Handler = undefined(); callback interface CallbackObject { undefined invoke(); }; interface Target {}; interface Surface { Mode mode(); Options options(); Target target(); Handler handler(); CallbackObject callback(); sequence<long> list(); record<DOMString, long> map(); Promise<long> promise(); (long or DOMString) choose(); };";
+    const module = try ir.lower(arena.allocator(), try parser.parseDocument(arena.allocator(), source));
+    const generated = try generateIR(std.testing.allocator, module, "src/binding.zig");
+    defer std.testing.allocator.free(generated);
+    for ([_][]const u8{ ".return_kind = .enumeration", ".return_kind = .dictionary", ".return_kind = .interface", ".return_kind = .callback_function", ".return_kind = .callback_interface", ".return_kind = .sequence", ".return_kind = .record", ".return_kind = .promise", ".return_kind = .union_type" }) |expected| {
+        try std.testing.expect(std.mem.indexOf(u8, generated, expected) != null);
+    }
 }
 
 test "generate overload descriptors and one overload-set factory" {

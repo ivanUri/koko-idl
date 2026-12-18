@@ -62,7 +62,34 @@ pub const ConversionKind = enum {
     usv_string,
     byte_string,
     symbol,
-    typed_array_u8,
+    array_buffer,
+    shared_array_buffer,
+    data_view,
+    array_buffer_view,
+    buffer_source,
+    int8_array,
+    uint8_array,
+    uint8_clamped_array,
+    int16_array,
+    uint16_array,
+    int32_array,
+    uint32_array,
+    float16_array,
+    float32_array,
+    float64_array,
+    bigint64_array,
+    biguint64_array,
+    sequence,
+    frozen_array,
+    observable_array,
+    record,
+    union_type,
+    dictionary,
+    enumeration,
+    interface,
+    callback_function,
+    callback_interface,
+    promise,
     void,
 };
 
@@ -78,6 +105,57 @@ pub const NumericPolicy = enum {
 pub const StringPolicy = enum {
     normal,
     legacy_null_to_empty,
+};
+
+pub const BufferSourcePolicy = struct {
+    allow_shared: bool = false,
+    allow_resizable: bool = false,
+};
+
+pub const TypedArrayKind = enum {
+    int8,
+    uint8,
+    uint8_clamped,
+    int16,
+    uint16,
+    int32,
+    uint32,
+    float16,
+    float32,
+    float64,
+    bigint64,
+    biguint64,
+};
+
+pub const TypedArrayValue = struct {
+    kind: TypedArrayKind,
+    value: Value,
+    bytes: []const u8 = &.{},
+    byte_offset: usize = 0,
+    byte_length: usize = 0,
+    element_size: usize,
+    shared: bool = false,
+    resizable: bool = false,
+    detached: bool = false,
+};
+
+pub const BufferSourceKind = enum {
+    array_buffer,
+    shared_array_buffer,
+    data_view,
+    array_buffer_view,
+    buffer_source,
+};
+
+pub const BufferSourceValue = struct {
+    kind: BufferSourceKind,
+    value: Value,
+    bytes: []const u8 = &.{},
+    byte_offset: usize = 0,
+    byte_length: usize = 0,
+    shared: bool = false,
+    resizable: bool = false,
+    detached: bool = false,
 };
 
 pub const BigInt = bigint.BigInt;
@@ -108,6 +186,11 @@ pub const NativeValue = struct {
         dom_string: []const u16,
         usv_string: []const u16,
         byte_string: []const u8,
+        opaque_value: Value,
+        enumeration: usize,
+        promise: Value,
+        typed_array: TypedArrayValue,
+        buffer_source: BufferSourceValue,
     },
     /// False means the descriptor slot was omitted by the caller. It is kept
     /// distinct from an explicit undefined or null value.
@@ -141,6 +224,7 @@ pub const Parameter = struct {
     default_value: ?[]const u8 = null,
     numeric_policy: NumericPolicy = .modulo,
     string_policy: StringPolicy = .normal,
+    buffer_policy: BufferSourcePolicy = .{},
 };
 
 pub const Host = struct {
@@ -157,6 +241,10 @@ pub const Host = struct {
     /// Typed-array identity cannot be inferred from the generic object kind.
     /// A Uint8Array binding must opt into this host capability explicitly.
     isUint8Array: ?*const fn (userdata: *anyopaque, value: Value) Error!bool = null,
+    isTypedArray: ?*const fn (userdata: *anyopaque, value: *const TypedArrayValue, expected: ConversionKind) Error!bool = null,
+    /// BufferSource identity cannot be inferred from the generic object kind.
+    /// Hosts must provide this capability for returned ArrayBuffer/View values.
+    isBufferSource: ?*const fn (userdata: *anyopaque, value: *const BufferSourceValue, expected: ConversionKind) Error!bool = null,
     /// Optional host sentinel used for explicit undefined/default handling.
     undefinedValue: ?*const fn (userdata: *anyopaque) Error!Value = null,
     /// Default literals are resolved by the host after semantic validation;
@@ -186,6 +274,7 @@ pub const MethodDescriptor = struct {
     return_nullable: bool = false,
     return_numeric_policy: NumericPolicy = .modulo,
     return_string_policy: StringPolicy = .normal,
+    return_buffer_policy: BufferSourcePolicy = .{},
     invoke: NativeMethod,
 };
 
@@ -196,6 +285,7 @@ pub const AttributeDescriptor = struct {
     nullable: bool = false,
     numeric_policy: NumericPolicy = .modulo,
     string_policy: StringPolicy = .normal,
+    buffer_policy: BufferSourcePolicy = .{},
     get: NativeGetter,
     set: ?NativeSetter = null,
 };
@@ -219,7 +309,7 @@ pub const Binding = struct {
         defer self.releaseArguments(&converted);
 
         var result = descriptor.invoke(self.native_userdata, converted) catch |err| return self.fail(err);
-        return self.finishResult(&result, .object, false, .modulo, .normal);
+        return self.finishResult(&result, .object, false, .modulo, .normal, .{});
     }
 
     pub fn invokeMethod(self: *const Binding, receiver: Value, arguments: []const Value) Error!Value {
@@ -236,7 +326,7 @@ pub const Binding = struct {
         defer self.releaseArguments(&converted);
 
         var result = descriptor.invoke(self.native_userdata, receiver, converted) catch |err| return self.fail(err);
-        return self.finishResult(&result, descriptor.return_kind, descriptor.return_nullable, descriptor.return_numeric_policy, descriptor.return_string_policy);
+        return self.finishResult(&result, descriptor.return_kind, descriptor.return_nullable, descriptor.return_numeric_policy, descriptor.return_string_policy, descriptor.return_buffer_policy);
     }
 
     fn selectMethod(self: *const Binding, arguments: []const Value) Error!MethodDescriptor {
@@ -271,7 +361,7 @@ pub const Binding = struct {
         try self.requireReceiver(receiver);
 
         var result = descriptor.get(self.native_userdata, receiver) catch |err| return self.fail(err);
-        return self.finishResult(&result, descriptor.kind, descriptor.nullable, descriptor.numeric_policy, descriptor.string_policy);
+        return self.finishResult(&result, descriptor.kind, descriptor.nullable, descriptor.numeric_policy, descriptor.string_policy, descriptor.buffer_policy);
     }
 
     pub fn setAttribute(self: *const Binding, receiver: Value, value: Value) Error!void {
@@ -285,6 +375,7 @@ pub const Binding = struct {
             .nullable = descriptor.nullable,
             .numeric_policy = descriptor.numeric_policy,
             .string_policy = descriptor.string_policy,
+            .buffer_policy = descriptor.buffer_policy,
         }};
         var converted = try self.convertArguments(&[_]Value{value}, &parameters);
         defer self.releaseArguments(&converted);
@@ -341,7 +432,7 @@ pub const Binding = struct {
                     } else {
                         return self.fail(error.Unsupported);
                     }
-                    if (!nativeValueMatches(value, parameter.kind, parameter.nullable)) {
+                    if (!nativeValueMatches(value, parameter.kind, parameter.nullable, parameter.buffer_policy)) {
                         releaseNativeValue(self.host.userdata, &value);
                         return self.fail(error.TypeError);
                     }
@@ -362,7 +453,7 @@ pub const Binding = struct {
                 value = self.host.convert(self.host.userdata, argument, parameter.kind) catch |err| return self.fail(err);
             }
             value.source = argument;
-            if (!nativeValueMatches(value, parameter.kind, parameter.nullable)) {
+            if (!nativeValueMatches(value, parameter.kind, parameter.nullable, parameter.buffer_policy)) {
                 releaseNativeValue(self.host.userdata, &value);
                 return self.fail(error.TypeError);
             }
@@ -383,9 +474,9 @@ pub const Binding = struct {
         arguments.* = &.{};
     }
 
-    fn finishResult(self: *const Binding, result: *NativeValue, expected: ConversionKind, nullable: bool, numeric_policy: NumericPolicy, string_policy: StringPolicy) Error!Value {
+    fn finishResult(self: *const Binding, result: *NativeValue, expected: ConversionKind, nullable: bool, numeric_policy: NumericPolicy, string_policy: StringPolicy, buffer_policy: BufferSourcePolicy) Error!Value {
         defer releaseNativeValue(self.native_userdata, result);
-        if (!nativeValueMatches(result.*, expected, nullable)) return self.fail(error.TypeError);
+        if (!nativeValueMatches(result.*, expected, nullable, buffer_policy)) return self.fail(error.TypeError);
         var value: Value = undefined;
         if (self.host.toJsDescriptor) |to_js| {
             value = to_js(self.host.userdata, result, expected, nullable, numeric_policy, string_policy) catch |err| return self.fail(err);
@@ -396,9 +487,26 @@ pub const Binding = struct {
             .null => true,
             else => false,
         };
-        if (expected == .typed_array_u8 and !is_null) {
-            const is_uint8_array = self.host.isUint8Array orelse return self.fail(error.Unsupported);
-            if (!(is_uint8_array(self.host.userdata, value) catch |err| return self.fail(err))) return self.fail(error.TypeError);
+        if (isTypedArrayKind(expected) and !is_null) {
+            const typed = switch (result.value) {
+                .typed_array => |item| item,
+                else => return self.fail(error.TypeError),
+            };
+            if (!validTypedArrayValue(typed, expected, buffer_policy)) return self.fail(error.TypeError);
+            if (self.host.isTypedArray) |is_typed_array| {
+                if (!(is_typed_array(self.host.userdata, &typed, expected) catch |err| return self.fail(err))) return self.fail(error.TypeError);
+            } else if (expected == .uint8_array) {
+                const is_uint8_array = self.host.isUint8Array orelse return self.fail(error.Unsupported);
+                if (!(is_uint8_array(self.host.userdata, value) catch |err| return self.fail(err))) return self.fail(error.TypeError);
+            } else return self.fail(error.Unsupported);
+        } else if (bufferSourceKindFor(expected) != null and !is_null) {
+            const source = switch (result.value) {
+                .buffer_source => |item| item,
+                else => return self.fail(error.TypeError),
+            };
+            if (!validBufferSourceValue(source, expected, buffer_policy)) return self.fail(error.TypeError);
+            const is_buffer_source = self.host.isBufferSource orelse return self.fail(error.Unsupported);
+            if (!(is_buffer_source(self.host.userdata, &source, expected) catch |err| return self.fail(err))) return self.fail(error.TypeError);
         } else if (expected == .object and !is_null) {
             const kind = self.host.typeOf(self.host.userdata, value) catch |err| return self.fail(err);
             switch (kind) {
@@ -410,13 +518,83 @@ pub const Binding = struct {
     }
 };
 
-fn nativeValueMatches(value: NativeValue, expected: ConversionKind, nullable: bool) bool {
+fn typedArrayKindFor(kind: ConversionKind) ?TypedArrayKind {
+    return switch (kind) {
+        .int8_array => .int8,
+        .uint8_array => .uint8,
+        .uint8_clamped_array => .uint8_clamped,
+        .int16_array => .int16,
+        .uint16_array => .uint16,
+        .int32_array => .int32,
+        .uint32_array => .uint32,
+        .float16_array => .float16,
+        .float32_array => .float32,
+        .float64_array => .float64,
+        .bigint64_array => .bigint64,
+        .biguint64_array => .biguint64,
+        else => null,
+    };
+}
+
+fn isTypedArrayKind(kind: ConversionKind) bool {
+    return typedArrayKindFor(kind) != null;
+}
+
+fn bufferSourceKindFor(kind: ConversionKind) ?BufferSourceKind {
+    return switch (kind) {
+        .array_buffer => .array_buffer,
+        .shared_array_buffer => .shared_array_buffer,
+        .data_view => .data_view,
+        .array_buffer_view => .array_buffer_view,
+        .buffer_source => .buffer_source,
+        else => null,
+    };
+}
+
+fn validByteRange(bytes: []const u8, byte_offset: usize, byte_length: usize, detached: bool) bool {
+    if (detached) return bytes.len == 0 and byte_length == 0;
+    if (bytes.len != byte_length) return false;
+    return byte_offset <= std.math.maxInt(usize) - byte_length;
+}
+
+fn validTypedArrayValue(value: TypedArrayValue, expected: ConversionKind, policy: BufferSourcePolicy) bool {
+    const expected_kind = typedArrayKindFor(expected) orelse return false;
+    if (value.kind != expected_kind) return false;
+    if (!validByteRange(value.bytes, value.byte_offset, value.byte_length, value.detached)) return false;
+    if (value.detached or (value.shared and !policy.allow_shared) or (value.resizable and !policy.allow_resizable)) return false;
+    if (value.element_size == 0 or value.byte_length % value.element_size != 0) return false;
+    return switch (value.kind) {
+        .int8, .uint8, .uint8_clamped => value.element_size == 1,
+        .int16, .uint16 => value.element_size == 2,
+        .int32, .uint32, .float32 => value.element_size == 4,
+        .float16 => value.element_size == 2,
+        .float64, .bigint64, .biguint64 => value.element_size == 8,
+    };
+}
+
+fn validBufferSourceValue(value: BufferSourceValue, expected: ConversionKind, policy: BufferSourcePolicy) bool {
+    const expected_kind = bufferSourceKindFor(expected) orelse return false;
+    if (value.kind != expected_kind) return false;
+    if (!validByteRange(value.bytes, value.byte_offset, value.byte_length, value.detached)) return false;
+    if (value.detached or (value.shared and !policy.allow_shared) or (value.resizable and !policy.allow_resizable)) return false;
+    if (value.kind == .array_buffer and value.byte_offset != 0) return false;
+    return true;
+}
+
+fn isOpaqueKind(kind: ConversionKind) bool {
+    return switch (kind) {
+        .sequence, .frozen_array, .observable_array, .record, .union_type, .dictionary, .interface, .callback_function, .callback_interface => true,
+        else => false,
+    };
+}
+
+fn nativeValueMatches(value: NativeValue, expected: ConversionKind, nullable: bool, buffer_policy: BufferSourcePolicy) bool {
     if (value.kind != expected) return false;
     return switch (value.value) {
         .void => expected == .void,
-        .null => expected == .any or nullable or !value.present,
+        .null => expected == .any or nullable,
         .any_value => expected == .any,
-        .object => expected == .object or expected == .typed_array_u8,
+        .object => expected == .object,
         .undefined => expected == .undefined,
         .symbol => expected == .symbol,
         .boolean => expected == .boolean,
@@ -436,6 +614,11 @@ fn nativeValueMatches(value: NativeValue, expected: ConversionKind, nullable: bo
         .dom_string => expected == .dom_string,
         .usv_string => expected == .usv_string,
         .byte_string => expected == .byte_string,
+        .opaque_value => isOpaqueKind(expected),
+        .enumeration => expected == .enumeration,
+        .promise => expected == .promise,
+        .typed_array => |typed_array| validTypedArrayValue(typed_array, expected, buffer_policy),
+        .buffer_source => |buffer_source| validBufferSourceValue(buffer_source, expected, buffer_policy),
     };
 }
 
@@ -457,7 +640,7 @@ fn arityMatches(argument_count: usize, parameters: []const Parameter) bool {
 fn matchValueKind(kind: ValueKind, parameter: Parameter) ?u16 {
     if (kind == .null) return switch (parameter.kind) {
         .any => 1,
-        .object, .typed_array_u8 => if (parameter.nullable) 60 else null,
+        .object, .array_buffer, .shared_array_buffer, .data_view, .array_buffer_view, .buffer_source, .int8_array, .uint8_array, .uint8_clamped_array, .int16_array, .uint16_array, .int32_array, .uint32_array, .float16_array, .float32_array, .float64_array, .bigint64_array, .biguint64_array => if (parameter.nullable) 60 else null,
         else => if (parameter.nullable) 60 else null,
     };
     return switch (parameter.kind) {
@@ -467,7 +650,9 @@ fn matchValueKind(kind: ValueKind, parameter: Parameter) ?u16 {
         .byte, .octet, .short, .unsigned_short, .long, .unsigned_long, .long_long, .unsigned_long_long, .float, .unrestricted_float, .double, .unrestricted_double => if (kind == .number) 100 else null,
         .bigint => if (kind == .bigint) 100 else null,
         .symbol => if (kind == .symbol) 100 else null,
-        .object, .typed_array_u8 => if (kind == .object or kind == .function) 100 else null,
+        .object, .array_buffer, .shared_array_buffer, .data_view, .array_buffer_view, .buffer_source, .int8_array, .uint8_array, .uint8_clamped_array, .int16_array, .uint16_array, .int32_array, .uint32_array, .float16_array, .float32_array, .float64_array, .bigint64_array, .biguint64_array, .sequence, .frozen_array, .observable_array, .record, .union_type, .dictionary, .interface, .callback_interface, .promise => if (kind == .object or kind == .function) 100 else null,
+        .callback_function => if (kind == .function) 100 else null,
+        .enumeration => if (kind == .string) 100 else null,
         .dom_string, .usv_string, .byte_string => if (kind == .string) 100 else null,
         .void, .null => null,
     };
@@ -509,7 +694,7 @@ test "binding ABI executes constructor method and attribute through explicit hos
                 .long => .{ .kind = .long, .value = .{ .long = 7 }, .release = release },
                 .dom_string => .{ .kind = .dom_string, .value = .{ .dom_string = &.{ 99, 111, 110, 118, 101, 114, 116, 101, 100 } }, .release = release },
                 .usv_string => .{ .kind = .usv_string, .value = .{ .usv_string = &.{ 99, 111, 110, 118, 101, 114, 116, 101, 100 } }, .release = release },
-                .typed_array_u8 => .{ .kind = .typed_array_u8, .value = .{ .object = current.object }, .release = release },
+                .uint8_array => .{ .kind = .uint8_array, .value = .{ .typed_array = .{ .kind = .uint8, .value = current.object, .element_size = 1 } }, .release = release },
                 .object => .{ .kind = .object, .value = .{ .object = current.object }, .release = release },
                 .void => error.InvalidBinding,
                 else => error.Unsupported,
@@ -1213,6 +1398,104 @@ test "binding ABI keeps DOMString USVString and ByteString storage distinct" {
     _ = try binding.invokeMethod(state.object, &[_]Value{ state.result, state.result, state.result });
     try std.testing.expectEqual(@as(?ConversionKind, .byte_string), state.reverse_kind);
     try std.testing.expectEqual(StringPolicy.legacy_null_to_empty, state.reverse_policy);
+}
+
+test "binding ABI validates typed arrays and BufferSource identity" {
+    const State = struct {
+        object: Value,
+        typed_checks: usize = 0,
+        buffer_checks: usize = 0,
+    };
+    const TestHost = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn convert(userdata: *anyopaque, _: Value, kind: ConversionKind) Error!NativeValue {
+            const current = state(userdata);
+            return switch (kind) {
+                .uint16_array => .{ .kind = kind, .value = .{ .typed_array = .{ .kind = .uint16, .value = current.object, .bytes = &.{ 1, 0, 2, 0 }, .byte_length = 4, .element_size = 2 } } },
+                .array_buffer => .{ .kind = kind, .value = .{ .buffer_source = .{ .kind = .array_buffer, .value = current.object, .bytes = &.{ 1, 2, 3 }, .byte_length = 3 } } },
+                else => error.Unsupported,
+            };
+        }
+        fn toJs(_: *anyopaque, value: *const NativeValue) Error!Value {
+            return switch (value.value) {
+                .typed_array => |item| item.value,
+                .buffer_source => |item| item.value,
+                else => error.InvalidBinding,
+            };
+        }
+        fn isTypedArray(userdata: *anyopaque, value: *const TypedArrayValue, expected: ConversionKind) Error!bool {
+            const current = state(userdata);
+            current.typed_checks += 1;
+            return value.kind == .uint16 and expected == .uint16_array;
+        }
+        fn isBufferSource(userdata: *anyopaque, value: *const BufferSourceValue, expected: ConversionKind) Error!bool {
+            const current = state(userdata);
+            current.buffer_checks += 1;
+            return value.kind == .array_buffer and expected == .array_buffer;
+        }
+        fn invoke(_: *anyopaque, _: Value, arguments: []const NativeValue) Error!NativeValue {
+            return arguments[0];
+        }
+    };
+
+    var token: u8 = 0;
+    var state = State{ .object = .{ .handle = &token } };
+    const host = Host{
+        .userdata = @ptrCast(&state),
+        .typeOf = TestHost.typeOf,
+        .convert = TestHost.convert,
+        .toJs = TestHost.toJs,
+        .isTypedArray = TestHost.isTypedArray,
+        .isBufferSource = TestHost.isBufferSource,
+    };
+    const typed_parameters = [_]Parameter{.{ .name = "value", .kind = .uint16_array }};
+    const typed_binding = Binding{
+        .host = &host,
+        .native_userdata = @ptrCast(&state),
+        .allocator = std.testing.allocator,
+        .method = .{ .name = "typed", .parameters = &typed_parameters, .return_kind = .uint16_array, .invoke = TestHost.invoke },
+    };
+    _ = try typed_binding.invokeMethod(state.object, &[_]Value{state.object});
+    try std.testing.expectEqual(@as(usize, 1), state.typed_checks);
+
+    const buffer_parameters = [_]Parameter{.{ .name = "value", .kind = .array_buffer }};
+    const buffer_binding = Binding{
+        .host = &host,
+        .native_userdata = @ptrCast(&state),
+        .allocator = std.testing.allocator,
+        .method = .{ .name = "buffer", .parameters = &buffer_parameters, .return_kind = .array_buffer, .invoke = TestHost.invoke },
+    };
+    _ = try buffer_binding.invokeMethod(state.object, &[_]Value{state.object});
+    try std.testing.expectEqual(@as(usize, 1), state.buffer_checks);
+}
+
+test "binding ABI rejects an explicit null converted for a non-nullable parameter" {
+    const State = struct { object: Value };
+    const TestHost = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .null;
+        }
+        fn convert(_: *anyopaque, _: Value, kind: ConversionKind) Error!NativeValue {
+            return .{ .kind = kind, .value = .null };
+        }
+        fn toJs(_: *anyopaque, _: *const NativeValue) Error!Value {
+            return error.InvalidBinding;
+        }
+        fn invoke(_: *anyopaque, _: Value, _: []const NativeValue) Error!NativeValue {
+            return error.InvalidBinding;
+        }
+    };
+    var token: u8 = 0;
+    var state = State{ .object = .{ .handle = &token } };
+    const host = Host{ .userdata = @ptrCast(&state), .typeOf = TestHost.typeOf, .convert = TestHost.convert, .toJs = TestHost.toJs };
+    const parameters = [_]Parameter{.{ .name = "value", .kind = .long }};
+    const binding = Binding{ .host = &host, .native_userdata = @ptrCast(&state), .allocator = std.testing.allocator, .method = .{ .name = "reject", .parameters = &parameters, .return_kind = .void, .invoke = TestHost.invoke } };
+    try std.testing.expectError(error.TypeError, binding.invokeMethod(state.object, &[_]Value{state.object}));
 }
 
 fn same(left: Value, right: Value) bool {

@@ -14,8 +14,8 @@ builtin dependency collection treats `bigint` as a builtin, and contract
 codegen emits an arbitrary-precision sign/magnitude BigInt contract plus exact
 multi-limb constants. DOMString/USVString contracts use UTF-16 code units while
 ByteString remains octets. Executable codegen preserves scalar width/sign names
-and rejects every typed-array spelling except an explicitly supported
-`Uint8Array`.
+and emits exact descriptors for all supported typed-array and BufferSource
+categories; host identity/lifetime capabilities remain explicit.
 
 This checkpoint does not claim the executable ABI is complete: nullable,
 optional/default, variadic, reverse conversion, ownership and overload
@@ -140,10 +140,10 @@ Typed arrays, ArrayBuffer, DataView, SharedArrayBuffer và BufferSource **không
 - Phần union/dictionary overload nâng cao được theo dõi riêng nếu chưa nằm trong scalar slice; không làm mất existing behavior.
 
 ### PRIM-08 — Chặn mapping sai typed arrays/BufferSource (P0 guard; tích hợp đầy đủ P1+)
-- Hiện mọi `.typed_array` map thành `typed_array_u8`; IR cũng phân loại SharedArrayBuffer cùng typed_array. Phân biệt Uint8Array, Int8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array, Float16Array, Float32Array, Float64Array, BigInt64Array, BigUint64Array, ArrayBuffer, SharedArrayBuffer, DataView, BufferSource.
-- Chỉ sinh executable Uint8Array khi thực sự hỗ trợ; tên canonical khác phải explicit reject hoặc descriptor đúng typed array. Không giả lập Float32Array bằng Uint8Array.
-- Kiểm tra use case TextEncoder encode/encodeInto hiện có không hồi quy.
-- Bounded BufferSource, detached/shared/resizable handling, byte offsets, element width, lifetime và V8 ownership là migration work tiếp sau; không tuyên bố hoàn tất nó chỉ vì guard đã sửa.
+- Canonical executable codegen now distinguishes Uint8Array, Int8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array, Float16Array, Float32Array, Float64Array, BigInt64Array, BigUint64Array, ArrayBuffer, SharedArrayBuffer, DataView, ArrayBufferView and BufferSource.
+- The ABI validates element width, byte range, detached/shared/resizable policy and exact category before reverse conversion. Host `isTypedArray` and `isBufferSource` capabilities are required for returned engine values; no typed array silently falls back to `Uint8Array` or `object`.
+- The generated binding regression covers all typed-array names, BufferSource metadata and malformed explicit null/return cases. TextEncoder compatibility remains covered by the existing consumer gates.
+- Real-engine detached/shared/resizable ownership, byte offsets and V8 handle lifetime remain migration work; this checkpoint does not claim engine conformance.
 
 ## 4. Định hướng kiến trúc
 

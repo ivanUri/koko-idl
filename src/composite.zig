@@ -688,6 +688,68 @@ pub fn dictionaryOrderedWithTransaction(
     return dictionaryWithTransaction(adapter, input, context, scratch[0..fields.len], transaction);
 }
 
+fn SequenceCleanup(comptime T: type) type {
+    return struct {
+        adapter: *const runtime.Adapter,
+        allocator: std.mem.Allocator,
+        iterator: runtime.Value,
+        items: *std.ArrayList(T),
+        destroy: ?*const fn (*const runtime.Adapter, *T, std.mem.Allocator) void,
+        iterator_close_needed: *bool,
+        ownership_transferred: *bool,
+
+        fn release(userdata: *anyopaque) void {
+            const self: *@This() = @ptrCast(@alignCast(userdata));
+            if (self.iterator_close_needed.*) runtime.iteratorClose(self.adapter, self.iterator) catch {};
+            if (!self.ownership_transferred.*) {
+                if (self.destroy) |drop| {
+                    var index = self.items.items.len;
+                    while (index != 0) {
+                        index -= 1;
+                        drop(self.adapter, &self.items.items[index], self.allocator);
+                    }
+                }
+                self.items.deinit(self.allocator);
+            }
+        }
+    };
+}
+
+fn AsyncSequenceCleanup(comptime T: type) type {
+    return struct {
+        adapter: *const runtime.Adapter,
+        async_adapter: *const AsyncIterableAdapter,
+        allocator: std.mem.Allocator,
+        iterator: runtime.Value,
+        items: *std.ArrayList(T),
+        destroy: ?*const fn (*const runtime.Adapter, *T, std.mem.Allocator) void,
+        iterator_close_needed: *bool,
+        ownership_transferred: *bool,
+
+        fn release(userdata: *anyopaque) void {
+            const self: *@This() = @ptrCast(@alignCast(userdata));
+            if (self.iterator_close_needed.*) {
+                if (self.async_adapter.iteratorCloseWithResolution) |close| {
+                    var result = close(self.async_adapter.userdata, self.iterator, .abrupt) catch null;
+                    if (result) |*owned| runtime.releaseAsyncIteratorClose(self.adapter, owned);
+                } else {
+                    _ = self.async_adapter.iteratorCloseResult(self.async_adapter.userdata, self.iterator, .abrupt) catch {};
+                }
+            }
+            if (!self.ownership_transferred.*) {
+                if (self.destroy) |drop| {
+                    var index = self.items.items.len;
+                    while (index != 0) {
+                        index -= 1;
+                        drop(self.adapter, &self.items.items[index], self.allocator);
+                    }
+                }
+                self.items.deinit(self.allocator);
+            }
+        }
+    };
+}
+
 pub fn sequenceWithDestroy(
     comptime T: type,
     allocator: std.mem.Allocator,
@@ -701,19 +763,19 @@ pub fn sequenceWithDestroy(
     var items: std.ArrayList(T) = .empty;
     var ownership_transferred = false;
     var iterator_close_needed = true;
-    errdefer {
-        if (iterator_close_needed) runtime.iteratorClose(adapter, iterator) catch {};
-        if (!ownership_transferred) {
-            if (destroy) |drop| {
-                var index = items.items.len;
-                while (index != 0) {
-                    index -= 1;
-                    drop(adapter, &items.items[index], allocator);
-                }
-            }
-        }
-        items.deinit(allocator);
-    }
+    var actions: [1]runtime.CleanupScope.Action = undefined;
+    var cleanup_scope = runtime.CleanupScope.init(actions[0..]);
+    var cleanup = SequenceCleanup(T){
+        .adapter = adapter,
+        .allocator = allocator,
+        .iterator = iterator,
+        .items = &items,
+        .destroy = destroy,
+        .iterator_close_needed = &iterator_close_needed,
+        .ownership_transferred = &ownership_transferred,
+    };
+    _ = try cleanup_scope.push(@ptrCast(&cleanup), SequenceCleanup(T).release);
+    defer cleanup_scope.deinit();
     while (true) {
         const step = try runtime.iteratorNext(adapter, iterator);
         if (step.done) {
@@ -724,6 +786,7 @@ pub fn sequenceWithDestroy(
             iterator_close_needed = false;
             const result = try items.toOwnedSlice(allocator);
             ownership_transferred = true;
+            cleanup_scope.commit();
             return result;
         }
         if (items.items.len == max_items) return error.ResourceLimit;
@@ -818,26 +881,20 @@ pub fn asyncSequenceWithDestroy(
     var items: std.ArrayList(T) = .empty;
     var ownership_transferred = false;
     var iterator_close_needed = true;
-    errdefer {
-        if (iterator_close_needed) {
-            if (async_adapter.iteratorCloseWithResolution) |close| {
-                var close_result = close(async_adapter.userdata, iterator, .abrupt) catch null;
-                if (close_result) |*result| runtime.releaseAsyncIteratorClose(adapter, result);
-            } else {
-                _ = async_adapter.iteratorCloseResult(async_adapter.userdata, iterator, .abrupt) catch {};
-            }
-        }
-        if (!ownership_transferred) {
-            if (destroy) |drop| {
-                var index = items.items.len;
-                while (index != 0) {
-                    index -= 1;
-                    drop(adapter, &items.items[index], allocator);
-                }
-            }
-        }
-        items.deinit(allocator);
-    }
+    var actions: [1]runtime.CleanupScope.Action = undefined;
+    var cleanup_scope = runtime.CleanupScope.init(actions[0..]);
+    var cleanup = AsyncSequenceCleanup(T){
+        .adapter = adapter,
+        .async_adapter = async_adapter,
+        .allocator = allocator,
+        .iterator = iterator,
+        .items = &items,
+        .destroy = destroy,
+        .iterator_close_needed = &iterator_close_needed,
+        .ownership_transferred = &ownership_transferred,
+    };
+    _ = try cleanup_scope.push(@ptrCast(&cleanup), AsyncSequenceCleanup(T).release);
+    defer cleanup_scope.deinit();
 
     while (true) {
         const step = try async_adapter.iteratorNext(async_adapter.userdata, iterator);
@@ -845,6 +902,7 @@ pub fn asyncSequenceWithDestroy(
             iterator_close_needed = false;
             const result = try items.toOwnedSlice(allocator);
             ownership_transferred = true;
+            cleanup_scope.commit();
             return result;
         }
         if (items.items.len == max_items) return error.ResourceLimit;

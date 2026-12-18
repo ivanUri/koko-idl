@@ -2,11 +2,78 @@
 //! No JavaScript engine types or ownership rules are embedded here.
 const std = @import("std");
 
-pub const Error = error{ TypeError, RangeError, Exception, OutOfMemory, Unsupported, RequiredMemberMissing };
+pub const Error = error{ TypeError, RangeError, Exception, OutOfMemory, Unsupported, RequiredMemberMissing, ResourceLimit };
 pub const ValueKind = enum { undefined, null, boolean, number, bigint, string, object, function, symbol };
 pub const Value = struct { handle: *anyopaque };
 pub const PropertyKey = []const u8;
 pub const Lifetime = enum { borrowed, owned, shared, engine_managed, context_bound };
+
+/// A fixed-capacity rollback scope for host-owned values acquired by a
+/// runtime algorithm.  The caller supplies the action storage, so this
+/// helper cannot allocate while handling an exception.  Actions are released
+/// in reverse acquisition order, are cleared before invoking host code, and
+/// therefore remain safe when a release callback re-enters `rollback` or
+/// releases another value in the same scope.
+pub const CleanupScope = struct {
+    pub const Action = struct {
+        userdata: *anyopaque,
+        release: ?*const fn (userdata: *anyopaque) void,
+    };
+
+    actions: []Action,
+    count: usize = 0,
+    active: bool = true,
+
+    pub fn init(actions: []Action) CleanupScope {
+        return .{ .actions = actions };
+    }
+
+    /// Register one cleanup action.  Registration itself never allocates.
+    /// `TypeError` means the scope has already been committed or rolled back;
+    /// `ResourceLimit` means the caller-provided action storage is exhausted.
+    pub fn push(self: *CleanupScope, userdata: *anyopaque, release: *const fn (userdata: *anyopaque) void) Error!usize {
+        if (!self.active) return error.TypeError;
+        if (self.count == self.actions.len) return error.ResourceLimit;
+        const index = self.count;
+        self.actions[index] = .{ .userdata = userdata, .release = release };
+        self.count += 1;
+        return index;
+    }
+
+    /// Disarm one action without changing the acquisition order.  This is
+    /// used when ownership is transferred to a successful result.
+    pub fn disarm(self: *CleanupScope, index: usize) void {
+        if (index < self.count) self.actions[index].release = null;
+    }
+
+    /// Commit ownership transfer.  A committed scope never invokes host
+    /// cleanup callbacks, and can be safely committed more than once.
+    pub fn commit(self: *CleanupScope) void {
+        self.active = false;
+        self.count = 0;
+    }
+
+    /// Roll back all registered actions in LIFO order.  The scope is marked
+    /// inactive and emptied before the first callback, making re-entrant
+    /// rollback and repeated cleanup harmless.
+    pub fn rollback(self: *CleanupScope) void {
+        if (!self.active) return;
+        self.active = false;
+        var count = self.count;
+        self.count = 0;
+        while (count != 0) {
+            count -= 1;
+            if (self.actions[count].release) |release| {
+                self.actions[count].release = null;
+                release(self.actions[count].userdata);
+            }
+        }
+    }
+
+    pub fn deinit(self: *CleanupScope) void {
+        self.rollback();
+    }
+};
 /// A property key keeps symbols opaque while allowing string keys to remain
 /// runtime-neutral byte slices. The adapter supplies the host's canonical
 /// representation for string property names.

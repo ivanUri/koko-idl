@@ -776,6 +776,31 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
+    "P2-01-9b1c9bac78af": {
+      "package": "p2_01_inventory",
+      "kind": "source-artifact",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/koko_idl_binding.zig",
+          "anchor": "file",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/js/koko_idl_binding.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
     "P2-01-e53ef4e4fea7": {
       "package": "p2_01_inventory",
       "kind": "source-artifact",
@@ -4358,6 +4383,33 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
+    "P2-02-63fd4e322d13": {
+      "package": "p2_02_compiler",
+      "kind": "type-conversion",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/inventory/engine-layers.json",
+          "anchor": "line:95",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:compatibility/inventory/engine-layers.json"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_01_inventory"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
     "P2-02-b01801fa3712": {
       "package": "p2_02_compiler",
       "kind": "type-conversion",
@@ -6086,6 +6138,33 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
+    "P2-02-0a354784306e": {
+      "package": "p2_02_compiler",
+      "kind": "type-conversion",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/koko_idl_binding.zig",
+          "anchor": "line:11",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/js/koko_idl_binding.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_01_inventory"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
     "P2-02-7bfa42f08a72": {
       "package": "p2_02_compiler",
       "kind": "type-conversion",
@@ -6369,6 +6448,33 @@
       ],
       "implementation": [
         "koko-core:src/core/webapi/IntersectionObserver.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_01_inventory"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
+    "P2-02-9036ae380a7a": {
+      "package": "p2_02_compiler",
+      "kind": "type-conversion",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/webapi/KokoIdlSmoke.zig",
+          "anchor": "line:9",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/webapi/KokoIdlSmoke.zig"
       ],
       "tests": [
         "koko-core:tests"
@@ -56822,6 +56928,34 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
+    "P2-03-d8e62e83daf6": {
+      "package": "p2_03_migration",
+      "kind": "source-artifact",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/webapi/KokoIdlSmoke.zig",
+          "anchor": "file",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/webapi/KokoIdlSmoke.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_02_compiler"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
     "P2-03-cf0f87ba086b": {
       "package": "p2_03_migration",
       "kind": "source-artifact",
@@ -67966,14 +68100,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-f050cfc71923": {
+    "P2-04-7fc22cfa7c34": {
       "package": "p2_04_v8_runtime",
       "kind": "callback",
       "source": [
         {
           "source_id": "koko-core",
           "path": "build.zig",
-          "anchor": "line:475",
+          "anchor": "line:481",
           "role": "runtime-observation"
         }
       ],
@@ -70079,6 +70213,34 @@
       ],
       "implementation": [
         "koko-core:src/core/webapi/KeyValueList.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
+    "P2-04-d13838a5decf": {
+      "package": "p2_04_v8_runtime",
+      "kind": "callback",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/webapi/KokoIdlSmoke.zig",
+          "anchor": "line:32",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/webapi/KokoIdlSmoke.zig"
       ],
       "tests": [
         "koko-core:tests"
@@ -74658,14 +74820,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-7d14b8d2234b": {
+    "P2-04-2a3c03be71ae": {
       "package": "p2_04_v8_runtime",
       "kind": "exposure-realm-security",
       "source": [
         {
           "source_id": "koko-core",
           "path": "src/core/bindings/ApiRegistry.zig",
-          "anchor": "line:305",
+          "anchor": "line:308",
           "role": "runtime-observation"
         }
       ],
@@ -89050,6 +89212,34 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
+    "P2-04-d4011bb5efd1": {
+      "package": "p2_04_v8_runtime",
+      "kind": "ownership-lifetime",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/koko_idl_binding.zig",
+          "anchor": "line:23",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/js/koko_idl_binding.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
     "P2-04-b1f9e8640d23": {
       "package": "p2_04_v8_runtime",
       "kind": "ownership-lifetime",
@@ -89931,6 +90121,34 @@
       ],
       "implementation": [
         "koko-core:src/core/webapi/KeyValueList.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
+    "P2-04-89bf5e49a493": {
+      "package": "p2_04_v8_runtime",
+      "kind": "ownership-lifetime",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/webapi/KokoIdlSmoke.zig",
+          "anchor": "line:33",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/webapi/KokoIdlSmoke.zig"
       ],
       "tests": [
         "koko-core:tests"
@@ -105430,14 +105648,14 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-4959f3cf26bd": {
+    "P2-04-8fb3552c5d43": {
       "package": "p2_04_v8_runtime",
       "kind": "runtime-adapter",
       "source": [
         {
           "source_id": "koko-core",
           "path": "build.zig",
-          "anchor": "line:260",
+          "anchor": "line:266",
           "role": "runtime-observation"
         }
       ],
@@ -110022,6 +110240,34 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
+    "P2-04-345418689d4f": {
+      "package": "p2_04_v8_runtime",
+      "kind": "runtime-adapter",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/js/koko_idl_binding.zig",
+          "anchor": "line:14",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/js/koko_idl_binding.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
     "P2-04-0a192a34a27f": {
       "package": "p2_04_v8_runtime",
       "kind": "runtime-adapter",
@@ -111127,6 +111373,34 @@
       ],
       "implementation": [
         "koko-core:src/core/webapi/KeyValueList.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
+    "P2-04-834c5e9857b5": {
+      "package": "p2_04_v8_runtime",
+      "kind": "runtime-adapter",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/webapi/KokoIdlSmoke.zig",
+          "anchor": "line:11",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/webapi/KokoIdlSmoke.zig"
       ],
       "tests": [
         "koko-core:tests"
@@ -127130,6 +127404,34 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
+    "P2-04-17d854ac2180": {
+      "package": "p2_04_v8_runtime",
+      "kind": "v8-bridge",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/webapi/KokoIdlSmoke.zig",
+          "anchor": "line:5",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/webapi/KokoIdlSmoke.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
     "P2-04-275fd82fa97b": {
       "package": "p2_04_v8_runtime",
       "kind": "v8-bridge",
@@ -134535,6 +134837,34 @@
       ],
       "implementation": [
         "koko-core:src/core/webapi/KeyValueList.zig"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_02_compiler",
+        "p2_03_migration"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
+    "P2-05-2b1f1d85433f": {
+      "package": "p2_05_codegen",
+      "kind": "binding-registration",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/webapi/KokoIdlSmoke.zig",
+          "anchor": "line:3",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/webapi/KokoIdlSmoke.zig"
       ],
       "tests": [
         "koko-core:tests"
@@ -142599,6 +142929,34 @@
       ],
       "implementation": [
         "koko-core:scripts/local-ci.mjs"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_02_compiler",
+        "p2_03_migration"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
+    "P2-05-2fa4d6224edc": {
+      "package": "p2_05_codegen",
+      "kind": "generated-binding",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/bindings/ApiRegistry.zig",
+          "anchor": "line:303",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/bindings/ApiRegistry.zig"
       ],
       "tests": [
         "koko-core:tests"
@@ -193175,6 +193533,38 @@
       ],
       "tests": [
         "koko-core:src/core/webapi/KeyValueList.zig"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_02_compiler",
+        "p2_03_migration",
+        "p2_04_v8_runtime",
+        "p2_06_browser_compat",
+        "p2_07_performance"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
+    "P2-08-f5cf9b4d653c": {
+      "package": "p2_08_release",
+      "kind": "test-surface",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "src/core/webapi/KokoIdlSmoke.zig",
+          "anchor": "tests",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:src/core/webapi/KokoIdlSmoke.zig"
+      ],
+      "tests": [
+        "koko-core:src/core/webapi/KokoIdlSmoke.zig"
       ],
       "acceptance": [
         "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",

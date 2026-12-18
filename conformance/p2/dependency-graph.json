@@ -323,6 +323,13 @@
       "kind": "package-prerequisite"
     },
     {
+      "from": "P2-02-63fd4e322d13",
+      "to": [
+        "p2_01_inventory"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
       "from": "P2-02-b01801fa3712",
       "to": [
         "p2_01_inventory"
@@ -771,6 +778,13 @@
       "kind": "package-prerequisite"
     },
     {
+      "from": "P2-02-0a354784306e",
+      "to": [
+        "p2_01_inventory"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
       "from": "P2-02-7bfa42f08a72",
       "to": [
         "p2_01_inventory"
@@ -842,6 +856,13 @@
     },
     {
       "from": "P2-02-46e422bb61eb",
+      "to": [
+        "p2_01_inventory"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
+      "from": "P2-02-9036ae380a7a",
       "to": [
         "p2_01_inventory"
       ],
@@ -12435,6 +12456,14 @@
       "kind": "package-prerequisite"
     },
     {
+      "from": "P2-03-d8e62e83daf6",
+      "to": [
+        "p2_01_inventory",
+        "p2_02_compiler"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
       "from": "P2-03-cf0f87ba086b",
       "to": [
         "p2_01_inventory",
@@ -15619,7 +15648,7 @@
       "kind": "package-prerequisite"
     },
     {
-      "from": "P2-04-f050cfc71923",
+      "from": "P2-04-7fc22cfa7c34",
       "to": [
         "p2_01_inventory",
         "p2_03_migration"
@@ -16220,6 +16249,14 @@
     },
     {
       "from": "P2-04-2f578af40a6c",
+      "to": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
+      "from": "P2-04-d13838a5decf",
       "to": [
         "p2_01_inventory",
         "p2_03_migration"
@@ -17531,7 +17568,7 @@
       "kind": "package-prerequisite"
     },
     {
-      "from": "P2-04-7d14b8d2234b",
+      "from": "P2-04-2a3c03be71ae",
       "to": [
         "p2_01_inventory",
         "p2_03_migration"
@@ -21643,6 +21680,14 @@
       "kind": "package-prerequisite"
     },
     {
+      "from": "P2-04-d4011bb5efd1",
+      "to": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
       "from": "P2-04-b1f9e8640d23",
       "to": [
         "p2_01_inventory",
@@ -21892,6 +21937,14 @@
     },
     {
       "from": "P2-04-6cad64297905",
+      "to": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
+      "from": "P2-04-89bf5e49a493",
       "to": [
         "p2_01_inventory",
         "p2_03_migration"
@@ -26323,7 +26376,7 @@
       "kind": "package-prerequisite"
     },
     {
-      "from": "P2-04-4959f3cf26bd",
+      "from": "P2-04-8fb3552c5d43",
       "to": [
         "p2_01_inventory",
         "p2_03_migration"
@@ -27635,6 +27688,14 @@
       "kind": "package-prerequisite"
     },
     {
+      "from": "P2-04-345418689d4f",
+      "to": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
       "from": "P2-04-0a192a34a27f",
       "to": [
         "p2_01_inventory",
@@ -27948,6 +28009,14 @@
     },
     {
       "from": "P2-04-9cbd88f99d00",
+      "to": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
+      "from": "P2-04-834c5e9857b5",
       "to": [
         "p2_01_inventory",
         "p2_03_migration"
@@ -32523,6 +32592,14 @@
       "kind": "package-prerequisite"
     },
     {
+      "from": "P2-04-17d854ac2180",
+      "to": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
       "from": "P2-04-275fd82fa97b",
       "to": [
         "p2_01_inventory",
@@ -34636,6 +34713,14 @@
     },
     {
       "from": "P2-05-79c5d1570054",
+      "to": [
+        "p2_02_compiler",
+        "p2_03_migration"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
+      "from": "P2-05-2b1f1d85433f",
       "to": [
         "p2_02_compiler",
         "p2_03_migration"
@@ -36940,6 +37025,14 @@
     },
     {
       "from": "P2-05-846bb81a84be",
+      "to": [
+        "p2_02_compiler",
+        "p2_03_migration"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
+      "from": "P2-05-2fa4d6224edc",
       "to": [
         "p2_02_compiler",
         "p2_03_migration"
@@ -50324,6 +50417,18 @@
     },
     {
       "from": "P2-08-5d3659714848",
+      "to": [
+        "p2_01_inventory",
+        "p2_02_compiler",
+        "p2_03_migration",
+        "p2_04_v8_runtime",
+        "p2_06_browser_compat",
+        "p2_07_performance"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
+      "from": "P2-08-f5cf9b4d653c",
       "to": [
         "p2_01_inventory",
         "p2_02_compiler",

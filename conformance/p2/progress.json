@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "scope": "P2 source-derived integration inventory; denominator is generated from discovered current checkout artifacts.",
-  "audited_commit": "1a238faf5827dce34d6dbd7dffa839b1c3ff459f",
+  "audited_commit": "f5571588cecaf64a71ce59839e5b3c9780745c63",
   "packages": {
     "p2_01_inventory": {
       "status": "IN_PROGRESS",
-      "mapped": 127,
+      "mapped": 128,
       "verified": 0,
       "remaining": [
         "P2-01-d464d8d453c4",
@@ -39,6 +39,7 @@
         "P2-01-2cc6c55216a8",
         "P2-01-8e2dc6a067c9",
         "P2-01-d750ce1e79bc",
+        "P2-01-9b1c9bac78af",
         "P2-01-e53ef4e4fea7",
         "P2-01-d2c6f00a500f",
         "P2-01-162e9738c26b",
@@ -140,7 +141,7 @@
     },
     "p2_02_compiler": {
       "status": "IN_PROGRESS",
-      "mapped": 202,
+      "mapped": 205,
       "verified": 0,
       "remaining": [
         "P2-02-7dfc8adff128",
@@ -169,6 +170,7 @@
         "P2-02-40697cb46b24",
         "P2-02-56805f627bdd",
         "P2-02-6a073eb4952f",
+        "P2-02-63fd4e322d13",
         "P2-02-b01801fa3712",
         "P2-02-c40910fcf8e8",
         "P2-02-828dee8af912",
@@ -233,6 +235,7 @@
         "P2-02-efefa944dcc2",
         "P2-02-783bdee56ee8",
         "P2-02-812d2f659b99",
+        "P2-02-0a354784306e",
         "P2-02-7bfa42f08a72",
         "P2-02-1e135032d9f8",
         "P2-02-59fabae26ead",
@@ -244,6 +247,7 @@
         "P2-02-816b5d974fbf",
         "P2-02-6a7f302bef50",
         "P2-02-46e422bb61eb",
+        "P2-02-9036ae380a7a",
         "P2-02-7182d01291c9",
         "P2-02-6f68bbb109fc",
         "P2-02-702e5acba56c",
@@ -352,7 +356,7 @@
     },
     "p2_03_migration": {
       "status": "IN_PROGRESS",
-      "mapped": 1753,
+      "mapped": 1754,
       "verified": 0,
       "remaining": [
         "P2-03-8e5b8db5d2da",
@@ -1715,6 +1719,7 @@
         "P2-03-64a14afb0d3f",
         "P2-03-a85cbb9ecffc",
         "P2-03-30fe8bc24d71",
+        "P2-03-d8e62e83daf6",
         "P2-03-cf0f87ba086b",
         "P2-03-eedff29c5118",
         "P2-03-632013341b85",
@@ -2116,7 +2121,7 @@
     },
     "p2_04_v8_runtime": {
       "status": "IN_PROGRESS",
-      "mapped": 2288,
+      "mapped": 2294,
       "verified": 0,
       "remaining": [
         "P2-04-fc4a88cec6e1",
@@ -2124,7 +2129,7 @@
         "P2-04-506872e16690",
         "P2-04-db91573e9f5c",
         "P2-04-63074295fa0e",
-        "P2-04-f050cfc71923",
+        "P2-04-7fc22cfa7c34",
         "P2-04-73c3e8f11396",
         "P2-04-688d65530edd",
         "P2-04-8e2e10f82b7c",
@@ -2200,6 +2205,7 @@
         "P2-04-a8817dba90a8",
         "P2-04-bccbd011d2b5",
         "P2-04-2f578af40a6c",
+        "P2-04-d13838a5decf",
         "P2-04-0ce476492808",
         "P2-04-abfa1665a1f7",
         "P2-04-454b95211b68",
@@ -2363,7 +2369,7 @@
         "P2-04-5ff2ec321dc8",
         "P2-04-4ae1df2a884f",
         "P2-04-4e4ae6835a3c",
-        "P2-04-7d14b8d2234b",
+        "P2-04-2a3c03be71ae",
         "P2-04-bd6395b5915a",
         "P2-04-d0f7342069d4",
         "P2-04-ef680f14eda7",
@@ -2877,6 +2883,7 @@
         "P2-04-3f35a5f43fcd",
         "P2-04-e53dee8c97ca",
         "P2-04-531556706083",
+        "P2-04-d4011bb5efd1",
         "P2-04-b1f9e8640d23",
         "P2-04-4838fd149efb",
         "P2-04-513b9127be39",
@@ -2909,6 +2916,7 @@
         "P2-04-c4f1c4ebc31a",
         "P2-04-04bbca0fe0d4",
         "P2-04-6cad64297905",
+        "P2-04-89bf5e49a493",
         "P2-04-5853aadf0407",
         "P2-04-6b1ce9023508",
         "P2-04-c05a34a04fff",
@@ -3462,7 +3470,7 @@
         "P2-04-2c3ea23290b7",
         "P2-04-6ccdfdc48bfc",
         "P2-04-14f2057dcb2e",
-        "P2-04-4959f3cf26bd",
+        "P2-04-8fb3552c5d43",
         "P2-04-eac942ba4828",
         "P2-04-3af695b4f5e8",
         "P2-04-c0b71b32eaa6",
@@ -3626,6 +3634,7 @@
         "P2-04-53a4c477c7cd",
         "P2-04-1083b2a4d166",
         "P2-04-88bd8dfd672d",
+        "P2-04-345418689d4f",
         "P2-04-0a192a34a27f",
         "P2-04-3c40f5a284dc",
         "P2-04-ff61e14891a3",
@@ -3666,6 +3675,7 @@
         "P2-04-6ce137c0b012",
         "P2-04-a8520db93833",
         "P2-04-9cbd88f99d00",
+        "P2-04-834c5e9857b5",
         "P2-04-c190b0b7910b",
         "P2-04-97c8e07cdda9",
         "P2-04-0e0f67577519",
@@ -4237,6 +4247,7 @@
         "P2-04-6b14b0e02440",
         "P2-04-7a7c65d3e4eb",
         "P2-04-79146e02d1c9",
+        "P2-04-17d854ac2180",
         "P2-04-275fd82fa97b",
         "P2-04-ba51cd3cff2d",
         "P2-04-37819f959a26",
@@ -4415,7 +4426,7 @@
     },
     "p2_05_codegen": {
       "status": "IN_PROGRESS",
-      "mapped": 1431,
+      "mapped": 1433,
       "verified": 0,
       "remaining": [
         "P2-05-1d2d2abd5aeb",
@@ -4513,6 +4524,7 @@
         "P2-05-1328e4f3762d",
         "P2-05-36b6cb4e448b",
         "P2-05-79c5d1570054",
+        "P2-05-2b1f1d85433f",
         "P2-05-f477a9aa1cf6",
         "P2-05-4c33a67ff336",
         "P2-05-544546ae4421",
@@ -4801,6 +4813,7 @@
         "P2-05-a6c7154463c1",
         "P2-05-1731b7cf9831",
         "P2-05-846bb81a84be",
+        "P2-05-2fa4d6224edc",
         "P2-05-c1faffef03ef",
         "P2-05-8a9fc75a4bd2",
         "P2-05-5233d52af6b2",
@@ -5985,7 +5998,7 @@
     },
     "p2_08_release": {
       "status": "IN_PROGRESS",
-      "mapped": 507,
+      "mapped": 508,
       "verified": 0,
       "remaining": [
         "P2-08-22bb42df4fd7",
@@ -6327,6 +6340,7 @@
         "P2-08-b0ba5f532b33",
         "P2-08-bc4f1718f9a9",
         "P2-08-5d3659714848",
+        "P2-08-f5cf9b4d653c",
         "P2-08-f00f900ffe22",
         "P2-08-c695bc6fa5ee",
         "P2-08-cd21db44c979",
@@ -6748,6 +6762,14 @@
       "evidence": null
     },
     "P2-01-d750ce1e79bc": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
+    "P2-01-9b1c9bac78af": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -7731,6 +7753,14 @@
       "command": null,
       "evidence": null
     },
+    "P2-02-63fd4e322d13": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
     "P2-02-b01801fa3712": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
@@ -8243,6 +8273,14 @@
       "command": null,
       "evidence": null
     },
+    "P2-02-0a354784306e": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
     "P2-02-7bfa42f08a72": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
@@ -8324,6 +8362,14 @@
       "evidence": null
     },
     "P2-02-46e422bb61eb": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
+    "P2-02-9036ae380a7a": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -20019,6 +20065,14 @@
       "command": null,
       "evidence": null
     },
+    "P2-03-d8e62e83daf6": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
     "P2-03-cf0f87ba086b": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
@@ -23203,7 +23257,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-f050cfc71923": {
+    "P2-04-7fc22cfa7c34": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -23804,6 +23858,14 @@
       "evidence": null
     },
     "P2-04-2f578af40a6c": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
+    "P2-04-d13838a5decf": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -25115,7 +25177,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-7d14b8d2234b": {
+    "P2-04-2a3c03be71ae": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -29227,6 +29289,14 @@
       "command": null,
       "evidence": null
     },
+    "P2-04-d4011bb5efd1": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
     "P2-04-b1f9e8640d23": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
@@ -29476,6 +29546,14 @@
       "evidence": null
     },
     "P2-04-6cad64297905": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
+    "P2-04-89bf5e49a493": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -33907,7 +33985,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-4959f3cf26bd": {
+    "P2-04-8fb3552c5d43": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -35219,6 +35297,14 @@
       "command": null,
       "evidence": null
     },
+    "P2-04-345418689d4f": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
     "P2-04-0a192a34a27f": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
@@ -35532,6 +35618,14 @@
       "evidence": null
     },
     "P2-04-9cbd88f99d00": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
+    "P2-04-834c5e9857b5": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -40107,6 +40201,14 @@
       "command": null,
       "evidence": null
     },
+    "P2-04-17d854ac2180": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
     "P2-04-275fd82fa97b": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
@@ -42220,6 +42322,14 @@
       "evidence": null
     },
     "P2-05-79c5d1570054": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
+    "P2-05-2b1f1d85433f": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -44524,6 +44634,14 @@
       "evidence": null
     },
     "P2-05-846bb81a84be": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
+    "P2-05-2fa4d6224edc": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -56452,6 +56570,14 @@
       "evidence": null
     },
     "P2-08-5d3659714848": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
+    "P2-08-f5cf9b4d653c": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,

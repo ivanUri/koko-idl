@@ -21,6 +21,20 @@
       "commit": "1a238faf5827dce34d6dbd7dffa839b1c3ff459f",
       "core_commit": "dc0f4b563bcef516a6f827fca22b46973240e380",
       "recorded_at": "2026-12-18T06:53:58+00:00"
+    },
+    {
+      "package": "p2_04_v8_runtime",
+      "note": "Core main now executes the generated koko-idl constructor, method, boolean accessor and brand rejection through V8; the smoke surface uses Caller, WebIDLAdapter and TaggedOpaque.",
+      "commit": "f5571588cecaf64a71ce59839e5b3c9780745c63",
+      "core_commit": "f7023a208afbd935f82fe14a4f21f5f379aac19f",
+      "recorded_at": "2026-12-18T07:13:00+00:00"
+    },
+    {
+      "package": "p2_05_codegen",
+      "note": "Generated executable wrappers are instantiated in Core's ApiRegistry and exercised by a live JavaScript regression; production-wide generated migration remains deferred.",
+      "commit": "f5571588cecaf64a71ce59839e5b3c9780745c63",
+      "core_commit": "f7023a208afbd935f82fe14a4f21f5f379aac19f",
+      "recorded_at": "2026-12-18T07:13:00+00:00"
     }
   ]
 }

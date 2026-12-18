@@ -136,6 +136,15 @@ pub const CallbackParameterDescriptor = struct {
     extended_attributes: []const ExtendedAttribute = &.{},
 };
 
+pub const CallbackDescriptor = struct {
+    name: []const u8,
+    result_type: TypeDescriptor,
+    parameters: []const CallbackParameterDescriptor = &.{},
+    callback_interface: bool = false,
+    operation: ?[]const u8 = null,
+    extended_attributes: []const ExtendedAttribute = &.{},
+};
+
 pub const TypeDescriptor = struct {
     kind: ConversionKind,
     nullable: bool = false,
@@ -399,6 +408,10 @@ pub const Host = struct {
     /// Optional receiver brand predicate for generated interface members.
     /// Legacy descriptors use the default plain-object receiver contract.
     isInstanceOf: ?*const fn (userdata: *anyopaque, value: Value, descriptor: *const TypeDescriptor) Error!bool = null,
+    /// Host-owned callback dispatch. The host performs callability,
+    /// callback-interface operation lookup, argument conversion and Promise
+    /// adoption; the ABI preserves the descriptor and original error identity.
+    invokeCallback: ?*const fn (userdata: *anyopaque, callback: Value, this_value: Value, descriptor: *const CallbackDescriptor, arguments: []const Value) Error!Value = null,
     /// Typed-array identity cannot be inferred from the generic object kind.
     /// A Uint8Array binding must opt into this host capability explicitly.
     isUint8Array: ?*const fn (userdata: *anyopaque, value: Value) Error!bool = null,
@@ -524,6 +537,11 @@ pub const Binding = struct {
         const receiver = self.host.undefinedValue orelse return self.fail(error.Unsupported);
         const static_receiver = receiver(self.host.userdata) catch |err| return self.fail(err);
         return self.invokeMethodDescriptor(descriptor, static_receiver, arguments);
+    }
+
+    pub fn invokeCallback(self: *const Binding, callback: Value, this_value: Value, descriptor: *const CallbackDescriptor, arguments: []const Value) Error!Value {
+        const invoke = self.host.invokeCallback orelse return self.fail(error.Unsupported);
+        return invoke(self.host.userdata, callback, this_value, descriptor, arguments) catch |err| return self.fail(err);
     }
 
     fn invokeMethodDescriptor(self: *const Binding, descriptor: MethodDescriptor, receiver: Value, arguments: []const Value) Error!Value {

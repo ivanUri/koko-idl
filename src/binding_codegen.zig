@@ -303,7 +303,12 @@ fn emitCallbackSignature(out: *std.ArrayList(u8), allocator: std.mem.Allocator, 
     try emit(out, allocator, ", .callback_result = &");
     try emitTypeDescriptorDepth(out, allocator, module, result, depth);
     if (parameters.len == 0) return;
-    try emit(out, allocator, ", .callback_parameters = &.{");
+    try emit(out, allocator, ", .callback_parameters = ");
+    try emitCallbackParameters(out, allocator, module, parameters);
+}
+
+fn emitCallbackParameters(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, parameters: []const ir.Parameter) Error!void {
+    try emit(out, allocator, "&.{");
     for (parameters) |parameter| {
         try emit(out, allocator, " binding.CallbackParameterDescriptor{ .name = ");
         try emitStringLiteral(out, allocator, parameter.name);
@@ -319,6 +324,28 @@ fn emitCallbackSignature(out: *std.ArrayList(u8), allocator: std.mem.Allocator, 
         try emit(out, allocator, " },");
     }
     try emit(out, allocator, " }");
+}
+
+fn emitCallbackBinding(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, name: []const u8, result: ir.Type, parameters: []const ir.Parameter, callback_interface: bool, operation: ?[]const u8, extended_attributes: []const ast.ExtendedAttribute) Error!void {
+    try emit(out, allocator, "pub const ");
+    try emitIdentifier(out, allocator, name);
+    try emit(out, allocator, "Callback = struct {\n    pub const descriptor = binding.CallbackDescriptor{ .name = ");
+    try emitStringLiteral(out, allocator, name);
+    try emit(out, allocator, ", .result_type = ");
+    try emitTypeDescriptor(out, allocator, module, result);
+    if (parameters.len != 0) {
+        try emit(out, allocator, ", .parameters = ");
+        try emitCallbackParameters(out, allocator, module, parameters);
+    }
+    if (callback_interface) try emit(out, allocator, ", .callback_interface = true");
+    if (operation) |operation_name| {
+        if (operation_name.len != 0) {
+            try emit(out, allocator, ", .operation = ");
+            try emitStringLiteral(out, allocator, operation_name);
+        }
+    }
+    try emitExtendedAttributes(out, allocator, extended_attributes, "extended_attributes");
+    try emit(out, allocator, " };\n\n    pub fn call(instance: *const binding.Binding, callback: binding.Value, this_value: binding.Value, arguments: []const binding.Value) binding.Error!binding.Value {\n        return instance.invokeCallback(callback, this_value, &descriptor, arguments);\n    }\n};\n\n");
 }
 
 fn emitReceiverDescriptor(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, interface_name: []const u8) Error!void {
@@ -783,6 +810,14 @@ pub fn generateIR(allocator: std.mem.Allocator, module: ir.Module, runtime_impor
     try emit(&out, allocator, "const std = @import(\"std\");\nconst binding = @import(");
     try emitStringLiteral(&out, allocator, runtime_import);
     try emit(&out, allocator, ");\n\n");
+    for (module.callbacks) |callback| {
+        try emitCallbackBinding(&out, allocator, module, callback.name, callback.result, callback.parameters, false, null, callback.extended_attributes);
+    }
+    for (module.interfaces) |interface| {
+        if (!interface.callback or interface.partial or interface.mixin) continue;
+        const operation = namedCallbackInterfaceOperation(module, interface.name) orelse return error.UnsupportedBindingType;
+        try emitCallbackBinding(&out, allocator, module, interface.name, operation.result, operation.parameters, true, operation.name, interface.extended_attributes);
+    }
     if (module.definitions.len != 0) {
         for (module.definitions) |definition| switch (definition) {
             .interface => |interface| try emitInterface(&out, allocator, module, interface),

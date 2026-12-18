@@ -300,17 +300,16 @@ pub const NativeValue = struct {
     /// Original borrowed argument when a host conversion wants to apply an
     /// IDL default based on an explicit `undefined` input.
     source: ?Value = null,
-    /// The owner that produced this value supplies cleanup. The binding calls
-    /// it at most once, even when a later conversion or dispatch step fails.
+    /// The producer supplies cleanup for host/engine resources not represented
+    /// by the structural payload fields below. The binding calls it at most
+    /// once; nested values and allocator-owned composite storage are always
+    /// released by this ABI before the root callback runs.
     release: ?*const fn (context: *anyopaque, value: *const NativeValue) void = null,
 };
 
 pub fn releaseNativeValue(context: *anyopaque, value: *NativeValue) void {
-    if (value.release) |release| {
-        value.release = null;
-        release(context, value);
-        return;
-    }
+    const release = value.release;
+    value.release = null;
     switch (value.value) {
         .bigint => |*owned| owned.deinit(),
         .sequence => |*sequence| releaseSequenceValue(context, sequence),
@@ -320,6 +319,9 @@ pub fn releaseNativeValue(context: *anyopaque, value: *NativeValue) void {
         .union_type => |*union_value| releaseUnionValue(context, union_value),
         .dictionary => |*dictionary| releaseDictionaryValue(context, dictionary),
         else => {},
+    }
+    if (release) |cleanup| {
+        cleanup(context, value);
     }
 }
 

@@ -1,0 +1,4 @@
+dictionary Options {
+  boolean enabled = true;
+  sequence<DOMString> labels;
+};

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope_hash": "3465b9b8aa102ce7d6ed8610597d2d2713499ceaeaa663da6f86b2b29d7d5018",
+  "scope_hash": "6b6ee9810805c2b92884a2a3f1a792a52bb654ac1139b18f18374297685c77ef",
   "entry_count": 48,
   "source_ids": [
     "chromium",
@@ -18,6 +18,6 @@
     "progress.json": "bf8881f128ecba142ba4fe9d27e829b5dcc47dc67a84c0bc2bfe6f05e4a4e967",
     "spec-inventory.json": "9dd51ba6ee436e072792eca783515f59944d29ce5d15d61a8982f39ca8b20833"
   },
-  "locked_at": "2026-12-18T02:17:11+00:00",
-  "locked_by_commit": "5729621f370b3698c961448f131df995bb40e56c"
+  "locked_at": "2026-12-18T03:51:08+00:00",
+  "locked_by_commit": "7ff0321326a19e76d04a8c163ebf15ffeb328726"
 }

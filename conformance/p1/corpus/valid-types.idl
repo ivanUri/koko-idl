@@ -1,0 +1,5 @@
+enum Color { "red", "blue" };
+typedef long Count;
+interface Values {
+  Count get();
+};

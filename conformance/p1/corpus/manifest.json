@@ -1,0 +1,62 @@
+{
+  "schema": "koko-idl-p1-external-corpus-v1",
+  "purpose": "Independent parser, semantic, compiler and diagnostic replay corpus",
+  "cases": [
+    {
+      "id": "valid-interface",
+      "file": "valid-interface.idl",
+      "parse": "accept",
+      "compile": "accept",
+      "generate": true
+    },
+    {
+      "id": "valid-types",
+      "file": "valid-types.idl",
+      "parse": "accept",
+      "compile": "accept",
+      "generate": true
+    },
+    {
+      "id": "valid-dictionary",
+      "file": "valid-dictionary.idl",
+      "parse": "accept",
+      "compile": "accept",
+      "generate": true
+    },
+    {
+      "id": "invalid-unterminated-interface",
+      "file": "invalid-unterminated-interface.idl",
+      "parse": "reject",
+      "compile": "reject",
+      "generate": false
+    },
+    {
+      "id": "invalid-enum-token",
+      "file": "invalid-enum-token.idl",
+      "parse": "reject",
+      "compile": "reject",
+      "generate": false
+    },
+    {
+      "id": "invalid-duplicate-member",
+      "file": "invalid-duplicate-member.idl",
+      "parse": "accept",
+      "compile": "reject",
+      "generate": false
+    },
+    {
+      "id": "invalid-unknown-parent",
+      "file": "invalid-unknown-parent.idl",
+      "parse": "accept",
+      "compile": "reject",
+      "generate": false
+    },
+    {
+      "id": "invalid-required-default",
+      "file": "invalid-required-default.idl",
+      "parse": "accept",
+      "compile": "reject",
+      "generate": false
+    }
+  ]
+}

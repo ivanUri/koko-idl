@@ -1,0 +1,3 @@
+interface Stable {
+  long add(long left, long right);
+};

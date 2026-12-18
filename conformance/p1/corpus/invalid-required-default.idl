@@ -1,0 +1,3 @@
+dictionary Bad {
+  required DOMString name = "x";
+};

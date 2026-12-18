@@ -139,6 +139,60 @@ def run_binding_codegen_gate(zig: Path) -> dict[str, Any]:
     return {"command": "conformance/test_binding_codegen.py", "executed": True}
 
 
+def run_external_corpus_gate(zig: Path) -> dict[str, Any]:
+    """Replay the checked-in external corpus through the real CLI.
+
+    This is deliberately separate from ``src/fuzz.zig``: each fixture is
+    parsed, compiled, diagnosed and (for accepted inputs) generated in fresh
+    CLI processes.  It proves bounded replay/cleanup determinism without
+    pretending to be a JavaScript-engine or WPT result.
+    """
+    environment = os.environ.copy()
+    environment["KOKO_ZIG"] = str(zig)
+    completed = subprocess.run(
+        [sys.executable, str(ROOT / "conformance" / "p1" / "replay_external_corpus.py")],
+        cwd=ROOT,
+        env=environment,
+        check=False,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=600,
+    )
+    output = completed.stdout + completed.stderr
+    if completed.returncode:
+        raise AssertionError(f"external corpus replay failed ({completed.returncode})\n{output[-4000:]}")
+    payload: Any = None
+    decoder = json.JSONDecoder()
+    for index, character in enumerate(output):
+        if character not in "[{":
+            continue
+        try:
+            payload, _ = decoder.raw_decode(output[index:])
+            break
+        except json.JSONDecodeError:
+            continue
+    if not isinstance(payload, dict) or payload.get("status") != "PASS":
+        raise AssertionError(f"external corpus replay did not report PASS: {output[-4000:]}")
+    modes = payload.get("modes")
+    if not isinstance(modes, dict) or set(modes) != {"Debug", "ReleaseSafe"}:
+        raise AssertionError(f"external corpus mode set is incomplete: {modes!r}")
+    debug = modes["Debug"]
+    safe = modes["ReleaseSafe"]
+    if debug != safe or debug.get("cases") != 8 or debug.get("rejections") != 5:
+        raise AssertionError(f"external corpus result is not stable: {modes!r}")
+    return {
+        "command": "conformance/p1/replay_external_corpus.py",
+        "cases": debug["cases"],
+        "rejections": debug["rejections"],
+        "generated": debug["generated"],
+        "cleanup_probes": debug["cleanup_probes"],
+        "digest": debug["digest"],
+        "modes": sorted(modes),
+    }
+
+
 def real_engine_status() -> dict[str, Any]:
     configured = os.environ.get("KOKO_REAL_ENGINE")
     candidates = [Path(configured)] if configured else []
@@ -194,6 +248,7 @@ def main() -> int:
     checks["full_regression"] = execute(lambda: run_regression(zig))
     checks["generated_contracts"] = execute(lambda: run_generated_contract_matrix(zig))
     checks["generated_bindings"] = execute(lambda: run_binding_codegen_gate(zig))
+    checks["external_corpus"] = execute(lambda: run_external_corpus_gate(zig))
     checks["benchmark_repeatability"] = execute(lambda: run_benchmark_gate(zig))
     checks["real_engine_differential"] = real_engine_status()
 

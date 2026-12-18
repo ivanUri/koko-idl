@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-18T02:34:53+00:00",
-  "audited_commit": "13fb20d34bb2f5078d116ce234129d01652fdb09",
+  "generated_at": "2026-12-18T03:50:27+00:00",
+  "audited_commit": "7ff0321326a19e76d04a8c163ebf15ffeb328726",
   "inventory": 48,
   "status": {
     "BLOCKED": 6,
@@ -9,9 +9,9 @@
     "IMPLEMENTED": 0,
     "MISSING": 1,
     "NOT_APPLICABLE": 3,
-    "PARTIAL": 3,
+    "PARTIAL": 2,
     "STUB": 0,
-    "VERIFIED": 35
+    "VERIFIED": 36
   },
   "groups": {
     "Canonical IR": {
@@ -166,17 +166,15 @@
     "Stability": {
       "total": 4,
       "status": {
-        "PARTIAL": 1,
-        "VERIFIED": 3
+        "VERIFIED": 4
       },
       "verified": [
         "P1-STABI-001",
+        "P1-STABI-002",
         "P1-STABI-003",
         "P1-STABI-004"
       ],
-      "remaining": [
-        "P1-STABI-002"
-      ]
+      "remaining": []
     }
   },
   "source_pins": {
@@ -189,5 +187,7 @@
     "v8": "83c15b5eaa4150e2ea9151923c0cb917be0e5d2a",
     "koko-core": "1921dc28a91e22722d02b853260889c759c39e30"
   },
-  "errors": []
+  "errors": [
+    "baseline scope hash changed; record a scope change before updating the lock"
+  ]
 }

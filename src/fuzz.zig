@@ -204,6 +204,101 @@ test "deterministic mutation corpus is repeatable and exercises failures" {
     try std.testing.expectEqual(first.accepted, compiled);
 }
 
+const AsyncLifecycleSummary = struct {
+    iterations: usize = 0,
+    queued: usize = 0,
+    stale_completions: usize = 0,
+    finished: usize = 0,
+    digest: u64 = 14695981039346656037,
+};
+
+const AsyncLifecycleHost = struct {
+    fn typeOf(_: *anyopaque, _: runtime.Value) runtime.Error!runtime.ValueKind {
+        return .object;
+    }
+
+    fn number(_: *anyopaque, _: runtime.Value) runtime.Error!f64 {
+        return 0;
+    }
+
+    fn string(_: *anyopaque, _: runtime.Value, _: std.mem.Allocator) runtime.Error![]u16 {
+        return &.{};
+    }
+
+    fn get(_: *anyopaque, _: runtime.Value, _: runtime.PropertyKey) runtime.Error!runtime.Value {
+        return error.Unsupported;
+    }
+
+    fn call(_: *anyopaque, _: runtime.Value, _: runtime.Value, _: []const runtime.Value) runtime.Error!runtime.Value {
+        return error.Unsupported;
+    }
+};
+
+fn runAsyncLifecycleStress() runtime.Error!AsyncLifecycleSummary {
+    var summary = AsyncLifecycleSummary{};
+    var marker: u8 = 0;
+    const adapter = runtime.Adapter{
+        .userdata = @ptrCast(&marker),
+        .typeOf = AsyncLifecycleHost.typeOf,
+        .toNumber = AsyncLifecycleHost.number,
+        .toStringUtf16 = AsyncLifecycleHost.string,
+        .get = AsyncLifecycleHost.get,
+        .call = AsyncLifecycleHost.call,
+    };
+    const target = runtime.Value{ .handle = @ptrCast(&marker) };
+    var promises: [3]u8 = .{ 1, 2, 3 };
+    for (0..256) |index| {
+        var state = try runtime.createDefaultAsyncIteratorState(&adapter, target, switch (index % 3) {
+            0 => .key,
+            1 => .value,
+            else => .key_value,
+        });
+        const first = runtime.Value{ .handle = @ptrCast(&promises[0]) };
+        const second = runtime.Value{ .handle = @ptrCast(&promises[1]) };
+        const final = runtime.Value{ .handle = @ptrCast(&promises[2]) };
+        if (try runtime.beginDefaultAsyncIteratorOperation(&adapter, &state, first) != .started) return error.TypeError;
+        if (index % 2 == 0) {
+            summary.queued += 1;
+            if (try runtime.beginDefaultAsyncIteratorOperation(&adapter, &state, second) != .queued) return error.TypeError;
+            if (runtime.completeDefaultAsyncIteratorOperation(&state, first, false)) |_| {
+                return error.TypeError;
+            } else |err| if (err != error.TypeError) return err;
+            summary.stale_completions += 1;
+            try runtime.completeDefaultAsyncIteratorOperation(&state, second, index % 4 == 0);
+        } else {
+            try runtime.rejectDefaultAsyncIteratorOperation(&state, first);
+        }
+        if (!state.is_finished) {
+            if (try runtime.beginDefaultAsyncIteratorOperation(&adapter, &state, final) != .started) return error.TypeError;
+            try runtime.completeDefaultAsyncIteratorOperation(&state, final, true);
+        }
+        if (!state.is_finished) return error.TypeError;
+        if (try runtime.beginDefaultAsyncIteratorOperation(&adapter, &state, first) != .finished) return error.TypeError;
+        summary.iterations += 1;
+        summary.finished += @intFromBool(state.is_finished);
+        summary.digest ^= @as(u64, @intCast(index));
+        summary.digest *%= 1099511628211;
+        summary.digest ^= @as(u64, @backingInt(state.kind));
+        summary.digest *%= 1099511628211;
+    }
+    return summary;
+}
+
+test "deterministic async iterator lifecycle stress rejects stale completion and preserves finish state" {
+    const first = try runAsyncLifecycleStress();
+    const second = try runAsyncLifecycleStress();
+    try std.testing.expectEqual(first.iterations, second.iterations);
+    try std.testing.expectEqual(first.queued, second.queued);
+    try std.testing.expectEqual(first.stale_completions, second.stale_completions);
+    try std.testing.expectEqual(first.finished, second.finished);
+    try std.testing.expectEqual(first.digest, second.digest);
+    try std.testing.expectEqual(@as(usize, 256), first.iterations);
+    try std.testing.expectEqual(@as(usize, 128), first.queued);
+    try std.testing.expectEqual(first.queued, first.stale_completions);
+    try std.testing.expectEqual(first.iterations, first.finished);
+    std.debug.print("async-lifecycle iterations={d} queued={d} stale={d} finished={d} digest={d}\n", .{ first.iterations, first.queued, first.stale_completions, first.finished, first.digest });
+}
+
 const ReferenceHostState = struct {
     number: f64 = 257.0,
 };

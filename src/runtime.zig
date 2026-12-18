@@ -627,6 +627,7 @@ pub const PromiseCapability = struct {
     adapter: *const Adapter,
     resolution: PromiseResolution,
     settled: bool = false,
+    settling: bool = false,
 
     pub fn promise(self: *const PromiseCapability) Value {
         return self.resolution.promise;
@@ -641,7 +642,16 @@ pub const PromiseCapability = struct {
     }
 
     fn settle(self: *PromiseCapability, state: PromiseState, value: Value) Error!void {
-        if (self.settled) return error.TypeError;
+        // PromiseResolve/Reject functions are one-shot even when the host
+        // re-enters synchronously while applying its settlement operation
+        // (for example while adopting a thenable).  Mark the operation as
+        // in-flight before crossing the host boundary so a reentrant call
+        // cannot recursively settle the same capability.  If the host
+        // reports a pre-settlement failure, the guard is cleared and the
+        // caller may retry; a successful host call permanently settles it.
+        if (self.settled or self.settling) return error.TypeError;
+        self.settling = true;
+        defer self.settling = false;
         try settlePromise(self.adapter, self.resolution.promise, state, value);
         self.settled = true;
     }
@@ -5420,6 +5430,85 @@ test "runtime whatwg.js_type_mapping_sections.js-promise-examples creates and se
     try std.testing.expect(sameValue(value, state.settled_value.?));
     try std.testing.expectError(error.TypeError, capability.reject(reason));
     try std.testing.expectEqual(@as(usize, 1), state.settle_calls);
+    capability.deinit();
+    capability.deinit();
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+}
+
+test "promise capability rejects synchronous reentrancy and clears a failed settlement guard" {
+    const State = struct {
+        promise: Value,
+        capability: ?*PromiseCapability = null,
+        settle_calls: usize = 0,
+        releases: usize = 0,
+        fail_first: bool = true,
+        reentered: bool = false,
+        reentrant_result: Error = error.Unsupported,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn create(userdata: *anyopaque, _: Value) Error!PromiseResolution {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{ .promise = state.promise, .release = release };
+        }
+        fn settle(userdata: *anyopaque, _: Value, _: PromiseState, value: Value) Error!void {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.settle_calls += 1;
+            if (state.fail_first) {
+                state.fail_first = false;
+                return error.Exception;
+            }
+            if (!state.reentered) {
+                state.reentered = true;
+                state.capability.?.resolve(value) catch |err| {
+                    state.reentrant_result = err;
+                };
+            }
+        }
+        fn release(userdata: *anyopaque, _: *const PromiseResolution) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).releases += 1;
+        }
+    };
+
+    var realm_marker: u8 = 0;
+    var promise_marker: u8 = 0;
+    var value_marker: u8 = 0;
+    var state = State{ .promise = .{ .handle = @ptrCast(&promise_marker) } };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .promiseCreate = Mock.create,
+        .promiseSettle = Mock.settle,
+    };
+    var capability = try createPromise(&adapter, .{ .handle = @ptrCast(&realm_marker) });
+    state.capability = &capability;
+    const value = Value{ .handle = @ptrCast(&value_marker) };
+
+    try std.testing.expectError(error.Exception, capability.resolve(value));
+    try std.testing.expect(!capability.settled);
+    try std.testing.expect(!capability.settling);
+    try capability.resolve(value);
+    try std.testing.expectEqual(error.TypeError, state.reentrant_result);
+    try std.testing.expectEqual(@as(usize, 2), state.settle_calls);
+    try std.testing.expectError(error.TypeError, capability.reject(value));
     capability.deinit();
     capability.deinit();
     try std.testing.expectEqual(@as(usize, 1), state.releases);

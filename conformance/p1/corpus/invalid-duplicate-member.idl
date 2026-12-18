@@ -1,0 +1,4 @@
+interface Duplicate {
+  long value();
+  long value();
+};

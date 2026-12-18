@@ -1487,10 +1487,12 @@
       ],
       "implementation": [
         "src/fuzz.zig",
+        "conformance/p1/replay_external_corpus.py",
         "conformance/test_p1_stability.py"
       ],
       "tests": [
-        "py -3 conformance/test_p1_stability.py"
+        "py -3 conformance/test_p1_stability.py",
+        "py -3 conformance/p1/replay_external_corpus.py"
       ],
       "acceptance": [
         "The capability has an explicit invariant and an executable standalone test.",
@@ -1499,7 +1501,7 @@
       "dependencies": [
         "P1-STABI-001"
       ],
-      "status": "PARTIAL"
+      "status": "VERIFIED"
     },
     "P1-STABI-003": {
       "package": "stability",

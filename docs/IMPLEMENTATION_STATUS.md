@@ -25,6 +25,10 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   available realm hook rejects cross-realm iterator objects. Object creation,
   `next` installation, Promise scheduling and engine observability remain
   host-owned.
+- Global reference registration also has an exposure-filtered path that
+  intersects construct and host environments before materializing initial
+  objects, preserves declaration order, and rejects undersized caller scratch
+  storage before any global property is defined.
 - Evidence for this checkpoint: binding ABI `4/4`, binding-codegen module
   `130/130`, compiler integration `130/130`, IR `127/127`, codegen `169/169`,
   runtime `68/68`, full root suite `395/395`; `conformance/test_binding_codegen.py`

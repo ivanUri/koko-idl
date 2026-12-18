@@ -302,6 +302,15 @@ pub const GlobalPropertyReference = struct {
     kind: GlobalPropertyReferenceKind,
 };
 
+/// A realm-global reference together with the environment in which the
+/// generated binding may expose it. Exposure is kept separate from the
+/// reference kind so the same interface object can be described for multiple
+/// environments without making the host callback infer Web IDL metadata.
+pub const ExposedGlobalPropertyReference = struct {
+    reference: GlobalPropertyReference,
+    exposure: ExposureSet,
+};
+
 pub const GlobalProperty = struct {
     identifier: PropertyKey,
     kind: GlobalPropertyReferenceKind,
@@ -2803,6 +2812,63 @@ pub fn defineGlobalPropertyReferences(
     }
 }
 
+/// Define only the global references exposed in `environment`. The effective
+/// exposure is the intersection of the generated construct set and the
+/// optional host set; `null` host exposure means that the host imposes no
+/// additional restriction. Initial objects are materialized into caller-owned
+/// scratch storage before the first global definition, so an under-sized
+/// scratch buffer or a hidden reference cannot cause a host definition call.
+///
+/// This remains an engine-neutral boundary: the host still owns object
+/// creation, property attributes, replacement policy, and observable global
+/// object behavior.
+pub fn defineExposedGlobalPropertyReferences(
+    adapter: *const Adapter,
+    realm: Value,
+    environment: PropertyKey,
+    construct_exposure: ExposureSet,
+    host_exposure: ?ExposureSet,
+    references: []const ExposedGlobalPropertyReference,
+    scratch: []GlobalProperty,
+) Error!usize {
+    if (environment.len == 0) return error.TypeError;
+    if (!(try isObject(adapter, realm))) return error.TypeError;
+    const global = try globalObject(adapter);
+    const global_realm = try realmOf(adapter, global);
+    if (!sameValue(global_realm, realm)) return error.TypeError;
+    const define = adapter.defineGlobalProperty orelse return error.Unsupported;
+
+    for (references, 0..) |reference, index| {
+        if (reference.reference.identifier.len == 0) return error.TypeError;
+        for (references[0..index]) |previous| {
+            if (std.mem.eql(u8, previous.reference.identifier, reference.reference.identifier)) return error.TypeError;
+        }
+    }
+
+    var count: usize = 0;
+    for (references) |reference| {
+        if (!exposureSetContains(construct_exposure, environment)) continue;
+        if (host_exposure) |host| if (!exposureSetContains(host, environment)) continue;
+        if (!exposureSetContains(reference.exposure, environment)) continue;
+        if (count == scratch.len) return error.OutOfMemory;
+        const value = try initialObject(adapter, realm, .{
+            .kind = initialObjectKind(reference.reference.kind),
+            .identifier = reference.reference.identifier,
+        });
+        scratch[count] = .{
+            .identifier = reference.reference.identifier,
+            .kind = reference.reference.kind,
+            .value = value,
+        };
+        count += 1;
+    }
+
+    for (scratch[0..count]) |property| {
+        try define(adapter.userdata, global, property);
+    }
+    return count;
+}
+
 /// Install the interface object for `[LegacyNamespace=Namespace]` on the
 /// namespace object in the same realm.  LegacyNamespace explicitly suppresses
 /// the global interface property; this helper therefore never calls
@@ -3053,6 +3119,49 @@ test "runtime WHATWG #L12033 #L12676 #L12692 realm-local global references prese
     try std.testing.expectEqual(GlobalPropertyReferenceKind.interface_object, state.seen[0].kind);
     try std.testing.expect(sameValue(state.seen[1].value, state.factory_function));
     try std.testing.expectEqualStrings("Namespace", state.seen[3].identifier);
+
+    state.initial_calls = 0;
+    state.definitions = 0;
+    const exposed_references = [_]ExposedGlobalPropertyReference{
+        .{ .reference = .{ .identifier = "Base", .kind = .interface_object }, .exposure = .{ .names = &.{"Window"} } },
+        .{ .reference = .{ .identifier = "Legacy", .kind = .legacy_factory_function }, .exposure = .{ .names = &.{"Worker"} } },
+        .{ .reference = .{ .identifier = "Callbacks", .kind = .legacy_callback_interface_object }, .exposure = .all },
+        .{ .reference = .{ .identifier = "Namespace", .kind = .namespace_object }, .exposure = .{ .names = &.{"Window"} } },
+    };
+    var exposed_values: [4]GlobalProperty = undefined;
+    const exposed_count = try defineExposedGlobalPropertyReferences(
+        &adapter,
+        realm,
+        "Window",
+        .all,
+        .{ .names = &.{"Window"} },
+        &exposed_references,
+        exposed_values[0..],
+    );
+    try std.testing.expectEqual(@as(usize, 3), exposed_count);
+    try std.testing.expectEqual(@as(usize, 3), state.initial_calls);
+    try std.testing.expectEqual(@as(usize, 3), state.definitions);
+    try std.testing.expectEqualStrings("Base", state.seen[0].identifier);
+    try std.testing.expectEqualStrings("Callbacks", state.seen[1].identifier);
+    try std.testing.expectEqualStrings("Namespace", state.seen[2].identifier);
+
+    state.initial_calls = 0;
+    state.definitions = 0;
+    var undersized_values: [2]GlobalProperty = undefined;
+    try std.testing.expectError(error.OutOfMemory, defineExposedGlobalPropertyReferences(
+        &adapter,
+        realm,
+        "Window",
+        .all,
+        .{ .names = &.{"Window"} },
+        &exposed_references,
+        undersized_values[0..],
+    ));
+    try std.testing.expectEqual(@as(usize, 2), state.initial_calls);
+    try std.testing.expectEqual(@as(usize, 0), state.definitions);
+
+    state.initial_calls = 4;
+    state.definitions = 4;
 
     const duplicate_references = [_]GlobalPropertyReference{
         .{ .identifier = "Base", .kind = .interface_object },

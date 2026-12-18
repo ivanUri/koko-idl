@@ -262,8 +262,9 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   conversion shapes and does not claim to implement JavaScript/V8 semantics.
 - Dictionary cleanup uses an explicit conversion-local transaction ledger; callers with owned fields must provide transaction scratch and mark a field when partial assignment acquires ownership.
 - Diagnostics expose stable codes, token locations, deterministic JSON, and
-  conservative recovery across malformed top-level definitions. Nested/member
-  recovery and source-map-aware multi-file output remain pending.
+  conservative recovery across malformed top-level definitions and
+  interface/dictionary/namespace members. Source-map-aware multi-file output
+  remains pending.
 - Linux coverage-guided fuzzing is configured; Zig 0.17.1 reports fuzzing unsupported on the current Windows host.
 - The new repository's license requires rights-holder selection; no source has been copied from AGPL-licensed koko-core.
 

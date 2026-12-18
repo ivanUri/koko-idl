@@ -417,6 +417,14 @@ fn emitType(out: *std.ArrayList(u8), allocator: std.mem.Allocator, ty: ir.Type) 
     if (ty.nullable) try emit(out, allocator, "?");
     switch (ty.kind) {
         .named => {
+            // Function and VoidFunction are predefined WebIDL callback
+            // types, not declarations that the input module must provide.
+            // Keep them opaque in the runtime-neutral contract, matching the
+            // executable binding backend's callback_function category.
+            if (std.mem.eql(u8, ty.name, "Function") or std.mem.eql(u8, ty.name, "VoidFunction")) {
+                try emit(out, allocator, "*anyopaque");
+                return;
+            }
             try emitIdentifier(out, allocator, ty.name);
             return;
         },
@@ -474,6 +482,7 @@ fn emitOptionalType(out: *std.ArrayList(u8), allocator: std.mem.Allocator, ty: i
 }
 
 fn moduleDefinesName(module: ir.Module, name: []const u8) bool {
+    if (std.mem.eql(u8, name, "Function") or std.mem.eql(u8, name, "VoidFunction")) return true;
     for (module.interfaces) |item| if (std.mem.eql(u8, item.name, name)) return true;
     for (module.dictionaries) |item| if (std.mem.eql(u8, item.name, name)) return true;
     for (module.enumerations) |item| if (std.mem.eql(u8, item.name, name)) return true;

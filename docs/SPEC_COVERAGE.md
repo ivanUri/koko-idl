@@ -11,7 +11,7 @@ conformance.
 | Types | Broad | primitives, named types, nullable, type/argument extended attributes, sequence/FrozenArray/ObservableArray/Promise/record and unions |
 | Arguments | Broad | extended attributes, optional, variadic, empty aggregates, string/boolean/numeric/null/Infinity/NaN/undefined defaults |
 | Semantics | Partial | duplicate names, references, interface/dictionary cycles, typedef cycles, partial groups, namespace/mixin/callback restrictions, collection conflicts, record-key rules, overload ambiguity, union checks and generic arity; the complete overload distinguishability algorithm remains pending |
-| Diagnostics | Partial | stable errors, source locations and conservative top-level multi-diagnostic recovery |
+| Diagnostics | Partial | stable errors, source locations and conservative multi-diagnostic recovery across definitions and interface/dictionary/namespace members |
 
 Known deviations and unsupported productions are tracked in
 `docs/REMAINING_WORK.md`. No complete conformance claim is made until a pinned

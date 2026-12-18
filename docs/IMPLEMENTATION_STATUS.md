@@ -8,14 +8,15 @@
   numeric policy descriptors; owned multi-limb BigInt cleanup; generated
   descriptor metadata.
 - Batch C: `DONE` — lossless DOMString/USVString/ByteString ABI storage,
-  any/symbol/undefined/object identity, typed-array result capability and
-  exception/lifetime coverage.
+  any/symbol/undefined/object identity, exact typed-array/BufferSource result
+  capabilities, and exception/lifetime coverage.
 - Batch D: `DONE` — nullable/optional/default/omitted state, trailing
   variadic arguments, fixed-arity excess rejection and scalar overload
   selection before conversion.
 - Batch E: `VERIFIED` — formatting, build, all four optimize-mode test gates,
-  deterministic reference workflow, generated binding smoke and evidence
-  records pass; full engine/V8 execution remains a separate Batch F gate.
+  deterministic reference workflow, generated primitive and declaration
+  binding compile/execute smoke and evidence records pass; full engine/V8
+  execution remains a separate Batch F gate.
 
 PRIM-01: `VERIFIED` (canonical IR, exact constants, ABI BigInt ownership).
 PRIM-02: `VERIFIED` (width/sign and modulo/clamp/enforce-range metadata).
@@ -26,12 +27,14 @@ PRIM-05: `VERIFIED` (any, symbol, undefined, object and identity paths).
 PRIM-06: `VERIFIED` (nullable, optional, default, omitted and variadic).
 PRIM-07: `VERIFIED` for the scalar overload slice; unions/dictionaries remain
 outside this standalone primitive scope.
-PRIM-08: `DONE` for the P0 guard: only `Uint8Array` is emitted and runtime
-typed-array results require an explicit host capability. Full BufferSource and
-engine integration are `BLOCKED` in Batch F.
+PRIM-08: `VERIFIED` for the standalone descriptor slice: all canonical
+typed-array and BufferSource categories are emitted losslessly, metadata is
+validated, and returned values require explicit host identity capabilities.
+Detached/shared/resizable engine behavior and integration are `BLOCKED` in
+Batch F.
 
-Standalone evidence uses Zig 0.17.1, root suite `405/405` with `-fno-fuzz`,
-binding ABI `9/9`, binding-codegen `6/6`, and generated binding compile/execute
+Standalone evidence uses Zig 0.17.1, root suite `411/411` with `-fno-fuzz`,
+binding ABI `11/11`, binding-codegen `7/7`, and generated binding compile/execute
 smoke pass. No V8 or koko-core claim is made.
 
 ## Scope and interpretation
@@ -50,10 +53,11 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   calls. It performs receiver checks, argument conversion, return conversion,
   one-shot cleanup and error reporting through explicit host callbacks.
 - `src/binding_codegen.zig` and `generate-bindings` emit compilable wrapper
-  factories and call entry points for all 14 primitive kinds plus the supported
-  scalar value kinds. Unsupported unions, Promise, collections, dictionaries,
-  and non-`Uint8Array` typed arrays are rejected with
-  `UnsupportedBindingType`; they are not emitted as stubs.
+  factories and call entry points for all 14 primitive kinds, exact typed
+  arrays/BufferSource categories, composite/named conversion categories,
+  static/special/constant/namespace members, and supported scalar kinds.
+  Collection declarations without an executable member contract still fail
+  with `UnsupportedBindingType`; they are not emitted as stubs.
 - The runtime async-iterable contract now exposes
   `createDefaultAsyncIterator`: generated-method preflight completes before a
   host factory is called, the returned handle must be an object, and an
@@ -64,9 +68,10 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   intersects construct and host environments before materializing initial
   objects, preserves declaration order, and rejects undersized caller scratch
   storage before any global property is defined.
-- Evidence for the primitive slice: binding ABI `9/9`, binding-codegen module
-  `6/6`, full root suite `405/405` with `-fno-fuzz`; generated calculator and
-  all-14-primitive wrappers compiled and invoked native callbacks successfully.
+- Evidence for the primitive/declaration slice: binding ABI `11/11`,
+  binding-codegen module `7/7`, full root suite `411/411` with `-fno-fuzz`;
+  generated calculator, all-14-primitive, and static/namespace/constant
+  wrappers compiled and invoked native callbacks successfully.
 - P1 is not DONE. A real JavaScript engine/V8 harness, complete conversion
   coverage, and koko-core migration remain blocked and are not represented as
   PASS in the 724-row ledger.

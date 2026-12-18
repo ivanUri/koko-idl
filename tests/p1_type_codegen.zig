@@ -246,7 +246,7 @@ test "P1-CODEG-001 generated contracts are byte-identical for pinned input" {
 test "P1-CODEG-003 rejects unsupported binding shapes explicitly" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
-    const document = try parser.parseDocument(arena.allocator(), "namespace Unsupported { long fetch(); };");
+    const document = try parser.parseDocument(arena.allocator(), "interface Unsupported { maplike<DOMString, long>; };");
     const module = try ir.lower(arena.allocator(), document);
     try std.testing.expectError(error.UnsupportedBindingType, binding_codegen.generateIR(std.testing.allocator, module, "src/binding.zig"));
 }

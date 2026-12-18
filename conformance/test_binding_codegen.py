@@ -192,6 +192,76 @@ test "generated wrapper executes all 14 primitive conversions" {{
 '''
 
 
+DECLARATION_HARNESS = r'''const std = @import("std");
+const binding = @import("{runtime_import}");
+const generated = @import("declarations.zig");
+
+const State = struct {{
+    undefined_value: binding.Value,
+    result: binding.Value,
+    calls: usize = 0,
+    gets: usize = 0,
+}};
+
+const HostFns = struct {{
+    fn state(userdata: *anyopaque) *State {{
+        return @ptrCast(@alignCast(userdata));
+    }}
+    fn typeOf(_: *anyopaque, _: binding.Value) binding.Error!binding.ValueKind {{
+        return .object;
+    }}
+    fn undefinedValue(userdata: *anyopaque) binding.Error!binding.Value {{
+        return state(userdata).undefined_value;
+    }}
+    fn convert(_: *anyopaque, _: binding.Value, kind: binding.ConversionKind) binding.Error!binding.NativeValue {{
+        return switch (kind) {{
+            .long => .{{ .kind = .long, .value = .{{ .long = 7 }} }},
+            else => error.Unsupported,
+        }};
+    }}
+    fn toJs(userdata: *anyopaque, _: *const binding.NativeValue) binding.Error!binding.Value {{
+        return state(userdata).result;
+    }}
+    fn invoke(userdata: *anyopaque, receiver: binding.Value, arguments: []const binding.NativeValue) binding.Error!binding.NativeValue {{
+        const current = state(userdata);
+        if (@intFromPtr(receiver.handle) != @intFromPtr(current.undefined_value.handle)) return error.TypeError;
+        if (arguments.len == 1 and arguments[0].kind != .long) return error.TypeError;
+        current.calls += 1;
+        return .{{ .kind = .long, .value = .{{ .long = 7 }} }};
+    }}
+    fn getter(userdata: *anyopaque, receiver: binding.Value) binding.Error!binding.NativeValue {{
+        const current = state(userdata);
+        if (@intFromPtr(receiver.handle) != @intFromPtr(current.undefined_value.handle)) return error.TypeError;
+        current.gets += 1;
+        return .{{ .kind = .long, .value = .{{ .long = 7 }} }};
+    }}
+}};
+
+test "generated static namespace and constant wrappers execute" {{
+    var markers: [2]u8 = .{{ 0, 1 }};
+    var state = State{{
+        .undefined_value = .{{ .handle = @ptrCast(&markers[0]) }},
+        .result = .{{ .handle = @ptrCast(&markers[1]) }},
+    }};
+    const host = binding.Host{{
+        .userdata = @ptrCast(&state),
+        .typeOf = HostFns.typeOf,
+        .convert = HostFns.convert,
+        .toJs = HostFns.toJs,
+        .undefinedValue = HostFns.undefinedValue,
+    }};
+    const version = generated.Surface.make_version(&host, @ptrCast(&state), std.testing.allocator, HostFns.invoke);
+    _ = try generated.Surface.call_version(&version, &.{{}});
+    const constant = generated.Surface.make_VALUE(&host, @ptrCast(&state), std.testing.allocator, HostFns.getter);
+    _ = try generated.Surface.get_VALUE(&constant);
+    const add = generated.Tools.make_add(&host, @ptrCast(&state), std.testing.allocator, HostFns.invoke);
+    _ = try generated.Tools.call_add(&add, &.{{ .{{ .handle = @ptrCast(&markers[1]) }} }});
+    try std.testing.expectEqual(@as(usize, 2), state.calls);
+    try std.testing.expectEqual(@as(usize, 1), state.gets);
+}}
+'''
+
+
 def main() -> int:
     zig = zig_path()
     # Keep generated harness sources and their Zig cache outside the repository
@@ -285,6 +355,35 @@ def main() -> int:
         run(zig, ["fmt", str(overloads_output)])
         run(zig, ["fmt", "--check", str(overloads_output)])
         run(zig, ["test", "overloads.zig", "--cache-dir", str(directory / "overload-cache")], cwd=directory)
+
+        declaration_idl = directory / "declarations.idl"
+        declaration_idl.write_text(
+            "interface Surface { static long version(); const long VALUE = 7; long clamp([Clamp] long value); }; "
+            "namespace Tools { long add(long value); };\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        declaration_output = directory / "declarations.zig"
+        run(
+            zig,
+            [
+                "build",
+                "--cache-dir",
+                str(directory / "build-cache"),
+                "run",
+                "--",
+                "generate-bindings",
+                "--runtime-import",
+                runtime_import,
+                str(declaration_idl),
+                str(declaration_output),
+            ],
+        )
+        run(zig, ["fmt", str(declaration_output)])
+        run(zig, ["fmt", "--check", str(declaration_output)])
+        declaration_harness = directory / "declaration_harness.zig"
+        declaration_harness.write_text(DECLARATION_HARNESS.format(runtime_import=runtime_import), encoding="utf-8", newline="\n")
+        run(zig, ["test", "declaration_harness.zig", "--cache-dir", str(directory / "declaration-cache")], cwd=directory)
     print("binding codegen smoke passed: generated wrapper compiled and invoked native callback")
     return 0
 

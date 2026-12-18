@@ -107,6 +107,12 @@ pub const StringPolicy = enum {
     legacy_null_to_empty,
 };
 
+pub const ExtendedAttribute = struct {
+    name: []const u8,
+    value: ?[]const u8 = null,
+    arguments: []const []const u8 = &.{},
+};
+
 pub const BufferSourcePolicy = struct {
     allow_shared: bool = false,
     allow_resizable: bool = false,
@@ -225,6 +231,7 @@ pub const Parameter = struct {
     numeric_policy: NumericPolicy = .modulo,
     string_policy: StringPolicy = .normal,
     buffer_policy: BufferSourcePolicy = .{},
+    extended_attributes: []const ExtendedAttribute = &.{},
 };
 
 pub const Host = struct {
@@ -264,6 +271,7 @@ pub const NativeSetter = *const fn (userdata: *anyopaque, receiver: Value, value
 pub const ConstructorDescriptor = struct {
     name: []const u8,
     parameters: []const Parameter,
+    extended_attributes: []const ExtendedAttribute = &.{},
     invoke: NativeConstructor,
 };
 
@@ -271,6 +279,10 @@ pub const MethodDescriptor = struct {
     name: []const u8,
     parameters: []const Parameter,
     return_kind: ConversionKind,
+    static: bool = false,
+    special: ?[]const u8 = null,
+    stringifier: bool = false,
+    extended_attributes: []const ExtendedAttribute = &.{},
     return_nullable: bool = false,
     return_numeric_policy: NumericPolicy = .modulo,
     return_string_policy: StringPolicy = .normal,
@@ -281,13 +293,27 @@ pub const MethodDescriptor = struct {
 pub const AttributeDescriptor = struct {
     name: []const u8,
     kind: ConversionKind,
+    static: bool = false,
+    stringifier: bool = false,
     readonly: bool = false,
     nullable: bool = false,
     numeric_policy: NumericPolicy = .modulo,
     string_policy: StringPolicy = .normal,
     buffer_policy: BufferSourcePolicy = .{},
+    extended_attributes: []const ExtendedAttribute = &.{},
     get: NativeGetter,
     set: ?NativeSetter = null,
+};
+
+pub const ConstantDescriptor = struct {
+    name: []const u8,
+    kind: ConversionKind,
+    nullable: bool = false,
+    numeric_policy: NumericPolicy = .modulo,
+    string_policy: StringPolicy = .normal,
+    buffer_policy: BufferSourcePolicy = .{},
+    extended_attributes: []const ExtendedAttribute = &.{},
+    get: NativeGetter,
 };
 
 pub const Binding = struct {
@@ -302,6 +328,7 @@ pub const Binding = struct {
     /// second conversion with observable side effects.
     methods: []const MethodDescriptor = &.{},
     attribute: ?AttributeDescriptor = null,
+    constant: ?ConstantDescriptor = null,
 
     pub fn invokeConstructor(self: *const Binding, arguments: []const Value) Error!Value {
         const descriptor = self.constructor orelse return self.fail(error.Unsupported);
@@ -314,14 +341,29 @@ pub const Binding = struct {
 
     pub fn invokeMethod(self: *const Binding, receiver: Value, arguments: []const Value) Error!Value {
         const descriptor = if (self.method) |method| method else if (self.methods.len != 0)
-            try self.selectMethod(arguments)
+            try self.selectMethod(arguments, false)
         else
             return self.fail(error.Unsupported);
+        if (descriptor.static) return self.fail(error.Unsupported);
         return self.invokeMethodDescriptor(descriptor, receiver, arguments);
     }
 
+    /// Invoke a static or namespace operation. The host's canonical
+    /// undefined value is passed as the receiver so native callbacks retain a
+    /// single ABI while still observing the WebIDL static receiver contract.
+    pub fn invokeStaticMethod(self: *const Binding, arguments: []const Value) Error!Value {
+        const descriptor = if (self.method) |method| method else if (self.methods.len != 0)
+            try self.selectMethod(arguments, true)
+        else
+            return self.fail(error.Unsupported);
+        if (!descriptor.static) return self.fail(error.Unsupported);
+        const receiver = self.host.undefinedValue orelse return self.fail(error.Unsupported);
+        const static_receiver = receiver(self.host.userdata) catch |err| return self.fail(err);
+        return self.invokeMethodDescriptor(descriptor, static_receiver, arguments);
+    }
+
     fn invokeMethodDescriptor(self: *const Binding, descriptor: MethodDescriptor, receiver: Value, arguments: []const Value) Error!Value {
-        try self.requireReceiver(receiver);
+        if (!descriptor.static) try self.requireReceiver(receiver);
         var converted = try self.convertArguments(arguments, descriptor.parameters);
         defer self.releaseArguments(&converted);
 
@@ -329,10 +371,11 @@ pub const Binding = struct {
         return self.finishResult(&result, descriptor.return_kind, descriptor.return_nullable, descriptor.return_numeric_policy, descriptor.return_string_policy, descriptor.return_buffer_policy);
     }
 
-    fn selectMethod(self: *const Binding, arguments: []const Value) Error!MethodDescriptor {
+    fn selectMethod(self: *const Binding, arguments: []const Value, static: bool) Error!MethodDescriptor {
         var selected: ?MethodDescriptor = null;
         var selected_score: u16 = 0;
         for (self.methods) |candidate| {
+            if (candidate.static != static) continue;
             validateParameters(candidate.parameters) catch |err| return self.fail(err);
             if (!arityMatches(arguments.len, candidate.parameters)) continue;
             const score = self.matchParameters(arguments, candidate.parameters) catch |err| return self.fail(err);
@@ -358,14 +401,25 @@ pub const Binding = struct {
 
     pub fn getAttribute(self: *const Binding, receiver: Value) Error!Value {
         const descriptor = self.attribute orelse return self.fail(error.Unsupported);
+        if (descriptor.static) return self.fail(error.Unsupported);
         try self.requireReceiver(receiver);
 
         var result = descriptor.get(self.native_userdata, receiver) catch |err| return self.fail(err);
         return self.finishResult(&result, descriptor.kind, descriptor.nullable, descriptor.numeric_policy, descriptor.string_policy, descriptor.buffer_policy);
     }
 
+    pub fn getStaticAttribute(self: *const Binding) Error!Value {
+        const descriptor = self.attribute orelse return self.fail(error.Unsupported);
+        if (!descriptor.static) return self.fail(error.Unsupported);
+        const receiver = self.host.undefinedValue orelse return self.fail(error.Unsupported);
+        const static_receiver = receiver(self.host.userdata) catch |err| return self.fail(err);
+        var result = descriptor.get(self.native_userdata, static_receiver) catch |err| return self.fail(err);
+        return self.finishResult(&result, descriptor.kind, descriptor.nullable, descriptor.numeric_policy, descriptor.string_policy, descriptor.buffer_policy);
+    }
+
     pub fn setAttribute(self: *const Binding, receiver: Value, value: Value) Error!void {
         const descriptor = self.attribute orelse return self.fail(error.Unsupported);
+        if (descriptor.static) return self.fail(error.Unsupported);
         try self.requireReceiver(receiver);
         if (descriptor.readonly or descriptor.set == null) return self.fail(error.TypeError);
 
@@ -380,6 +434,33 @@ pub const Binding = struct {
         var converted = try self.convertArguments(&[_]Value{value}, &parameters);
         defer self.releaseArguments(&converted);
         descriptor.set.?(self.native_userdata, receiver, &converted[0]) catch |err| return self.fail(err);
+    }
+
+    pub fn setStaticAttribute(self: *const Binding, value: Value) Error!void {
+        const descriptor = self.attribute orelse return self.fail(error.Unsupported);
+        if (!descriptor.static) return self.fail(error.Unsupported);
+        const receiver = self.host.undefinedValue orelse return self.fail(error.Unsupported);
+        const static_receiver = receiver(self.host.userdata) catch |err| return self.fail(err);
+        if (descriptor.readonly or descriptor.set == null) return self.fail(error.TypeError);
+        const parameters = [_]Parameter{.{
+            .name = descriptor.name,
+            .kind = descriptor.kind,
+            .nullable = descriptor.nullable,
+            .numeric_policy = descriptor.numeric_policy,
+            .string_policy = descriptor.string_policy,
+            .buffer_policy = descriptor.buffer_policy,
+        }};
+        var converted = try self.convertArguments(&[_]Value{value}, &parameters);
+        defer self.releaseArguments(&converted);
+        descriptor.set.?(self.native_userdata, static_receiver, &converted[0]) catch |err| return self.fail(err);
+    }
+
+    pub fn getConstant(self: *const Binding) Error!Value {
+        const descriptor = self.constant orelse return self.fail(error.Unsupported);
+        const receiver = self.host.undefinedValue orelse return self.fail(error.Unsupported);
+        const static_receiver = receiver(self.host.userdata) catch |err| return self.fail(err);
+        var result = descriptor.get(self.native_userdata, static_receiver) catch |err| return self.fail(err);
+        return self.finishResult(&result, descriptor.kind, descriptor.nullable, descriptor.numeric_policy, descriptor.string_policy, descriptor.buffer_policy);
     }
 
     fn fail(self: *const Binding, error_code: Error) Error {
@@ -563,6 +644,7 @@ fn validTypedArrayValue(value: TypedArrayValue, expected: ConversionKind, policy
     if (!validByteRange(value.bytes, value.byte_offset, value.byte_length, value.detached)) return false;
     if (value.detached or (value.shared and !policy.allow_shared) or (value.resizable and !policy.allow_resizable)) return false;
     if (value.element_size == 0 or value.byte_length % value.element_size != 0) return false;
+    if (value.byte_offset % value.element_size != 0) return false;
     return switch (value.kind) {
         .int8, .uint8, .uint8_clamped => value.element_size == 1,
         .int16, .uint16 => value.element_size == 2,
@@ -573,10 +655,22 @@ fn validTypedArrayValue(value: TypedArrayValue, expected: ConversionKind, policy
 }
 
 fn validBufferSourceValue(value: BufferSourceValue, expected: ConversionKind, policy: BufferSourcePolicy) bool {
-    const expected_kind = bufferSourceKindFor(expected) orelse return false;
-    if (value.kind != expected_kind) return false;
+    _ = bufferSourceKindFor(expected) orelse return false;
+    const category_matches = switch (expected) {
+        .array_buffer => value.kind == .array_buffer,
+        .shared_array_buffer => value.kind == .shared_array_buffer,
+        .data_view => value.kind == .data_view,
+        .array_buffer_view => value.kind == .array_buffer_view,
+        // BufferSource is the WebIDL union of ArrayBuffer and
+        // ArrayBufferView. It must retain a concrete host category.
+        .buffer_source => value.kind == .array_buffer or value.kind == .shared_array_buffer or value.kind == .array_buffer_view or value.kind == .data_view,
+        else => false,
+    };
+    if (!category_matches) return false;
     if (!validByteRange(value.bytes, value.byte_offset, value.byte_length, value.detached)) return false;
     if (value.detached or (value.shared and !policy.allow_shared) or (value.resizable and !policy.allow_resizable)) return false;
+    if (expected == .shared_array_buffer and (!value.shared or !policy.allow_shared)) return false;
+    if (expected == .array_buffer and value.shared) return false;
     if (value.kind == .array_buffer and value.byte_offset != 0) return false;
     return true;
 }
@@ -1496,6 +1590,90 @@ test "binding ABI rejects an explicit null converted for a non-nullable paramete
     const parameters = [_]Parameter{.{ .name = "value", .kind = .long }};
     const binding = Binding{ .host = &host, .native_userdata = @ptrCast(&state), .allocator = std.testing.allocator, .method = .{ .name = "reject", .parameters = &parameters, .return_kind = .void, .invoke = TestHost.invoke } };
     try std.testing.expectError(error.TypeError, binding.invokeMethod(state.object, &[_]Value{state.object}));
+}
+
+test "binding ABI dispatches static members and constants with undefined receiver" {
+    const State = struct {
+        object: Value,
+        undefined: Value,
+        static_calls: usize = 0,
+        gets: usize = 0,
+        sets: usize = 0,
+    };
+    const TestHost = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn undefinedValue(userdata: *anyopaque) Error!Value {
+            return state(userdata).undefined;
+        }
+        fn convert(_: *anyopaque, _: Value, kind: ConversionKind) Error!NativeValue {
+            return .{ .kind = kind, .value = .{ .long = 7 } };
+        }
+        fn toJs(userdata: *anyopaque, _: *const NativeValue) Error!Value {
+            return state(userdata).object;
+        }
+        fn invoke(userdata: *anyopaque, receiver: Value, _: []const NativeValue) Error!NativeValue {
+            const current = state(userdata);
+            if (!same(receiver, current.undefined)) return error.TypeError;
+            current.static_calls += 1;
+            return .{ .kind = .long, .value = .{ .long = 7 } };
+        }
+        fn getter(userdata: *anyopaque, receiver: Value) Error!NativeValue {
+            const current = state(userdata);
+            if (!same(receiver, current.undefined)) return error.TypeError;
+            current.gets += 1;
+            return .{ .kind = .long, .value = .{ .long = 8 } };
+        }
+        fn setter(userdata: *anyopaque, receiver: Value, value: *const NativeValue) Error!void {
+            const current = state(userdata);
+            if (!same(receiver, current.undefined) or value.kind != .long) return error.TypeError;
+            current.sets += 1;
+        }
+    };
+
+    var markers: [3]u8 = .{ 0, 1, 2 };
+    var state = State{
+        .object = .{ .handle = &markers[0] },
+        .undefined = .{ .handle = &markers[1] },
+    };
+    const host = Host{
+        .userdata = @ptrCast(&state),
+        .typeOf = TestHost.typeOf,
+        .convert = TestHost.convert,
+        .toJs = TestHost.toJs,
+        .undefinedValue = TestHost.undefinedValue,
+    };
+    const method = Binding{
+        .host = &host,
+        .native_userdata = @ptrCast(&state),
+        .allocator = std.testing.allocator,
+        .method = .{ .name = "version", .parameters = &.{}, .return_kind = .long, .static = true, .invoke = TestHost.invoke },
+    };
+    _ = try method.invokeStaticMethod(&.{});
+
+    const attribute = Binding{
+        .host = &host,
+        .native_userdata = @ptrCast(&state),
+        .allocator = std.testing.allocator,
+        .attribute = .{ .name = "value", .kind = .long, .static = true, .get = TestHost.getter, .set = TestHost.setter },
+    };
+    _ = try attribute.getStaticAttribute();
+    try attribute.setStaticAttribute(state.object);
+
+    const constant = Binding{
+        .host = &host,
+        .native_userdata = @ptrCast(&state),
+        .allocator = std.testing.allocator,
+        .constant = .{ .name = "VALUE", .kind = .long, .get = TestHost.getter },
+    };
+    _ = try constant.getConstant();
+    try std.testing.expectEqual(@as(usize, 1), state.static_calls);
+    try std.testing.expectEqual(@as(usize, 2), state.gets);
+    try std.testing.expectEqual(@as(usize, 1), state.sets);
 }
 
 fn same(left: Value, right: Value) bool {

@@ -35,6 +35,32 @@ fn emitStringLiteral(out: *std.ArrayList(u8), allocator: std.mem.Allocator, valu
     try emit(out, allocator, "\"");
 }
 
+fn emitExtendedAttributes(out: *std.ArrayList(u8), allocator: std.mem.Allocator, attributes: []const ast.ExtendedAttribute, field_name: []const u8) Error!void {
+    if (attributes.len == 0) return;
+    try emit(out, allocator, ", .");
+    try emit(out, allocator, field_name);
+    try emit(out, allocator, " = &.{");
+    for (attributes) |attribute| {
+        try emit(out, allocator, " binding.ExtendedAttribute{ .name = ");
+        try emitStringLiteral(out, allocator, attribute.name);
+        if (attribute.value) |value| {
+            try emit(out, allocator, ", .value = ");
+            try emitStringLiteral(out, allocator, value);
+        }
+        if (attribute.arguments.len != 0) {
+            try emit(out, allocator, ", .arguments = &.{");
+            for (attribute.arguments) |argument| {
+                try emit(out, allocator, " ");
+                try emitStringLiteral(out, allocator, argument);
+                try emit(out, allocator, ",");
+            }
+            try emit(out, allocator, " }");
+        }
+        try emit(out, allocator, " },");
+    }
+    try emit(out, allocator, " }");
+}
+
 fn isIdentifierSyntax(name: []const u8) bool {
     if (name.len == 0 or !(std.ascii.isAlphabetic(name[0]) or name[0] == '_')) return false;
     for (name[1..]) |byte| if (!std.ascii.isAlphanumeric(byte) and byte != '_') return false;
@@ -150,6 +176,10 @@ fn membersFor(interface: ir.Interface) []const ir.Member {
     return if (interface.materialized) interface.effective_members else interface.members;
 }
 
+fn namespaceMembers(namespace: ir.Namespace) []const ir.Member {
+    return if (namespace.materialized) namespace.effective_members else namespace.members;
+}
+
 fn operationName(operation: ir.Operation, ordinal: usize) []const u8 {
     if (operation.name.len != 0) return operation.name;
     return if (ordinal == 0) "__koko_idl_unnamed_operation" else "__koko_idl_unnamed_operation_overload";
@@ -193,6 +223,7 @@ fn emitParameters(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module:
             try emit(out, allocator, parameter_string_policy);
         }
         try emitBufferPolicy(out, allocator, parameter_buffer_policy, "buffer_policy");
+        try emitExtendedAttributes(out, allocator, parameter.extended_attributes, "extended_attributes");
         if (parameter.default_value) |default_value| {
             try emit(out, allocator, ", .default_value = ");
             try emitStringLiteral(out, allocator, default_value);
@@ -203,18 +234,17 @@ fn emitParameters(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module:
 }
 
 fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, interface: ir.Interface) Error!void {
-    if (interface.partial) return;
+    if (interface.partial or interface.mixin) return;
     try emit(out, allocator, "pub const ");
     try emitIdentifier(out, allocator, interface.name);
     try emit(out, allocator, " = struct {\n");
     var operation_counts = std.StringHashMap(usize).init(allocator);
     defer operation_counts.deinit();
-    var overload_factories = std.StringHashMap(void).init(allocator);
+    var overload_factories = std.StringHashMap(bool).init(allocator);
     defer overload_factories.deinit();
     var constructor_ordinal: usize = 0;
     for (membersFor(interface)) |member| switch (member) {
         .operation => |operation| {
-            if (operation.static or operation.special != null) return error.UnsupportedBindingType;
             const ordinal = operation_counts.get(operation.name) orelse 0;
             try operation_counts.put(operation.name, ordinal + 1);
             const name = operationName(operation, ordinal);
@@ -242,9 +272,19 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: 
                 try emit(out, allocator, result_string_policy);
             }
             try emitBufferPolicy(out, allocator, result_buffer_policy, "return_buffer_policy");
+            if (operation.static) try emit(out, allocator, ", .static = true");
+            if (operation.special) |special| {
+                try emit(out, allocator, ", .special = ");
+                try emitStringLiteral(out, allocator, special);
+            }
+            try emitExtendedAttributes(out, allocator, operation.extended_attributes, "extended_attributes");
             try emit(out, allocator, ", .invoke = invoke } };\n    }\n\n    pub fn call_");
             try operationSuffix(out, allocator, operation, ordinal);
-            try emit(out, allocator, "(instance: *const binding.Binding, receiver: binding.Value, arguments: []const binding.Value) binding.Error!binding.Value {\n        return instance.invokeMethod(receiver, arguments);\n    }\n\n");
+            if (operation.static) {
+                try emit(out, allocator, "(instance: *const binding.Binding, arguments: []const binding.Value) binding.Error!binding.Value {\n        return instance.invokeStaticMethod(arguments);\n    }\n\n");
+            } else {
+                try emit(out, allocator, "(instance: *const binding.Binding, receiver: binding.Value, arguments: []const binding.Value) binding.Error!binding.Value {\n        return instance.invokeMethod(receiver, arguments);\n    }\n\n");
+            }
             try emit(out, allocator, "    pub fn descriptor_");
             try operationSuffix(out, allocator, operation, ordinal);
             try emit(out, allocator, "(invoke: binding.NativeMethod) binding.MethodDescriptor {\n        return .{ .name = ");
@@ -263,14 +303,24 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: 
                 try emit(out, allocator, result_string_policy);
             }
             try emitBufferPolicy(out, allocator, result_buffer_policy, "return_buffer_policy");
+            if (operation.static) try emit(out, allocator, ", .static = true");
+            if (operation.special) |special| {
+                try emit(out, allocator, ", .special = ");
+                try emitStringLiteral(out, allocator, special);
+            }
+            try emitExtendedAttributes(out, allocator, operation.extended_attributes, "extended_attributes");
             try emit(out, allocator, ", .invoke = invoke };\n    }\n\n");
             if (overload_factories.get(operation.name) == null) {
-                try overload_factories.put(operation.name, {});
+                try overload_factories.put(operation.name, operation.static);
                 try emit(out, allocator, "    pub fn make_");
                 try operationSuffix(out, allocator, operation, 0);
                 try emit(out, allocator, "_overloads(host: *const binding.Host, native_userdata: *anyopaque, allocator: std.mem.Allocator, methods: []const binding.MethodDescriptor) binding.Binding {\n        return .{ .host = host, .native_userdata = native_userdata, .allocator = allocator, .methods = methods };\n    }\n\n    pub fn call_");
                 try operationSuffix(out, allocator, operation, 0);
-                try emit(out, allocator, "_overloads(instance: *const binding.Binding, receiver: binding.Value, arguments: []const binding.Value) binding.Error!binding.Value {\n        return instance.invokeMethod(receiver, arguments);\n    }\n\n");
+                if (operation.static) {
+                    try emit(out, allocator, "_overloads(instance: *const binding.Binding, arguments: []const binding.Value) binding.Error!binding.Value {\n        return instance.invokeStaticMethod(arguments);\n    }\n\n");
+                } else {
+                    try emit(out, allocator, "_overloads(instance: *const binding.Binding, receiver: binding.Value, arguments: []const binding.Value) binding.Error!binding.Value {\n        return instance.invokeMethod(receiver, arguments);\n    }\n\n");
+                }
             }
         },
         .constructor => |constructor| {
@@ -287,13 +337,14 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: 
             try emitStringLiteral(out, allocator, interface.name);
             try emit(out, allocator, ", .parameters = &");
             try emit(out, allocator, name_text);
-            try emit(out, allocator, "_parameters, .invoke = invoke } };\n    }\n\n    pub fn call_");
+            try emit(out, allocator, "_parameters");
+            try emitExtendedAttributes(out, allocator, constructor.extended_attributes, "extended_attributes");
+            try emit(out, allocator, ", .invoke = invoke } };\n    }\n\n    pub fn call_");
             try emit(out, allocator, name_text);
             try emit(out, allocator, "(instance: *const binding.Binding, arguments: []const binding.Value) binding.Error!binding.Value {\n        return instance.invokeConstructor(arguments);\n    }\n\n");
             constructor_ordinal += 1;
         },
         .attribute => |attribute| {
-            if (attribute.static) return error.UnsupportedBindingType;
             const kind = try conversionKind(module, attribute.ty);
             const attribute_numeric_policy = try numericPolicy(attribute.ty, attribute.extended_attributes);
             const attribute_string_policy = stringPolicy(attribute.ty, attribute.extended_attributes);
@@ -316,18 +367,71 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: 
                 try emit(out, allocator, attribute_string_policy);
             }
             try emitBufferPolicy(out, allocator, attribute_buffer_policy, "buffer_policy");
+            if (attribute.static) try emit(out, allocator, ", .static = true");
+            if (attribute.stringifier) try emit(out, allocator, ", .stringifier = true");
+            try emitExtendedAttributes(out, allocator, attribute.extended_attributes, "extended_attributes");
             try emit(out, allocator, ", .get = get, .set = set } };\n    }\n\n    pub fn get_");
             try emitIdentifier(out, allocator, attribute.name);
-            try emit(out, allocator, "(instance: *const binding.Binding, receiver: binding.Value) binding.Error!binding.Value {\n        return instance.getAttribute(receiver);\n    }\n\n");
+            if (attribute.static) {
+                try emit(out, allocator, "(instance: *const binding.Binding) binding.Error!binding.Value {\n        return instance.getStaticAttribute();\n    }\n\n");
+            } else {
+                try emit(out, allocator, "(instance: *const binding.Binding, receiver: binding.Value) binding.Error!binding.Value {\n        return instance.getAttribute(receiver);\n    }\n\n");
+            }
             if (!attribute.readonly) {
                 try emit(out, allocator, "    pub fn set_");
                 try emitIdentifier(out, allocator, attribute.name);
-                try emit(out, allocator, "(instance: *const binding.Binding, receiver: binding.Value, value: binding.Value) binding.Error!void {\n        return instance.setAttribute(receiver, value);\n    }\n\n");
+                if (attribute.static) {
+                    try emit(out, allocator, "(instance: *const binding.Binding, value: binding.Value) binding.Error!void {\n        return instance.setStaticAttribute(value);\n    }\n\n");
+                } else {
+                    try emit(out, allocator, "(instance: *const binding.Binding, receiver: binding.Value, value: binding.Value) binding.Error!void {\n        return instance.setAttribute(receiver, value);\n    }\n\n");
+                }
             }
+        },
+        .constant => |constant| {
+            const kind = try conversionKind(module, constant.ty);
+            const constant_numeric_policy = try numericPolicy(constant.ty, constant.extended_attributes);
+            const constant_string_policy = stringPolicy(constant.ty, constant.extended_attributes);
+            const constant_buffer_policy = bufferPolicy(constant.ty, constant.extended_attributes);
+            try emit(out, allocator, "    pub fn make_");
+            try emitIdentifier(out, allocator, constant.name);
+            try emit(out, allocator, "(host: *const binding.Host, native_userdata: *anyopaque, allocator: std.mem.Allocator, get: binding.NativeGetter) binding.Binding {\n        return .{ .host = host, .native_userdata = native_userdata, .allocator = allocator, .constant = .{ .name = ");
+            try emitStringLiteral(out, allocator, constant.name);
+            try emit(out, allocator, ", .kind = .");
+            try emit(out, allocator, kind);
+            if (constant.ty.nullable) try emit(out, allocator, ", .nullable = true");
+            if (!std.mem.eql(u8, constant_numeric_policy, "modulo")) {
+                try emit(out, allocator, ", .numeric_policy = .");
+                try emit(out, allocator, constant_numeric_policy);
+            }
+            if (!std.mem.eql(u8, constant_string_policy, "normal")) {
+                try emit(out, allocator, ", .string_policy = .");
+                try emit(out, allocator, constant_string_policy);
+            }
+            try emitBufferPolicy(out, allocator, constant_buffer_policy, "buffer_policy");
+            try emitExtendedAttributes(out, allocator, constant.extended_attributes, "extended_attributes");
+            try emit(out, allocator, ", .get = get } };\n    }\n\n    pub fn get_");
+            try emitIdentifier(out, allocator, constant.name);
+            try emit(out, allocator, "(instance: *const binding.Binding) binding.Error!binding.Value {\n        return instance.getConstant();\n    }\n\n");
         },
         else => return error.UnsupportedBindingType,
     };
     try emit(out, allocator, "};\n\n");
+}
+
+fn emitNamespace(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, namespace: ir.Namespace) Error!void {
+    if (namespace.partial) return;
+    const source_members = namespaceMembers(namespace);
+    var members = try allocator.alloc(ir.Member, source_members.len);
+    defer allocator.free(members);
+    for (source_members, 0..) |member, index| {
+        members[index] = switch (member) {
+            .operation => |operation| .{ .operation = .{ .name = operation.name, .result = operation.result, .parameters = operation.parameters, .static = true, .special = operation.special, .extended_attributes = operation.extended_attributes, .span = operation.span } },
+            .attribute => |attribute| .{ .attribute = .{ .name = attribute.name, .ty = attribute.ty, .readonly = attribute.readonly, .inherit = attribute.inherit, .static = true, .stringifier = attribute.stringifier, .extended_attributes = attribute.extended_attributes, .span = attribute.span } },
+            .constant => member,
+            else => return error.UnsupportedBindingType,
+        };
+    }
+    try emitInterface(out, allocator, module, .{ .name = namespace.name, .members = members });
 }
 
 /// Generate executable wrapper factories for the supported native ABI slice.
@@ -336,17 +440,22 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: 
 /// and error propagation through `binding.Binding`.
 pub fn generateIR(allocator: std.mem.Allocator, module: ir.Module, runtime_import: []const u8) Error![]u8 {
     if (runtime_import.len == 0) return error.InvalidBindingImport;
-    // Namespaces do not have a receiver descriptor in the current ABI. Other
-    // declaration forms remain visible through named conversion categories;
-    // their host conversion callback owns the concrete representation.
-    if (module.namespaces.len != 0) return error.UnsupportedBindingType;
     var out: std.ArrayList(u8) = .empty;
     errdefer out.deinit(allocator);
     try emit(&out, allocator, "//! Generated by koko-idl. Executable native binding wrappers.\n");
     try emit(&out, allocator, "const std = @import(\"std\");\nconst binding = @import(");
     try emitStringLiteral(&out, allocator, runtime_import);
     try emit(&out, allocator, ");\n\n");
-    for (module.interfaces) |interface| try emitInterface(&out, allocator, module, interface);
+    if (module.definitions.len != 0) {
+        for (module.definitions) |definition| switch (definition) {
+            .interface => |interface| try emitInterface(&out, allocator, module, interface),
+            .namespace => |namespace| try emitNamespace(&out, allocator, module, namespace),
+            else => {},
+        };
+    } else {
+        for (module.interfaces) |interface| try emitInterface(&out, allocator, module, interface);
+        for (module.namespaces) |namespace| try emitNamespace(&out, allocator, module, namespace);
+    }
     return out.toOwnedSlice(allocator);
 }
 
@@ -374,8 +483,23 @@ test "reject unsupported executable binding shapes" {
     const parser = @import("parser.zig");
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
-    const module = try ir.lower(arena.allocator(), try parser.parseDocument(arena.allocator(), "namespace Unsupported { long fetch(); };"));
+    const module = try ir.lower(arena.allocator(), try parser.parseDocument(arena.allocator(), "interface Unsupported { maplike<DOMString, long>; };"));
     try std.testing.expectError(error.UnsupportedBindingType, generateIR(std.testing.allocator, module, "src/binding.zig"));
+}
+
+test "generate static special constant and namespace dispatch metadata" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const source = "interface Surface { static long version(); const long VALUE = 7; getter DOMString (unsigned long index); }; namespace Tools { long add(long value); const boolean enabled = true; };";
+    const module = try ir.lower(arena.allocator(), try parser.parseDocument(arena.allocator(), source));
+    const generated = try generateIR(std.testing.allocator, module, "src/binding.zig");
+    defer std.testing.allocator.free(generated);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ".static = true") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ".special = \"getter\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "make_VALUE") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "pub const Tools = struct") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "invokeStaticMethod") != null);
 }
 
 test "preserve primitive width and map every typed-array kind" {
@@ -437,6 +561,7 @@ test "preserve nullable variadic and conversion policy metadata" {
     const generated = try generateIR(std.testing.allocator, module, "src/binding.zig");
     defer std.testing.allocator.free(generated);
     try std.testing.expect(std.mem.indexOf(u8, generated, ".numeric_policy = .clamp") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ".extended_attributes = &.{ binding.ExtendedAttribute") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, ".return_nullable = true") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, ".variadic = true") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, ".nullable = true") != null);

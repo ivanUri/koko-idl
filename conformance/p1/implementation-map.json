@@ -29,7 +29,7 @@
         "The result is independent of declaration input order where the standard permits it."
       ],
       "dependencies": [],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-CANON-002": {
       "package": "canonical_ir",
@@ -61,7 +61,7 @@
       "dependencies": [
         "P1-CANON-001"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-CANON-003": {
       "package": "canonical_ir",
@@ -93,7 +93,7 @@
       "dependencies": [
         "P1-CANON-001"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-CANON-004": {
       "package": "canonical_ir",
@@ -125,7 +125,7 @@
       "dependencies": [
         "P1-CANON-001"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-TYPE--001": {
       "package": "type_mapping",
@@ -155,7 +155,7 @@
         "Failure paths preserve diagnostics and ownership cleanup."
       ],
       "dependencies": [],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-TYPE--002": {
       "package": "type_mapping",
@@ -185,7 +185,7 @@
         "Failure paths preserve diagnostics and ownership cleanup."
       ],
       "dependencies": [],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-TYPE--003": {
       "package": "type_mapping",
@@ -217,7 +217,7 @@
         "Failure paths preserve diagnostics and ownership cleanup."
       ],
       "dependencies": [],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-TYPE--004": {
       "package": "type_mapping",
@@ -250,7 +250,7 @@
         "Failure paths preserve diagnostics and ownership cleanup."
       ],
       "dependencies": [],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-CODEG-001": {
       "package": "codegen",
@@ -283,7 +283,7 @@
         "P1-CANON-001",
         "P1-TYPE--001"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-CODEG-002": {
       "package": "codegen",
@@ -316,7 +316,7 @@
         "P1-CANON-001",
         "P1-TYPE--001"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-CODEG-003": {
       "package": "codegen",
@@ -348,7 +348,7 @@
       "dependencies": [
         "P1-CODEG-001"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-CODEG-004": {
       "package": "codegen",
@@ -380,7 +380,7 @@
       "dependencies": [
         "P1-CODEG-002"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-OVERL-001": {
       "package": "overload",
@@ -413,7 +413,7 @@
       "dependencies": [
         "P1-TYPE--003"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-OVERL-002": {
       "package": "overload",
@@ -446,7 +446,7 @@
       "dependencies": [
         "P1-CANON-003"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-OVERL-003": {
       "package": "overload",
@@ -478,7 +478,7 @@
       "dependencies": [
         "P1-TYPE--003"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-OVERL-004": {
       "package": "overload",
@@ -511,7 +511,7 @@
       "dependencies": [
         "P1-OVERL-001"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-OBJEC-001": {
       "package": "object_binding",
@@ -542,7 +542,7 @@
       "dependencies": [
         "P1-TYPE--002"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-OBJEC-002": {
       "package": "object_binding",
@@ -574,7 +574,7 @@
       "dependencies": [
         "P1-CODEG-002"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-OBJEC-003": {
       "package": "object_binding",
@@ -607,7 +607,7 @@
       "dependencies": [
         "P1-TYPE--002"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-OBJEC-004": {
       "package": "object_binding",
@@ -640,7 +640,7 @@
       "dependencies": [
         "P1-OBJEC-001"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-RUNTI-001": {
       "package": "runtime",
@@ -672,7 +672,7 @@
       "dependencies": [
         "P1-TYPE--001"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-RUNTI-002": {
       "package": "runtime",
@@ -704,7 +704,7 @@
       "dependencies": [
         "P1-RUNTI-001"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-RUNTI-003": {
       "package": "runtime",
@@ -737,7 +737,7 @@
       "dependencies": [
         "P1-TYPE--004"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-RUNTI-004": {
       "package": "runtime",
@@ -803,7 +803,7 @@
       "dependencies": [
         "P1-TYPE--004"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-MEMOR-002": {
       "package": "memory",
@@ -835,7 +835,7 @@
       "dependencies": [
         "P1-MEMOR-001"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-MEMOR-003": {
       "package": "memory",
@@ -867,7 +867,7 @@
       "dependencies": [
         "P1-TYPE--004"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-MEMOR-004": {
       "package": "memory",
@@ -900,7 +900,7 @@
       "dependencies": [
         "P1-MEMOR-001"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-ASYNC-001": {
       "package": "async",
@@ -1206,7 +1206,7 @@
         "Failure paths preserve diagnostics and ownership cleanup."
       ],
       "dependencies": [],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-CORE--002": {
       "package": "core_parity",
@@ -1240,7 +1240,7 @@
       "dependencies": [
         "P1-CANON-001"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-CORE--003": {
       "package": "core_parity",
@@ -1273,7 +1273,7 @@
       "dependencies": [
         "P1-TYPE--001"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-CORE--004": {
       "package": "core_parity",
@@ -1337,7 +1337,7 @@
         "Failure paths preserve diagnostics and ownership cleanup."
       ],
       "dependencies": [],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-CONFO-002": {
       "package": "conformance",
@@ -1376,7 +1376,7 @@
       "dependencies": [
         "P1-CONFO-001"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-CONFO-003": {
       "package": "conformance",
@@ -1468,7 +1468,7 @@
       "dependencies": [
         "P1-CONFO-001"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-STABI-002": {
       "package": "stability",
@@ -1502,7 +1502,7 @@
       "dependencies": [
         "P1-STABI-001"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-STABI-003": {
       "package": "stability",
@@ -1534,7 +1534,7 @@
       "dependencies": [
         "P1-MEMOR-003"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-STABI-004": {
       "package": "stability",
@@ -1567,7 +1567,7 @@
       "dependencies": [
         "P1-STABI-001"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     }
   }
 }

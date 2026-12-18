@@ -1,11 +1,12 @@
 {
   "schema_version": 1,
-  "scope_hash": "e0d9df93a617b455f91cfd87914c7e9613e6e8d960d60b47798c4b552427e68a",
+  "scope_hash": "ff325e679faeb7f1316ab2139e1cd579962d6856fcbbdddb685adfc6afe8c0ec",
   "entry_count": 48,
   "source_ids": [
     "chromium",
     "gecko",
     "koko-core",
+    "v8",
     "webidl2",
     "webref",
     "whatwg",
@@ -17,6 +18,6 @@
     "progress.json": "bf8881f128ecba142ba4fe9d27e829b5dcc47dc67a84c0bc2bfe6f05e4a4e967",
     "spec-inventory.json": "9dd51ba6ee436e072792eca783515f59944d29ce5d15d61a8982f39ca8b20833"
   },
-  "locked_at": "2026-12-17T12:14:14+00:00",
-  "locked_by_commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852"
+  "locked_at": "2026-12-18T01:59:11+00:00",
+  "locked_by_commit": "3ab5d853e57770aa54343cb7d018a619a532dbeb"
 }

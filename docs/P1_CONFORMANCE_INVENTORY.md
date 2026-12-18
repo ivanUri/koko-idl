@@ -68,6 +68,7 @@ replace or rewrite those ledgers.
 | WebRef | `fbf4756ee9a95eedf4ef55a3286b6f8b1c7d8731` | commit + tree locked |
 | WPT WebIDL smoke | `8443715216f9912d4269ee388b216f279a308a1f` | commit + tree locked; smoke only |
 | WebIDL2.js | `e6d8ab852ec4e76596f6e308eb7f2efc8b613bfd` | pinned reference bundle |
+| koko-v8/V8 wrapper | `83c15b5eaa4150e2ea9151923c0cb917be0e5d2a` (producer `b1dd66f857c91b70cbf1858fc301c8ac4e1ac69a`) | wrapper revision pinned; native artifact not executed |
 | koko-core | `1921dc28a91e22722d02b853260889c759c39e30` | read-only local parity pin |
 
 Chromium/Blink/V8 has no materialized checkout or canonical tree lock in the

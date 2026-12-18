@@ -32,6 +32,8 @@ WEBREF_TREE = "8c6e2999f447b521d76e501744df82741761393f"
 WPT = "8443715216f9912d4269ee388b216f279a308a1f"
 WPT_TREE = "bb6415406318b053352c8a4507e120d45bf8c3e3"
 WEBIDL2 = "e6d8ab852ec4e76596f6e308eb7f2efc8b613bfd"
+V8 = "83c15b5eaa4150e2ea9151923c0cb917be0e5d2a"
+V8_PRODUCER = "b1dd66f857c91b70cbf1858fc301c8ac4e1ac69a"
 CORE = CORE.resolve()
 CORE_COMMIT = "1921dc28a91e22722d02b853260889c759c39e30"
 CHROMIUM = "6058f1126da77b5ea995ee87c8c1d0b3ca9d180e"
@@ -98,6 +100,7 @@ def cap(
 
 W = lambda path, anchor, role="normative": pin("whatwg", path, anchor, role)
 B = lambda path, anchor, role="reference": pin("chromium", path, anchor, role)
+V = lambda path, anchor, role="engine-reference": pin("v8", path, anchor, role)
 G = lambda path, anchor, role="reference": pin("gecko", path, anchor, role)
 R = lambda path, anchor, role="corpus": pin("webref", path, anchor, role)
 T = lambda path, anchor, role="test": pin("wpt", path, anchor, role)
@@ -135,9 +138,9 @@ def definitions() -> list[dict[str, Any]]:
     add("Type Mapping", 3, "Nullable and union branch mapping with distinguishability", "compiler", [W("index.bs", "#idl-union"), G("dom/bindings/Codegen.py", "union conversion")], ["src/conversion.zig:nullableValue", "src/conversion.zig:unionValue", "src/ir.zig:lowerType"], ["py -3 conformance/test_conversion_reference.py", "zig test src/semantic.zig"], [], ACCEPT["bounded"], "conversion")
     add("Type Mapping", 4, "Sequence, record, dictionary, enum and callback mapping", "compiler", [W("index.bs", "#es-sequence"), C("src/core/js/WebIDLDictionary.zig", "dictionary conversion")], ["src/conversion.zig:sequenceValue", "src/conversion.zig:recordValue", "src/conversion.zig:mapValue"], ["py -3 conformance/test_conversion_reference.py", "py -3 conformance/test_runtime_reference.py"], [], ACCEPT["bounded"], "conversion", "PARTIAL")
 
-    add("Codegen", 1, "Deterministic generated Zig contracts and metadata", "compiler", [W("index.bs", "#idl-interfaces"), B("third_party/blink/renderer/bindings/scripts/bind_gen", "code generation")], ["src/codegen.zig:generate", "src/codegen.zig:renderZigMetadata"], ["py -3 conformance/test_ir_codegen_reference.py"], ["P1-CANON-001", "P1-TYPE--001"], ACCEPT["deterministic"], "codegen")
+    add("Codegen", 1, "Deterministic generated Zig contracts and metadata", "compiler", [W("index.bs", "#idl-interfaces"), B("third_party/blink/renderer/bindings/scripts/bind_gen", "code generation")], ["src/codegen.zig:generate", "src/codegen.zig:renderZigMetadata"], ["py -3 conformance/test_ir_codegen_reference.py"], ["P1-CANON-001", "P1-TYPE--001"], ACCEPT["deterministic"], "ir")
     add("Codegen", 2, "Executable constructor, method and attribute wrappers", "compiler", [W("index.bs", "#idl-constructors"), B("third_party/blink/renderer/bindings/scripts/bind_gen", "V8 bindings generator")], ["src/binding_codegen.zig:generateIR", "src/binding.zig:Binding"], ["py -3 conformance/test_binding_codegen.py"], ["P1-CANON-001", "P1-TYPE--001"], ACCEPT["bounded"], "binding")
-    add("Codegen", 3, "Explicit diagnostics for unsupported binding shapes", "compiler", [W("index.bs", "#idl-types"), B("third_party/blink/renderer/bindings/scripts/web_idl", "validation")], ["src/binding_codegen.zig:conversionKind", "src/binding_codegen.zig:UnsupportedBindingType"], ["zig test src/binding_codegen.zig"], ["P1-CODEG-001"], ACCEPT["bounded"], "codegen")
+    add("Codegen", 3, "Explicit diagnostics for unsupported binding shapes", "compiler", [W("index.bs", "#idl-types"), B("third_party/blink/renderer/bindings/scripts/web_idl", "validation")], ["src/binding_codegen.zig:conversionKind", "src/binding_codegen.zig:UnsupportedBindingType"], ["zig test src/binding_codegen.zig"], ["P1-CODEG-001"], ACCEPT["bounded"], "binding")
     add("Codegen", 4, "Generated source formatting and compilation validation", "compiler", [B("third_party/blink/renderer/bindings/scripts/bind_gen", "generated output"), C("compatibility/bindings/generate.mjs", "generated metadata")], ["src/main.zig:generate-bindings", "conformance/test_binding_codegen.py"], ["py -3 conformance/test_binding_codegen.py"], ["P1-CODEG-002"], ACCEPT["bounded"], "binding")
 
     add("Overload", 1, "Required and optional argument arity ranges", "compiler", [W("index.bs", "#idl-overloading"), G("dom/bindings/Codegen.py", "overload set")], ["src/semantic.zig:validateOverloads", "src/binding.zig:selectMethod"], ["zig test src/semantic.zig", "zig test src/binding.zig"], ["P1-TYPE--003"], ACCEPT["bounded"], "binding")
@@ -165,15 +168,15 @@ def definitions() -> list[dict[str, Any]]:
     add("Async", 3, "Settlement, exception and cleanup ordering", "engine/host boundary", [W("index.bs", "#es-promise"), G("dom/bindings/Codegen.py", "promise return")], ["src/runtime.zig", "src/conversion.zig:CleanupTransaction"], ["py -3 conformance/test_runtime_reference.py"], ["P1-ASYNC-001"], ACCEPT["engine"], "runtime", "BLOCKED", "Promise settlement timing and exception identity require a real engine scheduler.")
     add("Async", 4, "Cancellation and scheduler/thread affinity contract", "engine", [W("index.bs", "#es-queue-a-microtask"), C("src/core/js/EventLoop.zig", "scheduler")], ["src/runtime.zig:Adapter"], ["conformance/test_p1_stability.py#real-engine"], ["P1-ASYNC-001"], ACCEPT["engine"], None, "MISSING", "No pinned engine scheduler bridge is present in koko-idl.")
 
-    add("V8 Adapter", 1, "V8 value conversion adapter", "engine adapter", [B("third_party/blink/renderer/bindings/scripts/bind_gen", "V8 bridge"), C("src/core/js/bridge.zig", "V8 bridge")], ["src/runtime.zig:Adapter"], ["conformance/test_p1_stability.py#real-engine"], [], ACCEPT["engine"], None, "NOT_APPLICABLE", "koko-idl core is intentionally V8-free; the adapter belongs to the host integration.")
-    add("V8 Adapter", 2, "Isolate, realm and persistent-handle ownership", "engine adapter", [B("third_party/blink/renderer/bindings/core/v8", "handle ownership"), C("src/core/js/Local.zig", "persistent handles")], ["src/runtime.zig:Realm"], ["conformance/test_p1_stability.py#real-engine"], [], ACCEPT["engine"], None, "NOT_APPLICABLE", "koko-idl does not own a V8 isolate or persistent handles.")
-    add("V8 Adapter", 3, "V8 exception identity and callback bridge", "engine adapter", [B("third_party/blink/renderer/bindings/scripts/bind_gen", "exception bridge"), C("src/core/js/Caller.zig", "exception bridge")], ["src/runtime.zig:Error"], ["conformance/test_p1_stability.py#real-engine"], [], ACCEPT["engine"], None, "NOT_APPLICABLE", "koko-idl exposes neutral errors; V8 exception identity is host-owned.")
-    add("V8 Adapter", 4, "Generated wrapper registration in V8", "engine integration", [B("third_party/blink/renderer/bindings/core/v8", "generated bindings"), C("src/core/bindings/ApiRegistry.zig", "registration")], ["src/binding_codegen.zig:generateIR"], ["conformance/test_p1_stability.py#real-engine"], ["P1-CODEG-002"], ACCEPT["engine"], None, "BLOCKED", "No pinned V8/engine differential bridge or koko-core build is allowed in this standalone worktree.")
+    add("V8 Adapter", 1, "V8 value conversion adapter", "engine adapter", [V("src/v8.zig", "V8 revision"), B("third_party/blink/renderer/bindings/scripts/bind_gen", "V8 bridge"), C("src/core/js/bridge.zig", "V8 bridge")], ["src/runtime.zig:Adapter"], ["conformance/test_p1_stability.py#real-engine"], [], ACCEPT["engine"], None, "NOT_APPLICABLE", "koko-idl core is intentionally V8-free; the adapter belongs to the host integration.")
+    add("V8 Adapter", 2, "Isolate, realm and persistent-handle ownership", "engine adapter", [V("src/v8.zig", "persistent handles"), B("third_party/blink/renderer/bindings/core/v8", "handle ownership"), C("src/core/js/Local.zig", "persistent handles")], ["src/runtime.zig:Realm"], ["conformance/test_p1_stability.py#real-engine"], [], ACCEPT["engine"], None, "NOT_APPLICABLE", "koko-idl does not own a V8 isolate or persistent handles.")
+    add("V8 Adapter", 3, "V8 exception identity and callback bridge", "engine adapter", [V("src/v8.zig", "exception bridge"), B("third_party/blink/renderer/bindings/scripts/bind_gen", "exception bridge"), C("src/core/js/Caller.zig", "exception bridge")], ["src/runtime.zig:Error"], ["conformance/test_p1_stability.py#real-engine"], [], ACCEPT["engine"], None, "NOT_APPLICABLE", "koko-idl exposes neutral errors; V8 exception identity is host-owned.")
+    add("V8 Adapter", 4, "Generated wrapper registration in V8", "engine integration", [V("src/v8.zig", "generated binding registration"), B("third_party/blink/renderer/bindings/core/v8", "generated bindings"), C("src/core/bindings/ApiRegistry.zig", "registration")], ["src/binding_codegen.zig:generateIR"], ["conformance/test_p1_stability.py#real-engine"], ["P1-CODEG-002"], ACCEPT["engine"], None, "BLOCKED", "No pinned V8/engine differential bridge or koko-core build is allowed in this standalone worktree.")
 
     add("Core Parity", 1, "Locked WebRef parser and inventory cross-walk", "parity audit", [R("ed/idl", "locked WebRef corpus"), I("third_party/webidl2/lib/webidl2.js", "parser"), C("compatibility/webidl/upstream-parser.mjs", "adapter")], ["docs/FEATURE_PARITY_MATRIX.md", "conformance/inventory.json"], ["py -3 -m unittest conformance/test_p1_inventory.py"], [], ACCEPT["bounded"], "inventory", "PARTIAL")
-    add("Core Parity", 2, "Binding metadata cross-walk without importing core code", "parity audit", [C("compatibility/bindings/generate.mjs", "binding metadata"), B("third_party/blink/renderer/bindings/scripts/bind_gen", "metadata")], ["src/ir.zig", "src/binding_codegen.zig", "docs/FEATURE_PARITY_MATRIX.md"], ["py -3 -m unittest conformance/test_p1_inventory.py"], ["P1-CANON-001"], ACCEPT["bounded"], "inventory", "PARTIAL")
-    add("Core Parity", 3, "Conversion contract cross-walk and ownership boundary", "parity audit", [C("src/core/js/WebIDLInteger.zig", "conversion"), C("WEBIDL_CORE_HANDOFF.md", "contract")], ["src/conversion.zig", "docs/FEATURE_PARITY_MATRIX.md"], ["py -3 conformance/test_conversion_reference.py"], ["P1-TYPE--001"], ACCEPT["bounded"], "conversion", "PARTIAL")
-    add("Core Parity", 4, "Runtime boundary cross-walk with no source import", "parity audit", [C("src/core/js/bridge.zig", "runtime adapter"), C("compatibility/README.md", "adapter boundary")], ["src/runtime.zig", "docs/FEATURE_PARITY_MATRIX.md"], ["py -3 -m unittest conformance/test_p1_inventory.py"], ["P1-RUNTI-001"], ACCEPT["engine"], "inventory", "BLOCKED", "Parity is mapped, but native core/V8 execution is intentionally outside this standalone repository.")
+    add("Core Parity", 2, "Binding metadata cross-walk without importing core code", "parity audit", [C("compatibility/bindings/generate.mjs", "verifyInventory"), B("third_party/blink/renderer/bindings/scripts/bind_gen", "metadata")], ["src/ir.zig", "src/binding_codegen.zig", "docs/FEATURE_PARITY_MATRIX.md"], ["py -3 -m unittest conformance/test_p1_inventory.py"], ["P1-CANON-001"], ACCEPT["bounded"], "inventory", "PARTIAL")
+    add("Core Parity", 3, "Conversion contract cross-walk and ownership boundary", "parity audit", [C("src/core/js/WebIDLInteger.zig", "integer conversion"), C("WEBIDL_CORE_HANDOFF.md", "4.3 Integer conversion")], ["src/conversion.zig", "docs/FEATURE_PARITY_MATRIX.md"], ["py -3 conformance/test_conversion_reference.py"], ["P1-TYPE--001"], ACCEPT["bounded"], "conversion", "PARTIAL")
+    add("Core Parity", 4, "Runtime boundary cross-walk with no source import", "parity audit", [C("src/core/js/bridge.zig", "Caller"), C("compatibility/README.md", "adapter boundary")], ["src/runtime.zig", "docs/FEATURE_PARITY_MATRIX.md"], ["py -3 -m unittest conformance/test_p1_inventory.py"], ["P1-RUNTI-001"], ACCEPT["engine"], "inventory", "BLOCKED", "Parity is mapped, but native core/V8 execution is intentionally outside this standalone repository.")
 
     add("Conformance", 1, "WHATWG grammar and normative requirement mapping", "conformance", [W("index.bs", "#idl-grammar"), W("index.bs", "#idl-conversions")], ["conformance/inventory.json", "conformance/spec-inventory.json", "conformance/implementation-map.json"], ["py -3 conformance/test_grammar_alternatives.py", "py -3 conformance/test_p1_inventory.py"], [], ACCEPT["bounded"], "inventory")
     add("Conformance", 2, "Gecko parser/reference cases mapped without treating Gecko as the standard", "conformance", [G("dom/bindings/parser", "parser"), G("dom/bindings/parser/tests", "reference tests"), W("index.bs", "#idl-grammar")], ["conformance/inventory.json", "conformance/semantic-reference-cases.json"], ["py -3 conformance/test_semantic_reference.py", "py -3 conformance/test_p1_inventory.py"], ["P1-CONFO-001"], ACCEPT["bounded"], "inventory", "PARTIAL")
@@ -230,6 +233,7 @@ def source_pins() -> dict[str, Any]:
         "webref": {"repository": "https://github.com/w3c/webref.git", "commit": WEBREF, "content_lock": f"git-tree-sha1:{WEBREF_TREE}", "status": "PINNED", "note": "Core manifest lock."},
         "wpt": {"repository": "https://github.com/web-platform-tests/wpt.git", "commit": WPT, "content_lock": f"git-tree-sha1:{WPT_TREE}", "status": "PINNED_SMOKE_ONLY", "note": "Core WebIDL smoke manifest; not full WPT conformance."},
         "webidl2": {"repository": "https://github.com/w3c/webidl2.js.git", "commit": WEBIDL2, "content_lock": None, "status": "PINNED_REFERENCE", "note": "Version 24.5.0 bundle referenced by koko-core; tooling/reference only."},
+        "v8": {"repository": "https://github.com/ivanUri/koko-v8.git", "commit": V8, "producer_commit": V8_PRODUCER, "tag": "v0.1.0", "content_lock": None, "status": "PINNED_WRAPPER_REVISION", "note": "Read from koko-core/scripts/koko-v8-lock.json and vendor/v8-wrapper/build.zig; no native artifact execution in koko-idl."},
         "koko-core": {"repository": "local sibling checkout", "commit": CORE_COMMIT, "content_lock": None, "status": "READ_ONLY_PINNED", "note": "Read-only parity source; no build or test."},
     }
 
@@ -329,8 +333,16 @@ def extract(lock: bool = False) -> dict[str, Any]:
     scope_log = P1_ROOT / "scope-changes.json"
     if not scope_log.exists():
         write_json(scope_log, {"schema_version": 1, "changes": [{"kind": "BASELINE_LOCKED", "scope_hash": scope_hash, "entry_count": len(rows), "reason": "Initial P1 capability normalization; P0 724-row inventory preserved.", "recorded_at": now(), "commit": own_head}]})
-    if lock or not (P1_ROOT / "baseline.lock.json").exists():
-        write_json(P1_ROOT / "baseline.lock.json", lock_data)
+    lock_path = P1_ROOT / "baseline.lock.json"
+    if lock:
+        previous = json.loads(lock_path.read_text(encoding="utf-8")) if lock_path.exists() else None
+        if previous and previous.get("scope_hash") != scope_hash:
+            log = json.loads((P1_ROOT / "scope-changes.json").read_text(encoding="utf-8"))
+            log["changes"].append({"kind": "SCOPE_LOCK_UPDATED", "old_scope_hash": previous.get("scope_hash"), "new_scope_hash": scope_hash, "reason": "Added the separately pinned V8 wrapper revision and corrected Codegen evidence-key mapping; no capability count changed.", "recorded_at": now(), "commit": own_head})
+            write_json(P1_ROOT / "scope-changes.json", log)
+        write_json(lock_path, lock_data)
+    elif not lock_path.exists():
+        write_json(lock_path, lock_data)
     return {"entries": len(rows), "scope_hash": scope_hash, "audited_commit": own_head, "status_counts": {status: sum(row["status"] == status for row in rows) for status in sorted(ALLOWED_STATUS)}}
 
 

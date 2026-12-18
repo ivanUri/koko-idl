@@ -41,6 +41,15 @@
     "status": "PINNED_REFERENCE",
     "note": "Version 24.5.0 bundle referenced by koko-core; tooling/reference only."
   },
+  "v8": {
+    "repository": "https://github.com/ivanUri/koko-v8.git",
+    "commit": "83c15b5eaa4150e2ea9151923c0cb917be0e5d2a",
+    "producer_commit": "b1dd66f857c91b70cbf1858fc301c8ac4e1ac69a",
+    "tag": "v0.1.0",
+    "content_lock": null,
+    "status": "PINNED_WRAPPER_REVISION",
+    "note": "Read from koko-core/scripts/koko-v8-lock.json and vendor/v8-wrapper/build.zig; no native artifact execution in koko-idl."
+  },
   "koko-core": {
     "repository": "local sibling checkout",
     "commit": "1921dc28a91e22722d02b853260889c759c39e30",

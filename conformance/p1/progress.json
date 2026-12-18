@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "P1 normalized capability inventory; independent compiler, host and engine responsibilities are separated",
-  "audited_commit": "56a9c101f01312f0fdadc2c9592df6cea24aab1c",
+  "audited_commit": "3ab5d853e57770aa54343cb7d018a619a532dbeb",
   "packages": {
     "canonical_ir": {
       "status": "DONE",
@@ -20,13 +20,10 @@
       "dependencies": []
     },
     "codegen": {
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "mapped": 4,
-      "verified": 2,
-      "remaining": [
-        "P1-CODEG-001",
-        "P1-CODEG-003"
-      ],
+      "verified": 4,
+      "remaining": [],
       "dependencies": [
         "canonical_ir",
         "type_mapping"
@@ -211,12 +208,12 @@
       "evidence": "exit=0; sha256=3e5b22915e2cadb7fe885d3be2a7c937f45a4502360547e1a26cd7e6d8027286; output_tail=itions...OK\n85/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d#L11904 #L12648 async iterable method preflight preserves ordering and avoids duplicate platform inspection...OK\n86/86 runtime.test.runtime WHATWG 99ebca57cfef5f0e751c4171e46bff011b52278d #L4941-L4957 (inventory algorithm-line-5391/5401) QuotaExceededError serialization delegates DOMException and preserves nullable slots...OK\nAll 86 tests passed.\nscalar conversion reference tests passed: conversion and strings"
     },
     "P1-CODEG-001": {
-      "status": "IMPLEMENTED",
-      "verification": "UNTESTED",
-      "evidence_key": "codegen",
-      "commit": null,
-      "command": null,
-      "evidence": null
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "ir",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_ir_codegen_reference.py",
+      "evidence": "exit=0; sha256=f0021166d791b1eb91f9048ccaf6bfdfa9b8983d74e0e9fc4f3f0d1b5c5bbe77; output_tail=ource spans and ignores comments...OK\n165/169 lexer.test.scanner rejects incomplete tokens...OK\n166/169 lexer.test.scanner handles WebIDL numeric forms, ellipsis and strings...OK\n167/169 lexer.test.scanner uses lexical longest-match boundaries...OK\n168/169 lexer.test.scanner follows whitespace, string and other productions...OK\n169/169 diagnostic.test.diagnostics serialize deterministically as JSON...OK\nAll 169 tests passed.\nIR/codegen reference tests passed: metadata and generated Zig contract"
     },
     "P1-CODEG-002": {
       "status": "VERIFIED",
@@ -227,12 +224,12 @@
       "evidence": "exit=0; sha256=c7350c4169ec990fea933cc5ca122b16784db6042175a6227a8759c235385549; output_tail=binding codegen smoke passed: generated wrapper compiled and invoked native callback"
     },
     "P1-CODEG-003": {
-      "status": "IMPLEMENTED",
-      "verification": "UNTESTED",
-      "evidence_key": "codegen",
-      "commit": null,
-      "command": null,
-      "evidence": null
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "binding",
+      "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+      "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_binding_codegen.py",
+      "evidence": "exit=0; sha256=c7350c4169ec990fea933cc5ca122b16784db6042175a6227a8759c235385549; output_tail=binding codegen smoke passed: generated wrapper compiled and invoked native callback"
     },
     "P1-CODEG-004": {
       "status": "VERIFIED",

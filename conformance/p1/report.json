@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-17T12:20:59+00:00",
-  "audited_commit": "56a9c101f01312f0fdadc2c9592df6cea24aab1c",
+  "generated_at": "2026-12-18T01:59:11+00:00",
+  "audited_commit": "3ab5d853e57770aa54343cb7d018a619a532dbeb",
   "inventory": 48,
   "status": {
     "BLOCKED": 6,
     "FAILED": 0,
-    "IMPLEMENTED": 2,
+    "IMPLEMENTED": 0,
     "MISSING": 1,
     "NOT_APPLICABLE": 3,
     "PARTIAL": 10,
     "STUB": 0,
-    "VERIFIED": 26
+    "VERIFIED": 28
   },
   "groups": {
     "Canonical IR": {
@@ -45,17 +45,15 @@
     "Codegen": {
       "total": 4,
       "status": {
-        "IMPLEMENTED": 2,
-        "VERIFIED": 2
+        "VERIFIED": 4
       },
       "verified": [
+        "P1-CODEG-001",
         "P1-CODEG-002",
+        "P1-CODEG-003",
         "P1-CODEG-004"
       ],
-      "remaining": [
-        "P1-CODEG-001",
-        "P1-CODEG-003"
-      ]
+      "remaining": []
     },
     "Overload": {
       "total": 4,
@@ -193,6 +191,7 @@
     "webref": "fbf4756ee9a95eedf4ef55a3286b6f8b1c7d8731",
     "wpt": "8443715216f9912d4269ee388b216f279a308a1f",
     "webidl2": "e6d8ab852ec4e76596f6e308eb7f2efc8b613bfd",
+    "v8": "83c15b5eaa4150e2ea9151923c0cb917be0e5d2a",
     "koko-core": "1921dc28a91e22722d02b853260889c759c39e30"
   },
   "errors": []

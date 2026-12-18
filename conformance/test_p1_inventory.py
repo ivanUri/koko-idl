@@ -36,11 +36,12 @@ class P1InventoryTests(unittest.TestCase):
         self.assertTrue(all(len([row for row in rows if row["group"] == group]) == 4 for group in self.inventory["groups"]))
 
     def test_sources_and_local_anchors_are_recorded(self):
-        expected = {"whatwg", "gecko", "chromium", "webref", "wpt", "webidl2", "koko-core"}
+        expected = {"whatwg", "gecko", "chromium", "webref", "wpt", "webidl2", "v8", "koko-core"}
         self.assertEqual(set(self.sources), expected)
         self.assertTrue(all(re.fullmatch(r"[0-9a-f]{40}", row["commit"]) for row in self.sources.values()))
         self.assertEqual(self.sources["whatwg"]["commit"], "99ebca57cfef5f0e751c4171e46bff011b52278d")
         self.assertEqual(self.sources["wpt"]["commit"], "8443715216f9912d4269ee388b216f279a308a1f")
+        self.assertEqual(self.sources["v8"]["commit"], "83c15b5eaa4150e2ea9151923c0cb917be0e5d2a")
         for row in self.inventory["entries"]:
             self.assertTrue(row["source"])
             self.assertTrue(all(item["source_id"] in expected and item["path"] and item["anchor"] for item in row["source"]))

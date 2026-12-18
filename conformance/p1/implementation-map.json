@@ -282,7 +282,7 @@
         "P1-CANON-001",
         "P1-TYPE--001"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-CODEG-002": {
       "package": "codegen",
@@ -347,7 +347,7 @@
       "dependencies": [
         "P1-CODEG-001"
       ],
-      "status": "IMPLEMENTED"
+      "status": "VERIFIED"
     },
     "P1-CODEG-004": {
       "package": "codegen",
@@ -1029,6 +1029,12 @@
       "package": "v8_adapter",
       "source": [
         {
+          "source_id": "v8",
+          "path": "src/v8.zig",
+          "anchor": "V8 revision",
+          "role": "engine-reference"
+        },
+        {
           "source_id": "chromium",
           "path": "third_party/blink/renderer/bindings/scripts/bind_gen",
           "anchor": "V8 bridge",
@@ -1057,6 +1063,12 @@
     "P1-V8-AD-002": {
       "package": "v8_adapter",
       "source": [
+        {
+          "source_id": "v8",
+          "path": "src/v8.zig",
+          "anchor": "persistent handles",
+          "role": "engine-reference"
+        },
         {
           "source_id": "chromium",
           "path": "third_party/blink/renderer/bindings/core/v8",
@@ -1087,6 +1099,12 @@
       "package": "v8_adapter",
       "source": [
         {
+          "source_id": "v8",
+          "path": "src/v8.zig",
+          "anchor": "exception bridge",
+          "role": "engine-reference"
+        },
+        {
           "source_id": "chromium",
           "path": "third_party/blink/renderer/bindings/scripts/bind_gen",
           "anchor": "exception bridge",
@@ -1115,6 +1133,12 @@
     "P1-V8-AD-004": {
       "package": "v8_adapter",
       "source": [
+        {
+          "source_id": "v8",
+          "path": "src/v8.zig",
+          "anchor": "generated binding registration",
+          "role": "engine-reference"
+        },
         {
           "source_id": "chromium",
           "path": "third_party/blink/renderer/bindings/core/v8",

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "scope": "P1 normalized capability inventory; independent compiler, host and engine responsibilities are separated",
-  "generated_at": "2026-12-17T12:20:59+00:00",
-  "audited_commit": "56a9c101f01312f0fdadc2c9592df6cea24aab1c",
+  "generated_at": "2026-12-18T01:59:10+00:00",
+  "audited_commit": "3ab5d853e57770aa54343cb7d018a619a532dbeb",
   "source_pins": {
     "whatwg": {
       "repository": "https://github.com/whatwg/webidl.git",
@@ -45,6 +45,15 @@
       "content_lock": null,
       "status": "PINNED_REFERENCE",
       "note": "Version 24.5.0 bundle referenced by koko-core; tooling/reference only."
+    },
+    "v8": {
+      "repository": "https://github.com/ivanUri/koko-v8.git",
+      "commit": "83c15b5eaa4150e2ea9151923c0cb917be0e5d2a",
+      "producer_commit": "b1dd66f857c91b70cbf1858fc301c8ac4e1ac69a",
+      "tag": "v0.1.0",
+      "content_lock": null,
+      "status": "PINNED_WRAPPER_REVISION",
+      "note": "Read from koko-core/scripts/koko-v8-lock.json and vendor/v8-wrapper/build.zig; no native artifact execution in koko-idl."
     },
     "koko-core": {
       "repository": "local sibling checkout",
@@ -172,8 +181,8 @@
     {
       "path": "conformance/p1/extract_p1_inventory.py",
       "repository": "koko-idl",
-      "sha256": "60e9ce2aac34c0dd9464be28fbc2a1d9ee18305af9ae8d311bee268e8f3da646",
-      "bytes": 33482
+      "sha256": "0e86c94ad42cdcf2590a4fa7843a92a92a92479cf74f6b3ff6ea94b073e1ec40",
+      "bytes": 34834
     },
     {
       "path": "conformance/p1/workflow_p1.py",
@@ -436,8 +445,8 @@
     {
       "path": "conformance/test_p1_inventory.py",
       "repository": "koko-idl",
-      "sha256": "57ac643153b4d2eae59274bd4f11ce83126cb9959624ee916ab12ee4c669d733",
-      "bytes": 3536
+      "sha256": "8927f13d5353e450db690bb1561477135c1dd755df1ace4ac4cf593356ba92b1",
+      "bytes": 3641
     },
     {
       "path": "conformance/test_p1_stability.py",
@@ -526,19 +535,19 @@
     {
       "path": "conformance/p1/inventory.json",
       "repository": "koko-idl",
-      "sha256": "67aec145e99d0988b4fbe5b8dfa3323e89992056eddb1a7ff808776acc0616b7",
-      "bytes": 119777
+      "sha256": "23f0554d6a76a845c33ec74ad5b87673afdd9200a3255a29ccaeb9444ebb166b",
+      "bytes": 120384
     },
     {
       "path": "conformance/p1/progress.json",
       "repository": "koko-idl",
-      "sha256": "b4930d15d7bf270a97c2765692b405f52c83c5a70e827ee760ba66d64e6d4621",
+      "sha256": "258147a3ba0a44bb9e4e83f0db32cbabc1405ff24848d8e751639a65e1138bb0",
       "bytes": 37019
     },
     {
       "path": "conformance/p1/report.json",
       "repository": "koko-idl",
-      "sha256": "bf74465ef47211c4cc713029d2777b6aa3b8363bac3d5d8db941be624c296956",
+      "sha256": "2bf854ec39fd7db90cde43273cef37077bdbea058b3aa829ddbf170c70dd1407",
       "bytes": 4100
     },
     {
@@ -1147,12 +1156,22 @@
       "tests": [
         "py -3 conformance/test_ir_codegen_reference.py"
       ],
-      "evidence_key": "codegen",
+      "evidence_key": "ir",
       "implementation_status": "IMPLEMENTED",
       "blocker": null,
-      "test_evidence": [],
-      "status": "IMPLEMENTED",
-      "verification": "UNTESTED"
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_ir_codegen_reference.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=f0021166d791b1eb91f9048ccaf6bfdfa9b8983d74e0e9fc4f3f0d1b5c5bbe77; output_tail=ource spans and ignores comments...OK\n165/169 lexer.test.scanner rejects incomplete tokens...OK\n166/169 lexer.test.scanner handles WebIDL numeric forms, ellipsis and strings...OK\n167/169 lexer.test.scanner uses lexical longest-match boundaries...OK\n168/169 lexer.test.scanner follows whitespace, string and other productions...OK\n169/169 diagnostic.test.diagnostics serialize deterministically as JSON...OK\nAll 169 tests passed.\nIR/codegen reference tests passed: metadata and generated Zig contract",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:16:25+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
     },
     {
       "id": "P1-CODEG-002",
@@ -1238,12 +1257,22 @@
       "tests": [
         "zig test src/binding_codegen.zig"
       ],
-      "evidence_key": "codegen",
+      "evidence_key": "binding",
       "implementation_status": "IMPLEMENTED",
       "blocker": null,
-      "test_evidence": [],
-      "status": "IMPLEMENTED",
-      "verification": "UNTESTED"
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python311\\python.exe conformance/test_binding_codegen.py",
+          "environment": "KOKO_ZIG=F:\\koko-project\\.tools\\zig-x86_64-windows-0.17.1\\zig.exe",
+          "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852",
+          "evidence": "exit=0; sha256=c7350c4169ec990fea933cc5ca122b16784db6042175a6227a8759c235385549; output_tail=binding codegen smoke passed: generated wrapper compiled and invoked native callback",
+          "exit_code": 0,
+          "recorded_at": "2026-12-17T12:16:30+00:00"
+        }
+      ],
+      "status": "VERIFIED",
+      "verification": "PASS"
     },
     {
       "id": "P1-CODEG-004",
@@ -2276,6 +2305,12 @@
       "owner": "engine adapter",
       "source": [
         {
+          "source_id": "v8",
+          "path": "src/v8.zig",
+          "anchor": "V8 revision",
+          "role": "engine-reference"
+        },
+        {
           "source_id": "chromium",
           "path": "third_party/blink/renderer/bindings/scripts/bind_gen",
           "anchor": "V8 bridge",
@@ -2312,6 +2347,12 @@
       "requirement": "Isolate, realm and persistent-handle ownership",
       "owner": "engine adapter",
       "source": [
+        {
+          "source_id": "v8",
+          "path": "src/v8.zig",
+          "anchor": "persistent handles",
+          "role": "engine-reference"
+        },
         {
           "source_id": "chromium",
           "path": "third_party/blink/renderer/bindings/core/v8",
@@ -2350,6 +2391,12 @@
       "owner": "engine adapter",
       "source": [
         {
+          "source_id": "v8",
+          "path": "src/v8.zig",
+          "anchor": "exception bridge",
+          "role": "engine-reference"
+        },
+        {
           "source_id": "chromium",
           "path": "third_party/blink/renderer/bindings/scripts/bind_gen",
           "anchor": "exception bridge",
@@ -2386,6 +2433,12 @@
       "requirement": "Generated wrapper registration in V8",
       "owner": "engine integration",
       "source": [
+        {
+          "source_id": "v8",
+          "path": "src/v8.zig",
+          "anchor": "generated binding registration",
+          "role": "engine-reference"
+        },
         {
           "source_id": "chromium",
           "path": "third_party/blink/renderer/bindings/core/v8",

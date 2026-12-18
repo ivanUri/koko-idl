@@ -8,6 +8,14 @@
       "reason": "Initial P1 capability normalization; P0 724-row inventory preserved.",
       "recorded_at": "2026-12-17T12:19:20+00:00",
       "commit": "50fe7ab12d3d424da594987f98de45d1b7e6e852"
+    },
+    {
+      "kind": "SCOPE_LOCK_UPDATED",
+      "old_scope_hash": "e0d9df93a617b455f91cfd87914c7e9613e6e8d960d60b47798c4b552427e68a",
+      "new_scope_hash": "ff325e679faeb7f1316ab2139e1cd579962d6856fcbbdddb685adfc6afe8c0ec",
+      "reason": "Added the separately pinned V8 wrapper revision and corrected Codegen evidence-key mapping; no capability count changed.",
+      "recorded_at": "2026-12-18T01:59:11+00:00",
+      "commit": "3ab5d853e57770aa54343cb7d018a619a532dbeb"
     }
   ]
 }

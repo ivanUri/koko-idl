@@ -262,6 +262,71 @@ test "generated static namespace and constant wrappers execute" {{
 '''
 
 
+COLLECTION_HARNESS = r'''const std = @import("std");
+const binding = @import("{runtime_import}");
+const generated = @import("collections.zig");
+
+const State = struct {{
+    receiver: binding.Value,
+    result: binding.Value,
+    calls: usize = 0,
+}};
+
+const HostFns = struct {{
+    fn state(userdata: *anyopaque) *State {{
+        return @ptrCast(@alignCast(userdata));
+    }}
+    fn typeOf(_: *anyopaque, _: binding.Value) binding.Error!binding.ValueKind {{
+        return .object;
+    }}
+    fn convert(_: *anyopaque, _: binding.Value, kind: binding.ConversionKind) binding.Error!binding.NativeValue {{
+        return switch (kind) {{
+            .dom_string => .{{ .kind = .dom_string, .value = .{{ .dom_string = &.{{ 107, 101, 121 }} }} }},
+            .long => .{{ .kind = .long, .value = .{{ .long = 9 }} }},
+            else => error.Unsupported,
+        }};
+    }}
+    fn toJs(userdata: *anyopaque, _: *const binding.NativeValue) binding.Error!binding.Value {{
+        return state(userdata).result;
+    }}
+    fn invoke(userdata: *anyopaque, receiver: binding.Value, arguments: []const binding.NativeValue) binding.Error!binding.NativeValue {{
+        const current = state(userdata);
+        if (@intFromPtr(receiver.handle) != @intFromPtr(current.receiver.handle)) return error.TypeError;
+        if (arguments.len == 1 and arguments[0].kind == .dom_string) {{
+            current.calls += 1;
+            return .{{ .kind = .long, .value = .{{ .long = 9 }} }};
+        }}
+        if (arguments.len == 2 and arguments[0].kind == .dom_string and arguments[1].kind == .long) {{
+            current.calls += 1;
+            return .{{ .kind = .interface, .value = .{{ .opaque_value = current.receiver }} }};
+        }}
+        return error.TypeError;
+    }}
+}};
+
+test "generated maplike wrappers execute host callbacks" {{
+    var markers: [2]u8 = .{{ 0, 1 }};
+    var state = State{{
+        .receiver = .{{ .handle = @ptrCast(&markers[0]) }},
+        .result = .{{ .handle = @ptrCast(&markers[1]) }},
+    }};
+    const host = binding.Host{{
+        .userdata = @ptrCast(&state),
+        .typeOf = HostFns.typeOf,
+        .convert = HostFns.convert,
+        .toJs = HostFns.toJs,
+    }};
+    const get = generated.MapSurface.make_maplike_get(&host, @ptrCast(&state), std.testing.allocator, HostFns.invoke);
+    const value = try generated.MapSurface.call_maplike_get(&get, state.receiver, &.{{ .{{ .handle = @ptrCast(&markers[1]) }} }});
+    try std.testing.expectEqual(@intFromPtr(state.result.handle), @intFromPtr(value.handle));
+    const set = generated.MapSurface.make_maplike_set(&host, @ptrCast(&state), std.testing.allocator, HostFns.invoke);
+    const updated = try generated.MapSurface.call_maplike_set(&set, state.receiver, &.{{ .{{ .handle = @ptrCast(&markers[1]) }}, .{{ .handle = @ptrCast(&markers[1]) }} }});
+    try std.testing.expectEqual(@intFromPtr(state.result.handle), @intFromPtr(updated.handle));
+    try std.testing.expectEqual(@as(usize, 2), state.calls);
+}}
+'''
+
+
 def main() -> int:
     zig = zig_path()
     # Keep generated harness sources and their Zig cache outside the repository
@@ -384,6 +449,34 @@ def main() -> int:
         declaration_harness = directory / "declaration_harness.zig"
         declaration_harness.write_text(DECLARATION_HARNESS.format(runtime_import=runtime_import), encoding="utf-8", newline="\n")
         run(zig, ["test", "declaration_harness.zig", "--cache-dir", str(directory / "declaration-cache")], cwd=directory)
+
+        collections_idl = directory / "collections.idl"
+        collections_idl.write_text(
+            "interface MapSurface { maplike<DOMString, long>; };\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        collections_output = directory / "collections.zig"
+        run(
+            zig,
+            [
+                "build",
+                "--cache-dir",
+                str(directory / "build-cache"),
+                "run",
+                "--",
+                "generate-bindings",
+                "--runtime-import",
+                runtime_import,
+                str(collections_idl),
+                str(collections_output),
+            ],
+        )
+        run(zig, ["fmt", str(collections_output)])
+        run(zig, ["fmt", "--check", str(collections_output)])
+        collections_harness = directory / "collections_harness.zig"
+        collections_harness.write_text(COLLECTION_HARNESS.format(runtime_import=runtime_import), encoding="utf-8", newline="\n")
+        run(zig, ["test", "collections_harness.zig", "--cache-dir", str(directory / "collections-cache")], cwd=directory)
     print("binding codegen smoke passed: generated wrapper compiled and invoked native callback")
     return 0
 

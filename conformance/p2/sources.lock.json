@@ -1,20 +1,20 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-18T12:13:59+07:00",
+  "generated_at": "2026-12-18T12:59:58+07:00",
   "sources": {
     "koko-idl": {
       "repository": "git@github-ivan:ivanUri/koko-idl.git",
       "checkout": "/Users/huydev/Desktop/koko-base/koko-idl",
-      "commit": "212d75173a008f503ba0816d2f092124044582fe",
-      "tree": "7e477103b4f0e28857d5047d3f2c7d9f85a7839b",
+      "commit": "31369de37b4952857c4eb5a42cd9c7b38dabc683",
+      "tree": "4a2f08cd57657d0ce451cc147ab247b207afc4a7",
       "dirty": true,
       "status": "LOCAL_CHECKOUT"
     },
     "koko-core": {
       "repository": "git@github-ivan:ivanUri/koko-core.git",
       "checkout": "/Users/huydev/Desktop/koko-base/koko-core",
-      "commit": "6e623c0a8d617e448b280d4acc6ba206d32b7ae2",
-      "tree": "8213a89f554cb5a748f963c6c7b5c0b01309068c",
+      "commit": "48e5fd9479c2c297a8e9ca8c055905108e9e1a5c",
+      "tree": "2a542cda58dd9a0ebe792358f7d73be2df30c9e5",
       "dirty": true,
       "status": "LOCAL_CHECKOUT"
     },

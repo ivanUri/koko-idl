@@ -176,6 +176,31 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
+    "P2-01-f4e826f7a40b": {
+      "package": "p2_01_inventory",
+      "kind": "source-artifact",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/fixtures/webidl/koko-idl-smoke.idl",
+          "anchor": "file",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:compatibility/fixtures/webidl/koko-idl-smoke.idl"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
     "P2-01-660b1204a3e5": {
       "package": "p2_01_inventory",
       "kind": "source-artifact",
@@ -1089,6 +1114,31 @@
       ],
       "implementation": [
         "koko-core:compatibility/fixtures/webidl/core.idl"
+      ],
+      "tests": [
+        "koko-core:compatibility/tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
+    "P2-01-c35bf2da48a3": {
+      "package": "p2_01_inventory",
+      "kind": "webidl-definition",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/fixtures/webidl/koko-idl-smoke.idl",
+          "anchor": "interface:KokoIdlSmoke",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:compatibility/fixtures/webidl/koko-idl-smoke.idl"
       ],
       "tests": [
         "koko-core:compatibility/tests"
@@ -4215,6 +4265,33 @@
       ],
       "implementation": [
         "koko-core:compatibility/fixtures/webidl/core.idl"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "acceptance": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "dependencies": [
+        "p2_01_inventory"
+      ],
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED"
+    },
+    "P2-02-56805f627bdd": {
+      "package": "p2_02_compiler",
+      "kind": "type-conversion",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/fixtures/webidl/koko-idl-smoke.idl",
+          "anchor": "line:2",
+          "role": "runtime-observation"
+        }
+      ],
+      "implementation": [
+        "koko-core:compatibility/fixtures/webidl/koko-idl-smoke.idl"
       ],
       "tests": [
         "koko-core:tests"

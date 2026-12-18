@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
   "scope": "P2 source-derived integration inventory; denominator is generated from discovered current checkout artifacts.",
-  "generated_at": "2026-12-18T12:13:59+07:00",
-  "audited_commit": "212d75173a008f503ba0816d2f092124044582fe",
-  "audited_core_commit": "6e623c0a8d617e448b280d4acc6ba206d32b7ae2",
+  "generated_at": "2026-12-18T12:59:58+07:00",
+  "audited_commit": "31369de37b4952857c4eb5a42cd9c7b38dabc683",
+  "audited_core_commit": "48e5fd9479c2c297a8e9ca8c055905108e9e1a5c",
   "source_pins": {
     "koko-idl": {
       "repository": "git@github-ivan:ivanUri/koko-idl.git",
       "checkout": "/Users/huydev/Desktop/koko-base/koko-idl",
-      "commit": "212d75173a008f503ba0816d2f092124044582fe",
-      "tree": "7e477103b4f0e28857d5047d3f2c7d9f85a7839b",
+      "commit": "31369de37b4952857c4eb5a42cd9c7b38dabc683",
+      "tree": "4a2f08cd57657d0ce451cc147ab247b207afc4a7",
       "dirty": true,
       "status": "LOCAL_CHECKOUT"
     },
     "koko-core": {
       "repository": "git@github-ivan:ivanUri/koko-core.git",
       "checkout": "/Users/huydev/Desktop/koko-base/koko-core",
-      "commit": "6e623c0a8d617e448b280d4acc6ba206d32b7ae2",
-      "tree": "8213a89f554cb5a748f963c6c7b5c0b01309068c",
+      "commit": "48e5fd9479c2c297a8e9ca8c055905108e9e1a5c",
+      "tree": "2a542cda58dd9a0ebe792358f7d73be2df30c9e5",
       "dirty": true,
       "status": "LOCAL_CHECKOUT"
     },
@@ -1903,6 +1903,14 @@
       "sha256": "4801e73f81d2368dc537b8bb475f2b31ce5902cdd9dff530ac71c178e3e504f2",
       "bytes": 764,
       "lines": 27
+    },
+    {
+      "repository": "koko-core",
+      "path": "compatibility/fixtures/webidl/koko-idl-smoke.idl",
+      "scope": "webidl",
+      "sha256": "388fc010de51e8f10e428bead845fbfa4a10e2f0a49ad21db482a18b400577c0",
+      "bytes": 160,
+      "lines": 6
     },
     {
       "repository": "koko-core",
@@ -7538,6 +7546,46 @@
       }
     },
     {
+      "id": "P2-01-f4e826f7a40b",
+      "group_id": "01",
+      "group": "P2.01: Inventory & Conformance Infrastructure",
+      "kind": "source-artifact",
+      "name": "compatibility/fixtures/webidl/koko-idl-smoke.idl",
+      "requirement": "Track discovered source-artifact compatibility/fixtures/webidl/koko-idl-smoke.idl",
+      "owner": "conformance",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/fixtures/webidl/koko-idl-smoke.idl",
+          "anchor": "file",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:compatibility/fixtures/webidl/koko-idl-smoke.idl"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "scope": "webidl",
+        "sha256": "388fc010de51e8f10e428bead845fbfa4a10e2f0a49ad21db482a18b400577c0",
+        "bytes": 160,
+        "lines": 6
+      }
+    },
+    {
       "id": "P2-01-660b1204a3e5",
       "group_id": "01",
       "group": "P2.01: Inventory & Conformance Infrastructure",
@@ -9010,6 +9058,45 @@
         "definition_kind": "interface",
         "partial": false,
         "line": 2
+      }
+    },
+    {
+      "id": "P2-01-c35bf2da48a3",
+      "group_id": "01",
+      "group": "P2.01: Inventory & Conformance Infrastructure",
+      "kind": "webidl-definition",
+      "name": "KokoIdlSmoke",
+      "requirement": "Track discovered webidl-definition KokoIdlSmoke",
+      "owner": "conformance",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/fixtures/webidl/koko-idl-smoke.idl",
+          "anchor": "interface:KokoIdlSmoke",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:compatibility/fixtures/webidl/koko-idl-smoke.idl"
+      ],
+      "tests": [
+        "koko-core:compatibility/tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "definition_kind": "interface",
+        "partial": false,
+        "line": 1
       }
     },
     {
@@ -13991,6 +14078,49 @@
           10,
           11,
           27
+        ]
+      }
+    },
+    {
+      "id": "P2-02-56805f627bdd",
+      "group_id": "02",
+      "group": "P2.02: Compiler Integration",
+      "kind": "type-conversion",
+      "name": "type-conversion in compatibility/fixtures/webidl/koko-idl-smoke.idl",
+      "requirement": "Track discovered type-conversion type-conversion in compatibility/fixtures/webidl/koko-idl-smoke.idl",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/fixtures/webidl/koko-idl-smoke.idl",
+          "anchor": "line:2",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [
+        "p2_01_inventory"
+      ],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:compatibility/fixtures/webidl/koko-idl-smoke.idl"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "match_count": 2,
+        "sample_lines": [
+          2,
+          3
         ]
       }
     },

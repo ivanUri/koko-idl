@@ -309,6 +309,13 @@
       "kind": "package-prerequisite"
     },
     {
+      "from": "P2-02-56805f627bdd",
+      "to": [
+        "p2_01_inventory"
+      ],
+      "kind": "package-prerequisite"
+    },
+    {
       "from": "P2-02-6a073eb4952f",
       "to": [
         "p2_01_inventory"

@@ -11,7 +11,8 @@ Primitive batches A–D are implemented in commits `765e03d`, `ddd780f`,
 `85301db` and `2c3ba42`. The current standalone evidence is: Zig 0.17.1
 root suite `405/405` with `-fno-fuzz`; binding ABI `9/9`; binding-codegen
 `6/6`; and generated calculator binding compilation plus native callback
-execution passed via `conformance/test_binding_codegen.py`.
+execution, plus a generated all-14-primitive wrapper execution, passed via
+`conformance/test_binding_codegen.py`.
 
 The 724-row conformance denominator is unchanged. These results verify the
 runtime-neutral compiler/ABI slice only. V8/WPT differential execution,

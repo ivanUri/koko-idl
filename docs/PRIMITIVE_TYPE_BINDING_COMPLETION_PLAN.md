@@ -239,10 +239,11 @@ selection before conversion.
 
 Actual evidence on Zig 0.17.1: root tests `405/405` with `-fno-fuzz`, binding
 ABI tests `9/9`, binding-codegen tests `6/6`, and
-`conformance/test_binding_codegen.py` generated, compiled and executed the
-calculator wrapper. The previous 724-row conformance denominator is
-unchanged. V8, WPT differential execution, BufferSource integration and
-koko-core migration remain Batch F blockers and are not claimed here.
+`conformance/test_binding_codegen.py` generated, compiled and executed both a
+calculator wrapper and an all-14-primitive wrapper. The previous 724-row
+conformance denominator is unchanged. V8, WPT differential execution,
+BufferSource integration and koko-core migration remain Batch F blockers and
+are not claimed here.
 
 The ABI migration contract is additive for descriptor-aware hosts:
 `convertDescriptor`, `convertDefaultDescriptor`, and `toJsDescriptor` are

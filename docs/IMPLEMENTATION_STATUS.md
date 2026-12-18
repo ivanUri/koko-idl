@@ -65,8 +65,8 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   objects, preserves declaration order, and rejects undersized caller scratch
   storage before any global property is defined.
 - Evidence for the primitive slice: binding ABI `9/9`, binding-codegen module
-  `6/6`, full root suite `405/405` with `-fno-fuzz`; the generated calculator
-  wrapper compiled and invoked its native method callback successfully.
+  `6/6`, full root suite `405/405` with `-fno-fuzz`; generated calculator and
+  all-14-primitive wrappers compiled and invoked native callbacks successfully.
 - P1 is not DONE. A real JavaScript engine/V8 harness, complete conversion
   coverage, and koko-core migration remain blocked and are not represented as
   PASS in the 724-row ledger.

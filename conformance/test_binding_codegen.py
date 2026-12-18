@@ -102,6 +102,96 @@ test "CLI-generated binding invokes a native method" {{
 '''
 
 
+PRIMITIVE_HARNESS = r'''const std = @import("std");
+const binding = @import("{runtime_import}");
+const generated = @import("primitive.zig");
+
+const State = struct {{
+    receiver: binding.Value,
+    input: binding.Value,
+    result: binding.Value,
+    calls: usize = 0,
+}};
+
+const HostFns = struct {{
+    fn state(userdata: *anyopaque) *State {{
+        return @ptrCast(@alignCast(userdata));
+    }}
+
+    fn typeOf(userdata: *anyopaque, value: binding.Value) binding.Error!binding.ValueKind {{
+        const current = state(userdata);
+        return if (same(value, current.receiver) or same(value, current.result)) .object else .number;
+    }}
+
+    fn convert(_: *anyopaque, _: binding.Value, kind: binding.ConversionKind) binding.Error!binding.NativeValue {{
+        return switch (kind) {{
+            .boolean => .{{ .kind = .boolean, .value = .{{ .boolean = true }} }},
+            .byte => .{{ .kind = .byte, .value = .{{ .byte = -1 }} }},
+            .octet => .{{ .kind = .octet, .value = .{{ .octet = 255 }} }},
+            .short => .{{ .kind = .short, .value = .{{ .short = -2 }} }},
+            .unsigned_short => .{{ .kind = .unsigned_short, .value = .{{ .unsigned_short = 65534 }} }},
+            .long => .{{ .kind = .long, .value = .{{ .long = -3 }} }},
+            .unsigned_long => .{{ .kind = .unsigned_long, .value = .{{ .unsigned_long = 4294967294 }} }},
+            .long_long => .{{ .kind = .long_long, .value = .{{ .long_long = -4 }} }},
+            .unsigned_long_long => .{{ .kind = .unsigned_long_long, .value = .{{ .unsigned_long_long = 18446744073709551614 }} }},
+            .float => .{{ .kind = .float, .value = .{{ .float = 1.5 }} }},
+            .unrestricted_float => .{{ .kind = .unrestricted_float, .value = .{{ .unrestricted_float = -0.0 }} }},
+            .double => .{{ .kind = .double, .value = .{{ .double = 2.5 }} }},
+            .unrestricted_double => .{{ .kind = .unrestricted_double, .value = .{{ .unrestricted_double = -0.0 }} }},
+            .bigint => .{{ .kind = .bigint, .value = .{{ .bigint = .{{
+                .negative = false,
+                .limbs = try std.testing.allocator.dupe(u64, &.{{ 1, 2 }}),
+                .allocator = std.testing.allocator,
+            }} }} }},
+            else => error.Unsupported,
+        }};
+    }}
+
+    fn toJs(userdata: *anyopaque, _: *const binding.NativeValue) binding.Error!binding.Value {{
+        return state(userdata).result;
+    }}
+
+    fn invoke(userdata: *anyopaque, receiver: binding.Value, arguments: []const binding.NativeValue) binding.Error!binding.NativeValue {{
+        const current = state(userdata);
+        if (!same(receiver, current.receiver) or arguments.len != 14) return error.TypeError;
+        const expected = [_]binding.ConversionKind{{
+            .boolean, .byte, .octet, .short, .unsigned_short, .long, .unsigned_long,
+            .long_long, .unsigned_long_long, .float, .unrestricted_float, .double,
+            .unrestricted_double, .bigint,
+        }};
+        for (arguments, expected) |argument, kind| if (argument.kind != kind) return error.TypeError;
+        current.calls += 1;
+        return .{{ .kind = .long, .value = .{{ .long = 14 }} }};
+    }}
+}};
+
+fn same(left: binding.Value, right: binding.Value) bool {{
+    return @intFromPtr(left.handle) == @intFromPtr(right.handle);
+}}
+
+test "generated wrapper executes all 14 primitive conversions" {{
+    var markers: [3]u8 = .{{ 0, 1, 2 }};
+    var state = State{{
+        .receiver = .{{ .handle = @ptrCast(&markers[0]) }},
+        .input = .{{ .handle = @ptrCast(&markers[1]) }},
+        .result = .{{ .handle = @ptrCast(&markers[2]) }},
+    }};
+    const host = binding.Host{{
+        .userdata = @ptrCast(&state),
+        .typeOf = HostFns.typeOf,
+        .convert = HostFns.convert,
+        .toJs = HostFns.toJs,
+    }};
+    const instance = generated.Primitive.make_all(&host, @ptrCast(&state), std.testing.allocator, HostFns.invoke);
+    var arguments: [14]binding.Value = undefined;
+    @memset(&arguments, state.input);
+    const result = try generated.Primitive.call_all(&instance, state.receiver, &arguments);
+    try std.testing.expect(same(result, state.result));
+    try std.testing.expectEqual(@as(usize, 1), state.calls);
+}}
+'''
+
+
 def main() -> int:
     zig = zig_path()
     # Keep generated harness sources and their Zig cache outside the repository
@@ -139,6 +229,36 @@ def main() -> int:
         harness = directory / "harness.zig"
         harness.write_text(HARNESS.format(runtime_import=runtime_import), encoding="utf-8", newline="\n")
         run(zig, ["test", "harness.zig", "--cache-dir", str(directory / "cache")], cwd=directory)
+
+        primitive_idl = directory / "primitive.idl"
+        primitive_idl.write_text(
+            "interface Primitive { long all(boolean a, byte b, octet c, short d, unsigned short e, "
+            "long f, unsigned long g, long long h, unsigned long long i, float j, unrestricted float k, "
+            "double l, unrestricted double m, bigint n); };\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        primitive_output = directory / "primitive.zig"
+        run(
+            zig,
+            [
+                "build",
+                "--cache-dir",
+                str(directory / "build-cache"),
+                "run",
+                "--",
+                "generate-bindings",
+                "--runtime-import",
+                runtime_import,
+                str(primitive_idl),
+                str(primitive_output),
+            ],
+        )
+        run(zig, ["fmt", str(primitive_output)])
+        run(zig, ["fmt", "--check", str(primitive_output)])
+        primitive_harness = directory / "primitive_harness.zig"
+        primitive_harness.write_text(PRIMITIVE_HARNESS.format(runtime_import=runtime_import), encoding="utf-8", newline="\n")
+        run(zig, ["test", "primitive_harness.zig", "--cache-dir", str(directory / "primitive-cache")], cwd=directory)
 
         overloads_idl = directory / "overloads.idl"
         overloads_idl.write_text(

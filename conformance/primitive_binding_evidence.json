@@ -25,7 +25,7 @@
     {
       "command": "py conformance/test_binding_codegen.py",
       "result": "PASS",
-      "note": "Generated calculator wrapper compiled and invoked its native callback."
+      "note": "Generated calculator wrapper and a generated all-14-primitive wrapper compiled; both invoked native callbacks successfully."
     },
     {
       "command": "zig build fmt",

@@ -104,11 +104,12 @@ test "CLI-generated binding invokes a native method" {{
 
 def main() -> int:
     zig = zig_path()
-    with tempfile.TemporaryDirectory(prefix="koko-idl-binding-", dir=ROOT / ".zig-cache") as name:
-        directory = Path(name)
-        relative_dir = directory.relative_to(ROOT).as_posix()
+    # Keep generated harness sources and their Zig cache outside the repository
+    # checkout.  CI and local Windows checkouts may have a small workspace
+    # volume even when the system temporary volume has sufficient capacity.
+    with tempfile.TemporaryDirectory(prefix="koko-idl-binding-") as name:
+        directory = Path(name).resolve()
         generated_path = directory / "generated.zig"
-        generated_relative = f"{relative_dir}/generated.zig"
         # Zig's module sandbox rejects imports that escape a temporary module
         # root. Copy only this repository-owned ABI source into the temporary
         # harness directory; no koko-core or external source is involved.
@@ -118,13 +119,15 @@ def main() -> int:
             zig,
             [
                 "build",
+                "--cache-dir",
+                str(directory / "build-cache"),
                 "run",
                 "--",
                 "generate-bindings",
                 "--runtime-import",
                 runtime_import,
                 "examples/calculator.idl",
-                generated_relative,
+                str(generated_path),
             ],
         )
         # The backend intentionally keeps emission simple; normalize the
@@ -147,13 +150,15 @@ def main() -> int:
             zig,
             [
                 "build",
+                "--cache-dir",
+                str(directory / "build-cache"),
                 "run",
                 "--",
                 "generate-bindings",
                 "--runtime-import",
                 runtime_import,
-                f"{relative_dir}/overloads.idl",
-                f"{relative_dir}/overloads.zig",
+                str(overloads_idl),
+                str(overloads_output),
             ],
         )
         run(zig, ["fmt", str(overloads_output)])

@@ -1,4 +1,4 @@
-# Implementation status — 2026-12-17
+# Implementation status — 2026-12-18
 
 ## Primitive binding execution status — 2026-12-18
 
@@ -14,7 +14,7 @@
   variadic arguments, fixed-arity excess rejection and scalar overload
   selection before conversion.
 - Batch E: `VERIFIED` — formatting, build, all four optimize-mode test gates,
-  deterministic reference workflow, generated primitive and declaration
+  deterministic reference workflow, generated primitive/declaration/collection
   binding compile/execute smoke and evidence records pass; full engine/V8
   execution remains a separate Batch F gate.
 
@@ -33,9 +33,10 @@ validated, and returned values require explicit host identity capabilities.
 Detached/shared/resizable engine behavior and integration are `BLOCKED` in
 Batch F.
 
-Standalone evidence uses Zig 0.17.1, root suite `411/411` with `-fno-fuzz`,
-binding ABI `11/11`, binding-codegen `7/7`, and generated binding compile/execute
-smoke pass. No V8 or koko-core claim is made.
+Standalone evidence uses Zig 0.17.1, root suite `412/412` with `-fno-fuzz`,
+binding ABI `11/11`, binding-codegen `9/9`, and generated primitive,
+declaration and collection binding compile/execute smoke pass. No V8 or
+koko-core claim is made.
 
 ## Scope and interpretation
 
@@ -55,9 +56,10 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 - `src/binding_codegen.zig` and `generate-bindings` emit compilable wrapper
   factories and call entry points for all 14 primitive kinds, exact typed
   arrays/BufferSource categories, composite/named conversion categories,
-  static/special/constant/namespace members, and supported scalar kinds.
-  Collection declarations without an executable member contract still fail
-  with `UnsupportedBindingType`; they are not emitted as stubs.
+  static/special/constant/namespace members, supported scalar kinds, and
+  concrete maplike/setlike/iterable operation descriptors. Collection
+  callbacks remain host-owned; engine object materialization and iterator
+  semantics are not silently synthesized.
 - The runtime async-iterable contract now exposes
   `createDefaultAsyncIterator`: generated-method preflight completes before a
   host factory is called, the returned handle must be an object, and an
@@ -68,10 +70,11 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   intersects construct and host environments before materializing initial
   objects, preserves declaration order, and rejects undersized caller scratch
   storage before any global property is defined.
-- Evidence for the primitive/declaration slice: binding ABI `11/11`,
-  binding-codegen module `7/7`, full root suite `411/411` with `-fno-fuzz`;
-  generated calculator, all-14-primitive, and static/namespace/constant
-  wrappers compiled and invoked native callbacks successfully.
+- Evidence for the primitive/declaration/collection slice: binding ABI
+  `11/11`, binding-codegen module `9/9`, full root suite `412/412` with
+  `-fno-fuzz`; generated calculator, all-14-primitive,
+  static/namespace/constant and maplike wrappers compiled and invoked native
+  callbacks successfully.
 - P1 is not DONE. A real JavaScript engine/V8 harness, complete conversion
   coverage, and koko-core migration remain blocked and are not represented as
   PASS in the 724-row ledger.
@@ -237,7 +240,7 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 | Semantic analyzer | PARTIALLY_IMPLEMENTED | symbols, partial groups, typedef/dictionary cycles, callback constructors/interfaces, record keys, enum/default checks, overload ambiguity, callback/dictionary distinguishability, references, inheritance cycles, inherited collection conflicts, generic arity, argument ordering and residual legacy/exposure policy; full prose policy remains |
 | Canonical IR | PARTIALLY_VERIFIED | parsed definition/member metadata including dictionary defaults, callback/namespace declarations, typedef/reference resolution, stable IDs, inheritance/includes and deterministic JSON inspection; engine type interning remains |
 | Zig contract generator | PARTIALLY_VERIFIED | deterministic declarations compile for calculator and web-platform corpus, including typedef/reference resolution, callbacks/namespaces, stable overload names and typed collection contracts; engine-specific behavior remains outside this backend |
-| Executable binding ABI/codegen | PARTIALLY_VERIFIED | `binding.zig` executes a native constructor/method/attribute slice through explicit host conversion callbacks; `binding_codegen.zig` emits compilable wrapper factories and rejects unsupported shapes; no V8/DOM engine is linked |
+| Executable binding ABI/codegen | PARTIALLY_VERIFIED | `binding.zig` executes native constructor/method/attribute/collection callbacks through explicit host conversion; `binding_codegen.zig` emits exact primitive, named/composite, static, namespace and collection wrappers; no V8/DOM engine is linked |
 | Code generation CLI | VERIFIED | check/validate/parse/inspect/dump-ir/generate/generate-bindings/version/help |
 | Numeric conversions | PARTIALLY_VERIFIED | all integer/float widths, restricted/unrestricted float handling, adapter-backed ToNumber and exact ToNumeric/ToBigInt limb storage, negative-zero/NaN/error preservation; capability-based any/undefined/boolean/object/symbol/interface/dictionary/enumeration/callback mappings and Promise/BufferSource boundaries are covered; JS-engine differential vectors remain |
 | String conversions | PARTIALLY_VERIFIED | distinct DOMString/USVString/ByteString UTF-16 matrix, ownership and failure cleanup; UTF-8 transcoding adapter is pending |
@@ -269,7 +272,9 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 1. Compare accepted/rejected WebIDL syntax against pinned WebIDL2.js fixtures.
 2. Complete semantic distinguishability, residual extended-attribute rules, exposure handling and collection inheritance constraints. The checked-in semantic corpus currently covers 21 accepted and 55 rejected cases; this is evidence for implemented clusters, not a claim of full WebIDL conformance.
 3. Implement dictionary/union/overload policies against a deterministic reference adapter.
-4. Extend executable wrapper generation to overloads, dictionaries, sequences,
-   unions, Promise and collection members with real conversion contracts.
+4. Extend executable wrapper generation to dictionaries, sequences, unions and
+   Promise with real conversion/materialization contracts; collection member
+   descriptors now exist, but engine-backed iterator/object materialization is
+   still pending.
 5. Introduce V8 integration only after ABI and lifetime contracts are well defined.
 7. Integrate koko-core incrementally with native and WPT regression tests.

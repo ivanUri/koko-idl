@@ -3,21 +3,29 @@
 Repository: `koko-idl`  
 Branch: `main`  
 Latest historical workflow checkpoint: `3e2d75b`; primitive standalone
-implementation checkpoints are `765e03d`, `ddd780f`, `85301db` and `2c3ba42`.
+implementation checkpoints are `765e03d`, `ddd780f`, `85301db`, `2c3ba42`,
+`327cb8d`, `5e4eeb6` and `0179ca1`.
 
 ## Primitive binding checkpoint — 2026-12-18
 
 Primitive batches A–D are implemented in commits `765e03d`, `ddd780f`,
 `85301db` and `2c3ba42`. The current standalone evidence is: Zig 0.17.1
-root suite `405/405` with `-fno-fuzz`; binding ABI `9/9`; binding-codegen
-`6/6`; and generated calculator binding compilation plus native callback
+root suite `412/412` with `-fno-fuzz`; binding ABI `11/11`; binding-codegen
+`9/9`; and generated calculator binding compilation plus native callback
 execution, plus a generated all-14-primitive wrapper execution, passed via
-`conformance/test_binding_codegen.py`.
+`conformance/test_binding_codegen.py`; the generated static/namespace/constant
+and maplike wrappers also compile and execute native callbacks.
 
 The 724-row conformance denominator is unchanged. These results verify the
 runtime-neutral compiler/ABI slice only. V8/WPT differential execution,
 BufferSource/typed-array engine behavior and koko-core migration are BLOCKED
 until the separate Batch F integration gate; no PASS is recorded for them.
+
+The current collection slice is intentionally host-owned: maplike, setlike and
+iterable descriptors preserve operation names, key/value/callback categories,
+readonly mutator policy and extended attributes. The standalone maplike
+fixture executes `get` and `set`; engine-backed iterator materialization and
+brand/lifetime behavior remain unverified.
 
 ## Verified state
 

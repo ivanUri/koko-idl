@@ -4,7 +4,7 @@
 **Repository:** [ivanUri/koko-idl](https://github.com/ivanUri/koko-idl)  
 **Baseline source:** `36ad7d1bd9f1549cfe75367bc5de04227b33c070` (main)  
 **Toolchain:** Zig 0.17.1  
-**Trạng thái:** PROPOSED / STATIC AUDIT — chưa triển khai hoặc chạy regression riêng cho các phát hiện trong tài liệu này.
+**Trạng thái:** IMPLEMENTED / VERIFIED for standalone batches A-E; V8/koko-core integration remains a separate blocked Batch F gate.
 
 ## 10. Execution checkpoint — Batch A (2026-12-18)
 
@@ -237,8 +237,8 @@ string policies, distinct string storage, explicit value identity kinds,
 nullable/optional/default/omitted/variadic states, and scalar overload
 selection before conversion.
 
-Actual evidence on Zig 0.17.1: root tests `405/405` with `-fno-fuzz`, binding
-ABI tests `9/9`, binding-codegen tests `6/6`, and
+Historical Batch B-D evidence on Zig 0.17.1: root tests `405/405` with
+`-fno-fuzz`, binding ABI tests `9/9`, binding-codegen tests `6/6`, and
 `conformance/test_binding_codegen.py` generated, compiled and executed both a
 calculator wrapper and an all-14-primitive wrapper. The previous 724-row
 conformance denominator is unchanged. V8, WPT differential execution,
@@ -251,6 +251,21 @@ optional; existing `convert`, `convertDefault`, and `toJs` callbacks remain
 valid. New generated bindings use exact string payload fields (`dom_string`,
 `usv_string`, `byte_string`) and `binding.BigInt`; the old generic string
 payload is no longer accepted, so hosts must migrate to the lossless fields.
+
+## Batch E execution checkpoint (2026-12-18)
+
+Batch E is recorded by commits `327cb8d`, `5e4eeb6` and `0179ca1`. The
+executable generator now emits exact typed-array/BufferSource descriptors,
+static/special/constant/namespace dispatch, and host-callback operation
+descriptors for maplike, setlike and iterable members. Generated calculator,
+all-14-primitive, declaration and maplike fixtures compile and execute native
+callbacks through the standalone ABI. Collection object materialization,
+iterator protocol behavior and real-engine brand/lifetime checks remain host or
+Batch F responsibilities.
+
+Current standalone evidence is root `412/412`, binding ABI `11/11`,
+binding-codegen `9/9`, and `conformance/test_binding_codegen.py` PASS on Zig
+0.17.1. The 724-row denominator and all external blockers are unchanged.
 
 ## 8. Không làm
 

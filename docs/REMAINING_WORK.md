@@ -6,9 +6,10 @@
 - Pin a WebIDL2.js/WebRef grammar corpus and close the remaining grammar edge cases (especially nested extended-attribute values and the full constant/default-value productions); the current parser now covers the main current definition/member/type forms.
 - Implement the complete WebIDL distinguishability/overload-resolution rules; the current pass rejects common optional-arity ambiguities but is not the full algorithm.
 - Add import/dependency diagnostics and source-map-aware multi-file CLI output; the compiler now exposes deterministic dependency metadata for planning.
-- Extend executable wrapper bodies from the current scalar, named/composite,
-  typed-array/BufferSource and static/namespace declaration slice to collection
-  member operations with concrete host contracts.
+- Extend the current collection wrapper slice with engine-backed object
+  materialization, iterator/forEach callback semantics and concrete lifetime
+  contracts. Maplike/setlike/iterable operation descriptors and native host
+  callback execution are now covered standalone.
 - Add complete UTF-8/WTF-8 string boundaries, engine-backed record/buffer/
   promise conversion and callback lifetime integration; dictionary
   order/default/required semantics and sequence IteratorClose/element-
@@ -32,6 +33,7 @@ scope. Remaining work is intentionally outside this standalone implementation:
   lifetime/exception verification.
 - Union, dictionary, sequence, record, Promise and named binding descriptors
   now preserve explicit conversion categories and host-owned opaque values.
-  Concrete collection member operations, engine coercion/brand checks and
-  JavaScript object materialization remain outside the standalone ABI and must
-  continue to fail explicitly rather than silently mapping to `object`.
+  Collection member descriptors are generated and exercised through host
+  callbacks; engine coercion/brand checks and JavaScript object/iterator
+  materialization remain outside the standalone ABI and must continue to fail
+  explicitly rather than silently mapping to `object`.

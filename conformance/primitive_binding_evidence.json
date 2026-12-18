@@ -4,28 +4,28 @@
   "toolchain": "Zig 0.17.1",
   "scope": "standalone primitive binding batches A-E",
   "inventory_denominator_changed": false,
-  "commits": ["765e03d", "ddd780f", "85301db", "2c3ba42"],
+  "commits": ["765e03d", "ddd780f", "85301db", "2c3ba42", "327cb8d", "5e4eeb6", "0179ca1"],
   "results": [
     {
       "command": "zig test src/root.zig -fno-fuzz",
       "result": "PASS",
-      "cases": "405/405",
+      "cases": "412/412",
       "note": "The runner prints the existing deterministic fuzz corpus summary; the process exit code is 0."
     },
     {
       "command": "zig test src/root.zig -fno-fuzz --test-filter \"binding ABI\"",
       "result": "PASS",
-      "cases": "9/9"
+      "cases": "11/11"
     },
     {
       "command": "zig test src/root.zig -fno-fuzz --test-filter \"binding_codegen\"",
       "result": "PASS",
-      "cases": "6/6"
+      "cases": "9/9"
     },
     {
       "command": "py conformance/test_binding_codegen.py",
       "result": "PASS",
-      "note": "Generated calculator wrapper and a generated all-14-primitive wrapper compiled; both invoked native callbacks successfully."
+      "note": "Generated calculator, all-14-primitive, static/namespace/constant and maplike wrappers compiled; all invoked native callbacks successfully."
     },
     {
       "command": "zig build fmt",

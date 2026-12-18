@@ -40,6 +40,14 @@
       "reason": "Added an independent external corpus replay harness and its executable test mapping for bounded fuzz/mutation reproducibility; no capability count or P0 baseline changed.",
       "recorded_at": "2026-12-18T03:51:08+00:00",
       "commit": "9bb292772edcc4a443cba0082c6d07243eb9d1f7"
+    },
+    {
+      "kind": "SCOPE_LOCK_UPDATED",
+      "old_scope_hash": "6b6ee9810805c2b92884a2a3f1a792a52bb654ac1139b18f18374297685c77ef",
+      "new_scope_hash": "6887229505e60922911d16537017bc1e026b43e8022e14a1e83df7c9df39f129",
+      "reason": "Promoted bounded Type Mapping, Runtime iterator, Memory ownership, Core Parity and Gecko-reference rows after independent executable gates; no inventory count changed.",
+      "recorded_at": "2026-12-18T05:05:40+00:00",
+      "commit": "31c7e47b32168456871d9c93f4ad292e12d9bcf0"
     }
   ]
 }

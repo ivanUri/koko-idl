@@ -569,6 +569,8 @@ pub const Binding = struct {
     }
 
     pub fn invokeCallback(self: *const Binding, callback: Value, this_value: Value, descriptor: *const CallbackDescriptor, arguments: []const Value) Error!Value {
+        validateCallbackDescriptor(descriptor) catch |err| return self.fail(err);
+        if (!callbackArityMatches(arguments.len, descriptor.parameters)) return self.fail(error.TypeError);
         const invoke = self.host.invokeCallback orelse return self.fail(error.Unsupported);
         return invoke(self.host.userdata, callback, this_value, descriptor, arguments) catch |err| return self.fail(err);
     }
@@ -1127,6 +1129,34 @@ fn arityMatches(argument_count: usize, parameters: []const Parameter) bool {
     if (parameters.len == 0) return argument_count == 0;
     if (parameters[parameters.len - 1].variadic) return true;
     return argument_count <= parameters.len;
+}
+
+fn callbackMinimumArity(parameters: []const CallbackParameterDescriptor) usize {
+    var minimum: usize = 0;
+    for (parameters, 0..) |parameter, index| {
+        if (!parameter.optional and !parameter.variadic) minimum = index + 1;
+    }
+    return minimum;
+}
+
+fn callbackArityMatches(argument_count: usize, parameters: []const CallbackParameterDescriptor) bool {
+    if (argument_count < callbackMinimumArity(parameters)) return false;
+    if (parameters.len == 0) return argument_count == 0;
+    if (parameters[parameters.len - 1].variadic) return true;
+    return argument_count <= parameters.len;
+}
+
+fn validateCallbackDescriptor(descriptor: *const CallbackDescriptor) Error!void {
+    if (descriptor.name.len == 0) return error.InvalidBinding;
+    for (descriptor.parameters, 0..) |parameter, index| {
+        if (parameter.name.len == 0) return error.InvalidBinding;
+        if (parameter.type_descriptor.kind == .void or parameter.type_descriptor.kind == .null)
+            return error.InvalidBinding;
+        if (parameter.variadic and (parameter.optional or index + 1 != descriptor.parameters.len))
+            return error.InvalidBinding;
+        if (parameter.default_value != null and (!parameter.optional or parameter.variadic))
+            return error.InvalidBinding;
+    }
 }
 
 fn matchValueKind(kind: ValueKind, parameter: Parameter) ?u16 {

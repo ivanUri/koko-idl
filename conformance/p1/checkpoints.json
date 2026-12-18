@@ -24,6 +24,12 @@
       "note": "Full root regression 395/395, zig build/fmt PASS, stress digests stable across four modes, benchmark repeatability PASS. Stability P1-STABI-002 remains PARTIAL because no external fuzz corpus/artifact and Windows coverage-guided fuzz is unavailable.",
       "commit": "13fb20d34bb2f5078d116ce234129d01652fdb09",
       "recorded_at": "2026-12-18T02:35:06+00:00"
+    },
+    {
+      "package": "stability",
+      "note": "Bounded external corpus replay is VERIFIED at 36/45 applicable P1; next batch requires a pinned real WebIDL engine/V8 bridge for remaining engine-bound rows.",
+      "commit": "67fa404959f74711834ee6e3fc8fec21f59ada89",
+      "recorded_at": "2026-12-18T03:58:17+00:00"
     }
   ]
 }

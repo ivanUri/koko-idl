@@ -7,15 +7,24 @@ on:
 jobs:
   inventory:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Install pinned Zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
       - run: python3 conformance/workflow.py validate
       - run: python3 conformance/workflow.py status
       - run: python3 conformance/workflow.py next
+      - name: P0 executable reference gates
+        run: python3 conformance/workflow.py test
       - name: P1 inventory integrity
         run: python3 conformance/p1/workflow_p1.py validate
       - name: P1 inventory tests
         run: python3 -m unittest conformance/test_p1_inventory.py -v
+      - name: P1 executable standalone gates
+        run: python3 conformance/p1/workflow_p1.py test
       - name: Release ledger structural gate
         run: python3 conformance/release_gate.py
       - name: Release ledger unit test

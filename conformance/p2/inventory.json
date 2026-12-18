@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
   "scope": "P2 source-derived integration inventory; denominator is generated from discovered current checkout artifacts.",
-  "generated_at": "2026-12-18T12:59:58+07:00",
-  "audited_commit": "31369de37b4952857c4eb5a42cd9c7b38dabc683",
-  "audited_core_commit": "48e5fd9479c2c297a8e9ca8c055905108e9e1a5c",
+  "generated_at": "2026-12-18T13:12:05+07:00",
+  "audited_commit": "751305e96c69d9459f665bde84911c3be4598916",
+  "audited_core_commit": "0396d6cc832c0f1534a864299ab499c1291fdc5a",
   "source_pins": {
     "koko-idl": {
       "repository": "git@github-ivan:ivanUri/koko-idl.git",
       "checkout": "/Users/huydev/Desktop/koko-base/koko-idl",
-      "commit": "31369de37b4952857c4eb5a42cd9c7b38dabc683",
-      "tree": "4a2f08cd57657d0ce451cc147ab247b207afc4a7",
+      "commit": "751305e96c69d9459f665bde84911c3be4598916",
+      "tree": "eeebdbec18361e2dc1d9cbfe5e1fe5f723c26692",
       "dirty": true,
       "status": "LOCAL_CHECKOUT"
     },
     "koko-core": {
       "repository": "git@github-ivan:ivanUri/koko-core.git",
       "checkout": "/Users/huydev/Desktop/koko-base/koko-core",
-      "commit": "48e5fd9479c2c297a8e9ca8c055905108e9e1a5c",
-      "tree": "2a542cda58dd9a0ebe792358f7d73be2df30c9e5",
+      "commit": "0396d6cc832c0f1534a864299ab499c1291fdc5a",
+      "tree": "9b0173c9c43b4c483669b056ae0da18c22671619",
       "dirty": true,
       "status": "LOCAL_CHECKOUT"
     },
@@ -1804,16 +1804,16 @@
       "repository": "koko-core",
       "path": "build.zig",
       "scope": "build-ci",
-      "sha256": "de5570c58cadfbc685415eeb3c6b5abb980d8f93be7f7f59da13f03fda5f25c2",
-      "bytes": 68759,
-      "lines": 1545
+      "sha256": "7cd2b3bd378524decbb7131a5abec6c4f06fddeb3112ef088790b8804fe211b2",
+      "bytes": 69465,
+      "lines": 1560
     },
     {
       "repository": "koko-core",
       "path": "build.zig.zon",
       "scope": "build-ci",
-      "sha256": "54934a4aea2c9713a177820d95dfe0fb500f343c03ee1f00329f58e5b318a2ef",
-      "bytes": 3501,
+      "sha256": "937b21f773dab4899c147f0bc4e0f3f6d0849f38f3377ee048d7633b7c294edb",
+      "bytes": 3490,
       "lines": 69
     },
     {
@@ -3612,9 +3612,9 @@
       "repository": "koko-core",
       "path": "src/core/js/webidl_native.zig",
       "scope": "webidl",
-      "sha256": "796c209738002a569c875280cf8096ca9c379015c6b4a132bb0386288256d2d2",
-      "bytes": 1599,
-      "lines": 37
+      "sha256": "d996b35df5c91c069ff2ad024bb0c52e83dd02767e50370efbecf54daad37546",
+      "bytes": 1713,
+      "lines": 39
     },
     {
       "repository": "koko-core",
@@ -7380,9 +7380,9 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "build-ci",
-        "sha256": "de5570c58cadfbc685415eeb3c6b5abb980d8f93be7f7f59da13f03fda5f25c2",
-        "bytes": 68759,
-        "lines": 1545
+        "sha256": "7cd2b3bd378524decbb7131a5abec6c4f06fddeb3112ef088790b8804fe211b2",
+        "bytes": 69465,
+        "lines": 1560
       }
     },
     {
@@ -7420,8 +7420,8 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "build-ci",
-        "sha256": "54934a4aea2c9713a177820d95dfe0fb500f343c03ee1f00329f58e5b318a2ef",
-        "bytes": 3501,
+        "sha256": "937b21f773dab4899c147f0bc4e0f3f6d0849f38f3377ee048d7633b7c294edb",
+        "bytes": 3490,
         "lines": 69
       }
     },
@@ -8500,9 +8500,9 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "webidl",
-        "sha256": "796c209738002a569c875280cf8096ca9c379015c6b4a132bb0386288256d2d2",
-        "bytes": 1599,
-        "lines": 37
+        "sha256": "d996b35df5c91c069ff2ad024bb0c52e83dd02767e50370efbecf54daad37546",
+        "bytes": 1713,
+        "lines": 39
       }
     },
     {
@@ -13728,13 +13728,15 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 7,
+        "match_count": 9,
         "sample_lines": [
           171,
           176,
           182,
           183,
-          220
+          187,
+          198,
+          235
         ]
       }
     },
@@ -17288,8 +17290,8 @@
         "match_count": 3,
         "sample_lines": [
           1,
-          7,
-          20
+          9,
+          22
         ]
       }
     },
@@ -117424,7 +117426,7 @@
       }
     },
     {
-      "id": "P2-04-fcf4c5ae377f",
+      "id": "P2-04-745c1daac621",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "callback",
@@ -117435,7 +117437,7 @@
         {
           "source_id": "koko-core",
           "path": "build.zig",
-          "anchor": "line:454",
+          "anchor": "line:469",
           "role": "runtime-observation"
         }
       ],
@@ -117462,8 +117464,8 @@
       "observation": {
         "match_count": 2,
         "sample_lines": [
-          454,
-          795
+          469,
+          810
         ]
       }
     },
@@ -148509,22 +148511,22 @@
           40,
           55,
           66,
-          252,
-          379,
-          399,
-          413,
-          481,
-          495,
-          507,
-          511,
-          891,
-          936,
-          943,
-          955,
-          1016,
-          1066,
-          1324,
-          1326
+          267,
+          394,
+          414,
+          428,
+          496,
+          510,
+          522,
+          526,
+          906,
+          951,
+          958,
+          970,
+          1031,
+          1081,
+          1339,
+          1341
         ]
       }
     },
@@ -154801,7 +154803,7 @@
       }
     },
     {
-      "id": "P2-04-9b707f5cd753",
+      "id": "P2-04-efccf904e8a4",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "ownership-lifetime",
@@ -154812,7 +154814,7 @@
         {
           "source_id": "koko-core",
           "path": "src/core/js/webidl_native.zig",
-          "anchor": "line:8",
+          "anchor": "line:10",
           "role": "runtime-observation"
         }
       ],
@@ -154839,14 +154841,14 @@
       "observation": {
         "match_count": 20,
         "sample_lines": [
-          8,
-          9,
+          10,
           11,
-          15,
-          21,
-          22,
+          13,
+          17,
+          23,
           24,
-          29
+          26,
+          31
         ]
       }
     },
@@ -184717,7 +184719,7 @@
       }
     },
     {
-      "id": "P2-04-661952e689b4",
+      "id": "P2-04-cfd3a73a8c86",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "runtime-adapter",
@@ -184728,7 +184730,7 @@
         {
           "source_id": "koko-core",
           "path": "build.zig",
-          "anchor": "line:239",
+          "anchor": "line:254",
           "role": "runtime-observation"
         }
       ],
@@ -184755,26 +184757,26 @@
       "observation": {
         "match_count": 30,
         "sample_lines": [
-          239,
-          320,
-          364,
-          367,
-          389,
-          403,
+          254,
+          335,
+          379,
+          382,
           404,
-          409,
-          528,
-          718,
-          882,
-          1059,
-          1060,
-          1061,
-          1121,
-          1181,
-          1182,
-          1183,
-          1184,
-          1185
+          418,
+          419,
+          424,
+          543,
+          733,
+          897,
+          1074,
+          1075,
+          1076,
+          1136,
+          1196,
+          1197,
+          1198,
+          1199,
+          1200
         ]
       }
     },
@@ -232497,7 +232499,7 @@
       }
     },
     {
-      "id": "P2-05-3f1fa6aa6b64",
+      "id": "P2-05-9951ed258d84",
       "group_id": "05",
       "group": "P2.05: Automated Web API Binding Generation",
       "kind": "binding-registration",
@@ -232508,7 +232510,7 @@
         {
           "source_id": "koko-core",
           "path": "build.zig",
-          "anchor": "line:173",
+          "anchor": "line:174",
           "role": "runtime-observation"
         }
       ],
@@ -232533,11 +232535,12 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 3,
+        "match_count": 4,
         "sample_lines": [
-          173,
-          485,
-          884
+          174,
+          175,
+          500,
+          899
         ]
       }
     },

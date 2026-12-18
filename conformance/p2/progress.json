@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "P2 source-derived integration inventory; denominator is generated from discovered current checkout artifacts.",
-  "audited_commit": "31369de37b4952857c4eb5a42cd9c7b38dabc683",
+  "audited_commit": "751305e96c69d9459f665bde84911c3be4598916",
   "packages": {
     "p2_01_inventory": {
       "status": "IN_PROGRESS",
@@ -2122,7 +2122,7 @@
         "P2-04-506872e16690",
         "P2-04-db91573e9f5c",
         "P2-04-63074295fa0e",
-        "P2-04-fcf4c5ae377f",
+        "P2-04-745c1daac621",
         "P2-04-73c3e8f11396",
         "P2-04-688d65530edd",
         "P2-04-8e2e10f82b7c",
@@ -2874,7 +2874,7 @@
         "P2-04-e53dee8c97ca",
         "P2-04-531556706083",
         "P2-04-b1f9e8640d23",
-        "P2-04-9b707f5cd753",
+        "P2-04-efccf904e8a4",
         "P2-04-513b9127be39",
         "P2-04-98c4101a1639",
         "P2-04-02bfd828544e",
@@ -3458,7 +3458,7 @@
         "P2-04-2c3ea23290b7",
         "P2-04-6ccdfdc48bfc",
         "P2-04-14f2057dcb2e",
-        "P2-04-661952e689b4",
+        "P2-04-cfd3a73a8c86",
         "P2-04-eac942ba4828",
         "P2-04-3af695b4f5e8",
         "P2-04-c0b71b32eaa6",
@@ -4412,7 +4412,7 @@
       "verified": 0,
       "remaining": [
         "P2-05-4f97586a2750",
-        "P2-05-3f1fa6aa6b64",
+        "P2-05-9951ed258d84",
         "P2-05-3ba71f1fa668",
         "P2-05-dffad8f78f61",
         "P2-05-0515dee369fc",
@@ -23178,7 +23178,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-fcf4c5ae377f": {
+    "P2-04-745c1daac621": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -29194,7 +29194,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-9b707f5cd753": {
+    "P2-04-efccf904e8a4": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -33866,7 +33866,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-661952e689b4": {
+    "P2-04-cfd3a73a8c86": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -41410,7 +41410,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-05-3f1fa6aa6b64": {
+    "P2-05-9951ed258d84": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,

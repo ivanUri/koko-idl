@@ -15612,7 +15612,7 @@
       "kind": "package-prerequisite"
     },
     {
-      "from": "P2-04-fcf4c5ae377f",
+      "from": "P2-04-745c1daac621",
       "to": [
         "p2_01_inventory",
         "p2_03_migration"
@@ -21628,7 +21628,7 @@
       "kind": "package-prerequisite"
     },
     {
-      "from": "P2-04-9b707f5cd753",
+      "from": "P2-04-efccf904e8a4",
       "to": [
         "p2_01_inventory",
         "p2_03_migration"
@@ -26300,7 +26300,7 @@
       "kind": "package-prerequisite"
     },
     {
-      "from": "P2-04-661952e689b4",
+      "from": "P2-04-cfd3a73a8c86",
       "to": [
         "p2_01_inventory",
         "p2_03_migration"
@@ -33844,7 +33844,7 @@
       "kind": "package-prerequisite"
     },
     {
-      "from": "P2-05-3f1fa6aa6b64",
+      "from": "P2-05-9951ed258d84",
       "to": [
         "p2_02_compiler",
         "p2_03_migration"

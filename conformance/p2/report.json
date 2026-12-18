@@ -1,18 +1,13 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-18T12:59:58+07:00",
-  "audited_commit": "31369de37b4952857c4eb5a42cd9c7b38dabc683",
-  "audited_core_commit": "48e5fd9479c2c297a8e9ca8c055905108e9e1a5c",
+  "generated_at": "2026-12-18T13:12:05+07:00",
+  "audited_commit": "751305e96c69d9459f665bde84911c3be4598916",
+  "audited_core_commit": "0396d6cc832c0f1534a864299ab499c1291fdc5a",
   "inventory": 6403,
   "status": {
-    "BLOCKED": 0,
-    "FAILED": 0,
     "IMPLEMENTED": 6200,
     "MISSING": 129,
-    "NOT_APPLICABLE": 0,
-    "PARTIAL": 74,
-    "STUB": 0,
-    "VERIFIED": 0
+    "PARTIAL": 74
   },
   "groups": {
     "01": {
@@ -2140,7 +2135,7 @@
         "P2-04-506872e16690",
         "P2-04-db91573e9f5c",
         "P2-04-63074295fa0e",
-        "P2-04-fcf4c5ae377f",
+        "P2-04-745c1daac621",
         "P2-04-73c3e8f11396",
         "P2-04-688d65530edd",
         "P2-04-8e2e10f82b7c",
@@ -2892,7 +2887,7 @@
         "P2-04-e53dee8c97ca",
         "P2-04-531556706083",
         "P2-04-b1f9e8640d23",
-        "P2-04-9b707f5cd753",
+        "P2-04-efccf904e8a4",
         "P2-04-513b9127be39",
         "P2-04-98c4101a1639",
         "P2-04-02bfd828544e",
@@ -3476,7 +3471,7 @@
         "P2-04-2c3ea23290b7",
         "P2-04-6ccdfdc48bfc",
         "P2-04-14f2057dcb2e",
-        "P2-04-661952e689b4",
+        "P2-04-cfd3a73a8c86",
         "P2-04-eac942ba4828",
         "P2-04-3af695b4f5e8",
         "P2-04-c0b71b32eaa6",
@@ -4430,7 +4425,7 @@
       "verified": [],
       "remaining": [
         "P2-05-4f97586a2750",
-        "P2-05-3f1fa6aa6b64",
+        "P2-05-9951ed258d84",
         "P2-05-3ba71f1fa668",
         "P2-05-dffad8f78f61",
         "P2-05-0515dee369fc",
@@ -6503,8 +6498,8 @@
     }
   },
   "source_pins": {
-    "koko-idl": "31369de37b4952857c4eb5a42cd9c7b38dabc683",
-    "koko-core": "48e5fd9479c2c297a8e9ca8c055905108e9e1a5c",
+    "koko-idl": "751305e96c69d9459f665bde84911c3be4598916",
+    "koko-core": "0396d6cc832c0f1534a864299ab499c1291fdc5a",
     "webref": "fbf4756ee9a95eedf4ef55a3286b6f8b1c7d8731",
     "wpt": null,
     "chromium-blink": null,
@@ -6515,12 +6510,12 @@
     "webidl2": null
   },
   "warnings": [
-    "wpt: source checkout/commit unavailable; comparison remains blocked",
-    "chromium-blink: source checkout/commit unavailable; comparison remains blocked",
-    "mdn-browser-compat-data: source checkout/commit unavailable; comparison remains blocked",
-    "whatwg-webidl: source checkout/commit unavailable; comparison remains blocked",
-    "gecko: source checkout/commit unavailable; comparison remains blocked",
-    "webidl2: source checkout/commit unavailable; comparison remains blocked"
+    "wpt: None",
+    "chromium-blink: Optional because a full Chromium checkout is large; normal runs should provide a smaller pinned Blink WebIDL artifact via --input.",
+    "mdn-browser-compat-data: None",
+    "whatwg-webidl: No local WHATWG WebIDL checkout was found.",
+    "gecko: No local Gecko checkout was found.",
+    "webidl2: No local WebIDL2 checkout was found."
   ],
   "errors": [],
   "valid": true

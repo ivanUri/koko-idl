@@ -127,6 +127,15 @@ pub const TypeFieldDescriptor = struct {
     extended_attributes: []const ExtendedAttribute = &.{},
 };
 
+pub const CallbackParameterDescriptor = struct {
+    name: []const u8,
+    type_descriptor: TypeDescriptor,
+    optional: bool = false,
+    variadic: bool = false,
+    default_value: ?[]const u8 = null,
+    extended_attributes: []const ExtendedAttribute = &.{},
+};
+
 pub const TypeDescriptor = struct {
     kind: ConversionKind,
     nullable: bool = false,
@@ -135,6 +144,8 @@ pub const TypeDescriptor = struct {
     inheritance: ?[]const u8 = null,
     arguments: []const TypeDescriptor = &.{},
     fields: []const TypeFieldDescriptor = &.{},
+    callback_result: ?*const TypeDescriptor = null,
+    callback_parameters: []const CallbackParameterDescriptor = &.{},
     extended_attributes: []const ExtendedAttribute = &.{},
     id: u64 = 0,
 };

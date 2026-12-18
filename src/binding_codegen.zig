@@ -145,6 +145,25 @@ fn namedDictionary(module: ir.Module, name: []const u8) ?ir.Dictionary {
     return fallback;
 }
 
+fn namedCallback(module: ir.Module, name: []const u8) ?ir.Callback {
+    for (module.callbacks) |item| {
+        if (std.mem.eql(u8, item.name, name)) return item;
+    }
+    return null;
+}
+
+fn namedCallbackInterfaceOperation(module: ir.Module, name: []const u8) ?ir.Operation {
+    for (module.interfaces) |interface| {
+        if (!interface.callback or !std.mem.eql(u8, interface.name, name)) continue;
+        const members = if (interface.materialized) interface.effective_members else interface.members;
+        for (members) |member| switch (member) {
+            .operation => |operation| return operation,
+            else => {},
+        };
+    }
+    return null;
+}
+
 fn bufferPolicy(ty: ir.Type, extra: []const ast.ExtendedAttribute) BufferPolicy {
     return .{
         .shared = hasAttribute(ty.extended_attributes, "AllowShared") or hasAttribute(extra, "AllowShared"),
@@ -252,11 +271,44 @@ fn emitTypeDescriptor(out: *std.ArrayList(u8), allocator: std.mem.Allocator, mod
             }
         }
     }
+    if (std.mem.eql(u8, kind, "callback_function")) {
+        if (namedCallback(module, ty.name)) |callback| {
+            try emitCallbackSignature(out, allocator, module, callback.result, callback.parameters);
+        } else if (namedCallbackInterfaceOperation(module, ty.name)) |operation| {
+            try emitCallbackSignature(out, allocator, module, operation.result, operation.parameters);
+        }
+    } else if (std.mem.eql(u8, kind, "callback_interface")) {
+        if (namedCallbackInterfaceOperation(module, ty.name)) |operation| {
+            try emitCallbackSignature(out, allocator, module, operation.result, operation.parameters);
+        }
+    }
     try emitExtendedAttributes(out, allocator, ty.extended_attributes, "extended_attributes");
     if (ty.id != 0) {
         var encoded: [32]u8 = undefined;
         const text = std.fmt.bufPrint(&encoded, ", .id = {d}", .{ty.id}) catch return error.OutOfMemory;
         try emit(out, allocator, text);
+    }
+    try emit(out, allocator, " }");
+}
+
+fn emitCallbackSignature(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, result: ir.Type, parameters: []const ir.Parameter) Error!void {
+    try emit(out, allocator, ", .callback_result = &");
+    try emitTypeDescriptor(out, allocator, module, result);
+    if (parameters.len == 0) return;
+    try emit(out, allocator, ", .callback_parameters = &.{");
+    for (parameters) |parameter| {
+        try emit(out, allocator, " binding.CallbackParameterDescriptor{ .name = ");
+        try emitStringLiteral(out, allocator, parameter.name);
+        try emit(out, allocator, ", .type_descriptor = ");
+        try emitTypeDescriptor(out, allocator, module, parameter.ty);
+        if (parameter.optional) try emit(out, allocator, ", .optional = true");
+        if (parameter.variadic) try emit(out, allocator, ", .variadic = true");
+        if (parameter.default_value) |default_value| {
+            try emit(out, allocator, ", .default_value = ");
+            try emitStringLiteral(out, allocator, default_value);
+        }
+        try emitExtendedAttributes(out, allocator, parameter.extended_attributes, "extended_attributes");
+        try emit(out, allocator, " },");
     }
     try emit(out, allocator, " }");
 }

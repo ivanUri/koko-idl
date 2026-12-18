@@ -133,6 +133,9 @@ pub const CallbackParameterDescriptor = struct {
     optional: bool = false,
     variadic: bool = false,
     default_value: ?[]const u8 = null,
+    numeric_policy: NumericPolicy = .modulo,
+    string_policy: StringPolicy = .normal,
+    buffer_policy: BufferSourcePolicy = .{},
     extended_attributes: []const ExtendedAttribute = &.{},
 };
 

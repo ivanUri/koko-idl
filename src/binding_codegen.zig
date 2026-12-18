@@ -304,18 +304,30 @@ fn emitCallbackSignature(out: *std.ArrayList(u8), allocator: std.mem.Allocator, 
     try emitTypeDescriptorDepth(out, allocator, module, result, depth);
     if (parameters.len == 0) return;
     try emit(out, allocator, ", .callback_parameters = ");
-    try emitCallbackParameters(out, allocator, module, parameters);
+    try emitCallbackParameters(out, allocator, module, parameters, depth);
 }
 
-fn emitCallbackParameters(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, parameters: []const ir.Parameter) Error!void {
+fn emitCallbackParameters(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, parameters: []const ir.Parameter, depth: usize) Error!void {
     try emit(out, allocator, "&.{");
     for (parameters) |parameter| {
+        const parameter_numeric_policy = try numericPolicy(parameter.ty, parameter.extended_attributes);
+        const parameter_string_policy = stringPolicy(parameter.ty, parameter.extended_attributes);
+        const parameter_buffer_policy = bufferPolicy(parameter.ty, parameter.extended_attributes);
         try emit(out, allocator, " binding.CallbackParameterDescriptor{ .name = ");
         try emitStringLiteral(out, allocator, parameter.name);
         try emit(out, allocator, ", .type_descriptor = ");
         try emitTypeDescriptorDepth(out, allocator, module, parameter.ty, depth);
         if (parameter.optional) try emit(out, allocator, ", .optional = true");
         if (parameter.variadic) try emit(out, allocator, ", .variadic = true");
+        if (!std.mem.eql(u8, parameter_numeric_policy, "modulo")) {
+            try emit(out, allocator, ", .numeric_policy = .");
+            try emit(out, allocator, parameter_numeric_policy);
+        }
+        if (!std.mem.eql(u8, parameter_string_policy, "normal")) {
+            try emit(out, allocator, ", .string_policy = .");
+            try emit(out, allocator, parameter_string_policy);
+        }
+        try emitBufferPolicy(out, allocator, parameter_buffer_policy, "buffer_policy");
         if (parameter.default_value) |default_value| {
             try emit(out, allocator, ", .default_value = ");
             try emitStringLiteral(out, allocator, default_value);
@@ -335,7 +347,7 @@ fn emitCallbackBinding(out: *std.ArrayList(u8), allocator: std.mem.Allocator, mo
     try emitTypeDescriptor(out, allocator, module, result);
     if (parameters.len != 0) {
         try emit(out, allocator, ", .parameters = ");
-        try emitCallbackParameters(out, allocator, module, parameters);
+        try emitCallbackParameters(out, allocator, module, parameters, 0);
     }
     if (callback_interface) try emit(out, allocator, ", .callback_interface = true");
     if (operation) |operation_name| {

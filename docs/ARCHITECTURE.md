@@ -38,3 +38,11 @@ generated path executable and testable without importing a JavaScript engine,
 while keeping V8-specific receiver, realm, prototype and garbage-collection
 behavior in the adapter. Unsupported IDL shapes fail code generation rather
 than silently becoming no-op wrappers.
+
+The executable ABI makes two JavaScript result distinctions explicit. A
+`TypeDescriptor` may set `allows_undefined` independently of `nullable`, which
+preserves the Web IDL maplike `get()` missing-key result versus a stored `null`.
+The runtime adapter also exposes an optional `keyedCollectionSameValueZero`
+capability for setlike entry validation; this prevents opaque host handles from
+being used as a substitute for JavaScript value equality when the host can
+provide the real comparison.

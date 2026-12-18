@@ -20,3 +20,19 @@ The public package is exported from `src/root.zig`:
 AST and IR names borrow source storage. Callers should use an arena for one
 compilation and retain source bytes until the AST/IR is released. Generated
 contracts are declarations and adapter handles, not a V8 implementation.
+
+## Executable binding result semantics
+
+`binding.TypeDescriptor` keeps `nullable` and JavaScript `undefined` separate.
+The additive `allows_undefined` flag is used by generated `maplike.get`
+descriptors: a missing key is returned as the host's `undefined` sentinel,
+while a stored nullable value remains `null`. Hosts returning a missing result
+must use `NativeValue{ .kind = .undefined, .value = .undefined }`; they must
+not encode it as a nullable value. Existing descriptors default the flag to
+`false`, so this is source-compatible for existing host initializers.
+
+`runtime.Adapter.keyedCollectionSameValueZero` is an optional host capability
+for validating setlike iterator entries. It is required when distinct opaque
+handles can represent the same JavaScript value. Hosts that omit it retain the
+legacy canonical-handle identity fallback; generated bindings never infer
+JavaScript equality from pointer identity when the capability is available.

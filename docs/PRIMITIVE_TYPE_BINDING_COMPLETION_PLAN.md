@@ -227,6 +227,21 @@ Baseline:
 
 Giữ `docs/IMPLEMENTATION_STATUS.md`, `docs/REMAINING_WORK.md`, API/architecture nếu cần, conformance maps/progress/checkpoints/report và test-evidence nhất quán với thay đổi; không sửa inventory counts để che lỗi. Ghi rõ baseline commit, commit mới, status từng PRIM và các bloque chưa giải quyết. Chỉ mark DONE khi đủ reviewed scope + independent tests + reproducible evidence. Tài liệu này là implementation plan; không phải bằng chứng đã thực hiện.
 
+## Standalone continuation checkpoint - 2026-12-19
+
+The implementation remains scoped to the runtime-neutral IDL compiler and
+executable binding ABI. Generated `maplike.get` now carries an additive
+`TypeDescriptor.allows_undefined` bit so a missing key is not conflated with a
+stored nullable value. Setlike entry validation can use the host's optional
+`keyedCollectionSameValueZero` capability instead of treating opaque handle
+addresses as JavaScript equality.
+
+PRIM-01 through PRIM-08 remain `VERIFIED` for the standalone scope already
+documented in this plan. The 724-row conformance denominator is unchanged.
+The generated binding gate passes on Zig 0.17.1. Native coverage-guided fuzzing
+is `BLOCKED` on Windows by the Zig 0.17.1 COFF/Windows fuzzing limitation; this
+is recorded as an environment blocker, not a project PASS or FAIL.
+
 ## Batch B–D execution checkpoint (2026-12-18)
 
 Batch A is recorded by commit `765e03d`; Batch B by `ddd780f`; Batch C by

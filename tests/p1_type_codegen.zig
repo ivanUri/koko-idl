@@ -243,10 +243,13 @@ test "P1-CODEG-001 generated contracts are byte-identical for pinned input" {
     try std.testing.expectEqualStrings(first, second);
 }
 
-test "P1-CODEG-003 rejects unsupported binding shapes explicitly" {
+test "P1-CODEG-003 emits executable maplike shapes explicitly" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
-    const document = try parser.parseDocument(arena.allocator(), "interface Unsupported { maplike<DOMString, long>; };");
+    const document = try parser.parseDocument(arena.allocator(), "interface MapSurface { maplike<DOMString, long>; };");
     const module = try ir.lower(arena.allocator(), document);
-    try std.testing.expectError(error.UnsupportedBindingType, binding_codegen.generateIR(std.testing.allocator, module, "src/binding.zig"));
+    const generated = try binding_codegen.generateIR(std.testing.allocator, module, "src/binding.zig");
+    defer std.testing.allocator.free(generated);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "maplike_get") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ".allows_undefined = true") != null);
 }

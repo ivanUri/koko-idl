@@ -251,6 +251,29 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
 | Fuzzing / benchmarks | PARTIALLY_VERIFIED | parser fuzz target, 2,000-case malformed stress, 256 deterministic mutations, allocation-failure cleanup, and a seven-sample median ReleaseFast benchmark pass; native Windows coverage-guided fuzzing remains unavailable |
 | koko-core migration | BLOCKED | requires native koko-core/V8 compatibility gates and an integration branch |
 
+## Standalone continuation checkpoint - 2026-12-19
+
+Commit `8955ae9` adds executable maplike result semantics and generated-binding
+regressions. `TypeDescriptor.allows_undefined` is additive and is emitted only
+for generated `maplike.get` results, preserving the distinction between a
+missing key (`undefined`) and a present nullable value (`null`). The generated
+binding smoke gate passes after its temporary harness copies `runtime.zig` and
+implements the required interface brand predicate.
+
+Commit `ea73716` adds the intentionally host-owned runtime change: setlike entry
+validation can call `Adapter.keyedCollectionSameValueZero`, while legacy hosts
+without that optional callback retain canonical-handle identity validation.
+This avoids claiming JavaScript equality from opaque pointer identity.
+
+Final observed gates are root `414/414` in all
+four optimize modes, binding `83/83`, binding-codegen `136/136`, workflow
+conversion `166`, runtime/composite `113`, IR/parser/semantic `128`, codegen
+`171`, P1 standalone `74/74` plus `5/5`, and the stability stress/contract/
+benchmark gates. PRIM-01 through PRIM-08 remain `VERIFIED` for the standalone
+runtime-neutral scope documented above. No ledger denominator or PASS count is
+changed by these ABI-boundary regressions. Real V8/koko-core behavior remains
+`BLOCKED`.
+
 ## Known limitations
 
 - Parser still does not cover every current/legacy WebIDL production, including Unicode identifier normalization and all buffer/Promise rules. Extended attributes retain balanced raw argument slices, while the defined simple identifier/integer lists remain split into values. Enum members are restricted to string literals and supported generic containers enforce their required arity. Default-value parsing covers scalar/string and empty `[]`/`{}` literals, with basic scalar/container/enum compatibility checks; the complete WebIDL default-value matrix remains pending. Inherited attributes are represented in AST/IR and semantic validation rejects readonly/static combinations; leading-underscore identifier escaping and reserved definition/member names are enforced. Semantic validation now checks `[Clamp]`/`[EnforceRange]` as integer-only, argument/member qualifiers, mutual exclusion, and readonly-attribute restrictions, plus the syntax and target shape of `[Exposed]`/`[Global]`, `[NewObject]`/`[Default]`/`[PutForwards]`, `[SameObject]`/`[Replaceable]`, and the covered legacy applicability rules for `[LegacyLenientSetter]`, `[LegacyLenientThis]`, `[Unscopable]`, `[LegacyUnforgeable]`, and callback-only `[LegacyTreatNonObjectAsNull]`.

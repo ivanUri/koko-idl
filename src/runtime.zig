@@ -838,6 +838,11 @@ pub const Adapter = struct {
     keyedCollectionDelete: ?*const fn (userdata: *anyopaque, kind: KeyedCollectionKind, object: Value, key: Value) Error!bool = null,
     keyedCollectionClear: ?*const fn (userdata: *anyopaque, kind: KeyedCollectionKind, object: Value) Error!void = null,
     keyedCollectionItems: ?*const fn (userdata: *anyopaque, kind: KeyedCollectionKind, object: Value, iteration: KeyedCollectionIteration) Error!KeyedCollectionItems = null,
+    /// Compare opaque JavaScript values using the host's SameValueZero
+    /// semantics. This is required when a setlike iterator represents the
+    /// same primitive with distinct host handles; the identity fallback is
+    /// retained for legacy hosts that only expose canonical handles.
+    keyedCollectionSameValueZero: ?*const fn (userdata: *anyopaque, left: Value, right: Value) Error!bool = null,
     /// Optional unified collection method dispatch. Typed callbacks above
     /// remain available for hosts that prefer them; this callback is useful
     /// for generated method tables and must return the method's declared
@@ -3333,7 +3338,7 @@ pub fn keyedCollectionItems(adapter: *const Adapter, kind: KeyedCollectionKind, 
     const items = adapter.keyedCollectionItems orelse return error.Unsupported;
     var result = try items(adapter.userdata, kind, object, iteration);
     errdefer releaseKeyedCollectionItems(adapter, &result);
-    if (result.kind != kind or result.iteration != iteration or !validCollectionItems(result.kind, result.iteration, result.entries)) return error.TypeError;
+    if (result.kind != kind or result.iteration != iteration or !(try validCollectionItems(adapter, result.kind, result.iteration, result.entries))) return error.TypeError;
     return result;
 }
 
@@ -3372,7 +3377,7 @@ fn keyedCollectionItemsMethod(
     var result = try keyedCollectionDispatch(adapter, kind, object, method, .{});
     switch (result) {
         .items => |items| {
-            if (items.kind != kind or items.iteration != iteration or !validCollectionItems(items.kind, items.iteration, items.entries)) {
+            if (items.kind != kind or items.iteration != iteration or !(try validCollectionItems(adapter, items.kind, items.iteration, items.entries))) {
                 releaseKeyedCollectionMethodResult(adapter, &result);
                 return error.TypeError;
             }
@@ -3503,16 +3508,21 @@ fn validateObservableArrayDescriptor(key: OwnPropertyKey, descriptor: PropertyDe
     }
 }
 
-fn validCollectionItems(kind: KeyedCollectionKind, iteration: KeyedCollectionIteration, entries: []const KeyedCollectionEntry) bool {
+fn validCollectionItems(adapter: *const Adapter, kind: KeyedCollectionKind, iteration: KeyedCollectionIteration, entries: []const KeyedCollectionEntry) Error!bool {
     _ = iteration;
     if (kind == .setlike) {
         // KeyedCollectionItems carries both fields for every iteration shape.
         // A setlike collection has no distinct key/value pair: its entries
         // algorithm yields [value, value], and keys/values are projections of
-        // that same host value.  Value is opaque at this boundary, so the
-        // adapter's canonical handle identity is the only equality available
-        // without importing an engine-specific SameValueZero implementation.
-        for (entries) |entry| if (!sameValue(entry.key, entry.value)) return false;
+        // that same host value. Prefer the host's SameValueZero operation so
+        // opaque handles are not mistaken for JavaScript value identity.
+        for (entries) |entry| {
+            const equal = if (adapter.keyedCollectionSameValueZero) |same_value_zero|
+                try same_value_zero(adapter.userdata, entry.key, entry.value)
+            else
+                sameValue(entry.key, entry.value);
+            if (!equal) return false;
+        }
     }
     return true;
 }
@@ -3641,7 +3651,7 @@ pub fn keyedCollectionDispatch(
                     .iterator => if (kind == .maplike) KeyedCollectionIteration.entries else KeyedCollectionIteration.values,
                     else => unreachable,
                 };
-                if (items.kind != kind or items.iteration != expected or !validCollectionItems(items.kind, items.iteration, items.entries)) return error.TypeError;
+                if (items.kind != kind or items.iteration != expected or !(try validCollectionItems(adapter, items.kind, items.iteration, items.entries))) return error.TypeError;
             },
             else => return error.TypeError,
         },
@@ -7600,6 +7610,74 @@ test "runtime whatwg.sections.js-setlike keys and values reject mismatched host 
     try std.testing.expectError(error.TypeError, keyedCollectionKeys(&adapter, .setlike, object));
     try std.testing.expectEqual(@as(usize, 1), state.releases);
     try std.testing.expectError(error.TypeError, keyedCollectionValues(&adapter, .setlike, object));
+    try std.testing.expectEqual(@as(usize, 2), state.releases);
+}
+
+test "runtime setlike validation uses host SameValueZero for opaque handles" {
+    const State = struct {
+        object: Value,
+        entries: []const KeyedCollectionEntry,
+        equivalent: bool = true,
+        comparisons: usize = 0,
+        releases: usize = 0,
+    };
+    const Mock = struct {
+        fn typeOf(_: *anyopaque, _: Value) Error!ValueKind {
+            return .object;
+        }
+        fn number(_: *anyopaque, _: Value) Error!f64 {
+            return 0;
+        }
+        fn string(_: *anyopaque, _: Value, _: std.mem.Allocator) Error![]u16 {
+            return &.{};
+        }
+        fn get(_: *anyopaque, _: Value, _: PropertyKey) Error!Value {
+            return error.Unsupported;
+        }
+        fn call(_: *anyopaque, _: Value, _: Value, _: []const Value) Error!Value {
+            return error.Unsupported;
+        }
+        fn items(userdata: *anyopaque, kind: KeyedCollectionKind, _: Value, iteration: KeyedCollectionIteration) Error!KeyedCollectionItems {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            return .{ .kind = kind, .iteration = iteration, .entries = state.entries, .release = releaseItems };
+        }
+        fn sameValueZero(userdata: *anyopaque, _: Value, _: Value) Error!bool {
+            const state: *State = @ptrCast(@alignCast(userdata));
+            state.comparisons += 1;
+            return state.equivalent;
+        }
+        fn releaseItems(userdata: *anyopaque, _: []const KeyedCollectionEntry) void {
+            (@as(*State, @ptrCast(@alignCast(userdata)))).releases += 1;
+        }
+    };
+
+    var object_marker: u8 = 0;
+    var first_marker: u8 = 1;
+    var second_marker: u8 = 2;
+    const object = Value{ .handle = @ptrCast(&object_marker) };
+    const entries = [_]KeyedCollectionEntry{
+        .{ .key = .{ .handle = @ptrCast(&first_marker) }, .value = .{ .handle = @ptrCast(&second_marker) } },
+    };
+    var state = State{ .object = object, .entries = &entries };
+    const adapter = Adapter{
+        .userdata = @ptrCast(&state),
+        .typeOf = Mock.typeOf,
+        .toNumber = Mock.number,
+        .toStringUtf16 = Mock.string,
+        .get = Mock.get,
+        .call = Mock.call,
+        .keyedCollectionItems = Mock.items,
+        .keyedCollectionSameValueZero = Mock.sameValueZero,
+    };
+
+    var items = try keyedCollectionEntries(&adapter, .setlike, object);
+    releaseKeyedCollectionItems(&adapter, &items);
+    try std.testing.expectEqual(@as(usize, 1), state.comparisons);
+    try std.testing.expectEqual(@as(usize, 1), state.releases);
+
+    state.equivalent = false;
+    try std.testing.expectError(error.TypeError, keyedCollectionValues(&adapter, .setlike, object));
+    try std.testing.expectEqual(@as(usize, 2), state.comparisons);
     try std.testing.expectEqual(@as(usize, 2), state.releases);
 }
 

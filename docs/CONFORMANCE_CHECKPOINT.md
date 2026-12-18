@@ -27,6 +27,27 @@ readonly mutator policy and extended attributes. The standalone maplike
 fixture executes `get` and `set`; engine-backed iterator materialization and
 brand/lifetime behavior remain unverified.
 
+## Continuation checkpoint - 2026-12-19
+
+The standalone executable binding regression now verifies that generated
+`maplike.get` descriptors carry an explicit `allows_undefined` result bit.
+Missing keys and stored nullable values therefore retain distinct native value
+identity. The runtime collection contract also accepts the optional host
+`keyedCollectionSameValueZero` comparator for setlike entry validation; the
+identity fallback is retained only for legacy canonical-handle hosts.
+
+Final standalone evidence on Zig 0.17.1 Windows x86_64: root `zig build test`
+reports `414/414` in Debug, ReleaseSafe, ReleaseFast and ReleaseSmall;
+binding module `83/83`; binding-codegen module `136/136`; workflow groups
+conversion `166`, runtime/composite `113`, IR/parser/semantic `128`, and
+codegen `171`; P1 standalone runtime/memory `74/74` and type/codegen `5/5`;
+and the generated-binding, stress, external-corpus and benchmark gates pass.
+The conformance denominator remains `724` with `697 PASS`, `27 UNTESTED`,
+`0 FAIL`; these changes do not promote inventory rows. Native coverage-guided
+fuzzing is `BLOCKED` by Zig 0.17.1 Windows COFF support, not by a reproduced
+project crash. Real-engine differential remains `BLOCKED` because no pinned
+WebIDL bridge exists. No koko-core build or source was accessed.
+
 ## Verified state
 
 - Inventory keys: `724/724` preserved.

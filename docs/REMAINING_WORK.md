@@ -18,6 +18,24 @@
 - Add parser/semantic/codegen/composite fuzz targets and expand allocation-failure tests to all conversion paths; iterator and dictionary ownership failure paths now have focused coverage.
 - Expand compiler benchmarks with peak memory/allocation counts and variability reporting.
 - Integrate one koko-core interface on a dedicated branch after V8 and licensing gates pass.
+
+## Standalone continuation checkpoint (2026-12-19)
+
+- The executable binding slice now distinguishes `maplike.get()` missing-key
+  `undefined` from a stored nullable `null` through the additive
+  `TypeDescriptor.allows_undefined` field. Generated collection descriptors
+  carry the flag only for `maplike.get`; nested argument and field descriptors
+  remain unchanged.
+- Setlike entry validation now accepts a host-provided
+  `keyedCollectionSameValueZero` comparator, with an explicit legacy identity
+  fallback for hosts that expose only canonical handles. A regression covers
+  equivalent distinct handles, rejected pairs and one-shot cleanup.
+- `conformance/test_binding_codegen.py` now copies the standalone runtime
+  module and supplies interface brand predicates in its native fixtures. The
+  generated calculator, primitive, declaration and collection harnesses pass.
+- Native coverage-guided fuzzing remains `BLOCKED` on Windows under Zig
+  0.17.1 because the toolchain reports `--fuzz not yet implemented for
+  windows` / unsupported `coff`; no project fuzz failure is claimed.
 # Primitive binding remaining work — 2026-12-18
 
 Batches A–D are complete for the standalone, runtime-neutral compiler/ABI

@@ -30,6 +30,12 @@
       "note": "Bounded external corpus replay is VERIFIED at 36/45 applicable P1; next batch requires a pinned real WebIDL engine/V8 bridge for remaining engine-bound rows.",
       "commit": "67fa404959f74711834ee6e3fc8fec21f59ada89",
       "recorded_at": "2026-12-18T03:58:17+00:00"
+    },
+    {
+      "package": "async",
+      "note": "Added createDefaultAsyncIterator host factory contract: preflight-before-create, object validation, optional same-realm validation, and regression coverage for successful, cross-realm, and preflight-failure paths. Real engine scheduling remains blocked.",
+      "commit": "2198cb525e33c4ec23ca295693563b6db0a82c71",
+      "recorded_at": "2026-12-18T04:35:27+00:00"
     }
   ]
 }

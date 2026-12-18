@@ -118,12 +118,22 @@ pub const ExtendedAttribute = struct {
 /// structure in source order; `name`, `reference`, and `id` retain named and
 /// typedef identity without forcing the host to reverse-engineer a
 /// ConversionKind.
+pub const TypeFieldDescriptor = struct {
+    name: []const u8,
+    type_descriptor: TypeDescriptor,
+    required: bool = false,
+    default_value: ?[]const u8 = null,
+    extended_attributes: []const ExtendedAttribute = &.{},
+};
+
 pub const TypeDescriptor = struct {
     kind: ConversionKind,
     nullable: bool = false,
     name: []const u8 = "",
     reference: ?[]const u8 = null,
+    inheritance: ?[]const u8 = null,
     arguments: []const TypeDescriptor = &.{},
+    fields: []const TypeFieldDescriptor = &.{},
     extended_attributes: []const ExtendedAttribute = &.{},
     id: u64 = 0,
 };
@@ -885,6 +895,33 @@ fn nativeValueMatchesDescriptor(value: NativeValue, expected: ConversionKind, nu
             for (record.entries) |entry| {
                 if (!nativeValueMatchesDescriptor(entry.key, descriptor.arguments[0].kind, descriptor.arguments[0].nullable, buffer_policy, descriptor.arguments[0])) return false;
                 if (!nativeValueMatchesDescriptor(entry.value, descriptor.arguments[1].kind, descriptor.arguments[1].nullable, buffer_policy, descriptor.arguments[1])) return false;
+            }
+            return true;
+        },
+        .dictionary => |dictionary| {
+            if (descriptor.fields.len == 0) return true;
+            for (dictionary.fields) |field| {
+                if (!field.present) continue;
+                var matched: ?TypeFieldDescriptor = null;
+                for (descriptor.fields) |candidate| {
+                    if (std.mem.eql(u8, candidate.name, field.name)) {
+                        matched = candidate;
+                        break;
+                    }
+                }
+                const candidate = matched orelse return false;
+                if (!nativeValueMatchesDescriptor(field.value, candidate.type_descriptor.kind, candidate.type_descriptor.nullable, buffer_policy, candidate.type_descriptor)) return false;
+            }
+            for (descriptor.fields) |candidate| {
+                if (!candidate.required) continue;
+                var present = false;
+                for (dictionary.fields) |field| {
+                    if (field.present and std.mem.eql(u8, candidate.name, field.name)) {
+                        present = true;
+                        break;
+                    }
+                }
+                if (!present) return false;
             }
             return true;
         },

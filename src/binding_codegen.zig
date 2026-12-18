@@ -117,6 +117,34 @@ fn namedConversionKind(module: ir.Module, name: []const u8) ?[]const u8 {
     return null;
 }
 
+fn namedInheritance(module: ir.Module, name: []const u8) ?[]const u8 {
+    var fallback: ?[]const u8 = null;
+    for (module.interfaces) |item| {
+        if (std.mem.eql(u8, item.name, name)) {
+            fallback = item.inheritance;
+            if (!item.partial) return item.inheritance;
+        }
+    }
+    for (module.dictionaries) |item| {
+        if (std.mem.eql(u8, item.name, name)) {
+            fallback = item.inheritance;
+            if (!item.partial) return item.inheritance;
+        }
+    }
+    return fallback;
+}
+
+fn namedDictionary(module: ir.Module, name: []const u8) ?ir.Dictionary {
+    var fallback: ?ir.Dictionary = null;
+    for (module.dictionaries) |item| {
+        if (std.mem.eql(u8, item.name, name)) {
+            fallback = item;
+            if (!item.partial) return item;
+        }
+    }
+    return fallback;
+}
+
 fn bufferPolicy(ty: ir.Type, extra: []const ast.ExtendedAttribute) BufferPolicy {
     return .{
         .shared = hasAttribute(ty.extended_attributes, "AllowShared") or hasAttribute(extra, "AllowShared"),
@@ -189,6 +217,10 @@ fn emitTypeDescriptor(out: *std.ArrayList(u8), allocator: std.mem.Allocator, mod
         try emit(out, allocator, ", .reference = ");
         try emitStringLiteral(out, allocator, reference);
     }
+    if (namedInheritance(module, ty.name)) |inheritance| {
+        try emit(out, allocator, ", .inheritance = ");
+        try emitStringLiteral(out, allocator, inheritance);
+    }
     if (ty.arguments.len != 0) {
         try emit(out, allocator, ", .arguments = &.{");
         for (ty.arguments) |argument| {
@@ -197,6 +229,28 @@ fn emitTypeDescriptor(out: *std.ArrayList(u8), allocator: std.mem.Allocator, mod
             try emit(out, allocator, ",");
         }
         try emit(out, allocator, " }");
+    }
+    if (std.mem.eql(u8, kind, "dictionary")) {
+        if (namedDictionary(module, ty.name)) |dictionary| {
+            const fields = if (dictionary.materialized) dictionary.effective_members else dictionary.members;
+            if (fields.len != 0) {
+                try emit(out, allocator, ", .fields = &.{");
+                for (fields) |field| {
+                    try emit(out, allocator, " binding.TypeFieldDescriptor{ .name = ");
+                    try emitStringLiteral(out, allocator, field.name);
+                    try emit(out, allocator, ", .type_descriptor = ");
+                    try emitTypeDescriptor(out, allocator, module, field.ty);
+                    if (field.required) try emit(out, allocator, ", .required = true");
+                    if (field.default_value) |default_value| {
+                        try emit(out, allocator, ", .default_value = ");
+                        try emitStringLiteral(out, allocator, default_value);
+                    }
+                    try emitExtendedAttributes(out, allocator, field.extended_attributes, "extended_attributes");
+                    try emit(out, allocator, " },");
+                }
+                try emit(out, allocator, " }");
+            }
+        }
     }
     try emitExtendedAttributes(out, allocator, ty.extended_attributes, "extended_attributes");
     if (ty.id != 0) {
@@ -517,6 +571,10 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: 
             try emit(out, allocator, "_parameters");
             try emit(out, allocator, ", .result_type = .{ .kind = .interface, .name = ");
             try emitStringLiteral(out, allocator, interface.name);
+            if (interface.inheritance) |inheritance| {
+                try emit(out, allocator, ", .inheritance = ");
+                try emitStringLiteral(out, allocator, inheritance);
+            }
             try emit(out, allocator, " }");
             try emitExtendedAttributes(out, allocator, constructor.extended_attributes, "extended_attributes");
             try emit(out, allocator, ", .invoke = invoke } };\n    }\n\n    pub fn call_");

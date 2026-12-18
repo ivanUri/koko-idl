@@ -49,7 +49,8 @@ def test() -> int:
         ("extract", [sys.executable, "conformance/p2/extract_p2_inventory.py"]),
         ("audit", [sys.executable, "conformance/p2/audit_p2_inventory.py"]),
     ]
-    runs: dict[str, object] = {}
+    existing = json.loads((ROOT / "test-evidence.json").read_text(encoding="utf-8")) if (ROOT / "test-evidence.json").exists() else {}
+    runs: dict[str, object] = dict(existing.get("runs", {}))
     first_snapshot = None
     for key, command in commands:
         result = run(command)

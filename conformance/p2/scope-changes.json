@@ -69,6 +69,26 @@
       "recorded_at": "2026-12-18T14:41:00+07:00",
       "commit": "f7e4e757df2ad027bfb8659ec85f2a687a270c57",
       "core_commit": "7cfaf6e0d9e6437745364c03dec1a9b959cfcade"
+    },
+    {
+      "kind": "SCOPE_LOCK_UPDATED",
+      "old_scope_hash": "c733fcc8699383787cc1fa38c031cf2c7909a363c4695de3feb4418b1fdf42ff",
+      "new_scope_hash": "ea5fd14d03bcdcd656a584aa24e1f19744cf2e9164f272357084131644d3f482",
+      "entry_count": 6431,
+      "reason": "The source-derived denominator changed after re-scanning the current checkout; no requirement was removed or renamed by hand.",
+      "recorded_at": "2026-12-18T15:07:36+07:00",
+      "commit": "938af44ebc7505b43ca8f2cd93cb3f372bfabdfc",
+      "core_commit": "087c0aec755516973042c7e2ae75a8f19983c7d8"
+    },
+    {
+      "kind": "SCOPE_LOCK_UPDATED",
+      "old_scope_hash": "ea5fd14d03bcdcd656a584aa24e1f19744cf2e9164f272357084131644d3f482",
+      "new_scope_hash": "ea2895a62800e88f0f3ef65a219152b343df2613aca74e99aa1ccee55f103fea",
+      "entry_count": 6437,
+      "reason": "The source-derived denominator changed after re-scanning the current checkout; no requirement was removed or renamed by hand.",
+      "recorded_at": "2026-12-18T15:11:32+07:00",
+      "commit": "938af44ebc7505b43ca8f2cd93cb3f372bfabdfc",
+      "core_commit": "f58ca2a70915096c06dad02f2d38e5a4ae313a9d"
     }
   ]
 }

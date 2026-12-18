@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "P2 source-derived integration inventory; denominator is generated from discovered current checkout artifacts.",
-  "audited_commit": "f7e4e757df2ad027bfb8659ec85f2a687a270c57",
+  "audited_commit": "938af44ebc7505b43ca8f2cd93cb3f372bfabdfc",
   "packages": {
     "p2_01_inventory": {
       "status": "IN_PROGRESS",
@@ -143,7 +143,7 @@
     },
     "p2_02_compiler": {
       "status": "IN_PROGRESS",
-      "mapped": 205,
+      "mapped": 206,
       "verified": 0,
       "remaining": [
         "P2-02-7dfc8adff128",
@@ -162,7 +162,7 @@
         "P2-02-7dfd45a7c6ea",
         "P2-02-6c1f826aa588",
         "P2-02-19a288b5e67a",
-        "P2-02-dd04d422fe26",
+        "P2-02-aa7272b0bd49",
         "P2-02-b82e399c68c1",
         "P2-02-32df9b4de950",
         "P2-02-963ebc6d4e38",
@@ -178,10 +178,11 @@
         "P2-02-828dee8af912",
         "P2-02-6a92b8d8081f",
         "P2-02-9bb15dc6d209",
-        "P2-02-3037de502414",
-        "P2-02-58fb39da6834",
-        "P2-02-672c57f81604",
-        "P2-02-17c7f2142b06",
+        "P2-02-f10b22bd52ab",
+        "P2-02-d9c9e32f0934",
+        "P2-02-d007de4440a1",
+        "P2-02-82921324a338",
+        "P2-02-1b7cdeb1d10d",
         "P2-02-c8a168718f57",
         "P2-02-a01b4cd76e81",
         "P2-02-a13afce38b51",
@@ -359,7 +360,7 @@
     "p2_03_migration": {
       "status": "IN_PROGRESS",
       "mapped": 1754,
-      "verified": 0,
+      "verified": 17,
       "remaining": [
         "P2-03-8e5b8db5d2da",
         "P2-03-411d97d6e4a2",
@@ -461,9 +462,6 @@
         "P2-03-d4e52d27bca8",
         "P2-03-d106bfeeefe8",
         "P2-03-1f5ac1a0aadf",
-        "P2-03-aacaa383dde5",
-        "P2-03-25cf6795168a",
-        "P2-03-62ca23fe2c47",
         "P2-03-a6888ab4ee18",
         "P2-03-4a5915960bd0",
         "P2-03-d299d2f5337a",
@@ -477,7 +475,6 @@
         "P2-03-f3eecd12ef8e",
         "P2-03-77a8ec23f1c2",
         "P2-03-590361c30118",
-        "P2-03-475f83a773b5",
         "P2-03-02f378bc8c81",
         "P2-03-82ef328f7dc0",
         "P2-03-183e63c93dab",
@@ -492,17 +489,11 @@
         "P2-03-a22912539a04",
         "P2-03-a0b9648cf527",
         "P2-03-391f6946d28a",
-        "P2-03-f70a5a198d36",
-        "P2-03-2f3463b552b4",
         "P2-03-6fbc8a20c304",
-        "P2-03-420169b338ee",
         "P2-03-23edfb438a4d",
         "P2-03-479b51dbe09b",
-        "P2-03-76a6383f572c",
-        "P2-03-b84fbf433955",
         "P2-03-f343b2c22845",
         "P2-03-d8946b7c5396",
-        "P2-03-272d108b6d40",
         "P2-03-30521389dfde",
         "P2-03-9e3817fc3a68",
         "P2-03-a4e74ba23943",
@@ -653,7 +644,6 @@
         "P2-03-91b76cbc6499",
         "P2-03-8732537f6c9a",
         "P2-03-a344dc86eb9a",
-        "P2-03-bec88ead9e63",
         "P2-03-a1e7522f1c23",
         "P2-03-5b792b8fff0b",
         "P2-03-a2e38890566a",
@@ -866,7 +856,6 @@
         "P2-03-6f306f9f6c43",
         "P2-03-a5e070a46f7e",
         "P2-03-b52a2a370b25",
-        "P2-03-092b9943df06",
         "P2-03-ffaa0baa76e0",
         "P2-03-fa888df5f128",
         "P2-03-b28d14fe8d46",
@@ -994,7 +983,6 @@
         "P2-03-c49bfcb98aa8",
         "P2-03-174c2ae8c5df",
         "P2-03-03faaebf5667",
-        "P2-03-8ab09788803d",
         "P2-03-82e3ddbd20c9",
         "P2-03-92339a120120",
         "P2-03-009ce4aaeac7",
@@ -1012,7 +1000,6 @@
         "P2-03-216fedb7924a",
         "P2-03-742ec35c1d20",
         "P2-03-41348d9973e6",
-        "P2-03-abf02b73ca6f",
         "P2-03-9d038d3fc31e",
         "P2-03-8f69ff48298a",
         "P2-03-431c900259c4",
@@ -1200,7 +1187,6 @@
         "P2-03-cd760192a6ea",
         "P2-03-9de63218551e",
         "P2-03-683d32217d25",
-        "P2-03-00ad5be0010f",
         "P2-03-ea9897e8d07d",
         "P2-03-0c1f2678702f",
         "P2-03-4ffdd664188b",
@@ -1241,7 +1227,6 @@
         "P2-03-b0b3a83a9795",
         "P2-03-623381d92fc3",
         "P2-03-6a108fbc7f8e",
-        "P2-03-19b913b61143",
         "P2-03-4a58907dcc4b",
         "P2-03-89b9d2b4afbc",
         "P2-03-d55ee331d4da",
@@ -1420,7 +1405,6 @@
         "P2-03-15abe280f13c",
         "P2-03-80169d2cd6e2",
         "P2-03-e10e2d1786f2",
-        "P2-03-d6089ca6950f",
         "P2-03-bb9b207a1483",
         "P2-03-0774efdb6735",
         "P2-03-1092b1d5b2c2",
@@ -2123,7 +2107,7 @@
     },
     "p2_04_v8_runtime": {
       "status": "IN_PROGRESS",
-      "mapped": 2296,
+      "mapped": 2300,
       "verified": 0,
       "remaining": [
         "P2-04-fc4a88cec6e1",
@@ -2131,13 +2115,13 @@
         "P2-04-506872e16690",
         "P2-04-db91573e9f5c",
         "P2-04-63074295fa0e",
-        "P2-04-7fc22cfa7c34",
+        "P2-04-db6d3ffb075f",
         "P2-04-73c3e8f11396",
         "P2-04-688d65530edd",
         "P2-04-8e2e10f82b7c",
         "P2-04-b1268176fa4f",
         "P2-04-a1b547e110ec",
-        "P2-04-875f847628cd",
+        "P2-04-cdb9732c92be",
         "P2-04-b5b93702154b",
         "P2-04-7d936606f96e",
         "P2-04-6f2d1a9f0ce2",
@@ -2345,8 +2329,9 @@
         "P2-04-e380e1fd5e63",
         "P2-04-e7493cdd9e95",
         "P2-04-7764de7b4747",
-        "P2-04-3e8ed700d7ee",
-        "P2-04-1b1c5e83b9c9",
+        "P2-04-cb2dea20daad",
+        "P2-04-b461c4343119",
+        "P2-04-cbab09ae0189",
         "P2-04-6ff55f56a060",
         "P2-04-4a78a161759f",
         "P2-04-ceadfa90cddc",
@@ -2576,10 +2561,11 @@
         "P2-04-0a78815d8c03",
         "P2-04-301462eba884",
         "P2-04-13db62d2c9f9",
-        "P2-04-978e33574199",
-        "P2-04-3b702c86e976",
-        "P2-04-2e8fd498507b",
-        "P2-04-1c685dbb6cd5",
+        "P2-04-afe4d88893e2",
+        "P2-04-1058677e31bd",
+        "P2-04-0a21dfb470f9",
+        "P2-04-afffe34d96d8",
+        "P2-04-05eacaa96fe6",
         "P2-04-1f09bd604e18",
         "P2-04-810a0cd14a06",
         "P2-04-b86936820716",
@@ -2775,8 +2761,9 @@
         "P2-04-f0080d5ecc52",
         "P2-04-8b24e6a2f8ad",
         "P2-04-5f6e54341728",
-        "P2-04-76dae6857705",
-        "P2-04-51f2fb466c16",
+        "P2-04-028eafaccb54",
+        "P2-04-f43b6856c148",
+        "P2-04-46a806b6cf37",
         "P2-04-93d09433e532",
         "P2-04-fac43729936b",
         "P2-04-47dffbdf93b4",
@@ -3278,7 +3265,7 @@
         "P2-04-72011dde4db0",
         "P2-04-2f69d0b5f2f4",
         "P2-04-92522b61f87b",
-        "P2-04-68e3f5247371",
+        "P2-04-fa5607f53446",
         "P2-04-245eb6378df8",
         "P2-04-73dcc9042f54",
         "P2-04-f1f383ca301c",
@@ -3474,7 +3461,7 @@
         "P2-04-2c3ea23290b7",
         "P2-04-6ccdfdc48bfc",
         "P2-04-14f2057dcb2e",
-        "P2-04-8fb3552c5d43",
+        "P2-04-845abf218dd1",
         "P2-04-eac942ba4828",
         "P2-04-3af695b4f5e8",
         "P2-04-c0b71b32eaa6",
@@ -3496,8 +3483,8 @@
         "P2-04-19120ba1d347",
         "P2-04-d1e27e423e55",
         "P2-04-7d5532358326",
-        "P2-04-0c5ba6607858",
-        "P2-04-0860af7af984",
+        "P2-04-7842f4232780",
+        "P2-04-fee2bfaab5dd",
         "P2-04-07412c691013",
         "P2-04-cd33b01b2e49",
         "P2-04-067cff2941d8",
@@ -4132,9 +4119,10 @@
         "P2-04-e701af85dcdb",
         "P2-04-2061ad7b8c18",
         "P2-04-e1ca7fcd22fa",
-        "P2-04-618eb6808b02",
-        "P2-04-12d9705d7e4b",
-        "P2-04-5724631251e2",
+        "P2-04-71b7ebaccd84",
+        "P2-04-a71558fa5577",
+        "P2-04-f9f7f352f91e",
+        "P2-04-fcc27b2e1401",
         "P2-04-bd64689d4a0b",
         "P2-04-8f29a3cd4614",
         "P2-04-e7b5c441c748",
@@ -4434,7 +4422,7 @@
       "verified": 0,
       "remaining": [
         "P2-05-1d2d2abd5aeb",
-        "P2-05-9951ed258d84",
+        "P2-05-24e328023be4",
         "P2-05-3ba71f1fa668",
         "P2-05-dffad8f78f61",
         "P2-05-0515dee369fc",
@@ -4444,7 +4432,7 @@
         "P2-05-3844048c5d98",
         "P2-05-319ee6e36b91",
         "P2-05-f7922a34fca3",
-        "P2-05-f6ed438ec921",
+        "P2-05-8a40c49ac5f0",
         "P2-05-5d6e906af95b",
         "P2-05-a7c207ae3172",
         "P2-05-770854e9fab6",
@@ -5875,7 +5863,7 @@
     },
     "p2_06_browser_compat": {
       "status": "IN_PROGRESS",
-      "mapped": 15,
+      "mapped": 16,
       "verified": 0,
       "remaining": [
         "P2-06-338b66c6cc57",
@@ -5884,6 +5872,7 @@
         "P2-06-f3689157e52b",
         "P2-06-822d7f1fa91c",
         "P2-06-067e9d50fe3d",
+        "P2-06-4b3039138430",
         "P2-06-5a0128d2077f",
         "P2-06-fea7752a33f5",
         "P2-06-40a0b39a0bda",
@@ -7694,7 +7683,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-02-dd04d422fe26": {
+    "P2-02-aa7272b0bd49": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -7822,7 +7811,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-02-3037de502414": {
+    "P2-02-f10b22bd52ab": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -7830,7 +7819,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-02-58fb39da6834": {
+    "P2-02-d9c9e32f0934": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -7838,7 +7827,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-02-672c57f81604": {
+    "P2-02-d007de4440a1": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -7846,7 +7835,15 @@
       "command": null,
       "evidence": null
     },
-    "P2-02-17c7f2142b06": {
+    "P2-02-82921324a338": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
+    "P2-02-1b7cdeb1d10d": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -9327,12 +9324,12 @@
       "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
     },
     "P2-03-3ea2e4295bc3": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-86dd2f3bcd46": {
       "status": "IMPLEMENTED",
@@ -9407,12 +9404,12 @@
       "evidence": null
     },
     "P2-03-6fe9b03fa0a0": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-f51c65185866": {
       "status": "IMPLEMENTED",
@@ -10007,28 +10004,28 @@
       "evidence": null
     },
     "P2-03-aacaa383dde5": {
-      "status": "PARTIAL",
-      "verification": "UNTESTED",
-      "evidence_key": null,
-      "commit": null,
-      "command": null,
-      "evidence": "The current compatibility report marks this API surface partial; migration requires a capability or runtime decision."
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime_koko_spa_core",
+      "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+      "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+      "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18"
     },
     "P2-03-25cf6795168a": {
-      "status": "PARTIAL",
-      "verification": "UNTESTED",
-      "evidence_key": null,
-      "commit": null,
-      "command": null,
-      "evidence": "The current compatibility report marks this API surface partial; migration requires a capability or runtime decision."
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime_koko_spa_core",
+      "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+      "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+      "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18"
     },
     "P2-03-62ca23fe2c47": {
-      "status": "PARTIAL",
-      "verification": "UNTESTED",
-      "evidence_key": null,
-      "commit": null,
-      "command": null,
-      "evidence": "The current compatibility report marks this API surface partial; migration requires a capability or runtime decision."
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime_koko_spa_core",
+      "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+      "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+      "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18"
     },
     "P2-03-a6888ab4ee18": {
       "status": "IMPLEMENTED",
@@ -10095,12 +10092,12 @@
       "evidence": null
     },
     "P2-03-d18b0a01acf5": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-1ba463ff260c": {
       "status": "IMPLEMENTED",
@@ -10135,12 +10132,12 @@
       "evidence": null
     },
     "P2-03-475f83a773b5": {
-      "status": "MISSING",
-      "verification": "UNTESTED",
-      "evidence_key": null,
-      "commit": null,
-      "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime_koko_spa_core",
+      "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+      "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+      "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18"
     },
     "P2-03-02f378bc8c81": {
       "status": "IMPLEMENTED",
@@ -10255,20 +10252,20 @@
       "evidence": null
     },
     "P2-03-f70a5a198d36": {
-      "status": "MISSING",
-      "verification": "UNTESTED",
-      "evidence_key": null,
-      "commit": null,
-      "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime_koko_spa_core",
+      "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+      "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+      "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18"
     },
     "P2-03-2f3463b552b4": {
-      "status": "MISSING",
-      "verification": "UNTESTED",
-      "evidence_key": null,
-      "commit": null,
-      "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime_koko_spa_core",
+      "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+      "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+      "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18"
     },
     "P2-03-6fbc8a20c304": {
       "status": "IMPLEMENTED",
@@ -10279,12 +10276,12 @@
       "evidence": null
     },
     "P2-03-420169b338ee": {
-      "status": "MISSING",
-      "verification": "UNTESTED",
-      "evidence_key": null,
-      "commit": null,
-      "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime_koko_spa_core",
+      "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+      "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+      "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18"
     },
     "P2-03-23edfb438a4d": {
       "status": "IMPLEMENTED",
@@ -10303,20 +10300,20 @@
       "evidence": null
     },
     "P2-03-76a6383f572c": {
-      "status": "MISSING",
-      "verification": "UNTESTED",
-      "evidence_key": null,
-      "commit": null,
-      "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime_koko_spa_core",
+      "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+      "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+      "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18"
     },
     "P2-03-b84fbf433955": {
-      "status": "MISSING",
-      "verification": "UNTESTED",
-      "evidence_key": null,
-      "commit": null,
-      "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime_koko_spa_core",
+      "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+      "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+      "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18"
     },
     "P2-03-f343b2c22845": {
       "status": "IMPLEMENTED",
@@ -10335,12 +10332,12 @@
       "evidence": null
     },
     "P2-03-272d108b6d40": {
-      "status": "MISSING",
-      "verification": "UNTESTED",
-      "evidence_key": null,
-      "commit": null,
-      "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime_koko_spa_core",
+      "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+      "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+      "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18"
     },
     "P2-03-30521389dfde": {
       "status": "IMPLEMENTED",
@@ -11063,12 +11060,12 @@
       "evidence": null
     },
     "P2-03-9a7a93f126ae": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-bcb4207ae749": {
       "status": "IMPLEMENTED",
@@ -11151,12 +11148,12 @@
       "evidence": null
     },
     "P2-03-8c86eb2c0317": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-b01b7ccc1671": {
       "status": "IMPLEMENTED",
@@ -11543,12 +11540,12 @@
       "evidence": null
     },
     "P2-03-bec88ead9e63": {
-      "status": "PARTIAL",
-      "verification": "UNTESTED",
-      "evidence_key": null,
-      "commit": null,
-      "command": null,
-      "evidence": "The current compatibility report marks this API surface partial; migration requires a capability or runtime decision."
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime_koko_spa_core",
+      "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+      "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+      "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18"
     },
     "P2-03-a1e7522f1c23": {
       "status": "IMPLEMENTED",
@@ -11631,20 +11628,20 @@
       "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
     },
     "P2-03-f9a80f89ac23": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-93d168db6f9a": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-30adc48d55ba": {
       "status": "IMPLEMENTED",
@@ -11775,12 +11772,12 @@
       "evidence": null
     },
     "P2-03-5f6077c5c721": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-00e5510da267": {
       "status": "IMPLEMENTED",
@@ -11791,12 +11788,12 @@
       "evidence": null
     },
     "P2-03-c2943f5b13ba": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-4f3f41965345": {
       "status": "IMPLEMENTED",
@@ -12167,12 +12164,12 @@
       "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
     },
     "P2-03-1f5f6bd3452a": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-d88ff01b0c13": {
       "status": "IMPLEMENTED",
@@ -12399,28 +12396,28 @@
       "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
     },
     "P2-03-e441e680e4f7": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-05393dc661c4": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-ab673957ab71": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-8589a14a0572": {
       "status": "MISSING",
@@ -12463,12 +12460,12 @@
       "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
     },
     "P2-03-85a9cb0633bd": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-ea306ca53387": {
       "status": "IMPLEMENTED",
@@ -12487,28 +12484,28 @@
       "evidence": null
     },
     "P2-03-cd63d14326cf": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-fbd1fd415a3f": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-2697453efa34": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-77f2bf7d0b39": {
       "status": "IMPLEMENTED",
@@ -12551,12 +12548,12 @@
       "evidence": null
     },
     "P2-03-8cb1e158e2cb": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-7ffea6263846": {
       "status": "IMPLEMENTED",
@@ -12591,20 +12588,20 @@
       "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
     },
     "P2-03-9e85c3a577db": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-eb2e97f4c038": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-6d746901e86e": {
       "status": "IMPLEMENTED",
@@ -12615,12 +12612,12 @@
       "evidence": null
     },
     "P2-03-bf308108b203": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-4ccf5410df53": {
       "status": "IMPLEMENTED",
@@ -12679,12 +12676,12 @@
       "evidence": null
     },
     "P2-03-56a90a3c17a2": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-92c5f47bedf2": {
       "status": "IMPLEMENTED",
@@ -12703,20 +12700,20 @@
       "evidence": null
     },
     "P2-03-976cebd3be56": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-51850ff8cf2c": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-b85c1738918a": {
       "status": "IMPLEMENTED",
@@ -12783,12 +12780,12 @@
       "evidence": null
     },
     "P2-03-19aa68c08f96": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-2728d4e48353": {
       "status": "IMPLEMENTED",
@@ -12799,20 +12796,20 @@
       "evidence": null
     },
     "P2-03-a41a3c9223fd": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-d349e06ea1d9": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-df6709dab544": {
       "status": "IMPLEMENTED",
@@ -12839,12 +12836,12 @@
       "evidence": null
     },
     "P2-03-c60bcf3fbf32": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-1116304119c2": {
       "status": "MISSING",
@@ -12983,20 +12980,20 @@
       "evidence": null
     },
     "P2-03-9db4cec11deb": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-2f017f3b8d4e": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-2152ca794c7b": {
       "status": "IMPLEMENTED",
@@ -13015,12 +13012,12 @@
       "evidence": null
     },
     "P2-03-7f0dbd6d1bde": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-407449eb7145": {
       "status": "IMPLEMENTED",
@@ -13231,12 +13228,12 @@
       "evidence": null
     },
     "P2-03-a5e070a46f7e": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-b52a2a370b25": {
       "status": "MISSING",
@@ -13247,20 +13244,20 @@
       "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
     },
     "P2-03-092b9943df06": {
-      "status": "MISSING",
-      "verification": "UNTESTED",
-      "evidence_key": null,
-      "commit": null,
-      "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime_koko_spa_core",
+      "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+      "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+      "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18"
     },
     "P2-03-ffaa0baa76e0": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-fa888df5f128": {
       "status": "IMPLEMENTED",
@@ -13272,7 +13269,7 @@
     },
     "P2-03-b28d14fe8d46": {
       "status": "MISSING",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "evidence_key": null,
       "commit": null,
       "command": null,
@@ -13367,20 +13364,20 @@
       "evidence": null
     },
     "P2-03-03a7d93f08ef": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-b30ce2b0a13c": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-923894fb6b34": {
       "status": "IMPLEMENTED",
@@ -13391,12 +13388,12 @@
       "evidence": null
     },
     "P2-03-e596baf03bf5": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-4615f64c48c8": {
       "status": "IMPLEMENTED",
@@ -13439,12 +13436,12 @@
       "evidence": null
     },
     "P2-03-d8b97ac24fd7": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-eb695cc0173e": {
       "status": "IMPLEMENTED",
@@ -13479,12 +13476,12 @@
       "evidence": null
     },
     "P2-03-a73a922f04e0": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-b89b19744965": {
       "status": "IMPLEMENTED",
@@ -13503,12 +13500,12 @@
       "evidence": null
     },
     "P2-03-ff91acf3c502": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-da427c61d322": {
       "status": "IMPLEMENTED",
@@ -13607,12 +13604,12 @@
       "evidence": null
     },
     "P2-03-9b95c0ab8146": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-1c01f31ad30e": {
       "status": "IMPLEMENTED",
@@ -13623,12 +13620,12 @@
       "evidence": null
     },
     "P2-03-2c272e8f5e1f": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-1890b466e522": {
       "status": "IMPLEMENTED",
@@ -13639,12 +13636,12 @@
       "evidence": null
     },
     "P2-03-c0f622a7263b": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-7019091923e2": {
       "status": "IMPLEMENTED",
@@ -13655,12 +13652,12 @@
       "evidence": null
     },
     "P2-03-52ade286fc44": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-4ca41370501e": {
       "status": "IMPLEMENTED",
@@ -13671,12 +13668,12 @@
       "evidence": null
     },
     "P2-03-83c4c65784fd": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-dc2a45887e57": {
       "status": "IMPLEMENTED",
@@ -13711,12 +13708,12 @@
       "evidence": null
     },
     "P2-03-9414559da9c4": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-5a46725d862f": {
       "status": "IMPLEMENTED",
@@ -13735,12 +13732,12 @@
       "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
     },
     "P2-03-f9d5797fe35e": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-54686735dfc3": {
       "status": "IMPLEMENTED",
@@ -14271,12 +14268,12 @@
       "evidence": null
     },
     "P2-03-8ab09788803d": {
-      "status": "PARTIAL",
-      "verification": "UNTESTED",
-      "evidence_key": null,
-      "commit": null,
-      "command": null,
-      "evidence": "The current compatibility report marks this API surface partial; migration requires a capability or runtime decision."
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime_koko_spa_core",
+      "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+      "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+      "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18"
     },
     "P2-03-82e3ddbd20c9": {
       "status": "IMPLEMENTED",
@@ -14415,12 +14412,12 @@
       "evidence": null
     },
     "P2-03-abf02b73ca6f": {
-      "status": "IMPLEMENTED",
-      "verification": "UNTESTED",
-      "evidence_key": null,
-      "commit": null,
-      "command": null,
-      "evidence": null
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime_koko_spa_core",
+      "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+      "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+      "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18"
     },
     "P2-03-9d038d3fc31e": {
       "status": "IMPLEMENTED",
@@ -15919,12 +15916,12 @@
       "evidence": null
     },
     "P2-03-00ad5be0010f": {
-      "status": "PARTIAL",
-      "verification": "UNTESTED",
-      "evidence_key": null,
-      "commit": null,
-      "command": null,
-      "evidence": "The current compatibility report marks this API surface partial; migration requires a capability or runtime decision."
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime_koko_spa_core",
+      "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+      "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+      "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18"
     },
     "P2-03-ea9897e8d07d": {
       "status": "IMPLEMENTED",
@@ -16247,12 +16244,12 @@
       "evidence": null
     },
     "P2-03-19b913b61143": {
-      "status": "PARTIAL",
-      "verification": "UNTESTED",
-      "evidence_key": null,
-      "commit": null,
-      "command": null,
-      "evidence": "The current compatibility report marks this API surface partial; migration requires a capability or runtime decision."
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime_koko_spa_core",
+      "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+      "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+      "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18"
     },
     "P2-03-4a58907dcc4b": {
       "status": "IMPLEMENTED",
@@ -16911,12 +16908,12 @@
       "evidence": null
     },
     "P2-03-af358e77dc2b": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-925e0609d07e": {
       "status": "IMPLEMENTED",
@@ -17031,12 +17028,12 @@
       "evidence": null
     },
     "P2-03-f2cd506adb60": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-cfa2dffc6bf1": {
       "status": "MISSING",
@@ -17135,12 +17132,12 @@
       "evidence": null
     },
     "P2-03-166bb56bf5a0": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-a68280332f73": {
       "status": "IMPLEMENTED",
@@ -17231,12 +17228,12 @@
       "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
     },
     "P2-03-d6eed8926a34": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-58924f72d76d": {
       "status": "IMPLEMENTED",
@@ -17247,12 +17244,12 @@
       "evidence": null
     },
     "P2-03-9651059ab070": {
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
+      "evidence": null
     },
     "P2-03-a1ca33675fca": {
       "status": "IMPLEMENTED",
@@ -17327,36 +17324,36 @@
       "evidence": null
     },
     "P2-03-b58aa53e335f": {
-      "status": "IMPLEMENTED",
+      "status": "MISSING",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": null
+      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
     },
     "P2-03-252744957319": {
-      "status": "IMPLEMENTED",
+      "status": "MISSING",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": null
+      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
     },
     "P2-03-4c41c5f213dd": {
-      "status": "IMPLEMENTED",
+      "status": "MISSING",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": null
+      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
     },
     "P2-03-613cc4c7e9b3": {
-      "status": "IMPLEMENTED",
+      "status": "MISSING",
       "verification": "UNTESTED",
       "evidence_key": null,
       "commit": null,
       "command": null,
-      "evidence": null
+      "evidence": "The current koko-core compatibility report has no native implementation for this API surface."
     },
     "P2-03-9a7b30565680": {
       "status": "IMPLEMENTED",
@@ -17679,12 +17676,12 @@
       "evidence": null
     },
     "P2-03-d6089ca6950f": {
-      "status": "PARTIAL",
-      "verification": "UNTESTED",
-      "evidence_key": null,
-      "commit": null,
-      "command": null,
-      "evidence": "The current compatibility report marks this API surface partial; migration requires a capability or runtime decision."
+      "status": "VERIFIED",
+      "verification": "PASS",
+      "evidence_key": "runtime_koko_spa_core",
+      "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+      "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+      "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18"
     },
     "P2-03-bb9b207a1483": {
       "status": "IMPLEMENTED",
@@ -23278,7 +23275,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-7fc22cfa7c34": {
+    "P2-04-db6d3ffb075f": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -23326,7 +23323,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-875f847628cd": {
+    "P2-04-cdb9732c92be": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -24990,7 +24987,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-3e8ed700d7ee": {
+    "P2-04-cb2dea20daad": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -24998,7 +24995,15 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-1b1c5e83b9c9": {
+    "P2-04-b461c4343119": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
+    "P2-04-cbab09ae0189": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -26838,7 +26843,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-978e33574199": {
+    "P2-04-afe4d88893e2": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -26846,7 +26851,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-3b702c86e976": {
+    "P2-04-1058677e31bd": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -26854,7 +26859,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-2e8fd498507b": {
+    "P2-04-0a21dfb470f9": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -26862,7 +26867,15 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-1c685dbb6cd5": {
+    "P2-04-afffe34d96d8": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
+    "P2-04-05eacaa96fe6": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -28430,7 +28443,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-76dae6857705": {
+    "P2-04-028eafaccb54": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -28438,7 +28451,15 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-51f2fb466c16": {
+    "P2-04-f43b6856c148": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
+    "P2-04-46a806b6cf37": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -32454,7 +32475,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-68e3f5247371": {
+    "P2-04-fa5607f53446": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -34022,7 +34043,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-8fb3552c5d43": {
+    "P2-04-845abf218dd1": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -34198,7 +34219,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-0c5ba6607858": {
+    "P2-04-7842f4232780": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -34206,7 +34227,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-0860af7af984": {
+    "P2-04-fee2bfaab5dd": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -39286,7 +39307,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-618eb6808b02": {
+    "P2-04-71b7ebaccd84": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -39294,7 +39315,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-12d9705d7e4b": {
+    "P2-04-a71558fa5577": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -39302,7 +39323,15 @@
       "command": null,
       "evidence": null
     },
-    "P2-04-5724631251e2": {
+    "P2-04-f9f7f352f91e": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
+    "P2-04-fcc27b2e1401": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -41614,7 +41643,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-05-9951ed258d84": {
+    "P2-05-24e328023be4": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -41694,7 +41723,7 @@
       "command": null,
       "evidence": null
     },
-    "P2-05-f6ed438ec921": {
+    "P2-05-8a40c49ac5f0": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,
@@ -53119,6 +53148,14 @@
       "evidence": null
     },
     "P2-06-067e9d50fe3d": {
+      "status": "IMPLEMENTED",
+      "verification": "UNTESTED",
+      "evidence_key": null,
+      "commit": null,
+      "command": null,
+      "evidence": null
+    },
+    "P2-06-4b3039138430": {
       "status": "IMPLEMENTED",
       "verification": "UNTESTED",
       "evidence_key": null,

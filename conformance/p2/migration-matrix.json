@@ -6,75 +6,76 @@
     "available": true,
     "profile_scope": {
       "fullDefinitions": 2921,
-      "fullMembers": 14940,
+      "fullMembers": 14941,
       "notSelectedMeaning": "outside current product scope; not a support verdict",
       "selectedDefinitions": 80,
       "selectedMembers": 1124
     },
     "report_metrics": {
       "api": {
-        "behaviorVerified": 0,
-        "bindingCorrect": 0,
-        "byStatus": {
-          "IMPLEMENTED_UNVERIFIED": 1067,
-          "MISSING": 129,
-          "PARTIAL": 8
-        },
-        "comparable": 1204,
-        "coverageTested": 0,
         "expected": 1204,
+        "comparable": 1204,
         "notApplicable": 0,
-        "presence": 1075
-      },
-      "categories": {
-        "CSSOM": {
-          "byStatus": {
-            "IMPLEMENTED_UNVERIFIED": 6
-          },
-          "total": 6
+        "byStatus": {
+          "IMPLEMENTED_UNVERIFIED": 1113,
+          "IMPLEMENTED_VERIFIED": 17,
+          "MISSING": 74
         },
-        "DOM": {
-          "byStatus": {
-            "IMPLEMENTED_UNVERIFIED": 356,
-            "MISSING": 24,
-            "PARTIAL": 1
-          },
-          "total": 381
-        },
-        "EVENTS": {
-          "byStatus": {
-            "IMPLEMENTED_UNVERIFIED": 57,
-            "MISSING": 4
-          },
-          "total": 61
-        },
-        "FETCH": {
-          "byStatus": {
-            "IMPLEMENTED_UNVERIFIED": 54,
-            "PARTIAL": 1
-          },
-          "total": 55
-        },
-        "OTHER": {
-          "byStatus": {
-            "IMPLEMENTED_UNVERIFIED": 560,
-            "MISSING": 101,
-            "PARTIAL": 5
-          },
-          "total": 666
-        },
-        "STREAMS": {
-          "byStatus": {
-            "IMPLEMENTED_UNVERIFIED": 34,
-            "PARTIAL": 1
-          },
-          "total": 35
-        }
+        "presence": 1130,
+        "bindingCorrect": 18,
+        "behaviorVerified": 17,
+        "coverageTested": 18
       },
       "tests": {
+        "total": 0,
         "byStatus": {},
-        "passed": 0,
-        "total": 0
+        "passed": 0
+      },
+      "categories": {
+        "DOM": {
+          "total": 381,
+          "byStatus": {
+            "IMPLEMENTED_UNVERIFIED": 361,
+            "IMPLEMENTED_VERIFIED": 8,
+            "MISSING": 12
+          }
+        },
+        "CSSOM": {
+          "total": 6,
+          "byStatus": {
+            "IMPLEMENTED_UNVERIFIED": 6
+          }
+        },
+        "FETCH": {
+          "total": 55,
+          "byStatus": {
+            "IMPLEMENTED_UNVERIFIED": 54,
+            "IMPLEMENTED_VERIFIED": 1
+          }
+        },
+        "STREAMS": {
+          "total": 35,
+          "byStatus": {
+            "IMPLEMENTED_UNVERIFIED": 34,
+            "IMPLEMENTED_VERIFIED": 1
+          }
+        },
+        "EVENTS": {
+          "total": 61,
+          "byStatus": {
+            "IMPLEMENTED_UNVERIFIED": 56,
+            "IMPLEMENTED_VERIFIED": 1,
+            "MISSING": 4
+          }
+        },
+        "OTHER": {
+          "total": 666,
+          "byStatus": {
+            "IMPLEMENTED_UNVERIFIED": 602,
+            "IMPLEMENTED_VERIFIED": 6,
+            "MISSING": 58
+          }
+        }
       }
     }
   },
@@ -576,10 +577,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#Attr/attribute/specified/1c696e8a50c80be57e324257"
+        "koko-core:src/core/webapi/element/Attribute.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -896,10 +897,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#Blob/operation/textStream/3dd7f46d2e67e77c34d715c7"
+        "koko-core:src/core/webapi/Blob.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -3296,8 +3297,8 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "PARTIAL",
-      "classification": "needs_capability_or_runtime_adapter",
+      "current_status": "VERIFIED",
+      "classification": "needs_manual_review",
       "koko_core": [
         "koko-core:src/core/webapi/element/DOMStringMap.zig"
       ],
@@ -3328,8 +3329,8 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "PARTIAL",
-      "classification": "needs_capability_or_runtime_adapter",
+      "current_status": "VERIFIED",
+      "classification": "needs_manual_review",
       "koko_core": [
         "koko-core:src/core/webapi/element/DOMStringMap.zig"
       ],
@@ -3360,8 +3361,8 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "PARTIAL",
-      "classification": "needs_capability_or_runtime_adapter",
+      "current_status": "VERIFIED",
+      "classification": "needs_manual_review",
       "koko_core": [
         "koko-core:src/core/webapi/element/DOMStringMap.zig"
       ],
@@ -3648,10 +3649,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#DOMTokenList/operation/supports/5c5d5fbfad1dc0384bb6ebfe"
+        "koko-core:src/core/webapi/collections/DOMTokenList.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -3808,10 +3809,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "VERIFIED",
+      "classification": "needs_manual_review",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#Document/attribute/body/d8d7dfa4bd97fae2ca1bef94"
+        "koko-core:src/core/dom/Document.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -4288,10 +4289,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "VERIFIED",
+      "classification": "needs_manual_review",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#Document/attribute/forms/03c4237ba892f7b66c9f09f1"
+        "koko-core:src/core/dom/Document.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -4320,10 +4321,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "VERIFIED",
+      "classification": "needs_manual_review",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#Document/attribute/head/2a07be921111420c80c484d6"
+        "koko-core:src/core/dom/Document.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -4384,10 +4385,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "VERIFIED",
+      "classification": "needs_manual_review",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#Document/attribute/images/75200e0ef1a6ac71bce378dc"
+        "koko-core:src/core/dom/Document.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -4480,10 +4481,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "VERIFIED",
+      "classification": "needs_manual_review",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#Document/attribute/links/09271168bebd6b293d91d583"
+        "koko-core:src/core/dom/Document.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -4512,10 +4513,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "VERIFIED",
+      "classification": "needs_manual_review",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#Document/attribute/location/b5ec9a9cb6f8eb822d582970"
+        "koko-core:src/core/dom/Document.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -4608,10 +4609,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "VERIFIED",
+      "classification": "needs_manual_review",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#Document/attribute/scripts/ecbd5a0c6f31f4304195f8a0"
+        "koko-core:src/core/dom/Document.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -7520,10 +7521,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#Element/operation/hasAttributeNS/72f18ac59e2b963ce48e3758"
+        "koko-core:src/core/dom/Element.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -7872,10 +7873,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#Element/operation/removeAttributeNS/2942ce21d24b439685c09b11"
+        "koko-core:src/core/dom/Element.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -9440,8 +9441,8 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "PARTIAL",
-      "classification": "needs_capability_or_runtime_adapter",
+      "current_status": "VERIFIED",
+      "classification": "needs_manual_review",
       "koko_core": [
         "koko-core:src/core/webapi/net/FormData.zig"
       ],
@@ -9792,10 +9793,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLAnchorElement/attribute/charset/e8d8c9df7258dc35a1e8193f"
+        "koko-core:src/core/webapi/element/html/Anchor.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -9824,10 +9825,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLAnchorElement/attribute/coords/dc2a5b6d0f17c35cfd5af3ea"
+        "koko-core:src/core/webapi/element/html/Anchor.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -10368,10 +10369,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLAnchorElement/attribute/rev/fba65b1ec52fdc1545d353e5"
+        "koko-core:src/core/webapi/element/html/Anchor.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -10432,10 +10433,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLAnchorElement/attribute/shape/30f67b6049ff68df940a85ab"
+        "koko-core:src/core/webapi/element/html/Anchor.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -11936,10 +11937,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLElement/attribute/spellcheck/c524066832e4753602439da1"
+        "koko-core:src/core/webapi/element/Html.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -12864,10 +12865,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLIFrameElement/attribute/align/7233cd47981efa2ef85df5b1"
+        "koko-core:src/core/webapi/element/html/IFrame.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -12896,10 +12897,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLIFrameElement/attribute/allow/cf712a19fe4ad8d1f54b681b"
+        "koko-core:src/core/webapi/element/html/IFrame.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -12928,10 +12929,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLIFrameElement/attribute/allowFullscreen/ac7ce414bb30d721f3a5ce9c"
+        "koko-core:src/core/webapi/element/html/IFrame.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -13120,10 +13121,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLIFrameElement/attribute/frameBorder/7ed1f9832a1920f3045ebbd8"
+        "koko-core:src/core/webapi/element/html/IFrame.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -13216,10 +13217,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLIFrameElement/attribute/longDesc/2d2da1207bd65560a37a70d5"
+        "koko-core:src/core/webapi/element/html/IFrame.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -13248,10 +13249,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLIFrameElement/attribute/marginHeight/42a4c5b37c3da832c7a188c4"
+        "koko-core:src/core/webapi/element/html/IFrame.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -13280,10 +13281,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLIFrameElement/attribute/marginWidth/78ee5e99ee3ab6fae2d08790"
+        "koko-core:src/core/webapi/element/html/IFrame.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -13472,10 +13473,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLIFrameElement/attribute/scrolling/1ed458f9f927443392659dcf"
+        "koko-core:src/core/webapi/element/html/IFrame.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -13632,10 +13633,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLIFrameElement/operation/getSVGDocument/78625174f9b29f6216c296c9"
+        "koko-core:src/core/webapi/element/html/IFrame.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -13664,10 +13665,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLImageElement/attribute/align/7233cd47981efa2ef85df5b1"
+        "koko-core:src/core/webapi/element/html/Image.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -13728,10 +13729,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLImageElement/attribute/border/f4e3fdb18c373379f4845552"
+        "koko-core:src/core/webapi/element/html/Image.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -13984,10 +13985,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLImageElement/attribute/hspace/d7db98426d4b3b5fc4d84484"
+        "koko-core:src/core/webapi/element/html/Image.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -14080,10 +14081,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLImageElement/attribute/longDesc/2d2da1207bd65560a37a70d5"
+        "koko-core:src/core/webapi/element/html/Image.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -14112,10 +14113,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLImageElement/attribute/lowsrc/bf8e8a774e72a363d13ed1d8"
+        "koko-core:src/core/webapi/element/html/Image.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -14400,10 +14401,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLImageElement/attribute/vspace/2db292e5070722035c6dba7d"
+        "koko-core:src/core/webapi/element/html/Image.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -14464,10 +14465,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLImageElement/attribute/x/4f0906128504dcce26d56686"
+        "koko-core:src/core/webapi/element/html/Image.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -14496,10 +14497,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLImageElement/attribute/y/d2b31fdba5014c81b0b6219a"
+        "koko-core:src/core/webapi/element/html/Image.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -14624,10 +14625,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLInputElement/attribute/align/7233cd47981efa2ef85df5b1"
+        "koko-core:src/core/webapi/element/html/Input.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -15200,10 +15201,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLInputElement/attribute/height/68570ad5534baac206553bbb"
+        "koko-core:src/core/webapi/element/html/Input.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -15232,10 +15233,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLInputElement/attribute/hspace/d7db98426d4b3b5fc4d84484"
+        "koko-core:src/core/webapi/element/html/Input.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -15328,10 +15329,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLInputElement/attribute/list/6a84e349787b56beeed3058c"
+        "koko-core:src/core/webapi/element/html/Input.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -16192,10 +16193,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLInputElement/attribute/vspace/2db292e5070722035c6dba7d"
+        "koko-core:src/core/webapi/element/html/Input.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -16256,10 +16257,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "VERIFIED",
+      "classification": "needs_manual_review",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLInputElement/attribute/webkitdirectory/2691c0715e44b512e5b207b5"
+        "koko-core:src/core/webapi/element/html/Input.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -16288,10 +16289,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLInputElement/attribute/width/983fbe38e91fa21974da60e7"
+        "koko-core:src/core/webapi/element/html/Input.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -16736,10 +16737,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLLinkElement/attribute/blocking/1c7e505795b8a130930bb17e"
+        "koko-core:src/core/webapi/element/html/Link.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -16768,10 +16769,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLLinkElement/attribute/charset/e8d8c9df7258dc35a1e8193f"
+        "koko-core:src/core/webapi/element/html/Link.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -16832,10 +16833,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLLinkElement/attribute/disabled/6c1f61c918a04a56c52d9976"
+        "koko-core:src/core/webapi/element/html/Link.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -17024,10 +17025,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLLinkElement/attribute/integrity/6d273f33824bd188db666d31"
+        "koko-core:src/core/webapi/element/html/Link.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -17184,10 +17185,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLLinkElement/attribute/rev/fba65b1ec52fdc1545d353e5"
+        "koko-core:src/core/webapi/element/html/Link.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -17280,10 +17281,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLLinkElement/attribute/target/3aac9f37fcfd37eccb352d71"
+        "koko-core:src/core/webapi/element/html/Link.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -17696,10 +17697,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLScriptElement/attribute/blocking/1c7e505795b8a130930bb17e"
+        "koko-core:src/core/webapi/element/html/Script.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -17760,10 +17761,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLScriptElement/attribute/crossOrigin/19b961d4622d8552cb2e5260"
+        "koko-core:src/core/webapi/element/html/Script.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -17824,10 +17825,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLScriptElement/attribute/event/ccc3aa80ea7135141bedec26"
+        "koko-core:src/core/webapi/element/html/Script.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -17888,10 +17889,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLScriptElement/attribute/htmlFor/e05db04266036d484703c640"
+        "koko-core:src/core/webapi/element/html/Script.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -17952,10 +17953,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLScriptElement/attribute/integrity/6d273f33824bd188db666d31"
+        "koko-core:src/core/webapi/element/html/Script.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -18112,10 +18113,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLScriptElement/attribute/textContent/8589f9a81d5edc738b671623"
+        "koko-core:src/core/webapi/element/html/Script.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -18208,10 +18209,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLScriptElement/operation/supports/f600c0e9dea56e038b2cae96"
+        "koko-core:src/core/webapi/element/html/Script.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -20352,8 +20353,8 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "PARTIAL",
-      "classification": "needs_capability_or_runtime_adapter",
+      "current_status": "VERIFIED",
+      "classification": "needs_manual_review",
       "koko_core": [
         "koko-core:src/core/webapi/net/Headers.zig"
       ],
@@ -20928,8 +20929,8 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "IMPLEMENTED",
-      "classification": "needs_real_engine_verification",
+      "current_status": "VERIFIED",
+      "classification": "needs_manual_review",
       "koko_core": [
         "koko-core:src/core/webapi/event/InputEvent.zig"
       ],
@@ -26944,8 +26945,8 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "PARTIAL",
-      "classification": "needs_capability_or_runtime_adapter",
+      "current_status": "VERIFIED",
+      "classification": "needs_manual_review",
       "koko_core": [
         "koko-core:src/core/webapi/collections/NodeList.zig"
       ],
@@ -28256,8 +28257,8 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "PARTIAL",
-      "classification": "needs_capability_or_runtime_adapter",
+      "current_status": "VERIFIED",
+      "classification": "needs_manual_review",
       "koko_core": [
         "koko-core:src/core/webapi/streams/ReadableStream.zig"
       ],
@@ -30912,10 +30913,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#Selection/operation/getComposedRanges/b67f2afd23a8ed7cb4ffa36b"
+        "koko-core:src/core/webapi/Selection.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -31392,10 +31393,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#ShadowRoot/attribute/onslotchange/25fca1433385b8ffa26ca54a"
+        "koko-core:src/core/webapi/ShadowRoot.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -31808,10 +31809,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#SubtleCrypto/operation/deriveKey/eacec4a479984a7df60ad840"
+        "koko-core:src/core/webapi/SubtleCrypto.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -32192,10 +32193,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#SubtleCrypto/operation/unwrapKey/18a67a16fa10913b58e4859a"
+        "koko-core:src/core/webapi/SubtleCrypto.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -32256,10 +32257,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "MISSING",
-      "classification": "needs_native_web_api_implementation",
+      "current_status": "IMPLEMENTED",
+      "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#SubtleCrypto/operation/wrapKey/6c50d46498cff8ae1001002e"
+        "koko-core:src/core/webapi/SubtleCrypto.zig"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -32576,10 +32577,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "IMPLEMENTED",
-      "classification": "needs_real_engine_verification",
+      "current_status": "MISSING",
+      "classification": "needs_native_web_api_implementation",
       "koko_core": [
-        "koko-core:src/core/webapi/encoding/TextEncoder.zig"
+        "koko-core:compatibility/reports/spa-core/report.json#TextEncoder/attribute/encoding/d1e4110c52242e84a936d5ba"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -32608,10 +32609,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "IMPLEMENTED",
-      "classification": "needs_real_engine_verification",
+      "current_status": "MISSING",
+      "classification": "needs_native_web_api_implementation",
       "koko_core": [
-        "koko-core:src/core/webapi/encoding/TextEncoder.zig"
+        "koko-core:compatibility/reports/spa-core/report.json#TextEncoder/constructor/constructor/c673147d718f8052da3d52a5"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -32640,10 +32641,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "IMPLEMENTED",
-      "classification": "needs_real_engine_verification",
+      "current_status": "MISSING",
+      "classification": "needs_native_web_api_implementation",
       "koko_core": [
-        "koko-core:src/core/webapi/encoding/TextEncoder.zig"
+        "koko-core:compatibility/reports/spa-core/report.json#TextEncoder/operation/encode/9b3d7f642e7d75b0685616ea"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -32672,10 +32673,10 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "IMPLEMENTED",
-      "classification": "needs_real_engine_verification",
+      "current_status": "MISSING",
+      "classification": "needs_native_web_api_implementation",
       "koko_core": [
-        "koko-core:src/core/webapi/encoding/TextEncoder.zig"
+        "koko-core:compatibility/reports/spa-core/report.json#TextEncoder/operation/encodeInto/1a4b8630944acbf5a0e8cc7d"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -33984,8 +33985,8 @@
           "role": "comparison-source"
         }
       ],
-      "current_status": "PARTIAL",
-      "classification": "needs_capability_or_runtime_adapter",
+      "current_status": "VERIFIED",
+      "classification": "needs_manual_review",
       "koko_core": [
         "koko-core:src/core/webapi/net/URLSearchParams.zig"
       ],
@@ -36099,7 +36100,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 504}, 'file': 'src/core/webapi/AbortSignal.zig', 'start': {'column': 11, 'line': 481}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 500}, 'file': 'src/core/webapi/AbortSignal.zig', 'start': {'column': 11, 'line': 477}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -36131,7 +36132,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 104}, 'file': 'src/core/webapi/element/Attribute.zig', 'start': {'column': 11, 'line': 89}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 109}, 'file': 'src/core/webapi/element/Attribute.zig', 'start': {'column': 11, 'line': 89}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -36163,7 +36164,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 350}, 'file': 'src/core/webapi/Blob.zig', 'start': {'column': 11, 'line': 333}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 368}, 'file': 'src/core/webapi/Blob.zig', 'start': {'column': 11, 'line': 350}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -36195,7 +36196,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 551}, 'file': 'src/core/webapi/CData.zig', 'start': {'column': 11, 'line': 525}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 548}, 'file': 'src/core/webapi/CData.zig', 'start': {'column': 11, 'line': 522}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -36323,7 +36324,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 110}, 'file': 'src/core/webapi/event/CustomEvent.zig', 'start': {'column': 11, 'line': 97}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 132}, 'file': 'src/core/webapi/event/CustomEvent.zig', 'start': {'column': 11, 'line': 119}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -36355,7 +36356,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 248}, 'file': 'src/core/dom/DOMException.zig', 'start': {'column': 11, 'line': 207}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 249}, 'file': 'src/core/dom/DOMException.zig', 'start': {'column': 11, 'line': 208}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -36419,7 +36420,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 168}, 'file': 'src/core/dom/DOMRect.zig', 'start': {'column': 11, 'line': 148}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 136}, 'file': 'src/core/dom/DOMRect.zig', 'start': {'column': 11, 'line': 116}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -36451,7 +36452,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 109}, 'file': 'src/core/dom/DOMRectReadOnly.zig', 'start': {'column': 11, 'line': 89}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 89}, 'file': 'src/core/dom/DOMRectReadOnly.zig', 'start': {'column': 11, 'line': 69}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -36515,7 +36516,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 317}, 'file': 'src/core/webapi/collections/DOMTokenList.zig', 'start': {'column': 11, 'line': 288}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 341}, 'file': 'src/core/webapi/collections/DOMTokenList.zig', 'start': {'column': 11, 'line': 311}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -36547,7 +36548,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 1538}, 'file': 'src/core/dom/Document.zig', 'start': {'column': 11, 'line': 1423}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 1628}, 'file': 'src/core/dom/Document.zig', 'start': {'column': 11, 'line': 1504}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -36643,7 +36644,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 3624}, 'file': 'src/core/dom/Element.zig', 'start': {'column': 11, 'line': 3450}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 3694}, 'file': 'src/core/dom/Element.zig', 'start': {'column': 11, 'line': 3510}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -36675,7 +36676,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 524}, 'file': 'src/core/webapi/Event.zig', 'start': {'column': 11, 'line': 486}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 534}, 'file': 'src/core/webapi/Event.zig', 'start': {'column': 11, 'line': 496}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -36835,7 +36836,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 273}, 'file': 'src/core/webapi/element/html/Anchor.zig', 'start': {'column': 11, 'line': 231}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 279}, 'file': 'src/core/webapi/element/html/Anchor.zig', 'start': {'column': 11, 'line': 231}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -36931,7 +36932,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 1584}, 'file': 'src/core/webapi/element/Html.zig', 'start': {'column': 11, 'line': 1441}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 1602}, 'file': 'src/core/webapi/element/Html.zig', 'start': {'column': 11, 'line': 1458}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -36995,7 +36996,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 215}, 'file': 'src/core/webapi/element/html/IFrame.zig', 'start': {'column': 11, 'line': 195}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 232}, 'file': 'src/core/webapi/element/html/IFrame.zig', 'start': {'column': 11, 'line': 203}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -37027,7 +37028,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 686}, 'file': 'src/core/webapi/element/html/Image.zig', 'start': {'column': 11, 'line': 656}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 717}, 'file': 'src/core/webapi/element/html/Image.zig', 'start': {'column': 11, 'line': 679}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -37059,7 +37060,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 1523}, 'file': 'src/core/webapi/element/html/Input.zig', 'start': {'column': 11, 'line': 1456}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 1549}, 'file': 'src/core/webapi/element/html/Input.zig', 'start': {'column': 11, 'line': 1475}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -37091,7 +37092,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 613}, 'file': 'src/core/webapi/element/html/Link.zig', 'start': {'column': 11, 'line': 572}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 638}, 'file': 'src/core/webapi/element/html/Link.zig', 'start': {'column': 11, 'line': 589}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -37155,7 +37156,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 152}, 'file': 'src/core/webapi/element/html/Script.zig', 'start': {'column': 11, 'line': 121}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 173}, 'file': 'src/core/webapi/element/html/Script.zig', 'start': {'column': 11, 'line': 129}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -37187,7 +37188,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 398}, 'file': 'src/core/webapi/element/html/Select.zig', 'start': {'column': 11, 'line': 365}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 416}, 'file': 'src/core/webapi/element/html/Select.zig', 'start': {'column': 11, 'line': 383}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -37347,7 +37348,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 112}, 'file': 'src/core/webapi/event/InputEvent.zig', 'start': {'column': 11, 'line': 99}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 114}, 'file': 'src/core/webapi/event/InputEvent.zig', 'start': {'column': 11, 'line': 101}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -37379,7 +37380,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 588}, 'file': 'src/core/webapi/IntersectionObserver.zig', 'start': {'column': 11, 'line': 570}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 630}, 'file': 'src/core/webapi/IntersectionObserver.zig', 'start': {'column': 11, 'line': 612}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -37411,7 +37412,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 6, 'line': 567}, 'file': 'src/core/webapi/IntersectionObserver.zig', 'start': {'column': 15, 'line': 551}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 6, 'line': 609}, 'file': 'src/core/webapi/IntersectionObserver.zig', 'start': {'column': 15, 'line': 593}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -37667,7 +37668,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 498}, 'file': 'src/core/webapi/MutationObserver.zig', 'start': {'column': 11, 'line': 484}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 534}, 'file': 'src/core/webapi/MutationObserver.zig', 'start': {'column': 11, 'line': 520}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -37699,7 +37700,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 6, 'line': 481}, 'file': 'src/core/webapi/MutationObserver.zig', 'start': {'column': 15, 'line': 463}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 6, 'line': 517}, 'file': 'src/core/webapi/MutationObserver.zig', 'start': {'column': 15, 'line': 499}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -37731,7 +37732,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 6, 'line': 557}, 'file': 'src/core/webapi/element/Attribute.zig', 'start': {'column': 15, 'line': 530}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 6, 'line': 562}, 'file': 'src/core/webapi/element/Attribute.zig', 'start': {'column': 15, 'line': 535}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -37795,7 +37796,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 1293}, 'file': 'src/core/dom/Node.zig', 'start': {'column': 11, 'line': 1210}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 1299}, 'file': 'src/core/dom/Node.zig', 'start': {'column': 11, 'line': 1216}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -38115,7 +38116,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 673}, 'file': 'src/core/webapi/net/Response.zig', 'start': {'column': 11, 'line': 643}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 693}, 'file': 'src/core/webapi/net/Response.zig', 'start': {'column': 11, 'line': 663}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -38147,7 +38148,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 744}, 'file': 'src/core/webapi/Selection.zig', 'start': {'column': 11, 'line': 709}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 793}, 'file': 'src/core/webapi/Selection.zig', 'start': {'column': 11, 'line': 757}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -38179,7 +38180,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 259}, 'file': 'src/core/webapi/ShadowRoot.zig', 'start': {'column': 11, 'line': 234}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 282}, 'file': 'src/core/webapi/ShadowRoot.zig', 'start': {'column': 11, 'line': 256}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -38243,7 +38244,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 408}, 'file': 'src/core/webapi/SubtleCrypto.zig', 'start': {'column': 11, 'line': 389}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 508}, 'file': 'src/core/webapi/SubtleCrypto.zig', 'start': {'column': 11, 'line': 486}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -38339,7 +38340,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 90}, 'file': 'src/core/webapi/encoding/TextEncoder.zig', 'start': {'column': 11, 'line': 76}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 245}, 'file': 'src/core/webapi/encoding/TextEncoder.zig', 'start': {'column': 11, 'line': 231}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",
@@ -38467,7 +38468,7 @@
       "current_status": "IMPLEMENTED",
       "classification": "needs_real_engine_verification",
       "koko_core": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 383}, 'file': 'src/core/webapi/URL.zig', 'start': {'column': 11, 'line': 355}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 378}, 'file': 'src/core/webapi/URL.zig', 'start': {'column': 11, 'line': 350}}"
       ],
       "koko_idl_target": [
         "koko-idl:src/binding.zig",

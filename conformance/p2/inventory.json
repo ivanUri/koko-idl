@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
   "scope": "P2 source-derived integration inventory; denominator is generated from discovered current checkout artifacts.",
-  "generated_at": "2026-12-18T14:41:00+07:00",
-  "audited_commit": "f7e4e757df2ad027bfb8659ec85f2a687a270c57",
-  "audited_core_commit": "7cfaf6e0d9e6437745364c03dec1a9b959cfcade",
+  "generated_at": "2026-12-18T15:11:32+07:00",
+  "audited_commit": "938af44ebc7505b43ca8f2cd93cb3f372bfabdfc",
+  "audited_core_commit": "f58ca2a70915096c06dad02f2d38e5a4ae313a9d",
   "source_pins": {
     "koko-idl": {
       "repository": "git@github-ivan:ivanUri/koko-idl.git",
       "checkout": "/Users/huydev/Desktop/koko-base/koko-idl",
-      "commit": "f7e4e757df2ad027bfb8659ec85f2a687a270c57",
-      "tree": "d4f435cf7697a96a46e092dd5c1b40134f003e41",
+      "commit": "938af44ebc7505b43ca8f2cd93cb3f372bfabdfc",
+      "tree": "92d890f66bae11b6970d7b5661f1921c3a770b6f",
       "dirty": true,
       "status": "LOCAL_CHECKOUT"
     },
     "koko-core": {
       "repository": "git@github-ivan:ivanUri/koko-core.git",
       "checkout": "/Users/huydev/Desktop/koko-base/koko-core",
-      "commit": "7cfaf6e0d9e6437745364c03dec1a9b959cfcade",
-      "tree": "75697544ed3ec5f9afb2058901a6f8614196f683",
+      "commit": "f58ca2a70915096c06dad02f2d38e5a4ae313a9d",
+      "tree": "c23d359cc132b29c058ace7ccaf57824e7671d03",
       "dirty": true,
       "status": "LOCAL_CHECKOUT"
     },
@@ -1804,9 +1804,9 @@
       "repository": "koko-core",
       "path": "build.zig",
       "scope": "build-ci",
-      "sha256": "d8bef14e0150ef87d4fa139154057e4c607adc068cf8ccd757696c3def055521",
-      "bytes": 70227,
-      "lines": 1572
+      "sha256": "6b2345318ac5c90757f183ab2e5ecc8830aac8713ea643d1a112fcdc4e2e3458",
+      "bytes": 70238,
+      "lines": 1576
     },
     {
       "repository": "koko-core",
@@ -2028,41 +2028,49 @@
       "repository": "koko-core",
       "path": "compatibility/reports/spa-core/koko-api.json",
       "scope": "generated-report",
-      "sha256": "d8049b4caecf74d13c8e8f62df0602157f227d018c500ab448328a724f8a6300",
-      "bytes": 3225820,
-      "lines": 115463
+      "sha256": "c25ad47eb156a9df082c8d54f309cc5c6fbbf9c923f648b6a4f363ffa7fd2c92",
+      "bytes": 3313281,
+      "lines": 118326
     },
     {
       "repository": "koko-core",
       "path": "compatibility/reports/spa-core/report.json",
       "scope": "generated-report",
-      "sha256": "512ea9b7064ff633773e0a480f2307950d37484e7d2c6b34ee044b61c1ffe2a8",
-      "bytes": 1229708,
-      "lines": 45017
+      "sha256": "5eeaf6990f29de03f7bec9881aaea85becfdb867d807e639f27b30379ec72842",
+      "bytes": 1241446,
+      "lines": 45481
     },
     {
       "repository": "koko-core",
       "path": "compatibility/reports/spa-core/report.md",
       "scope": "generated-report",
-      "sha256": "c5fc4d9d88eb086ab4c2cd27225fb4be285a890bd50383dcf49ae99cdaf3e48d",
-      "bytes": 7828,
+      "sha256": "cc7957b6875741598350ff38442c29d18041f8c71a3e4676f8c0d37056e7a213",
+      "bytes": 7769,
       "lines": 118
+    },
+    {
+      "repository": "koko-core",
+      "path": "compatibility/reports/spa-core/runtime-evidence.json",
+      "scope": "generated-report",
+      "sha256": "40ca2b7829c0b19e812ebd854885de12565dadd24b61840b3c46f1ad7b10d31c",
+      "bytes": 2970,
+      "lines": 29
     },
     {
       "repository": "koko-core",
       "path": "compatibility/reports/spa-core/tasks.json",
       "scope": "generated-report",
-      "sha256": "6a778520eb71ed6870fe2b6d63b0169eb9f568a1c9d50190c9d45ef059a82ce1",
-      "bytes": 208083,
-      "lines": 7818
+      "sha256": "5df7aab2312814943ccc0e1edd7f8c2bced0977fe8d72c7d7ba81784aca65482",
+      "bytes": 205619,
+      "lines": 7724
     },
     {
       "repository": "koko-core",
       "path": "compatibility/reports/spa-core/webidl.json",
       "scope": "generated-report",
-      "sha256": "51af1ac3560515378914ecb4d6550692ae9290e89c255509e095fae8c6923e8b",
-      "bytes": 2996869,
-      "lines": 111816
+      "sha256": "e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad",
+      "bytes": 2997189,
+      "lines": 111831
     },
     {
       "repository": "koko-core",
@@ -7205,75 +7213,76 @@
       "available": true,
       "profile_scope": {
         "fullDefinitions": 2921,
-        "fullMembers": 14940,
+        "fullMembers": 14941,
         "notSelectedMeaning": "outside current product scope; not a support verdict",
         "selectedDefinitions": 80,
         "selectedMembers": 1124
       },
       "report_metrics": {
         "api": {
-          "behaviorVerified": 0,
-          "bindingCorrect": 0,
-          "byStatus": {
-            "IMPLEMENTED_UNVERIFIED": 1067,
-            "MISSING": 129,
-            "PARTIAL": 8
-          },
-          "comparable": 1204,
-          "coverageTested": 0,
           "expected": 1204,
+          "comparable": 1204,
           "notApplicable": 0,
-          "presence": 1075
-        },
-        "categories": {
-          "CSSOM": {
-            "byStatus": {
-              "IMPLEMENTED_UNVERIFIED": 6
-            },
-            "total": 6
+          "byStatus": {
+            "IMPLEMENTED_UNVERIFIED": 1113,
+            "IMPLEMENTED_VERIFIED": 17,
+            "MISSING": 74
           },
-          "DOM": {
-            "byStatus": {
-              "IMPLEMENTED_UNVERIFIED": 356,
-              "MISSING": 24,
-              "PARTIAL": 1
-            },
-            "total": 381
-          },
-          "EVENTS": {
-            "byStatus": {
-              "IMPLEMENTED_UNVERIFIED": 57,
-              "MISSING": 4
-            },
-            "total": 61
-          },
-          "FETCH": {
-            "byStatus": {
-              "IMPLEMENTED_UNVERIFIED": 54,
-              "PARTIAL": 1
-            },
-            "total": 55
-          },
-          "OTHER": {
-            "byStatus": {
-              "IMPLEMENTED_UNVERIFIED": 560,
-              "MISSING": 101,
-              "PARTIAL": 5
-            },
-            "total": 666
-          },
-          "STREAMS": {
-            "byStatus": {
-              "IMPLEMENTED_UNVERIFIED": 34,
-              "PARTIAL": 1
-            },
-            "total": 35
-          }
+          "presence": 1130,
+          "bindingCorrect": 18,
+          "behaviorVerified": 17,
+          "coverageTested": 18
         },
         "tests": {
+          "total": 0,
           "byStatus": {},
-          "passed": 0,
-          "total": 0
+          "passed": 0
+        },
+        "categories": {
+          "DOM": {
+            "total": 381,
+            "byStatus": {
+              "IMPLEMENTED_UNVERIFIED": 361,
+              "IMPLEMENTED_VERIFIED": 8,
+              "MISSING": 12
+            }
+          },
+          "CSSOM": {
+            "total": 6,
+            "byStatus": {
+              "IMPLEMENTED_UNVERIFIED": 6
+            }
+          },
+          "FETCH": {
+            "total": 55,
+            "byStatus": {
+              "IMPLEMENTED_UNVERIFIED": 54,
+              "IMPLEMENTED_VERIFIED": 1
+            }
+          },
+          "STREAMS": {
+            "total": 35,
+            "byStatus": {
+              "IMPLEMENTED_UNVERIFIED": 34,
+              "IMPLEMENTED_VERIFIED": 1
+            }
+          },
+          "EVENTS": {
+            "total": 61,
+            "byStatus": {
+              "IMPLEMENTED_UNVERIFIED": 56,
+              "IMPLEMENTED_VERIFIED": 1,
+              "MISSING": 4
+            }
+          },
+          "OTHER": {
+            "total": 666,
+            "byStatus": {
+              "IMPLEMENTED_UNVERIFIED": 602,
+              "IMPLEMENTED_VERIFIED": 6,
+              "MISSING": 58
+            }
+          }
         }
       }
     }
@@ -7404,9 +7413,9 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "build-ci",
-        "sha256": "d8bef14e0150ef87d4fa139154057e4c607adc068cf8ccd757696c3def055521",
-        "bytes": 70227,
-        "lines": 1572
+        "sha256": "6b2345318ac5c90757f183ab2e5ecc8830aac8713ea643d1a112fcdc4e2e3458",
+        "bytes": 70238,
+        "lines": 1576
       }
     },
     {
@@ -13877,7 +13886,7 @@
       }
     },
     {
-      "id": "P2-02-dd04d422fe26",
+      "id": "P2-02-aa7272b0bd49",
       "group_id": "02",
       "group": "P2.02: Compiler Integration",
       "kind": "type-conversion",
@@ -13888,7 +13897,7 @@
         {
           "source_id": "koko-core",
           "path": "build.zig",
-          "anchor": "line:171",
+          "anchor": "line:119",
           "role": "runtime-observation"
         }
       ],
@@ -13912,17 +13921,18 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 13,
+        "match_count": 14,
         "sample_lines": [
-          171,
-          176,
-          177,
-          183,
-          184,
-          190,
-          209,
-          246,
-          247
+          119,
+          174,
+          179,
+          180,
+          187,
+          206,
+          207,
+          213,
+          250,
+          251
         ]
       }
     },
@@ -14635,7 +14645,7 @@
       }
     },
     {
-      "id": "P2-02-3037de502414",
+      "id": "P2-02-f10b22bd52ab",
       "group_id": "02",
       "group": "P2.02: Compiler Integration",
       "kind": "type-conversion",
@@ -14646,7 +14656,7 @@
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/koko-api.json",
-          "anchor": "line:19722",
+          "anchor": "line:279",
           "role": "runtime-observation"
         }
       ],
@@ -14670,33 +14680,33 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 27,
+        "match_count": 52,
         "sample_lines": [
-          19722,
-          19723,
-          19725,
-          24936,
-          24946,
-          24957,
-          24960,
-          24990,
-          24993,
-          25018,
-          25022,
-          25025,
-          25048,
-          25051,
-          25053,
-          25055,
-          25076,
-          25086,
-          25103,
-          25117
+          279,
+          4504,
+          15739,
+          20273,
+          20274,
+          20276,
+          25487,
+          25497,
+          25508,
+          25511,
+          25541,
+          25544,
+          25569,
+          25573,
+          25576,
+          25599,
+          25602,
+          25604,
+          25606,
+          25627
         ]
       }
     },
     {
-      "id": "P2-02-58fb39da6834",
+      "id": "P2-02-d9c9e32f0934",
       "group_id": "02",
       "group": "P2.02: Compiler Integration",
       "kind": "type-conversion",
@@ -14707,7 +14717,7 @@
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/report.json",
-          "anchor": "line:3954",
+          "anchor": "line:4141",
           "role": "runtime-observation"
         }
       ],
@@ -14731,33 +14741,33 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 253,
+        "match_count": 250,
         "sample_lines": [
-          3954,
-          3986,
-          4018,
-          4050,
-          4082,
-          4106,
-          4108,
-          4111,
-          4114,
-          4146,
-          4178,
-          4210,
-          4242,
-          4274,
-          4306,
-          4338,
-          4370,
-          4402,
-          4434,
-          4466
+          4141,
+          4173,
+          4205,
+          4237,
+          4269,
+          4294,
+          4296,
+          4301,
+          4310,
+          4333,
+          4365,
+          4397,
+          4429,
+          4461,
+          4493,
+          4525,
+          4557,
+          4589,
+          4621,
+          4653
         ]
       }
     },
     {
-      "id": "P2-02-672c57f81604",
+      "id": "P2-02-d007de4440a1",
       "group_id": "02",
       "group": "P2.02: Compiler Integration",
       "kind": "type-conversion",
@@ -14768,7 +14778,7 @@
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/report.md",
-          "anchor": "line:53",
+          "anchor": "line:97",
           "role": "runtime-observation"
         }
       ],
@@ -14794,12 +14804,57 @@
       "observation": {
         "match_count": 1,
         "sample_lines": [
-          53
+          97
         ]
       }
     },
     {
-      "id": "P2-02-17c7f2142b06",
+      "id": "P2-02-82921324a338",
+      "group_id": "02",
+      "group": "P2.02: Compiler Integration",
+      "kind": "type-conversion",
+      "name": "type-conversion in compatibility/reports/spa-core/runtime-evidence.json",
+      "requirement": "Track discovered type-conversion type-conversion in compatibility/reports/spa-core/runtime-evidence.json",
+      "owner": "compiler",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/reports/spa-core/runtime-evidence.json",
+          "anchor": "line:6",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [
+        "p2_01_inventory"
+      ],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:compatibility/reports/spa-core/runtime-evidence.json"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "match_count": 7,
+        "sample_lines": [
+          6,
+          17,
+          18,
+          19
+        ]
+      }
+    },
+    {
+      "id": "P2-02-1b7cdeb1d10d",
       "group_id": "02",
       "group": "P2.02: Compiler Integration",
       "kind": "type-conversion",
@@ -14810,7 +14865,7 @@
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/tasks.json",
-          "anchor": "line:4",
+          "anchor": "line:39",
           "role": "runtime-observation"
         }
       ],
@@ -14834,28 +14889,28 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 198,
+        "match_count": 195,
         "sample_lines": [
-          4,
-          5,
-          322,
-          323,
-          690,
-          691,
-          758,
-          759,
-          906,
-          907,
-          999,
-          1000,
-          1072,
-          1073,
-          1155,
-          1156,
-          1228,
-          1229,
-          1291,
-          1292
+          39,
+          40,
+          176,
+          177,
+          265,
+          266,
+          336,
+          337,
+          396,
+          397,
+          442,
+          443,
+          532,
+          533,
+          775,
+          776,
+          858,
+          859,
+          924,
+          925
         ]
       }
     },
@@ -23874,20 +23929,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#Attr/attribute/specified/1c696e8a50c80be57e324257"
+        "koko-core:src/core/webapi/element/Attribute.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "Attr",
         "kind": "attribute",
         "source": {
@@ -23895,7 +23950,7 @@
           "line": 441
         },
         "category": "DOM",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -24464,20 +24519,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#Blob/operation/textStream/3dd7f46d2e67e77c34d715c7"
+        "koko-core:src/core/webapi/Blob.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "Blob",
         "kind": "operation",
         "source": {
@@ -24485,7 +24540,7 @@
           "line": 23
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -28895,14 +28950,24 @@
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
-      "evidence_key": null,
-      "implementation_status": "PARTIAL",
-      "blocker": "The current compatibility report marks this API surface partial; migration requires a capability or runtime decision.",
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "PARTIAL",
+      "evidence_key": "runtime_koko_spa_core",
+      "implementation_status": "VERIFIED",
+      "blocker": null,
+      "verification": "PASS",
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+          "environment": "Zig Core V8 runtime; Chromium oracle unavailable on this host",
+          "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+          "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18",
+          "exit_code": 0,
+          "recorded_at": "2026-12-18T08:10:00+07:00"
+        }
+      ],
+      "status": "VERIFIED",
       "observation": {
-        "raw_status": "PARTIAL",
+        "raw_status": "IMPLEMENTED_VERIFIED",
         "interface": "DOMStringMap",
         "kind": "special-operation",
         "source": {
@@ -28911,9 +28976,9 @@
         },
         "category": "OTHER",
         "presence": true,
-        "behavior": "UNKNOWN",
-        "binding": "UNKNOWN",
-        "coverage": "UNTESTED"
+        "behavior": "PASS",
+        "binding": "PASS",
+        "coverage": "TESTED"
       }
     },
     {
@@ -28954,14 +29019,24 @@
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
-      "evidence_key": null,
-      "implementation_status": "PARTIAL",
-      "blocker": "The current compatibility report marks this API surface partial; migration requires a capability or runtime decision.",
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "PARTIAL",
+      "evidence_key": "runtime_koko_spa_core",
+      "implementation_status": "VERIFIED",
+      "blocker": null,
+      "verification": "PASS",
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+          "environment": "Zig Core V8 runtime; Chromium oracle unavailable on this host",
+          "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+          "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18",
+          "exit_code": 0,
+          "recorded_at": "2026-12-18T08:10:00+07:00"
+        }
+      ],
+      "status": "VERIFIED",
       "observation": {
-        "raw_status": "PARTIAL",
+        "raw_status": "IMPLEMENTED_VERIFIED",
         "interface": "DOMStringMap",
         "kind": "special-operation",
         "source": {
@@ -28970,9 +29045,9 @@
         },
         "category": "OTHER",
         "presence": true,
-        "behavior": "UNKNOWN",
-        "binding": "UNKNOWN",
-        "coverage": "UNTESTED"
+        "behavior": "PASS",
+        "binding": "PASS",
+        "coverage": "TESTED"
       }
     },
     {
@@ -29013,14 +29088,24 @@
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
-      "evidence_key": null,
-      "implementation_status": "PARTIAL",
-      "blocker": "The current compatibility report marks this API surface partial; migration requires a capability or runtime decision.",
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "PARTIAL",
+      "evidence_key": "runtime_koko_spa_core",
+      "implementation_status": "VERIFIED",
+      "blocker": null,
+      "verification": "PASS",
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+          "environment": "Zig Core V8 runtime; Chromium oracle unavailable on this host",
+          "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+          "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18",
+          "exit_code": 0,
+          "recorded_at": "2026-12-18T08:10:00+07:00"
+        }
+      ],
+      "status": "VERIFIED",
       "observation": {
-        "raw_status": "PARTIAL",
+        "raw_status": "IMPLEMENTED_VERIFIED",
         "interface": "DOMStringMap",
         "kind": "special-operation",
         "source": {
@@ -29029,9 +29114,9 @@
         },
         "category": "OTHER",
         "presence": true,
-        "behavior": "UNKNOWN",
-        "binding": "UNKNOWN",
-        "coverage": "UNTESTED"
+        "behavior": "PASS",
+        "binding": "PASS",
+        "coverage": "TESTED"
       }
     },
     {
@@ -29538,20 +29623,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#DOMTokenList/operation/supports/5c5d5fbfad1dc0384bb6ebfe"
+        "koko-core:src/core/webapi/collections/DOMTokenList.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "DOMTokenList",
         "kind": "operation",
         "source": {
@@ -29559,7 +29644,7 @@
           "line": 611
         },
         "category": "DOM",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -29833,20 +29918,30 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#Document/attribute/body/d8d7dfa4bd97fae2ca1bef94"
+        "koko-core:src/core/dom/Document.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
-      "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "MISSING",
+      "evidence_key": "runtime_koko_spa_core",
+      "implementation_status": "VERIFIED",
+      "blocker": null,
+      "verification": "PASS",
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+          "environment": "Zig Core V8 runtime; Chromium oracle unavailable on this host",
+          "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+          "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18",
+          "exit_code": 0,
+          "recorded_at": "2026-12-18T08:10:00+07:00"
+        }
+      ],
+      "status": "VERIFIED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_VERIFIED",
         "interface": "Document",
         "kind": "attribute",
         "source": {
@@ -29854,10 +29949,10 @@
           "line": 66
         },
         "category": "DOM",
-        "presence": false,
-        "behavior": "UNKNOWN",
-        "binding": "UNKNOWN",
-        "coverage": "UNTESTED"
+        "presence": true,
+        "behavior": "PASS",
+        "binding": "PASS",
+        "coverage": "TESTED"
       }
     },
     {
@@ -30718,20 +30813,30 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#Document/attribute/forms/03c4237ba892f7b66c9f09f1"
+        "koko-core:src/core/dom/Document.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
-      "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "MISSING",
+      "evidence_key": "runtime_koko_spa_core",
+      "implementation_status": "VERIFIED",
+      "blocker": null,
+      "verification": "PASS",
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+          "environment": "Zig Core V8 runtime; Chromium oracle unavailable on this host",
+          "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+          "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18",
+          "exit_code": 0,
+          "recorded_at": "2026-12-18T08:10:00+07:00"
+        }
+      ],
+      "status": "VERIFIED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_VERIFIED",
         "interface": "Document",
         "kind": "attribute",
         "source": {
@@ -30739,10 +30844,10 @@
           "line": 72
         },
         "category": "DOM",
-        "presence": false,
-        "behavior": "UNKNOWN",
-        "binding": "UNKNOWN",
-        "coverage": "UNTESTED"
+        "presence": true,
+        "behavior": "PASS",
+        "binding": "PASS",
+        "coverage": "TESTED"
       }
     },
     {
@@ -30777,20 +30882,30 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#Document/attribute/head/2a07be921111420c80c484d6"
+        "koko-core:src/core/dom/Document.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
-      "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "MISSING",
+      "evidence_key": "runtime_koko_spa_core",
+      "implementation_status": "VERIFIED",
+      "blocker": null,
+      "verification": "PASS",
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+          "environment": "Zig Core V8 runtime; Chromium oracle unavailable on this host",
+          "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+          "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18",
+          "exit_code": 0,
+          "recorded_at": "2026-12-18T08:10:00+07:00"
+        }
+      ],
+      "status": "VERIFIED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_VERIFIED",
         "interface": "Document",
         "kind": "attribute",
         "source": {
@@ -30798,10 +30913,10 @@
           "line": 67
         },
         "category": "DOM",
-        "presence": false,
-        "behavior": "UNKNOWN",
-        "binding": "UNKNOWN",
-        "coverage": "UNTESTED"
+        "presence": true,
+        "behavior": "PASS",
+        "binding": "PASS",
+        "coverage": "TESTED"
       }
     },
     {
@@ -30895,20 +31010,30 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#Document/attribute/images/75200e0ef1a6ac71bce378dc"
+        "koko-core:src/core/dom/Document.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
-      "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "MISSING",
+      "evidence_key": "runtime_koko_spa_core",
+      "implementation_status": "VERIFIED",
+      "blocker": null,
+      "verification": "PASS",
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+          "environment": "Zig Core V8 runtime; Chromium oracle unavailable on this host",
+          "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+          "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18",
+          "exit_code": 0,
+          "recorded_at": "2026-12-18T08:10:00+07:00"
+        }
+      ],
+      "status": "VERIFIED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_VERIFIED",
         "interface": "Document",
         "kind": "attribute",
         "source": {
@@ -30916,10 +31041,10 @@
           "line": 68
         },
         "category": "DOM",
-        "presence": false,
-        "behavior": "UNKNOWN",
-        "binding": "UNKNOWN",
-        "coverage": "UNTESTED"
+        "presence": true,
+        "behavior": "PASS",
+        "binding": "PASS",
+        "coverage": "TESTED"
       }
     },
     {
@@ -31072,20 +31197,30 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#Document/attribute/links/09271168bebd6b293d91d583"
+        "koko-core:src/core/dom/Document.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
-      "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "MISSING",
+      "evidence_key": "runtime_koko_spa_core",
+      "implementation_status": "VERIFIED",
+      "blocker": null,
+      "verification": "PASS",
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+          "environment": "Zig Core V8 runtime; Chromium oracle unavailable on this host",
+          "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+          "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18",
+          "exit_code": 0,
+          "recorded_at": "2026-12-18T08:10:00+07:00"
+        }
+      ],
+      "status": "VERIFIED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_VERIFIED",
         "interface": "Document",
         "kind": "attribute",
         "source": {
@@ -31093,10 +31228,10 @@
           "line": 71
         },
         "category": "DOM",
-        "presence": false,
-        "behavior": "UNKNOWN",
-        "binding": "UNKNOWN",
-        "coverage": "UNTESTED"
+        "presence": true,
+        "behavior": "PASS",
+        "binding": "PASS",
+        "coverage": "TESTED"
       }
     },
     {
@@ -31131,20 +31266,30 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#Document/attribute/location/b5ec9a9cb6f8eb822d582970"
+        "koko-core:src/core/dom/Document.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
-      "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "MISSING",
+      "evidence_key": "runtime_koko_spa_core",
+      "implementation_status": "VERIFIED",
+      "blocker": null,
+      "verification": "PASS",
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+          "environment": "Zig Core V8 runtime; Chromium oracle unavailable on this host",
+          "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+          "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18",
+          "exit_code": 0,
+          "recorded_at": "2026-12-18T08:10:00+07:00"
+        }
+      ],
+      "status": "VERIFIED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_VERIFIED",
         "interface": "Document",
         "kind": "attribute",
         "source": {
@@ -31152,10 +31297,10 @@
           "line": 55
         },
         "category": "DOM",
-        "presence": false,
-        "behavior": "UNKNOWN",
-        "binding": "UNKNOWN",
-        "coverage": "UNTESTED"
+        "presence": true,
+        "behavior": "PASS",
+        "binding": "PASS",
+        "coverage": "TESTED"
       }
     },
     {
@@ -31308,20 +31453,30 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#Document/attribute/scripts/ecbd5a0c6f31f4304195f8a0"
+        "koko-core:src/core/dom/Document.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
-      "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "MISSING",
+      "evidence_key": "runtime_koko_spa_core",
+      "implementation_status": "VERIFIED",
+      "blocker": null,
+      "verification": "PASS",
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+          "environment": "Zig Core V8 runtime; Chromium oracle unavailable on this host",
+          "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+          "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18",
+          "exit_code": 0,
+          "recorded_at": "2026-12-18T08:10:00+07:00"
+        }
+      ],
+      "status": "VERIFIED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_VERIFIED",
         "interface": "Document",
         "kind": "attribute",
         "source": {
@@ -31329,10 +31484,10 @@
           "line": 73
         },
         "category": "DOM",
-        "presence": false,
-        "behavior": "UNKNOWN",
-        "binding": "UNKNOWN",
-        "coverage": "UNTESTED"
+        "presence": true,
+        "behavior": "PASS",
+        "binding": "PASS",
+        "coverage": "TESTED"
       }
     },
     {
@@ -36677,20 +36832,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#Element/operation/hasAttributeNS/72f18ac59e2b963ce48e3758"
+        "koko-core:src/core/dom/Element.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "Element",
         "kind": "operation",
         "source": {
@@ -36698,7 +36853,7 @@
           "line": 384
         },
         "category": "DOM",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -37326,20 +37481,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#Element/operation/removeAttributeNS/2942ce21d24b439685c09b11"
+        "koko-core:src/core/dom/Element.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "Element",
         "kind": "operation",
         "source": {
@@ -37347,7 +37502,7 @@
           "line": 381
         },
         "category": "DOM",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -40223,14 +40378,24 @@
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
-      "evidence_key": null,
-      "implementation_status": "PARTIAL",
-      "blocker": "The current compatibility report marks this API surface partial; migration requires a capability or runtime decision.",
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "PARTIAL",
+      "evidence_key": "runtime_koko_spa_core",
+      "implementation_status": "VERIFIED",
+      "blocker": null,
+      "verification": "PASS",
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+          "environment": "Zig Core V8 runtime; Chromium oracle unavailable on this host",
+          "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+          "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18",
+          "exit_code": 0,
+          "recorded_at": "2026-12-18T08:10:00+07:00"
+        }
+      ],
+      "status": "VERIFIED",
       "observation": {
-        "raw_status": "PARTIAL",
+        "raw_status": "IMPLEMENTED_VERIFIED",
         "interface": "FormData",
         "kind": "iterable",
         "source": {
@@ -40239,9 +40404,9 @@
         },
         "category": "OTHER",
         "presence": true,
-        "behavior": "UNKNOWN",
-        "binding": "UNKNOWN",
-        "coverage": "UNTESTED"
+        "behavior": "PASS",
+        "binding": "PASS",
+        "coverage": "TESTED"
       }
     },
     {
@@ -40866,20 +41031,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLAnchorElement/attribute/charset/e8d8c9df7258dc35a1e8193f"
+        "koko-core:src/core/webapi/element/html/Anchor.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLAnchorElement",
         "kind": "attribute",
         "source": {
@@ -40887,7 +41052,7 @@
           "line": 2968
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -40925,20 +41090,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLAnchorElement/attribute/coords/dc2a5b6d0f17c35cfd5af3ea"
+        "koko-core:src/core/webapi/element/html/Anchor.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLAnchorElement",
         "kind": "attribute",
         "source": {
@@ -40946,7 +41111,7 @@
           "line": 2967
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -41928,20 +42093,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLAnchorElement/attribute/rev/fba65b1ec52fdc1545d353e5"
+        "koko-core:src/core/webapi/element/html/Anchor.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLAnchorElement",
         "kind": "attribute",
         "source": {
@@ -41949,7 +42114,7 @@
           "line": 2970
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -42046,20 +42211,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLAnchorElement/attribute/shape/30f67b6049ff68df940a85ab"
+        "koko-core:src/core/webapi/element/html/Anchor.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLAnchorElement",
         "kind": "attribute",
         "source": {
@@ -42067,7 +42232,7 @@
           "line": 2971
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -44819,20 +44984,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLElement/attribute/spellcheck/c524066832e4753602439da1"
+        "koko-core:src/core/webapi/element/Html.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLElement",
         "kind": "attribute",
         "source": {
@@ -44840,7 +45005,7 @@
           "line": 126
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -46530,20 +46695,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLIFrameElement/attribute/align/7233cd47981efa2ef85df5b1"
+        "koko-core:src/core/webapi/element/html/IFrame.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLIFrameElement",
         "kind": "attribute",
         "source": {
@@ -46551,7 +46716,7 @@
           "line": 3051
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -46589,20 +46754,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLIFrameElement/attribute/allow/cf712a19fe4ad8d1f54b681b"
+        "koko-core:src/core/webapi/element/html/IFrame.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLIFrameElement",
         "kind": "attribute",
         "source": {
@@ -46610,7 +46775,7 @@
           "line": 480
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -46648,20 +46813,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLIFrameElement/attribute/allowFullscreen/ac7ce414bb30d721f3a5ce9c"
+        "koko-core:src/core/webapi/element/html/IFrame.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLIFrameElement",
         "kind": "attribute",
         "source": {
@@ -46669,7 +46834,7 @@
           "line": 481
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -47002,20 +47167,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLIFrameElement/attribute/frameBorder/7ed1f9832a1920f3045ebbd8"
+        "koko-core:src/core/webapi/element/html/IFrame.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLIFrameElement",
         "kind": "attribute",
         "source": {
@@ -47023,7 +47188,7 @@
           "line": 3053
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -47179,20 +47344,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLIFrameElement/attribute/longDesc/2d2da1207bd65560a37a70d5"
+        "koko-core:src/core/webapi/element/html/IFrame.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLIFrameElement",
         "kind": "attribute",
         "source": {
@@ -47200,7 +47365,7 @@
           "line": 3054
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -47238,20 +47403,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLIFrameElement/attribute/marginHeight/42a4c5b37c3da832c7a188c4"
+        "koko-core:src/core/webapi/element/html/IFrame.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLIFrameElement",
         "kind": "attribute",
         "source": {
@@ -47259,7 +47424,7 @@
           "line": 3056
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -47297,20 +47462,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLIFrameElement/attribute/marginWidth/78ee5e99ee3ab6fae2d08790"
+        "koko-core:src/core/webapi/element/html/IFrame.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLIFrameElement",
         "kind": "attribute",
         "source": {
@@ -47318,7 +47483,7 @@
           "line": 3057
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -47651,20 +47816,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLIFrameElement/attribute/scrolling/1ed458f9f927443392659dcf"
+        "koko-core:src/core/webapi/element/html/IFrame.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLIFrameElement",
         "kind": "attribute",
         "source": {
@@ -47672,7 +47837,7 @@
           "line": 3052
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -47946,20 +48111,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLIFrameElement/operation/getSVGDocument/78625174f9b29f6216c296c9"
+        "koko-core:src/core/webapi/element/html/IFrame.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLIFrameElement",
         "kind": "operation",
         "source": {
@@ -47967,7 +48132,7 @@
           "line": 488
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -48005,20 +48170,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLImageElement/attribute/align/7233cd47981efa2ef85df5b1"
+        "koko-core:src/core/webapi/element/html/Image.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLImageElement",
         "kind": "attribute",
         "source": {
@@ -48026,7 +48191,7 @@
           "line": 3063
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -48123,20 +48288,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLImageElement/attribute/border/f4e3fdb18c373379f4845552"
+        "koko-core:src/core/webapi/element/html/Image.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLImageElement",
         "kind": "attribute",
         "source": {
@@ -48144,7 +48309,7 @@
           "line": 3068
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -48595,20 +48760,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLImageElement/attribute/hspace/d7db98426d4b3b5fc4d84484"
+        "koko-core:src/core/webapi/element/html/Image.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLImageElement",
         "kind": "attribute",
         "source": {
@@ -48616,7 +48781,7 @@
           "line": 3064
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -48772,20 +48937,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLImageElement/attribute/longDesc/2d2da1207bd65560a37a70d5"
+        "koko-core:src/core/webapi/element/html/Image.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLImageElement",
         "kind": "attribute",
         "source": {
@@ -48793,7 +48958,7 @@
           "line": 3066
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -48831,20 +48996,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLImageElement/attribute/lowsrc/bf8e8a774e72a363d13ed1d8"
+        "koko-core:src/core/webapi/element/html/Image.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLImageElement",
         "kind": "attribute",
         "source": {
@@ -48852,7 +49017,7 @@
           "line": 3062
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -49362,20 +49527,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLImageElement/attribute/vspace/2db292e5070722035c6dba7d"
+        "koko-core:src/core/webapi/element/html/Image.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLImageElement",
         "kind": "attribute",
         "source": {
@@ -49383,7 +49548,7 @@
           "line": 3065
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -49480,20 +49645,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLImageElement/attribute/x/4f0906128504dcce26d56686"
+        "koko-core:src/core/webapi/element/html/Image.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLImageElement",
         "kind": "attribute",
         "source": {
@@ -49501,7 +49666,7 @@
           "line": 157
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -49539,20 +49704,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLImageElement/attribute/y/d2b31fdba5014c81b0b6219a"
+        "koko-core:src/core/webapi/element/html/Image.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLImageElement",
         "kind": "attribute",
         "source": {
@@ -49560,7 +49725,7 @@
           "line": 158
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -49775,20 +49940,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLInputElement/attribute/align/7233cd47981efa2ef85df5b1"
+        "koko-core:src/core/webapi/element/html/Input.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLInputElement",
         "kind": "attribute",
         "source": {
@@ -49796,7 +49961,7 @@
           "line": 3072
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -50837,20 +51002,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLInputElement/attribute/height/68570ad5534baac206553bbb"
+        "koko-core:src/core/webapi/element/html/Input.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLInputElement",
         "kind": "attribute",
         "source": {
@@ -50858,7 +51023,7 @@
           "line": 922
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -50896,20 +51061,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLInputElement/attribute/hspace/d7db98426d4b3b5fc4d84484"
+        "koko-core:src/core/webapi/element/html/Input.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLInputElement",
         "kind": "attribute",
         "source": {
@@ -50917,7 +51082,7 @@
           "line": 3074
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -51073,20 +51238,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLInputElement/attribute/list/6a84e349787b56beeed3058c"
+        "koko-core:src/core/webapi/element/html/Input.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLInputElement",
         "kind": "attribute",
         "source": {
@@ -51094,7 +51259,7 @@
           "line": 924
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -52666,20 +52831,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLInputElement/attribute/vspace/2db292e5070722035c6dba7d"
+        "koko-core:src/core/webapi/element/html/Input.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLInputElement",
         "kind": "attribute",
         "source": {
@@ -52687,7 +52852,7 @@
           "line": 3075
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -52784,20 +52949,30 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLInputElement/attribute/webkitdirectory/2691c0715e44b512e5b207b5"
+        "koko-core:src/core/webapi/element/html/Input.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
-      "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "MISSING",
+      "evidence_key": "runtime_koko_spa_core",
+      "implementation_status": "VERIFIED",
+      "blocker": null,
+      "verification": "PASS",
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+          "environment": "Zig Core V8 runtime; Chromium oracle unavailable on this host",
+          "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+          "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18",
+          "exit_code": 0,
+          "recorded_at": "2026-12-18T08:10:00+07:00"
+        }
+      ],
+      "status": "VERIFIED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_VERIFIED",
         "interface": "HTMLInputElement",
         "kind": "attribute",
         "source": {
@@ -52805,10 +52980,10 @@
           "line": 11
         },
         "category": "OTHER",
-        "presence": false,
-        "behavior": "UNKNOWN",
-        "binding": "UNKNOWN",
-        "coverage": "UNTESTED"
+        "presence": true,
+        "behavior": "PASS",
+        "binding": "PASS",
+        "coverage": "TESTED"
       }
     },
     {
@@ -52843,20 +53018,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLInputElement/attribute/width/983fbe38e91fa21974da60e7"
+        "koko-core:src/core/webapi/element/html/Input.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLInputElement",
         "kind": "attribute",
         "source": {
@@ -52864,7 +53039,7 @@
           "line": 944
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -52970,7 +53145,7 @@
       "evidence_key": null,
       "implementation_status": "MISSING",
       "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
-      "verification": "UNTESTED",
+      "verification": "PASS",
       "test_evidence": [],
       "status": "MISSING",
       "observation": {
@@ -52983,9 +53158,9 @@
         },
         "category": "OTHER",
         "presence": false,
-        "behavior": "UNKNOWN",
-        "binding": "UNKNOWN",
-        "coverage": "UNTESTED"
+        "behavior": "PASS",
+        "binding": "PASS",
+        "coverage": "TESTED"
       }
     },
     {
@@ -53669,20 +53844,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLLinkElement/attribute/blocking/1c7e505795b8a130930bb17e"
+        "koko-core:src/core/webapi/element/html/Link.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLLinkElement",
         "kind": "attribute",
         "source": {
@@ -53690,7 +53865,7 @@
           "line": 228
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -53728,20 +53903,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLLinkElement/attribute/charset/e8d8c9df7258dc35a1e8193f"
+        "koko-core:src/core/webapi/element/html/Link.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLLinkElement",
         "kind": "attribute",
         "source": {
@@ -53749,7 +53924,7 @@
           "line": 3087
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -53846,20 +54021,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLLinkElement/attribute/disabled/6c1f61c918a04a56c52d9976"
+        "koko-core:src/core/webapi/element/html/Link.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLLinkElement",
         "kind": "attribute",
         "source": {
@@ -53867,7 +54042,7 @@
           "line": 229
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -54200,20 +54375,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLLinkElement/attribute/integrity/6d273f33824bd188db666d31"
+        "koko-core:src/core/webapi/element/html/Link.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLLinkElement",
         "kind": "attribute",
         "source": {
@@ -54221,7 +54396,7 @@
           "line": 221
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -54495,20 +54670,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLLinkElement/attribute/rev/fba65b1ec52fdc1545d353e5"
+        "koko-core:src/core/webapi/element/html/Link.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLLinkElement",
         "kind": "attribute",
         "source": {
@@ -54516,7 +54691,7 @@
           "line": 3088
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -54672,20 +54847,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLLinkElement/attribute/target/3aac9f37fcfd37eccb352d71"
+        "koko-core:src/core/webapi/element/html/Link.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLLinkElement",
         "kind": "attribute",
         "source": {
@@ -54693,7 +54868,7 @@
           "line": 3089
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -55439,20 +55614,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLScriptElement/attribute/blocking/1c7e505795b8a130930bb17e"
+        "koko-core:src/core/webapi/element/html/Script.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLScriptElement",
         "kind": "attribute",
         "source": {
@@ -55460,7 +55635,7 @@
           "line": 1264
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -55557,20 +55732,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLScriptElement/attribute/crossOrigin/19b961d4622d8552cb2e5260"
+        "koko-core:src/core/webapi/element/html/Script.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLScriptElement",
         "kind": "attribute",
         "source": {
@@ -55578,7 +55753,7 @@
           "line": 1265
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -55675,20 +55850,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLScriptElement/attribute/event/ccc3aa80ea7135141bedec26"
+        "koko-core:src/core/webapi/element/html/Script.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLScriptElement",
         "kind": "attribute",
         "source": {
@@ -55696,7 +55871,7 @@
           "line": 3143
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -55793,20 +55968,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLScriptElement/attribute/htmlFor/e05db04266036d484703c640"
+        "koko-core:src/core/webapi/element/html/Script.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLScriptElement",
         "kind": "attribute",
         "source": {
@@ -55814,7 +55989,7 @@
           "line": 3144
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -55911,20 +56086,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLScriptElement/attribute/integrity/6d273f33824bd188db666d31"
+        "koko-core:src/core/webapi/element/html/Script.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLScriptElement",
         "kind": "attribute",
         "source": {
@@ -55932,7 +56107,7 @@
           "line": 1267
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -56206,20 +56381,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLScriptElement/attribute/textContent/8589f9a81d5edc738b671623"
+        "koko-core:src/core/webapi/element/html/Script.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLScriptElement",
         "kind": "attribute",
         "source": {
@@ -56227,7 +56402,7 @@
           "line": 1272
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -56383,20 +56558,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#HTMLScriptElement/operation/supports/f600c0e9dea56e038b2cae96"
+        "koko-core:src/core/webapi/element/html/Script.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "HTMLScriptElement",
         "kind": "operation",
         "source": {
@@ -56404,7 +56579,7 @@
           "line": 1275
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -60342,14 +60517,24 @@
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
-      "evidence_key": null,
-      "implementation_status": "PARTIAL",
-      "blocker": "The current compatibility report marks this API surface partial; migration requires a capability or runtime decision.",
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "PARTIAL",
+      "evidence_key": "runtime_koko_spa_core",
+      "implementation_status": "VERIFIED",
+      "blocker": null,
+      "verification": "PASS",
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+          "environment": "Zig Core V8 runtime; Chromium oracle unavailable on this host",
+          "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+          "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18",
+          "exit_code": 0,
+          "recorded_at": "2026-12-18T08:10:00+07:00"
+        }
+      ],
+      "status": "VERIFIED",
       "observation": {
-        "raw_status": "PARTIAL",
+        "raw_status": "IMPLEMENTED_VERIFIED",
         "interface": "Headers",
         "kind": "iterable",
         "source": {
@@ -60358,9 +60543,9 @@
         },
         "category": "FETCH",
         "presence": true,
-        "behavior": "UNKNOWN",
-        "binding": "UNKNOWN",
-        "coverage": "UNTESTED"
+        "behavior": "PASS",
+        "binding": "PASS",
+        "coverage": "TESTED"
       }
     },
     {
@@ -61404,14 +61589,24 @@
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
-      "evidence_key": null,
-      "implementation_status": "IMPLEMENTED",
+      "evidence_key": "runtime_koko_spa_core",
+      "implementation_status": "VERIFIED",
       "blocker": null,
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "IMPLEMENTED",
+      "verification": "PASS",
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+          "environment": "Zig Core V8 runtime; Chromium oracle unavailable on this host",
+          "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+          "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18",
+          "exit_code": 0,
+          "recorded_at": "2026-12-18T08:10:00+07:00"
+        }
+      ],
+      "status": "VERIFIED",
       "observation": {
-        "raw_status": "IMPLEMENTED_UNVERIFIED",
+        "raw_status": "IMPLEMENTED_VERIFIED",
         "interface": "InputEvent",
         "kind": "attribute",
         "source": {
@@ -61420,9 +61615,9 @@
         },
         "category": "EVENTS",
         "presence": true,
-        "behavior": "UNKNOWN",
-        "binding": "UNKNOWN",
-        "coverage": "UNTESTED"
+        "behavior": "PASS",
+        "binding": "PASS",
+        "coverage": "TESTED"
       }
     },
     {
@@ -72496,14 +72691,24 @@
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
-      "evidence_key": null,
-      "implementation_status": "PARTIAL",
-      "blocker": "The current compatibility report marks this API surface partial; migration requires a capability or runtime decision.",
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "PARTIAL",
+      "evidence_key": "runtime_koko_spa_core",
+      "implementation_status": "VERIFIED",
+      "blocker": null,
+      "verification": "PASS",
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+          "environment": "Zig Core V8 runtime; Chromium oracle unavailable on this host",
+          "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+          "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18",
+          "exit_code": 0,
+          "recorded_at": "2026-12-18T08:10:00+07:00"
+        }
+      ],
+      "status": "VERIFIED",
       "observation": {
-        "raw_status": "PARTIAL",
+        "raw_status": "IMPLEMENTED_VERIFIED",
         "interface": "NodeList",
         "kind": "iterable",
         "source": {
@@ -72512,9 +72717,9 @@
         },
         "category": "DOM",
         "presence": true,
-        "behavior": "UNKNOWN",
-        "binding": "UNKNOWN",
-        "coverage": "UNTESTED"
+        "behavior": "PASS",
+        "binding": "PASS",
+        "coverage": "TESTED"
       }
     },
     {
@@ -74915,14 +75120,24 @@
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
-      "evidence_key": null,
-      "implementation_status": "PARTIAL",
-      "blocker": "The current compatibility report marks this API surface partial; migration requires a capability or runtime decision.",
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "PARTIAL",
+      "evidence_key": "runtime_koko_spa_core",
+      "implementation_status": "VERIFIED",
+      "blocker": null,
+      "verification": "PASS",
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+          "environment": "Zig Core V8 runtime; Chromium oracle unavailable on this host",
+          "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+          "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18",
+          "exit_code": 0,
+          "recorded_at": "2026-12-18T08:10:00+07:00"
+        }
+      ],
+      "status": "VERIFIED",
       "observation": {
-        "raw_status": "PARTIAL",
+        "raw_status": "IMPLEMENTED_VERIFIED",
         "interface": "ReadableStream",
         "kind": "async-iterable",
         "source": {
@@ -74931,9 +75146,9 @@
         },
         "category": "STREAMS",
         "presence": true,
-        "behavior": "UNKNOWN",
-        "binding": "UNKNOWN",
-        "coverage": "UNTESTED"
+        "behavior": "PASS",
+        "binding": "PASS",
+        "coverage": "TESTED"
       }
     },
     {
@@ -79806,20 +80021,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#Selection/operation/getComposedRanges/b67f2afd23a8ed7cb4ffa36b"
+        "koko-core:src/core/webapi/Selection.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "Selection",
         "kind": "operation",
         "source": {
@@ -79827,7 +80042,7 @@
           "line": 21
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -80691,20 +80906,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#ShadowRoot/attribute/onslotchange/25fca1433385b8ffa26ca54a"
+        "koko-core:src/core/webapi/ShadowRoot.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "ShadowRoot",
         "kind": "attribute",
         "source": {
@@ -80712,7 +80927,7 @@
           "line": 355
         },
         "category": "DOM",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -81458,20 +81673,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#SubtleCrypto/operation/deriveKey/eacec4a479984a7df60ad840"
+        "koko-core:src/core/webapi/SubtleCrypto.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "SubtleCrypto",
         "kind": "operation",
         "source": {
@@ -81479,7 +81694,7 @@
           "line": 76
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -82166,20 +82381,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#SubtleCrypto/operation/unwrapKey/18a67a16fa10913b58e4859a"
+        "koko-core:src/core/webapi/SubtleCrypto.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "SubtleCrypto",
         "kind": "operation",
         "source": {
@@ -82187,7 +82402,7 @@
           "line": 107
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -82284,20 +82499,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#SubtleCrypto/operation/wrapKey/6c50d46498cff8ae1001002e"
+        "koko-core:src/core/webapi/SubtleCrypto.zig"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "MISSING",
-      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "MISSING",
+      "status": "IMPLEMENTED",
       "observation": {
-        "raw_status": "MISSING",
+        "raw_status": "IMPLEMENTED_UNVERIFIED",
         "interface": "SubtleCrypto",
         "kind": "operation",
         "source": {
@@ -82305,7 +82520,7 @@
           "line": 101
         },
         "category": "OTHER",
-        "presence": false,
+        "presence": true,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -82874,20 +83089,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:src/core/webapi/encoding/TextEncoder.zig"
+        "koko-core:compatibility/reports/spa-core/report.json#TextEncoder/attribute/encoding/d1e4110c52242e84a936d5ba"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "IMPLEMENTED",
-      "blocker": null,
+      "implementation_status": "MISSING",
+      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "IMPLEMENTED",
+      "status": "MISSING",
       "observation": {
-        "raw_status": "IMPLEMENTED_UNVERIFIED",
+        "raw_status": "MISSING",
         "interface": "TextEncoder",
         "kind": "attribute",
         "source": {
@@ -82895,7 +83110,7 @@
           "line": 30
         },
         "category": "OTHER",
-        "presence": true,
+        "presence": false,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -82933,20 +83148,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:src/core/webapi/encoding/TextEncoder.zig"
+        "koko-core:compatibility/reports/spa-core/report.json#TextEncoder/constructor/constructor/c673147d718f8052da3d52a5"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "IMPLEMENTED",
-      "blocker": null,
+      "implementation_status": "MISSING",
+      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "IMPLEMENTED",
+      "status": "MISSING",
       "observation": {
-        "raw_status": "IMPLEMENTED_UNVERIFIED",
+        "raw_status": "MISSING",
         "interface": "TextEncoder",
         "kind": "constructor",
         "source": {
@@ -82954,7 +83169,7 @@
           "line": 40
         },
         "category": "OTHER",
-        "presence": true,
+        "presence": false,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -82992,20 +83207,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:src/core/webapi/encoding/TextEncoder.zig"
+        "koko-core:compatibility/reports/spa-core/report.json#TextEncoder/operation/encode/9b3d7f642e7d75b0685616ea"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "IMPLEMENTED",
-      "blocker": null,
+      "implementation_status": "MISSING",
+      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "IMPLEMENTED",
+      "status": "MISSING",
       "observation": {
-        "raw_status": "IMPLEMENTED_UNVERIFIED",
+        "raw_status": "MISSING",
         "interface": "TextEncoder",
         "kind": "operation",
         "source": {
@@ -83013,7 +83228,7 @@
           "line": 42
         },
         "category": "OTHER",
-        "presence": true,
+        "presence": false,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -83051,20 +83266,20 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:src/core/webapi/encoding/TextEncoder.zig"
+        "koko-core:compatibility/reports/spa-core/report.json#TextEncoder/operation/encodeInto/1a4b8630944acbf5a0e8cc7d"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
       "evidence_key": null,
-      "implementation_status": "IMPLEMENTED",
-      "blocker": null,
+      "implementation_status": "MISSING",
+      "blocker": "The current koko-core compatibility report has no native implementation for this API surface.",
       "verification": "UNTESTED",
       "test_evidence": [],
-      "status": "IMPLEMENTED",
+      "status": "MISSING",
       "observation": {
-        "raw_status": "IMPLEMENTED_UNVERIFIED",
+        "raw_status": "MISSING",
         "interface": "TextEncoder",
         "kind": "operation",
         "source": {
@@ -83072,7 +83287,7 @@
           "line": 43
         },
         "category": "OTHER",
-        "presence": true,
+        "presence": false,
         "behavior": "UNKNOWN",
         "binding": "UNKNOWN",
         "coverage": "UNTESTED"
@@ -85476,14 +85691,24 @@
         "koko-core:compatibility/coverage",
         "koko-core:compatibility/tests"
       ],
-      "evidence_key": null,
-      "implementation_status": "PARTIAL",
-      "blocker": "The current compatibility report marks this API surface partial; migration requires a capability or runtime decision.",
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "PARTIAL",
+      "evidence_key": "runtime_koko_spa_core",
+      "implementation_status": "VERIFIED",
+      "blocker": null,
+      "verification": "PASS",
+      "test_evidence": [
+        {
+          "status": "PASS",
+          "command": "node compatibility/introspection/collect.mjs --engines koko-cdp --globals Document,FormData,Headers,NodeList,ReadableStream,URLSearchParams --koko-bin zig-out/bin/koko --timeout 60000 --inventory compatibility/reports/spa-core/webidl.json --output compatibility/reports/spa-core/runtime-evidence.json",
+          "environment": "Zig Core V8 runtime; Chromium oracle unavailable on this host",
+          "commit": "087c0aec755516973042c7e2ae75a8f19983c7d8",
+          "evidence": "exit=0; artifact=compatibility/reports/spa-core/runtime-evidence.json; cases=18; passing=18",
+          "exit_code": 0,
+          "recorded_at": "2026-12-18T08:10:00+07:00"
+        }
+      ],
+      "status": "VERIFIED",
       "observation": {
-        "raw_status": "PARTIAL",
+        "raw_status": "IMPLEMENTED_VERIFIED",
         "interface": "URLSearchParams",
         "kind": "iterable",
         "source": {
@@ -85492,9 +85717,9 @@
         },
         "category": "OTHER",
         "presence": true,
-        "behavior": "UNKNOWN",
-        "binding": "UNKNOWN",
-        "coverage": "UNTESTED"
+        "behavior": "PASS",
+        "binding": "PASS",
+        "coverage": "TESTED"
       }
     },
     {
@@ -89364,7 +89589,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 504}, 'file': 'src/core/webapi/AbortSignal.zig', 'start': {'column': 11, 'line': 481}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 500}, 'file': 'src/core/webapi/AbortSignal.zig', 'start': {'column': 11, 'line': 477}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -89423,7 +89648,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 104}, 'file': 'src/core/webapi/element/Attribute.zig', 'start': {'column': 11, 'line': 89}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 109}, 'file': 'src/core/webapi/element/Attribute.zig', 'start': {'column': 11, 'line': 89}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -89482,7 +89707,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 350}, 'file': 'src/core/webapi/Blob.zig', 'start': {'column': 11, 'line': 333}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 368}, 'file': 'src/core/webapi/Blob.zig', 'start': {'column': 11, 'line': 350}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -89541,7 +89766,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 551}, 'file': 'src/core/webapi/CData.zig', 'start': {'column': 11, 'line': 525}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 548}, 'file': 'src/core/webapi/CData.zig', 'start': {'column': 11, 'line': 522}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -89777,7 +90002,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 110}, 'file': 'src/core/webapi/event/CustomEvent.zig', 'start': {'column': 11, 'line': 97}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 132}, 'file': 'src/core/webapi/event/CustomEvent.zig', 'start': {'column': 11, 'line': 119}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -89836,7 +90061,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 248}, 'file': 'src/core/dom/DOMException.zig', 'start': {'column': 11, 'line': 207}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 249}, 'file': 'src/core/dom/DOMException.zig', 'start': {'column': 11, 'line': 208}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -89954,7 +90179,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 168}, 'file': 'src/core/dom/DOMRect.zig', 'start': {'column': 11, 'line': 148}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 136}, 'file': 'src/core/dom/DOMRect.zig', 'start': {'column': 11, 'line': 116}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -90013,7 +90238,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 109}, 'file': 'src/core/dom/DOMRectReadOnly.zig', 'start': {'column': 11, 'line': 89}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 89}, 'file': 'src/core/dom/DOMRectReadOnly.zig', 'start': {'column': 11, 'line': 69}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -90131,7 +90356,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 317}, 'file': 'src/core/webapi/collections/DOMTokenList.zig', 'start': {'column': 11, 'line': 288}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 341}, 'file': 'src/core/webapi/collections/DOMTokenList.zig', 'start': {'column': 11, 'line': 311}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -90190,7 +90415,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 1538}, 'file': 'src/core/dom/Document.zig', 'start': {'column': 11, 'line': 1423}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 1628}, 'file': 'src/core/dom/Document.zig', 'start': {'column': 11, 'line': 1504}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -90367,7 +90592,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 3624}, 'file': 'src/core/dom/Element.zig', 'start': {'column': 11, 'line': 3450}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 3694}, 'file': 'src/core/dom/Element.zig', 'start': {'column': 11, 'line': 3510}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -90426,7 +90651,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 524}, 'file': 'src/core/webapi/Event.zig', 'start': {'column': 11, 'line': 486}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 534}, 'file': 'src/core/webapi/Event.zig', 'start': {'column': 11, 'line': 496}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -90721,7 +90946,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 273}, 'file': 'src/core/webapi/element/html/Anchor.zig', 'start': {'column': 11, 'line': 231}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 279}, 'file': 'src/core/webapi/element/html/Anchor.zig', 'start': {'column': 11, 'line': 231}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -90898,7 +91123,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 1584}, 'file': 'src/core/webapi/element/Html.zig', 'start': {'column': 11, 'line': 1441}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 1602}, 'file': 'src/core/webapi/element/Html.zig', 'start': {'column': 11, 'line': 1458}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -91016,7 +91241,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 215}, 'file': 'src/core/webapi/element/html/IFrame.zig', 'start': {'column': 11, 'line': 195}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 232}, 'file': 'src/core/webapi/element/html/IFrame.zig', 'start': {'column': 11, 'line': 203}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -91075,7 +91300,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 686}, 'file': 'src/core/webapi/element/html/Image.zig', 'start': {'column': 11, 'line': 656}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 717}, 'file': 'src/core/webapi/element/html/Image.zig', 'start': {'column': 11, 'line': 679}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -91134,7 +91359,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 1523}, 'file': 'src/core/webapi/element/html/Input.zig', 'start': {'column': 11, 'line': 1456}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 1549}, 'file': 'src/core/webapi/element/html/Input.zig', 'start': {'column': 11, 'line': 1475}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -91193,7 +91418,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 613}, 'file': 'src/core/webapi/element/html/Link.zig', 'start': {'column': 11, 'line': 572}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 638}, 'file': 'src/core/webapi/element/html/Link.zig', 'start': {'column': 11, 'line': 589}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -91311,7 +91536,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 152}, 'file': 'src/core/webapi/element/html/Script.zig', 'start': {'column': 11, 'line': 121}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 173}, 'file': 'src/core/webapi/element/html/Script.zig', 'start': {'column': 11, 'line': 129}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -91370,7 +91595,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 398}, 'file': 'src/core/webapi/element/html/Select.zig', 'start': {'column': 11, 'line': 365}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 416}, 'file': 'src/core/webapi/element/html/Select.zig', 'start': {'column': 11, 'line': 383}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -91665,7 +91890,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 112}, 'file': 'src/core/webapi/event/InputEvent.zig', 'start': {'column': 11, 'line': 99}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 114}, 'file': 'src/core/webapi/event/InputEvent.zig', 'start': {'column': 11, 'line': 101}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -91724,7 +91949,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 588}, 'file': 'src/core/webapi/IntersectionObserver.zig', 'start': {'column': 11, 'line': 570}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 630}, 'file': 'src/core/webapi/IntersectionObserver.zig', 'start': {'column': 11, 'line': 612}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -91783,7 +92008,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 6, 'line': 567}, 'file': 'src/core/webapi/IntersectionObserver.zig', 'start': {'column': 15, 'line': 551}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 6, 'line': 609}, 'file': 'src/core/webapi/IntersectionObserver.zig', 'start': {'column': 15, 'line': 593}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -92255,7 +92480,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 498}, 'file': 'src/core/webapi/MutationObserver.zig', 'start': {'column': 11, 'line': 484}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 534}, 'file': 'src/core/webapi/MutationObserver.zig', 'start': {'column': 11, 'line': 520}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -92314,7 +92539,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 6, 'line': 481}, 'file': 'src/core/webapi/MutationObserver.zig', 'start': {'column': 15, 'line': 463}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 6, 'line': 517}, 'file': 'src/core/webapi/MutationObserver.zig', 'start': {'column': 15, 'line': 499}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -92373,7 +92598,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 6, 'line': 557}, 'file': 'src/core/webapi/element/Attribute.zig', 'start': {'column': 15, 'line': 530}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 6, 'line': 562}, 'file': 'src/core/webapi/element/Attribute.zig', 'start': {'column': 15, 'line': 535}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -92491,7 +92716,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 1293}, 'file': 'src/core/dom/Node.zig', 'start': {'column': 11, 'line': 1210}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 1299}, 'file': 'src/core/dom/Node.zig', 'start': {'column': 11, 'line': 1216}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -93081,7 +93306,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 673}, 'file': 'src/core/webapi/net/Response.zig', 'start': {'column': 11, 'line': 643}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 693}, 'file': 'src/core/webapi/net/Response.zig', 'start': {'column': 11, 'line': 663}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -93140,7 +93365,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 744}, 'file': 'src/core/webapi/Selection.zig', 'start': {'column': 11, 'line': 709}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 793}, 'file': 'src/core/webapi/Selection.zig', 'start': {'column': 11, 'line': 757}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -93199,7 +93424,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 259}, 'file': 'src/core/webapi/ShadowRoot.zig', 'start': {'column': 11, 'line': 234}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 282}, 'file': 'src/core/webapi/ShadowRoot.zig', 'start': {'column': 11, 'line': 256}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -93317,7 +93542,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 408}, 'file': 'src/core/webapi/SubtleCrypto.zig', 'start': {'column': 11, 'line': 389}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 508}, 'file': 'src/core/webapi/SubtleCrypto.zig', 'start': {'column': 11, 'line': 486}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -93494,7 +93719,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 90}, 'file': 'src/core/webapi/encoding/TextEncoder.zig', 'start': {'column': 11, 'line': 76}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 245}, 'file': 'src/core/webapi/encoding/TextEncoder.zig', 'start': {'column': 11, 'line': 231}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -93730,7 +93955,7 @@
         "A real engine or explicit host integration test is required before claiming observable Web API conformance."
       ],
       "implementation_mapping": [
-        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 383}, 'file': 'src/core/webapi/URL.zig', 'start': {'column': 11, 'line': 355}}"
+        "koko-core:compatibility/reports/spa-core/report.json#{'end': {'column': 2, 'line': 378}, 'file': 'src/core/webapi/URL.zig', 'start': {'column': 11, 'line': 350}}"
       ],
       "tests": [
         "koko-core:compatibility/coverage",
@@ -117859,7 +118084,7 @@
       }
     },
     {
-      "id": "P2-04-7fc22cfa7c34",
+      "id": "P2-04-db6d3ffb075f",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "callback",
@@ -117870,7 +118095,7 @@
         {
           "source_id": "koko-core",
           "path": "build.zig",
-          "anchor": "line:481",
+          "anchor": "line:485",
           "role": "runtime-observation"
         }
       ],
@@ -117897,8 +118122,8 @@
       "observation": {
         "match_count": 2,
         "sample_lines": [
-          481,
-          822
+          485,
+          826
         ]
       }
     },
@@ -118133,7 +118358,7 @@
       }
     },
     {
-      "id": "P2-04-875f847628cd",
+      "id": "P2-04-cdb9732c92be",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "callback",
@@ -118144,7 +118369,7 @@
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/koko-api.json",
-          "anchor": "line:97720",
+          "anchor": "line:100581",
           "role": "runtime-observation"
         }
       ],
@@ -118171,19 +118396,19 @@
       "observation": {
         "match_count": 13,
         "sample_lines": [
-          97720,
-          97724,
-          97726,
-          97727,
-          97729,
-          107969,
-          107971,
-          107972,
-          107974,
-          109854,
-          109856,
-          109857,
-          109859
+          100581,
+          100585,
+          100587,
+          100588,
+          100590,
+          110830,
+          110832,
+          110833,
+          110835,
+          112715,
+          112717,
+          112718,
+          112720
         ]
       }
     },
@@ -128544,33 +128769,33 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 598,
+        "match_count": 599,
         "sample_lines": [
           49,
           194,
           473,
           707,
           1233,
-          1695,
-          1933,
-          2241,
-          2771,
-          2879,
-          3017,
-          3125,
-          3361,
-          3533,
-          3575,
-          3650,
-          3949,
-          4188,
-          4461,
-          4572
+          1728,
+          1866,
+          2136,
+          2444,
+          2974,
+          3082,
+          3220,
+          3328,
+          3564,
+          3736,
+          3778,
+          3853,
+          4152,
+          4391,
+          4699
         ]
       }
     },
     {
-      "id": "P2-04-3e8ed700d7ee",
+      "id": "P2-04-cb2dea20daad",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "exposure-realm-security",
@@ -128581,7 +128806,7 @@
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/report.json",
-          "anchor": "line:4618",
+          "anchor": "line:4806",
           "role": "runtime-observation"
         }
       ],
@@ -128608,19 +128833,62 @@
       "observation": {
         "match_count": 8,
         "sample_lines": [
-          4618,
-          4620,
-          4623,
-          35540,
-          35542,
-          35545,
-          42814,
-          43392
+          4806,
+          4808,
+          4822,
+          36188,
+          36190,
+          36204,
+          42968,
+          43618
         ]
       }
     },
     {
-      "id": "P2-04-1b1c5e83b9c9",
+      "id": "P2-04-b461c4343119",
+      "group_id": "04",
+      "group": "P2.04: V8 Runtime Integration",
+      "kind": "exposure-realm-security",
+      "name": "exposure-realm-security in compatibility/reports/spa-core/runtime-evidence.json",
+      "requirement": "Track discovered exposure-realm-security exposure-realm-security in compatibility/reports/spa-core/runtime-evidence.json",
+      "owner": "runtime integration",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/reports/spa-core/runtime-evidence.json",
+          "anchor": "line:6",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:compatibility/reports/spa-core/runtime-evidence.json"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "match_count": 1,
+        "sample_lines": [
+          6
+        ]
+      }
+    },
+    {
+      "id": "P2-04-cbab09ae0189",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "exposure-realm-security",
@@ -128631,7 +128899,7 @@
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/tasks.json",
-          "anchor": "line:5617",
+          "anchor": "line:5212",
           "role": "runtime-observation"
         }
       ],
@@ -128658,8 +128926,8 @@
       "observation": {
         "match_count": 2,
         "sample_lines": [
-          5617,
-          6195
+          5212,
+          5862
         ]
       }
     },
@@ -139880,7 +140148,7 @@
       }
     },
     {
-      "id": "P2-04-978e33574199",
+      "id": "P2-04-afe4d88893e2",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "iterator",
@@ -139891,7 +140159,7 @@
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/koko-api.json",
-          "anchor": "line:17381",
+          "anchor": "line:17661",
           "role": "runtime-observation"
         }
       ],
@@ -139916,33 +140184,33 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 145,
+        "match_count": 147,
         "sample_lines": [
-          17381,
-          17383,
-          17384,
-          17386,
-          31268,
-          31272,
-          31273,
-          31274,
-          31275,
-          34176,
-          34180,
-          34181,
-          34182,
-          34183,
-          35628,
-          35632,
-          35633,
-          35634,
-          35635,
-          36232
+          17661,
+          17663,
+          17664,
+          17666,
+          32108,
+          32112,
+          32113,
+          32114,
+          32115,
+          35016,
+          35020,
+          35021,
+          35022,
+          35023,
+          36468,
+          36472,
+          36473,
+          36474,
+          36475,
+          37074
         ]
       }
     },
     {
-      "id": "P2-04-3b702c86e976",
+      "id": "P2-04-1058677e31bd",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "iterator",
@@ -139953,7 +140221,7 @@
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/report.json",
-          "anchor": "line:2802",
+          "anchor": "line:2990",
           "role": "runtime-observation"
         }
       ],
@@ -139978,33 +140246,33 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 116,
+        "match_count": 106,
         "sample_lines": [
-          2802,
-          2804,
-          2807,
-          5699,
-          5701,
-          5703,
-          5704,
-          9179,
-          9182,
-          9184,
-          9185,
-          9500,
-          9503,
-          9505,
-          9506,
-          25435,
-          25441,
-          25447,
-          25449,
-          25450
+          2990,
+          2992,
+          3006,
+          5897,
+          5898,
+          5899,
+          5913,
+          9397,
+          9398,
+          9399,
+          9413,
+          9718,
+          9719,
+          9720,
+          9734,
+          26085,
+          26087,
+          26088,
+          26101,
+          26102
         ]
       }
     },
     {
-      "id": "P2-04-2e8fd498507b",
+      "id": "P2-04-0a21dfb470f9",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "iterator",
@@ -140015,7 +140283,7 @@
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/report.md",
-          "anchor": "line:108",
+          "anchor": "line:107",
           "role": "runtime-observation"
         }
       ],
@@ -140042,12 +140310,59 @@
       "observation": {
         "match_count": 1,
         "sample_lines": [
-          108
+          107
         ]
       }
     },
     {
-      "id": "P2-04-1c685dbb6cd5",
+      "id": "P2-04-afffe34d96d8",
+      "group_id": "04",
+      "group": "P2.04: V8 Runtime Integration",
+      "kind": "iterator",
+      "name": "iterator in compatibility/reports/spa-core/runtime-evidence.json",
+      "requirement": "Track discovered iterator iterator in compatibility/reports/spa-core/runtime-evidence.json",
+      "owner": "runtime integration",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/reports/spa-core/runtime-evidence.json",
+          "anchor": "line:20",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:compatibility/reports/spa-core/runtime-evidence.json"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "match_count": 15,
+        "sample_lines": [
+          20,
+          21,
+          22,
+          23,
+          24
+        ]
+      }
+    },
+    {
+      "id": "P2-04-05eacaa96fe6",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "iterator",
@@ -140058,7 +140373,7 @@
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/tasks.json",
-          "anchor": "line:49",
+          "anchor": "line:510",
           "role": "runtime-observation"
         }
       ],
@@ -140083,27 +140398,22 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 25,
+        "match_count": 15,
         "sample_lines": [
-          49,
-          696,
-          1079,
-          1160,
-          1654,
-          1968,
-          4755,
-          7053,
-          7054,
-          7055,
-          7056,
-          7057,
-          7058,
-          7059,
-          7060,
-          7061,
-          7065,
-          7066,
-          7111
+          510,
+          912,
+          6811,
+          6812,
+          6817,
+          6819,
+          6820,
+          6821,
+          6822,
+          6823,
+          6824,
+          6825,
+          6826,
+          6827
         ]
       }
     },
@@ -149108,22 +149418,22 @@
           40,
           55,
           66,
-          279,
-          406,
-          426,
-          440,
-          508,
-          522,
-          534,
+          283,
+          410,
+          430,
+          444,
+          512,
+          526,
           538,
-          918,
-          963,
-          970,
-          982,
-          1043,
-          1093,
-          1351,
-          1353
+          542,
+          922,
+          967,
+          974,
+          986,
+          1047,
+          1097,
+          1355,
+          1357
         ]
       }
     },
@@ -149585,7 +149895,7 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 434,
+        "match_count": 435,
         "sample_lines": [
           7,
           152,
@@ -149595,23 +149905,23 @@
           849,
           1226,
           1688,
-          1800,
-          1804,
-          1806,
-          1807,
-          1809,
-          1891,
-          2201,
-          2764,
-          2872,
-          3010,
-          3118,
+          1859,
+          1971,
+          1975,
+          1977,
+          1978,
+          1980,
+          2094,
+          2404,
+          2967,
+          3075,
+          3213,
           3321
         ]
       }
     },
     {
-      "id": "P2-04-76dae6857705",
+      "id": "P2-04-028eafaccb54",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "ownership-lifetime",
@@ -149622,7 +149932,7 @@
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/report.json",
-          "anchor": "line:438",
+          "anchor": "line:536",
           "role": "runtime-observation"
         }
       ],
@@ -149649,27 +149959,87 @@
       "observation": {
         "match_count": 16,
         "sample_lines": [
-          438,
-          440,
-          443,
-          24231,
-          24233,
-          24236,
-          27465,
-          27467,
-          27470,
-          37044,
-          37046,
-          37049,
-          38433,
-          41698,
-          44570,
-          44961
+          536,
+          538,
+          552,
+          24869,
+          24871,
+          24885,
+          28103,
+          28105,
+          28119,
+          37692,
+          37694,
+          37708,
+          38084,
+          41856,
+          44932,
+          45428
         ]
       }
     },
     {
-      "id": "P2-04-51f2fb466c16",
+      "id": "P2-04-f43b6856c148",
+      "group_id": "04",
+      "group": "P2.04: V8 Runtime Integration",
+      "kind": "ownership-lifetime",
+      "name": "ownership-lifetime in compatibility/reports/spa-core/runtime-evidence.json",
+      "requirement": "Track discovered ownership-lifetime ownership-lifetime in compatibility/reports/spa-core/runtime-evidence.json",
+      "owner": "runtime integration",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/reports/spa-core/runtime-evidence.json",
+          "anchor": "line:10",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:compatibility/reports/spa-core/runtime-evidence.json"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "match_count": 18,
+        "sample_lines": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      }
+    },
+    {
+      "id": "P2-04-46a806b6cf37",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "ownership-lifetime",
@@ -149680,7 +150050,7 @@
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/tasks.json",
-          "anchor": "line:1236",
+          "anchor": "line:328",
           "role": "runtime-observation"
         }
       ],
@@ -149707,10 +150077,10 @@
       "observation": {
         "match_count": 4,
         "sample_lines": [
-          1236,
-          4501,
-          7373,
-          7764
+          328,
+          4100,
+          7176,
+          7672
         ]
       }
     },
@@ -149768,11 +150138,11 @@
           54395,
           54655,
           54700,
-          60521,
-          60529,
-          61057,
-          61145,
-          61553
+          60536,
+          60544,
+          61072,
+          61160,
+          61568
         ]
       }
     },
@@ -175847,7 +176217,7 @@
       }
     },
     {
-      "id": "P2-04-68e3f5247371",
+      "id": "P2-04-fa5607f53446",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "promise",
@@ -175858,7 +176228,7 @@
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/koko-api.json",
-          "anchor": "line:71335",
+          "anchor": "line:73985",
           "role": "runtime-observation"
         }
       ],
@@ -175885,26 +176255,26 @@
       "observation": {
         "match_count": 28,
         "sample_lines": [
-          71335,
-          78735,
-          78750,
-          78753,
-          78767,
-          78778,
-          78784,
-          78788,
-          78790,
-          78791,
-          78793,
-          78805,
-          78816,
-          78820,
-          78823,
-          78837,
-          78846,
-          78849,
-          78851,
-          78853
+          73985,
+          81385,
+          81400,
+          81403,
+          81417,
+          81428,
+          81434,
+          81438,
+          81440,
+          81441,
+          81443,
+          81455,
+          81466,
+          81470,
+          81473,
+          81487,
+          81496,
+          81499,
+          81501,
+          81503
         ]
       }
     },
@@ -185508,7 +185878,7 @@
       }
     },
     {
-      "id": "P2-04-8fb3552c5d43",
+      "id": "P2-04-845abf218dd1",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "runtime-adapter",
@@ -185519,7 +185889,7 @@
         {
           "source_id": "koko-core",
           "path": "build.zig",
-          "anchor": "line:266",
+          "anchor": "line:119",
           "role": "runtime-observation"
         }
       ],
@@ -185544,28 +185914,28 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 30,
+        "match_count": 31,
         "sample_lines": [
-          266,
-          347,
-          391,
-          394,
-          416,
-          430,
-          431,
-          436,
-          555,
-          745,
-          909,
-          1086,
-          1087,
-          1088,
-          1148,
-          1208,
-          1209,
-          1210,
-          1211,
-          1212
+          119,
+          270,
+          351,
+          395,
+          398,
+          420,
+          434,
+          435,
+          440,
+          559,
+          749,
+          913,
+          1090,
+          1091,
+          1092,
+          1152,
+          1212,
+          1213,
+          1214,
+          1215
         ]
       }
     },
@@ -186569,7 +186939,7 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 5234,
+        "match_count": 5320,
         "sample_lines": [
           22,
           62,
@@ -186595,7 +186965,7 @@
       }
     },
     {
-      "id": "P2-04-0c5ba6607858",
+      "id": "P2-04-7842f4232780",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "runtime-adapter",
@@ -186606,7 +186976,7 @@
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/report.json",
-          "anchor": "line:7",
+          "anchor": "line:6",
           "role": "runtime-observation"
         }
       ],
@@ -186633,31 +187003,31 @@
       "observation": {
         "match_count": 1242,
         "sample_lines": [
-          7,
-          39,
-          71,
-          103,
-          135,
-          167,
-          199,
-          231,
-          263,
-          295,
-          327,
-          359,
-          391,
-          423,
-          455,
+          6,
+          35,
+          125,
+          157,
+          189,
+          221,
+          253,
+          285,
+          317,
+          349,
+          381,
+          413,
+          445,
           477,
-          499,
-          531,
-          563,
-          595
+          509,
+          541,
+          573,
+          595,
+          627,
+          659
         ]
       }
     },
     {
-      "id": "P2-04-0860af7af984",
+      "id": "P2-04-fee2bfaab5dd",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "runtime-adapter",
@@ -186668,7 +187038,7 @@
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/tasks.json",
-          "anchor": "line:913",
+          "anchor": "line:161",
           "role": "runtime-observation"
         }
       ],
@@ -186695,15 +187065,15 @@
       "observation": {
         "match_count": 9,
         "sample_lines": [
-          913,
-          914,
-          1007,
-          2118,
-          2119,
-          5494,
-          5495,
-          5617,
-          7203
+          161,
+          162,
+          255,
+          1727,
+          1728,
+          5012,
+          5013,
+          5212,
+          7006
         ]
       }
     },
@@ -218876,7 +219246,7 @@
       }
     },
     {
-      "id": "P2-04-618eb6808b02",
+      "id": "P2-04-71b7ebaccd84",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "v8-bridge",
@@ -218887,7 +219257,7 @@
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/koko-api.json",
-          "anchor": "line:1710",
+          "anchor": "line:1881",
           "role": "runtime-observation"
         }
       ],
@@ -218914,31 +219284,31 @@
       "observation": {
         "match_count": 32,
         "sample_lines": [
-          1710,
-          1711,
-          1713,
-          28784,
-          28788,
-          28790,
-          28791,
-          28793,
-          38709,
-          38711,
-          84193,
-          84199,
-          84201,
-          84202,
-          84204,
-          84330,
-          84332,
-          84333,
-          84335,
-          88085
+          1881,
+          1882,
+          1884,
+          29481,
+          29485,
+          29487,
+          29488,
+          29490,
+          39839,
+          39841,
+          86843,
+          86849,
+          86851,
+          86852,
+          86854,
+          86980,
+          86982,
+          86983,
+          86985,
+          90969
         ]
       }
     },
     {
-      "id": "P2-04-12d9705d7e4b",
+      "id": "P2-04-a71558fa5577",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "v8-bridge",
@@ -218949,7 +219319,7 @@
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/report.json",
-          "anchor": "line:342",
+          "anchor": "line:23",
           "role": "runtime-observation"
         }
       ],
@@ -218974,25 +219344,80 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 12,
+        "match_count": 13,
         "sample_lines": [
-          342,
-          344,
-          347,
-          6393,
-          6395,
-          6398,
-          35572,
-          35574,
-          35577,
-          37538,
-          38430,
-          42815
+          23,
+          440,
+          442,
+          456,
+          6591,
+          6593,
+          6607,
+          36220,
+          36222,
+          36236,
+          38081,
+          38758,
+          42969
         ]
       }
     },
     {
-      "id": "P2-04-5724631251e2",
+      "id": "P2-04-f9f7f352f91e",
+      "group_id": "04",
+      "group": "P2.04: V8 Runtime Integration",
+      "kind": "v8-bridge",
+      "name": "v8-bridge in compatibility/reports/spa-core/runtime-evidence.json",
+      "requirement": "Track discovered v8-bridge v8-bridge in compatibility/reports/spa-core/runtime-evidence.json",
+      "owner": "runtime integration",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/reports/spa-core/runtime-evidence.json",
+          "anchor": "line:3",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:compatibility/reports/spa-core/runtime-evidence.json"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "match_count": 12,
+        "sample_lines": [
+          3,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      }
+    },
+    {
+      "id": "P2-04-fcc27b2e1401",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
       "kind": "v8-bridge",
@@ -219003,7 +219428,7 @@
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/tasks.json",
-          "anchor": "line:341",
+          "anchor": "line:325",
           "role": "runtime-observation"
         }
       ],
@@ -219030,9 +219455,9 @@
       "observation": {
         "match_count": 3,
         "sample_lines": [
-          341,
-          1233,
-          5618
+          325,
+          1002,
+          5213
         ]
       }
     },
@@ -233637,7 +234062,7 @@
       }
     },
     {
-      "id": "P2-05-9951ed258d84",
+      "id": "P2-05-24e328023be4",
       "group_id": "05",
       "group": "P2.05: Automated Web API Binding Generation",
       "kind": "binding-registration",
@@ -233648,7 +234073,7 @@
         {
           "source_id": "koko-core",
           "path": "build.zig",
-          "anchor": "line:174",
+          "anchor": "line:177",
           "role": "runtime-observation"
         }
       ],
@@ -233675,10 +234100,10 @@
       "observation": {
         "match_count": 4,
         "sample_lines": [
-          174,
-          175,
-          512,
-          911
+          177,
+          178,
+          516,
+          915
         ]
       }
     },
@@ -234082,7 +234507,7 @@
       "test_evidence": [],
       "status": "IMPLEMENTED",
       "observation": {
-        "match_count": 924,
+        "match_count": 926,
         "sample_lines": [
           9,
           10,
@@ -234100,15 +234525,15 @@
           1229,
           1690,
           1691,
-          1893,
-          1894,
-          2203,
-          2204
+          1861,
+          1862,
+          2096,
+          2097
         ]
       }
     },
     {
-      "id": "P2-05-f6ed438ec921",
+      "id": "P2-05-8a40c49ac5f0",
       "group_id": "05",
       "group": "P2.05: Automated Web API Binding Generation",
       "kind": "binding-registration",
@@ -234119,7 +234544,7 @@
         {
           "source_id": "koko-core",
           "path": "compatibility/reports/spa-core/webidl.json",
-          "anchor": "line:59614",
+          "anchor": "line:59629",
           "role": "runtime-observation"
         }
       ],
@@ -234146,14 +234571,14 @@
       "observation": {
         "match_count": 8,
         "sample_lines": [
-          59614,
-          59615,
-          59616,
-          59617,
-          59618,
-          59619,
-          59620,
-          61094
+          59629,
+          59630,
+          59631,
+          59632,
+          59633,
+          59634,
+          59635,
+          61109
         ]
       }
     },
@@ -302356,9 +302781,9 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "generated-report",
-        "sha256": "d8049b4caecf74d13c8e8f62df0602157f227d018c500ab448328a724f8a6300",
-        "bytes": 3225820,
-        "lines": 115463
+        "sha256": "c25ad47eb156a9df082c8d54f309cc5c6fbbf9c923f648b6a4f363ffa7fd2c92",
+        "bytes": 3313281,
+        "lines": 118326
       }
     },
     {
@@ -302400,9 +302825,9 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "generated-report",
-        "sha256": "512ea9b7064ff633773e0a480f2307950d37484e7d2c6b34ee044b61c1ffe2a8",
-        "bytes": 1229708,
-        "lines": 45017
+        "sha256": "5eeaf6990f29de03f7bec9881aaea85becfdb867d807e639f27b30379ec72842",
+        "bytes": 1241446,
+        "lines": 45481
       }
     },
     {
@@ -302444,9 +302869,53 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "generated-report",
-        "sha256": "c5fc4d9d88eb086ab4c2cd27225fb4be285a890bd50383dcf49ae99cdaf3e48d",
-        "bytes": 7828,
+        "sha256": "cc7957b6875741598350ff38442c29d18041f8c71a3e4676f8c0d37056e7a213",
+        "bytes": 7769,
         "lines": 118
+      }
+    },
+    {
+      "id": "P2-06-4b3039138430",
+      "group_id": "06",
+      "group": "P2.06: Browser Compatibility & Differential Testing",
+      "kind": "source-artifact",
+      "name": "compatibility/reports/spa-core/runtime-evidence.json",
+      "requirement": "Track discovered source-artifact compatibility/reports/spa-core/runtime-evidence.json",
+      "owner": "compatibility",
+      "source": [
+        {
+          "source_id": "koko-core",
+          "path": "compatibility/reports/spa-core/runtime-evidence.json",
+          "anchor": "file",
+          "role": "runtime-observation"
+        }
+      ],
+      "dependencies": [
+        "p2_01_inventory",
+        "p2_03_migration",
+        "p2_04_v8_runtime"
+      ],
+      "acceptance_criteria": [
+        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
+        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED."
+      ],
+      "implementation_mapping": [
+        "koko-core:compatibility/reports/spa-core/runtime-evidence.json"
+      ],
+      "tests": [
+        "koko-core:tests"
+      ],
+      "evidence_key": null,
+      "implementation_status": "IMPLEMENTED",
+      "blocker": null,
+      "verification": "UNTESTED",
+      "test_evidence": [],
+      "status": "IMPLEMENTED",
+      "observation": {
+        "scope": "generated-report",
+        "sha256": "40ca2b7829c0b19e812ebd854885de12565dadd24b61840b3c46f1ad7b10d31c",
+        "bytes": 2970,
+        "lines": 29
       }
     },
     {
@@ -302488,9 +302957,9 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "generated-report",
-        "sha256": "6a778520eb71ed6870fe2b6d63b0169eb9f568a1c9d50190c9d45ef059a82ce1",
-        "bytes": 208083,
-        "lines": 7818
+        "sha256": "5df7aab2312814943ccc0e1edd7f8c2bced0977fe8d72c7d7ba81784aca65482",
+        "bytes": 205619,
+        "lines": 7724
       }
     },
     {
@@ -302532,9 +303001,9 @@
       "status": "IMPLEMENTED",
       "observation": {
         "scope": "generated-report",
-        "sha256": "51af1ac3560515378914ecb4d6550692ae9290e89c255509e095fae8c6923e8b",
-        "bytes": 2996869,
-        "lines": 111816
+        "sha256": "e64ed09fcbe2f97dc831d98393a026da457d30dc416c2d1d5e8b5ed30e27d4ad",
+        "bytes": 2997189,
+        "lines": 111831
       }
     },
     {

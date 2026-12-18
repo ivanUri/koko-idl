@@ -309,7 +309,7 @@ def report_observations() -> tuple[list[dict[str, Any]], dict[str, Any]]:
         observations.append({"kind": "generated-binding-metadata", "group_id": "05", "repository": "koko-core", "path": "compatibility/reports/spa-core/bindings.json", "anchor": anchor, "name": anchor, "implementation": ["koko-core:compatibility/reports/spa-core/bindings.json"], "tests": ["koko-core:compatibility/bindings/generate.mjs"], "status": "PARTIAL" if binding.get("requiresManualReview") else "IMPLEMENTED", "blocker": "Generated metadata requires manual review for extended attributes or complex types." if binding.get("requiresManualReview") else None, "metadata": {"requires_manual_review": bool(binding.get("requiresManualReview")), "length": binding.get("length"), "signature_count": len(binding.get("signatures", []))}})
     for api in sorted(report.get("apis", []), key=lambda item: item.get("id", "")):
         raw_status = api.get("status", "UNKNOWN")
-        status = {"IMPLEMENTED_UNVERIFIED": "IMPLEMENTED", "MISSING": "MISSING", "PARTIAL": "PARTIAL", "STUB": "STUB", "NOT_APPLICABLE": "NOT_APPLICABLE", "UNKNOWN": "BLOCKED"}.get(raw_status, "BLOCKED")
+        status = {"IMPLEMENTED_UNVERIFIED": "IMPLEMENTED", "IMPLEMENTED_VERIFIED": "VERIFIED", "MISSING": "MISSING", "PARTIAL": "PARTIAL", "STUB": "STUB", "NOT_APPLICABLE": "NOT_APPLICABLE", "UNKNOWN": "BLOCKED"}.get(raw_status, "BLOCKED")
         evidence = api.get("evidence") or {}
         implementation = []
         binding_source = evidence.get("bindingSource")
@@ -324,7 +324,7 @@ def report_observations() -> tuple[list[dict[str, Any]], dict[str, Any]]:
             blocker = "The current compatibility report marks this API surface partial; migration requires a capability or runtime decision."
         elif status == "BLOCKED":
             blocker = "The current report does not provide a conclusive implementation classification."
-        observations.append({"kind": "api-surface", "group_id": "03", "repository": "koko-core", "path": "compatibility/reports/spa-core/report.json", "anchor": api.get("id", ""), "name": api.get("name", api.get("id")), "implementation": implementation, "tests": ["koko-core:compatibility/coverage", "koko-core:compatibility/tests"], "status": status, "verification": "PASS" if api.get("coverage") == "TESTED" and api.get("behavior") == "PASS" else "UNTESTED" if status not in {"BLOCKED", "NOT_APPLICABLE"} else "BLOCKED", "blocker": blocker, "metadata": {"raw_status": raw_status, "interface": api.get("interface"), "kind": api.get("kind"), "source": api.get("source"), "category": api.get("category"), "presence": api.get("presence"), "behavior": api.get("behavior"), "binding": api.get("binding"), "coverage": api.get("coverage")}})
+        observations.append({"kind": "api-surface", "group_id": "03", "repository": "koko-core", "path": "compatibility/reports/spa-core/report.json", "anchor": api.get("id", ""), "name": api.get("name", api.get("id")), "implementation": implementation, "tests": ["koko-core:compatibility/coverage", "koko-core:compatibility/tests"], "status": status, "verification": "PASS" if api.get("coverage") == "TESTED" and api.get("behavior") == "PASS" else "UNTESTED" if status not in {"BLOCKED", "NOT_APPLICABLE"} else "BLOCKED", "evidence_key": "runtime_koko_spa_core" if status == "VERIFIED" else None, "blocker": blocker, "metadata": {"raw_status": raw_status, "interface": api.get("interface"), "kind": api.get("kind"), "source": api.get("source"), "category": api.get("category"), "presence": api.get("presence"), "behavior": api.get("behavior"), "binding": api.get("binding"), "coverage": api.get("coverage")}})
     return observations, context
 
 
@@ -338,7 +338,7 @@ def refresh_status(observation: dict[str, Any], evidence: dict[str, Any]) -> tup
         return base, "NOT_APPLICABLE", []
     key = observation.get("evidence_key")
     run = evidence.get("runs", {}).get(key) if key else None
-    if run and run.get("status") == "PASS" and base == "IMPLEMENTED":
+    if run and run.get("status") == "PASS" and base in {"IMPLEMENTED", "VERIFIED"}:
         return "VERIFIED", "PASS", [run]
     if base == "BLOCKED":
         return base, "BLOCKED", []

@@ -589,7 +589,7 @@ pub fn defaultValue(
     policy: *const ConversionPolicy,
     convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) ConversionError!T,
 ) ConversionError!T {
-    var result = try optionalValue(T, adapter, null, allocator, policy, convert);
+    const result = try optionalValue(T, adapter, null, allocator, policy, convert);
     return switch (result) {
         .value => |value| value,
         .omitted => error.TypeError,
@@ -1309,6 +1309,7 @@ pub fn getConstantValue(
 /// returning.  If construction fails, `release` is used to dispose values
 /// already produced by the element converters.
 pub fn SequenceToJsHost(comptime T: type) type {
+    _ = T;
     return struct {
         userdata: *anyopaque,
         create: *const fn (*anyopaque, []const runtime.Value, std.mem.Allocator) Error!runtime.Value,

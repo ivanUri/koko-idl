@@ -3504,13 +3504,16 @@ fn validateObservableArrayDescriptor(key: OwnPropertyKey, descriptor: PropertyDe
 }
 
 fn validCollectionItems(kind: KeyedCollectionKind, iteration: KeyedCollectionIteration, entries: []const KeyedCollectionEntry) bool {
-    _ = kind;
     _ = iteration;
-    // The adapter owns ECMAScript SameValueZero and may represent one
-    // primitive with distinct handles.  Requiring pointer identity here would
-    // reject valid setlike entries and would duplicate engine equality rules.
-    // The host remains responsible for returning the declared key/value shape.
-    _ = entries;
+    if (kind == .setlike) {
+        // KeyedCollectionItems carries both fields for every iteration shape.
+        // A setlike collection has no distinct key/value pair: its entries
+        // algorithm yields [value, value], and keys/values are projections of
+        // that same host value.  Value is opaque at this boundary, so the
+        // adapter's canonical handle identity is the only equality available
+        // without importing an engine-specific SameValueZero implementation.
+        for (entries) |entry| if (!sameValue(entry.key, entry.value)) return false;
+    }
     return true;
 }
 

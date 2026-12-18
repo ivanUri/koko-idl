@@ -867,7 +867,7 @@ pub const Binding = struct {
 
     fn finishResult(self: *const Binding, result: *NativeValue, expected: ConversionKind, nullable: bool, numeric_policy: NumericPolicy, string_policy: StringPolicy, buffer_policy: BufferSourcePolicy, descriptor: *const TypeDescriptor) Error!Value {
         defer releaseNativeValue(self.native_userdata, result);
-        if (!nativeValueMatchesResult(result.*, expected, nullable, buffer_policy, descriptor)) return self.fail(error.TypeError);
+        if (!nativeValueMatchesResult(result.*, expected, nullable, buffer_policy, descriptor.*)) return self.fail(error.TypeError);
         var value: Value = undefined;
         if (self.host.toJsTypeDescriptor) |to_js| {
             value = to_js(self.host.userdata, result, descriptor) catch |err| return self.fail(err);

@@ -947,7 +947,7 @@ pub fn asyncSequenceWithDestroy(
         } else blk: {
             const next = async_adapter.iteratorNext orelse return error.Unsupported;
             break :blk try next(async_adapter.userdata, iterator);
-        }
+        };
         if (step.done) {
             iterator_close_needed = false;
             const result = try items.toOwnedSlice(allocator);

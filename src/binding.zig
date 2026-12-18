@@ -763,6 +763,7 @@ test "binding ABI selects one overload by arity and rejects ambiguous sets" {
     const State = struct {
         object: Value,
         input: Value,
+        string_input: Value,
         result: Value,
         selected: usize = 0,
         reports: usize = 0,
@@ -772,11 +773,17 @@ test "binding ABI selects one overload by arity and rejects ambiguous sets" {
             return @ptrCast(@alignCast(userdata));
         }
         fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
-            return if (same(value, state(userdata).object)) .object else .number;
+            const current = state(userdata);
+            if (same(value, current.object)) return .object;
+            if (same(value, current.string_input)) return .string;
+            return .number;
         }
         fn convert(_: *anyopaque, _: Value, kind: ConversionKind) Error!NativeValue {
-            if (kind != .long) return error.Unsupported;
-            return .{ .kind = .long, .value = .{ .long = 1 } };
+            return switch (kind) {
+                .long => .{ .kind = .long, .value = .{ .long = 1 } },
+                .dom_string => .{ .kind = .dom_string, .value = .{ .dom_string = &.{ 115, 116, 114 } } },
+                else => error.Unsupported,
+            };
         }
         fn toJs(userdata: *anyopaque, _: *const NativeValue) Error!Value {
             return state(userdata).result;
@@ -794,13 +801,19 @@ test "binding ABI selects one overload by arity and rejects ambiguous sets" {
             state(userdata).selected = 2;
             return .{ .kind = .long, .value = .{ .long = 2 } };
         }
+        fn stringOne(userdata: *anyopaque, _: Value, arguments: []const NativeValue) Error!NativeValue {
+            if (arguments.len != 1 or arguments[0].kind != .dom_string) return error.TypeError;
+            state(userdata).selected = 3;
+            return .{ .kind = .long, .value = .{ .long = 3 } };
+        }
     };
 
-    var markers: [3]u8 = .{ 0, 1, 2 };
+    var markers: [4]u8 = .{ 0, 1, 2, 3 };
     var state = State{
         .object = .{ .handle = @ptrCast(&markers[0]) },
         .input = .{ .handle = @ptrCast(&markers[1]) },
-        .result = .{ .handle = @ptrCast(&markers[2]) },
+        .string_input = .{ .handle = @ptrCast(&markers[2]) },
+        .result = .{ .handle = @ptrCast(&markers[3]) },
     };
     const host = Host{
         .userdata = @ptrCast(&state),
@@ -842,6 +855,22 @@ test "binding ABI selects one overload by arity and rejects ambiguous sets" {
     };
     try std.testing.expectError(error.TypeError, ambiguous_binding.invokeMethod(state.object, &[_]Value{state.input}));
     try std.testing.expectEqual(@as(usize, 1), state.reports);
+
+    const string_parameters = [_]Parameter{.{ .name = "value", .kind = .dom_string }};
+    const scalar_methods = [_]MethodDescriptor{
+        .{ .name = "choose", .parameters = &string_parameters, .return_kind = .long, .invoke = TestHost.stringOne },
+        .{ .name = "choose", .parameters = &one_parameters, .return_kind = .long, .invoke = TestHost.one },
+    };
+    const scalar_binding = Binding{
+        .host = &host,
+        .native_userdata = @ptrCast(&state),
+        .allocator = std.testing.allocator,
+        .methods = &scalar_methods,
+    };
+    _ = try scalar_binding.invokeMethod(state.object, &[_]Value{state.string_input});
+    try std.testing.expectEqual(@as(usize, 3), state.selected);
+    _ = try scalar_binding.invokeMethod(state.object, &[_]Value{state.input});
+    try std.testing.expectEqual(@as(usize, 1), state.selected);
 }
 
 test "binding ABI preserves all primitive widths policies and BigInt ownership" {
@@ -1093,6 +1122,94 @@ test "binding ABI expands a trailing variadic parameter without dropping argumen
     const arguments = [_]Value{ state.result, state.result, state.result, state.result };
     _ = try binding.invokeMethod(state.object, &arguments);
     try std.testing.expectEqual(@as(usize, 4), state.converted);
+}
+
+test "binding ABI keeps DOMString USVString and ByteString storage distinct" {
+    const State = struct {
+        object: Value,
+        result: Value,
+        reverse_kind: ?ConversionKind = null,
+        reverse_policy: StringPolicy = .normal,
+    };
+    const TestHost = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            return if (same(value, state(userdata).object)) .object else .string;
+        }
+        fn convert(_: *anyopaque, _: Value, _: ConversionKind) Error!NativeValue {
+            return error.Unsupported;
+        }
+        fn convertDescriptor(_: *anyopaque, _: Value, parameter: *const Parameter) Error!NativeValue {
+            return switch (parameter.kind) {
+                .dom_string => .{ .kind = .dom_string, .value = .{ .dom_string = &.{ 0x0041, 0xd800, 0x0000 } } },
+                .usv_string => .{ .kind = .usv_string, .value = .{ .usv_string = &.{ 0x0041, 0xfffd, 0x0000 } } },
+                .byte_string => .{ .kind = .byte_string, .value = .{ .byte_string = &.{ 0, 127, 255 } } },
+                else => error.Unsupported,
+            };
+        }
+        fn toJs(userdata: *anyopaque, _: *const NativeValue) Error!Value {
+            return state(userdata).result;
+        }
+        fn toJsDescriptor(userdata: *anyopaque, _: *const NativeValue, kind: ConversionKind, _: bool, _: NumericPolicy, policy: StringPolicy) Error!Value {
+            const current = state(userdata);
+            current.reverse_kind = kind;
+            current.reverse_policy = policy;
+            if (kind != .byte_string) return error.TypeError;
+            return current.result;
+        }
+        fn invoke(_: *anyopaque, _: Value, arguments: []const NativeValue) Error!NativeValue {
+            if (arguments.len != 3) return error.TypeError;
+            switch (arguments[0].value) {
+                .dom_string => |units| if (!std.mem.eql(u16, units, &.{ 0x0041, 0xd800, 0x0000 })) return error.TypeError,
+                else => return error.TypeError,
+            }
+            switch (arguments[1].value) {
+                .usv_string => |units| if (!std.mem.eql(u16, units, &.{ 0x0041, 0xfffd, 0x0000 })) return error.TypeError,
+                else => return error.TypeError,
+            }
+            switch (arguments[2].value) {
+                .byte_string => |bytes| if (!std.mem.eql(u8, bytes, &.{ 0, 127, 255 })) return error.TypeError,
+                else => return error.TypeError,
+            }
+            return .{ .kind = .byte_string, .value = .{ .byte_string = &.{ 1, 2, 255 } } };
+        }
+    };
+
+    var markers: [3]u8 = .{ 0, 1, 2 };
+    var state = State{
+        .object = .{ .handle = @ptrCast(&markers[0]) },
+        .result = .{ .handle = @ptrCast(&markers[1]) },
+    };
+    const host = Host{
+        .userdata = @ptrCast(&state),
+        .typeOf = TestHost.typeOf,
+        .convert = TestHost.convert,
+        .convertDescriptor = TestHost.convertDescriptor,
+        .toJs = TestHost.toJs,
+        .toJsDescriptor = TestHost.toJsDescriptor,
+    };
+    const parameters = [_]Parameter{
+        .{ .name = "dom", .kind = .dom_string, .string_policy = .legacy_null_to_empty },
+        .{ .name = "usv", .kind = .usv_string },
+        .{ .name = "bytes", .kind = .byte_string },
+    };
+    const binding = Binding{
+        .host = &host,
+        .native_userdata = @ptrCast(&state),
+        .allocator = std.testing.allocator,
+        .method = .{
+            .name = "strings",
+            .parameters = &parameters,
+            .return_kind = .byte_string,
+            .return_string_policy = .legacy_null_to_empty,
+            .invoke = TestHost.invoke,
+        },
+    };
+    _ = try binding.invokeMethod(state.object, &[_]Value{ state.result, state.result, state.result });
+    try std.testing.expectEqual(@as(?ConversionKind, .byte_string), state.reverse_kind);
+    try std.testing.expectEqual(StringPolicy.legacy_null_to_empty, state.reverse_policy);
 }
 
 fn same(left: Value, right: Value) bool {

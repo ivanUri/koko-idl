@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "packages": [
+    {
+      "id": "p2_01_inventory",
+      "depends_on": [],
+      "group_id": "01",
+      "group": "P2.01: Inventory & Conformance Infrastructure",
+      "owner": "conformance",
+      "goal": "Keep the discovered source and comparison ledger complete and reproducible."
+    },
+    {
+      "id": "p2_02_compiler",
+      "depends_on": [
+        "p2_01_inventory"
+      ],
+      "group_id": "02",
+      "group": "P2.02: Compiler Integration",
+      "owner": "compiler",
+      "goal": "Integrate canonical WebIDL compiler inputs, IR, diagnostics and build dependencies."
+    },
+    {
+      "id": "p2_03_migration",
+      "depends_on": [
+        "p2_01_inventory",
+        "p2_02_compiler"
+      ],
+      "group_id": "03",
+      "group": "P2.03: Binding Migration",
+      "owner": "binding migration",
+      "goal": "Classify existing native/manual surfaces and gate migration and rollback."
+    },
+    {
+      "id": "p2_04_v8_runtime",
+      "depends_on": [
+        "p2_01_inventory",
+        "p2_03_migration"
+      ],
+      "group_id": "04",
+      "group": "P2.04: V8 Runtime Integration",
+      "owner": "runtime integration",
+      "goal": "Track the V8/native boundary, identity, ownership, realms and async behavior."
+    },
+    {
+      "id": "p2_05_codegen",
+      "depends_on": [
+        "p2_02_compiler",
+        "p2_03_migration"
+      ],
+      "group_id": "05",
+      "group": "P2.05: Automated Web API Binding Generation",
+      "owner": "code generation",
+      "goal": "Track generated binding declarations and native implementation prerequisites."
+    },
+    {
+      "id": "p2_06_browser_compat",
+      "depends_on": [
+        "p2_01_inventory",
+        "p2_03_migration",
+        "p2_04_v8_runtime"
+      ],
+      "group_id": "06",
+      "group": "P2.06: Browser Compatibility & Differential Testing",
+      "owner": "compatibility",
+      "goal": "Track differential, compatibility and real-engine verification surfaces."
+    },
+    {
+      "id": "p2_07_performance",
+      "depends_on": [
+        "p2_02_compiler",
+        "p2_03_migration",
+        "p2_04_v8_runtime"
+      ],
+      "group_id": "07",
+      "group": "P2.07: Performance & Resource Optimization",
+      "owner": "performance",
+      "goal": "Track build, dispatch, allocation, memory and benchmark surfaces."
+    },
+    {
+      "id": "p2_08_release",
+      "depends_on": [
+        "p2_01_inventory",
+        "p2_02_compiler",
+        "p2_03_migration",
+        "p2_04_v8_runtime",
+        "p2_06_browser_compat",
+        "p2_07_performance"
+      ],
+      "group_id": "08",
+      "group": "P2.08: Stability & Release Readiness",
+      "owner": "release",
+      "goal": "Keep deterministic validation, CI and release evidence honest."
+    }
+  ]
+}

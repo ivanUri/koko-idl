@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "checkpoints": [
+    {
+      "package": "p2_01_inventory",
+      "note": "P2 source-derived inventory extracted and audited at koko-idl 212d751 and koko-core 6e623c0a; 6400 stable entries and 1204 migration rows; deterministic test passes. External WHATWG/Gecko/WebIDL2/WPT checkouts remain unavailable, and source presence is not verification.",
+      "commit": "212d75173a008f503ba0816d2f092124044582fe",
+      "core_commit": "6e623c0a8d617e448b280d4acc6ba206d32b7ae2",
+      "recorded_at": "2026-12-18T05:54:26+00:00"
+    }
+  ]
+}

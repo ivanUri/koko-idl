@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "runs": {
+    "extract": {
+      "status": "PASS",
+      "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/extract_p2_inventory.py",
+      "environment": "python=/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "commit": "212d75173a008f503ba0816d2f092124044582fe",
+      "evidence": "exit=0; sha256=a40aa0b03981b1e77b705b1b8ffaaf7de844ef8493fdb2f6a14fbc373ac9c4dc; output_tail={\n  \"audited_commit\": \"212d75173a008f503ba0816d2f092124044582fe\",\n  \"audited_core_commit\": \"6e623c0a8d617e448b280d4acc6ba206d32b7ae2\",\n  \"entries\": 6400,\n  \"migration_rows\": 1204,\n  \"scope_hash\": \"3660d8475fd90f5fc6a9da79eb79a3969e6bb7065312edb2641674af77affd4a\",\n  \"source_files\": 884,\n  \"status_counts\": {\n    \"IMPLEMENTED\": 6197,\n    \"MISSING\": 129,\n    \"PARTIAL\": 74\n  }\n}",
+      "exit_code": 0,
+      "recorded_at": "2026-12-18T05:53:02+00:00"
+    },
+    "audit": {
+      "status": "PASS",
+      "command": "/opt/homebrew/opt/python@3.15/bin/python3.15 conformance/p2/audit_p2_inventory.py",
+      "environment": "python=/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "commit": "212d75173a008f503ba0816d2f092124044582fe",
+      "evidence": "exit=0; sha256=67ff9bae484cb904f9283187056c6d45c43e25514e2eddb1a190e24034893ded; output_tail=\"6e623c0a8d617e448b280d4acc6ba206d32b7ae2\",\n    \"koko-idl\": \"212d75173a008f503ba0816d2f092124044582fe\",\n    \"koko-v8\": null,\n    \"mdn-browser-compat-data\": null,\n    \"webidl2\": null,\n    \"webref\": \"fbf4756ee9a95eedf4ef55a3286b6f8b1c7d8731\",\n    \"whatwg-webidl\": null,\n    \"wpt\": null\n  },\n  \"status\": {\n    \"BLOCKED\": 0,\n    \"FAILED\": 0,\n    \"IMPLEMENTED\": 6197,\n    \"MISSING\": 129,\n    \"NOT_APPLICABLE\": 0,\n    \"PARTIAL\": 74,\n    \"STUB\": 0,\n    \"VERIFIED\": 0\n  },\n  \"valid\": true,\n  \"warnings\": [\n    \"wpt: source checkout/commit unavailable; comparison remains blocked\",\n    \"chromium-blink: source checkout/commit unavailable; comparison remains blocked\",\n    \"mdn-browser-compat-data: source checkout/commit unavailable; comparison remains blocked\",\n    \"whatwg-webidl: source checkout/commit unavailable; comparison remains blocked\",\n    \"gecko: source checkout/commit unavailable; comparison remains blocked\",\n    \"webidl2: source checkout/commit unavailable; comparison remains blocked\"\n  ]\n}",
+      "exit_code": 0,
+      "recorded_at": "2026-12-18T05:53:02+00:00"
+    },
+    "determinism": {
+      "status": "PASS",
+      "command": "extract twice and compare conformance/p2 JSON snapshot",
+      "environment": "python=/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "commit": "212d75173a008f503ba0816d2f092124044582fe",
+      "evidence": "first=0c27886a3774b0c5ef16049518cfc08da4a349d7072880884a64a9dc6b6e7992; second=0c27886a3774b0c5ef16049518cfc08da4a349d7072880884a64a9dc6b6e7992",
+      "exit_code": 0,
+      "recorded_at": "2026-12-18T05:53:36+00:00"
+    }
+  }
+}

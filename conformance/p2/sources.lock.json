@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-18T12:13:59+07:00",
+  "sources": {
+    "koko-idl": {
+      "repository": "git@github-ivan:ivanUri/koko-idl.git",
+      "checkout": "/Users/huydev/Desktop/koko-base/koko-idl",
+      "commit": "212d75173a008f503ba0816d2f092124044582fe",
+      "tree": "7e477103b4f0e28857d5047d3f2c7d9f85a7839b",
+      "dirty": true,
+      "status": "LOCAL_CHECKOUT"
+    },
+    "koko-core": {
+      "repository": "git@github-ivan:ivanUri/koko-core.git",
+      "checkout": "/Users/huydev/Desktop/koko-base/koko-core",
+      "commit": "6e623c0a8d617e448b280d4acc6ba206d32b7ae2",
+      "tree": "8213a89f554cb5a748f963c6c7b5c0b01309068c",
+      "dirty": true,
+      "status": "LOCAL_CHECKOUT"
+    },
+    "webref": {
+      "repository": "https://github.com/w3c/webref.git",
+      "checkout": "/Users/huydev/Desktop/koko-base/koko-core/compatibility/upstream/webref",
+      "commit": "fbf4756ee9a95eedf4ef55a3286b6f8b1c7d8731",
+      "tree": "8c6e2999f447b521d76e501744df82741761393f",
+      "dirty": false,
+      "status": "LOCAL_CHECKOUT",
+      "note": null
+    },
+    "wpt": {
+      "repository": "https://github.com/web-platform-tests/wpt.git",
+      "checkout": "/Users/huydev/Desktop/koko-base/koko-core/compatibility/upstream/wpt",
+      "commit": null,
+      "tree": null,
+      "dirty": null,
+      "status": "UNAVAILABLE",
+      "note": null
+    },
+    "chromium-blink": {
+      "repository": "https://chromium.googlesource.com/chromium/src.git",
+      "checkout": "/Users/huydev/Desktop/koko-base/koko-core/compatibility/upstream/chromium-blink",
+      "commit": null,
+      "tree": null,
+      "dirty": null,
+      "status": "UNAVAILABLE",
+      "note": "Optional because a full Chromium checkout is large; normal runs should provide a smaller pinned Blink WebIDL artifact via --input."
+    },
+    "mdn-browser-compat-data": {
+      "repository": "https://github.com/mdn/browser-compat-data.git",
+      "checkout": "/Users/huydev/Desktop/koko-base/koko-core/compatibility/upstream/mdn-browser-compat-data",
+      "commit": null,
+      "tree": null,
+      "dirty": null,
+      "status": "UNAVAILABLE",
+      "note": null
+    },
+    "koko-v8": {
+      "repository": "https://github.com/ivanUri/koko-v8",
+      "commit": null,
+      "producer_commit": "b1dd66f857c91b70cbf1858fc301c8ac4e1ac69a",
+      "tag": "v0.1.0",
+      "status": "PUBLISHED_LOCK_ONLY",
+      "note": "No koko-v8 Git checkout is available in this workspace; producer SHA is retained from the checked-in lock."
+    },
+    "whatwg-webidl": {
+      "repository": "https://github.com/whatwg/webidl.git",
+      "commit": null,
+      "tree": null,
+      "status": "UNAVAILABLE",
+      "note": "No local WHATWG WebIDL checkout was found."
+    },
+    "gecko": {
+      "repository": "https://github.com/mozilla-firefox/firefox.git",
+      "commit": null,
+      "tree": null,
+      "status": "UNAVAILABLE",
+      "note": "No local Gecko checkout was found."
+    },
+    "webidl2": {
+      "repository": "https://github.com/w3c/webidl2.js.git",
+      "commit": null,
+      "tree": null,
+      "status": "UNAVAILABLE",
+      "note": "No local WebIDL2 checkout was found."
+    }
+  }
+}

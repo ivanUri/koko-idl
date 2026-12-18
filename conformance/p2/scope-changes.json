@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "changes": [
+    {
+      "kind": "BASELINE_LOCKED",
+      "scope_hash": "ea09a6cbd7df36feb0c97c9c5daf01bfb37c4a17acafa76f66e5476f57728164",
+      "entry_count": 6400,
+      "reason": "Initial P2 source-derived inventory lock.",
+      "recorded_at": "2026-12-18T12:13:59+07:00",
+      "commit": "212d75173a008f503ba0816d2f092124044582fe",
+      "core_commit": "6e623c0a8d617e448b280d4acc6ba206d32b7ae2"
+    },
+    {
+      "kind": "SCOPE_LOCK_UPDATED",
+      "old_scope_hash": "ea09a6cbd7df36feb0c97c9c5daf01bfb37c4a17acafa76f66e5476f57728164",
+      "new_scope_hash": "3660d8475fd90f5fc6a9da79eb79a3969e6bb7065312edb2641674af77affd4a",
+      "entry_count": 6400,
+      "reason": "The source-derived denominator changed after re-scanning the current checkout; no requirement was removed or renamed by hand.",
+      "recorded_at": "2026-12-18T12:13:59+07:00",
+      "commit": "212d75173a008f503ba0816d2f092124044582fe",
+      "core_commit": "6e623c0a8d617e448b280d4acc6ba206d32b7ae2"
+    }
+  ]
+}

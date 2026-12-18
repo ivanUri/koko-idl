@@ -40,6 +40,8 @@ pub const ConversionKind = enum {
     boolean,
     long,
     dom_string,
+    usv_string,
+    typed_array_u8,
     void,
 };
 
@@ -248,7 +250,7 @@ pub const Binding = struct {
         defer releaseNativeValue(self.native_userdata, result);
         if (!nativeValueMatches(result.*, expected)) return self.fail(error.TypeError);
         const value = self.host.toJs(self.host.userdata, result) catch |err| return self.fail(err);
-        if (expected == .object) {
+        if (expected == .object or expected == .typed_array_u8) {
             const kind = self.host.typeOf(self.host.userdata, value) catch |err| return self.fail(err);
             switch (kind) {
                 .object, .function => {},
@@ -263,10 +265,10 @@ fn nativeValueMatches(value: NativeValue, expected: ConversionKind) bool {
     if (value.kind != expected) return false;
     return switch (value.value) {
         .void => expected == .void,
-        .object => expected == .object,
+        .object => expected == .object or expected == .typed_array_u8,
         .boolean => expected == .boolean,
         .long => expected == .long,
-        .string => expected == .dom_string,
+        .string => expected == .dom_string or expected == .usv_string,
     };
 }
 
@@ -305,6 +307,8 @@ test "binding ABI executes constructor method and attribute through explicit hos
                 .boolean => .{ .kind = .boolean, .value = .{ .boolean = true }, .release = release },
                 .long => .{ .kind = .long, .value = .{ .long = 7 }, .release = release },
                 .dom_string => .{ .kind = .dom_string, .value = .{ .string = "converted" }, .release = release },
+                .usv_string => .{ .kind = .usv_string, .value = .{ .string = "converted" }, .release = release },
+                .typed_array_u8 => .{ .kind = .typed_array_u8, .value = .{ .object = current.object }, .release = release },
                 .object => .{ .kind = .object, .value = .{ .object = current.object }, .release = release },
                 .void => error.InvalidBinding,
             };

@@ -10,6 +10,7 @@ pub const Error = runtime.Error || error{
     ResourceLimit,
     NoUnionBranch,
     InvalidDictionaryOrder,
+    InvalidDictionaryDefinition,
     InvalidDictionaryCleanup,
     DuplicateRecordKey,
 };
@@ -46,6 +47,7 @@ pub const RecordKeySnapshot = struct {
     keys: []const runtime.PropertyKey,
     release_context: *anyopaque,
     release: *const fn (context: *anyopaque, allocator: std.mem.Allocator) Error!void,
+    released: bool = false,
 };
 
 /// The record-specific part of the adapter contract. `runtime.Adapter` already
@@ -137,7 +139,6 @@ pub fn recordValueWithDestroy(
     if (input_kind != .object and input_kind != .function) return error.TypeError;
 
     var snapshot = try enumerateRecordKeys(record_adapter, input, allocator, max_entries);
-    var snapshot_released = false;
     var entries: std.ArrayList(RecordEntry(Key, Value)) = .empty;
     var ownership_transferred = false;
     errdefer {
@@ -145,10 +146,9 @@ pub fn recordValueWithDestroy(
             cleanupRecordEntries(Key, Value, adapter, entries.items, allocator, destroy_key, destroy_value);
             entries.deinit(allocator);
         }
-        if (!snapshot_released) {
+        if (!snapshot.released) {
             // An existing conversion error has priority over key cleanup.
-            snapshot_released = true;
-            _ = snapshot.release(snapshot.release_context, allocator) catch {};
+            _ = releaseRecordKeys(&snapshot, allocator) catch {};
         }
     }
 
@@ -205,8 +205,7 @@ pub fn recordValueWithDestroy(
     // Release exactly once. If release fails, errdefer cleans the native
     // entries and returns the release error because conversion was otherwise
     // successful. If conversion already failed, errdefer preserves that error.
-    snapshot_released = true;
-    try snapshot.release(snapshot.release_context, allocator);
+    try releaseRecordKeys(&snapshot, allocator);
 
     const result = try entries.toOwnedSlice(allocator);
     ownership_transferred = true;
@@ -380,17 +379,27 @@ pub fn enumerateRecordKeys(
     allocator: std.mem.Allocator,
     max_entries: usize,
 ) Error!RecordKeySnapshot {
-    const snapshot = try adapter.enumerateOwnEnumerableStringKeys(
+    var snapshot = try adapter.enumerateOwnEnumerableStringKeys(
         adapter.adapter.userdata,
         object,
         allocator,
         max_entries,
     );
     if (snapshot.keys.len > max_entries) {
-        _ = snapshot.release(snapshot.release_context, allocator) catch {};
+        _ = releaseRecordKeys(&snapshot, allocator) catch {};
         return error.ResourceLimit;
     }
     return snapshot;
+}
+
+/// Release a record key snapshot exactly once. Marking the snapshot before
+/// entering host code makes allocator failure, re-entrant cleanup, and a
+/// repeated defer path safe without attempting to call a host release hook a
+/// second time.
+pub fn releaseRecordKeys(snapshot: *RecordKeySnapshot, allocator: std.mem.Allocator) Error!void {
+    if (snapshot.released) return;
+    snapshot.released = true;
+    return snapshot.release(snapshot.release_context, allocator);
 }
 
 /// Release a key snapshot while preserving an already-abrupt conversion
@@ -402,10 +411,12 @@ pub fn releaseRecordKeysPreserving(
     completion: Error!T,
 ) Error!T {
     const value = completion catch |original| {
-        _ = snapshot.release(snapshot.release_context, allocator) catch {};
+        var owned_snapshot = snapshot;
+        _ = releaseRecordKeys(&owned_snapshot, allocator) catch {};
         return original;
     };
-    try snapshot.release(snapshot.release_context, allocator);
+    var owned_snapshot = snapshot;
+    try releaseRecordKeys(&owned_snapshot, allocator);
     return value;
 }
 
@@ -454,7 +465,20 @@ fn dictionaryFieldLess(_: void, left: DictionaryField, right: DictionaryField) b
     return std.mem.lessThan(u8, left.name, right.name);
 }
 
+fn dictionaryDefinitionValid(fields: []const DictionaryField) bool {
+    for (fields) |field| {
+        if (field.name.len == 0) return false;
+        // A generated dictionary plan must represent one Web IDL default
+        // source only. Required members cannot have defaults, and allowing
+        // both factory and literal defaults would silently choose one policy.
+        if (field.required and (field.default_value != null or field.default_factory != null)) return false;
+        if (field.default_value != null and field.default_factory != null) return false;
+    }
+    return true;
+}
+
 fn dictionaryFieldsOrdered(fields: []const DictionaryField) bool {
+    if (!dictionaryDefinitionValid(fields)) return false;
     if (fields.len < 2) return true;
     for (fields[1..], 1..) |field, i| {
         if (!dictionaryFieldLess({}, fields[i - 1], field)) return false;
@@ -559,6 +583,7 @@ pub fn dictionary(
     context: *anyopaque,
     fields: []const DictionaryField,
 ) Error!void {
+    if (!dictionaryDefinitionValid(fields)) return error.InvalidDictionaryDefinition;
     if (!dictionaryFieldsOrdered(fields)) return error.InvalidDictionaryOrder;
     for (fields) |field| if (field.destroy != null) return error.InvalidDictionaryCleanup;
     return dictionaryImpl(adapter, input, context, fields, null, null);
@@ -574,6 +599,7 @@ pub fn dictionaryWithObjectConversion(
     fields: []const DictionaryField,
     object_adapter: *const DictionaryObjectAdapter,
 ) Error!void {
+    if (!dictionaryDefinitionValid(fields)) return error.InvalidDictionaryDefinition;
     if (!dictionaryFieldsOrdered(fields)) return error.InvalidDictionaryOrder;
     for (fields) |field| if (field.destroy != null) return error.InvalidDictionaryCleanup;
     return dictionaryImpl(adapter, input, context, fields, null, object_adapter);
@@ -589,6 +615,7 @@ pub fn dictionaryWithTransaction(
     fields: []const DictionaryField,
     transaction: *DictionaryTransaction,
 ) Error!void {
+    if (!dictionaryDefinitionValid(fields)) return error.InvalidDictionaryDefinition;
     if (!dictionaryFieldsOrdered(fields)) return error.InvalidDictionaryOrder;
     if (transaction.current_field != null) return error.InvalidDictionaryCleanup;
     if (transaction.initialized.len < fields.len) return error.ResourceLimit;
@@ -607,6 +634,7 @@ pub fn dictionaryWithTransactionAndObjectConversion(
     transaction: *DictionaryTransaction,
     object_adapter: *const DictionaryObjectAdapter,
 ) Error!void {
+    if (!dictionaryDefinitionValid(fields)) return error.InvalidDictionaryDefinition;
     if (!dictionaryFieldsOrdered(fields)) return error.InvalidDictionaryOrder;
     if (transaction.current_field != null) return error.InvalidDictionaryCleanup;
     if (transaction.initialized.len < fields.len) return error.ResourceLimit;
@@ -700,7 +728,13 @@ fn SequenceCleanup(comptime T: type) type {
 
         fn release(userdata: *anyopaque) void {
             const self: *@This() = @ptrCast(@alignCast(userdata));
-            if (self.iterator_close_needed.*) runtime.iteratorClose(self.adapter, self.iterator) catch {};
+            if (self.iterator_close_needed.*) {
+                // This callback only runs while unwinding a failed native
+                // conversion or resource-bound check. Preserve the abrupt
+                // completion kind so a host can apply IteratorClose's error
+                // replacement policy correctly.
+                _ = runtime.iteratorCloseResult(self.adapter, self.iterator, .abrupt) catch {};
+            }
             if (!self.ownership_transferred.*) {
                 if (self.destroy) |drop| {
                     var index = self.items.items.len;
@@ -840,14 +874,21 @@ pub fn concatN(
     return result;
 }
 
-/// Host boundary for an async iterable. The host performs async iterator
-/// operations (including Promise adoption and settlement) before returning to
-/// this synchronous native boundary. Async scheduling is therefore explicit at
-/// the host edge; this module never treats a promise as an already-settled step.
+/// Host boundary for an async iterable. A compatibility host may complete an
+/// async step before returning; a Promise-aware host can instead return a
+/// `PromiseResolution` and decode it through `resolveIteratorStep`. In both
+/// modes this module never treats a promise as an already-settled step and
+/// releases the resolution exactly once.
 pub const AsyncIterableAdapter = struct {
     userdata: *anyopaque,
     getIterator: *const fn (userdata: *anyopaque, value: runtime.Value) runtime.Error!runtime.Value,
-    iteratorNext: *const fn (userdata: *anyopaque, iterator: runtime.Value) runtime.Error!runtime.IteratorStep,
+    /// Compatibility path for hosts that complete async iterator steps at
+    /// their boundary before returning. New hosts can return the actual
+    /// Promise resolution and provide `resolveIteratorStep` below, keeping
+    /// promise ownership explicit until the step has been decoded.
+    iteratorNext: ?*const fn (userdata: *anyopaque, iterator: runtime.Value) runtime.Error!runtime.IteratorStep = null,
+    iteratorNextResolution: ?*const fn (userdata: *anyopaque, iterator: runtime.Value) runtime.Error!runtime.PromiseResolution = null,
+    resolveIteratorStep: ?*const fn (userdata: *anyopaque, resolution: *const runtime.PromiseResolution) runtime.Error!runtime.IteratorStep = null,
     iteratorCloseResult: *const fn (
         userdata: *anyopaque,
         iterator: runtime.Value,
@@ -878,6 +919,7 @@ pub fn asyncSequenceWithDestroy(
     destroy: ?*const fn (*const runtime.Adapter, *T, std.mem.Allocator) void,
 ) Error![]T {
     const iterator = try async_adapter.getIterator(async_adapter.userdata, input);
+    if (!(try runtime.isObject(adapter, iterator))) return error.TypeError;
     var items: std.ArrayList(T) = .empty;
     var ownership_transferred = false;
     var iterator_close_needed = true;
@@ -897,7 +939,15 @@ pub fn asyncSequenceWithDestroy(
     defer cleanup_scope.deinit();
 
     while (true) {
-        const step = try async_adapter.iteratorNext(async_adapter.userdata, iterator);
+        const step = if (async_adapter.iteratorNextResolution) |next_resolution| blk: {
+            const resolve_step = async_adapter.resolveIteratorStep orelse return error.Unsupported;
+            var resolution = try next_resolution(async_adapter.userdata, iterator);
+            defer runtime.releasePromiseResolution(adapter, &resolution);
+            break :blk try resolve_step(async_adapter.userdata, &resolution);
+        } else blk: {
+            const next = async_adapter.iteratorNext orelse return error.Unsupported;
+            break :blk try next(async_adapter.userdata, iterator);
+        }
         if (step.done) {
             iterator_close_needed = false;
             const result = try items.toOwnedSlice(allocator);

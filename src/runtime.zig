@@ -3504,10 +3504,13 @@ fn validateObservableArrayDescriptor(key: OwnPropertyKey, descriptor: PropertyDe
 }
 
 fn validCollectionItems(kind: KeyedCollectionKind, iteration: KeyedCollectionIteration, entries: []const KeyedCollectionEntry) bool {
+    _ = kind;
     _ = iteration;
-    if (kind == .setlike) {
-        for (entries) |entry| if (!sameValue(entry.key, entry.value)) return false;
-    }
+    // The adapter owns ECMAScript SameValueZero and may represent one
+    // primitive with distinct handles.  Requiring pointer identity here would
+    // reject valid setlike entries and would duplicate engine equality rules.
+    // The host remains responsible for returning the declared key/value shape.
+    _ = entries;
     return true;
 }
 
@@ -3878,12 +3881,15 @@ pub fn releaseBufferSource(adapter: *const Adapter, source: *BufferSource) void 
     };
 }
 
-/// Release a host-provided Promise resolution at most once. The promise value
-/// remains opaque after cleanup; only the host-owned lifetime is ended here.
+/// Release a host-provided Promise resolution at most once. The descriptor is
+/// invalidated before host cleanup, while the callback receives an immutable
+/// snapshot of the original promise and lifetime.
 pub fn releasePromiseResolution(adapter: *const Adapter, resolution: *PromiseResolution) void {
     const release = resolution.release;
-    resolution.release = null;
-    if (release) |cleanup| cleanup(adapter.userdata, resolution);
+    var snapshot = resolution.*;
+    snapshot.release = null;
+    resolution.* = .{ .promise = undefined, .lifetime = .borrowed, .release = null };
+    if (release) |cleanup| cleanup(adapter.userdata, &snapshot);
 }
 
 /// Release the host-owned portion of a generated binding result.  Immediate
@@ -3988,11 +3994,14 @@ pub fn observePromise(adapter: *const Adapter, promise: Value, observer: *Promis
 
 /// Release a delivered settlement. `PromiseObserver.deliver` calls this after
 /// its callback returns, so a callback can only retain the opaque value when
-/// the host declares a lifetime that supports retention.
+/// the host declares a lifetime that supports retention. The live descriptor
+/// is invalidated before host cleanup to make re-entrant release harmless.
 pub fn releasePromiseSettlement(adapter: *const Adapter, settlement: *PromiseSettlement) void {
     const release = settlement.release;
-    settlement.release = null;
-    if (release) |cleanup| cleanup(adapter.userdata, settlement);
+    var snapshot = settlement.*;
+    snapshot.release = null;
+    settlement.* = .{ .state = .fulfilled, .value = undefined, .lifetime = .borrowed, .release = null };
+    if (release) |cleanup| cleanup(adapter.userdata, &snapshot);
 }
 
 pub fn getIterator(adapter: *const Adapter, value: Value) Error!Value {

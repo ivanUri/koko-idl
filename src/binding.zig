@@ -236,7 +236,13 @@ pub const DictionaryValue = struct {
 
 pub const UnionValue = struct {
     branch: usize,
-    value: NativeValue,
+    /// A pointer breaks the direct NativeValue -> UnionValue -> NativeValue
+    /// size cycle. The payload is still a full NativeValue; when `allocator`
+    /// is present this union owns the allocation and releases it after the
+    /// nested value has been destroyed. A null allocator leaves pointer
+    /// storage host-owned while the nested NativeValue remains releasable.
+    value: ?*NativeValue,
+    allocator: ?std.mem.Allocator = null,
 };
 
 pub const CallbackValue = struct {
@@ -311,7 +317,7 @@ pub fn releaseNativeValue(context: *anyopaque, value: *NativeValue) void {
         .frozen_array => |*sequence| releaseSequenceValue(context, sequence),
         .observable_array => |*sequence| releaseSequenceValue(context, sequence),
         .record => |*record| releaseRecordValue(context, record),
-        .union_type => |*union_value| releaseNativeValue(context, &union_value.value),
+        .union_type => |*union_value| releaseUnionValue(context, union_value),
         .dictionary => |*dictionary| releaseDictionaryValue(context, dictionary),
         else => {},
     }
@@ -346,6 +352,15 @@ fn releaseDictionaryValue(context: *anyopaque, dictionary: *DictionaryValue) voi
     if (dictionary.allocator) |owner| owner.free(mutable_fields);
     dictionary.fields = &.{};
     dictionary.allocator = null;
+}
+
+fn releaseUnionValue(context: *anyopaque, union_value: *UnionValue) void {
+    if (union_value.value) |nested| {
+        releaseNativeValue(context, nested);
+        if (union_value.allocator) |owner| owner.destroy(nested);
+    }
+    union_value.value = null;
+    union_value.allocator = null;
 }
 
 pub const Parameter = struct {
@@ -982,8 +997,9 @@ fn nativeValueMatchesDescriptor(value: NativeValue, expected: ConversionKind, nu
         .union_type => |union_value| {
             if (descriptor.arguments.len == 0) return true;
             if (union_value.branch >= descriptor.arguments.len) return false;
+            const nested = union_value.value orelse return false;
             const branch = descriptor.arguments[union_value.branch];
-            return nativeValueMatchesDescriptor(union_value.value, branch.kind, branch.nullable, buffer_policy, branch);
+            return nativeValueMatchesDescriptor(nested.*, branch.kind, branch.nullable, buffer_policy, branch);
         },
         else => true,
     };

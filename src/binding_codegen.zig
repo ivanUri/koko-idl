@@ -224,6 +224,14 @@ fn conversionKind(module: ir.Module, ty: ir.Type) Error![]const u8 {
 /// carries generic element/key/value types, union branches, typedef identity,
 /// nullability, and source extended attributes to the host conversion layer.
 fn emitTypeDescriptor(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, ty: ir.Type) Error!void {
+    return emitTypeDescriptorDepth(out, allocator, module, ty, 0);
+}
+
+fn emitTypeDescriptorDepth(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, ty: ir.Type, depth: usize) Error!void {
+    // IR types are normally finite after semantic typedef-cycle validation,
+    // but hand-built modules and recursive callback schemas can still feed a
+    // backend cyclic data. Fail deterministically before stack exhaustion.
+    if (depth >= 256) return error.UnsupportedBindingType;
     const kind = try conversionKind(module, ty);
     try emit(out, allocator, ".{ .kind = .");
     try emit(out, allocator, kind);
@@ -244,7 +252,7 @@ fn emitTypeDescriptor(out: *std.ArrayList(u8), allocator: std.mem.Allocator, mod
         try emit(out, allocator, ", .arguments = &.{");
         for (ty.arguments) |argument| {
             try emit(out, allocator, " ");
-            try emitTypeDescriptor(out, allocator, module, argument);
+            try emitTypeDescriptorDepth(out, allocator, module, argument, depth + 1);
             try emit(out, allocator, ",");
         }
         try emit(out, allocator, " }");
@@ -258,7 +266,7 @@ fn emitTypeDescriptor(out: *std.ArrayList(u8), allocator: std.mem.Allocator, mod
                     try emit(out, allocator, " binding.TypeFieldDescriptor{ .name = ");
                     try emitStringLiteral(out, allocator, field.name);
                     try emit(out, allocator, ", .type_descriptor = ");
-                    try emitTypeDescriptor(out, allocator, module, field.ty);
+                    try emitTypeDescriptorDepth(out, allocator, module, field.ty, depth + 1);
                     if (field.required) try emit(out, allocator, ", .required = true");
                     if (field.default_value) |default_value| {
                         try emit(out, allocator, ", .default_value = ");
@@ -273,13 +281,13 @@ fn emitTypeDescriptor(out: *std.ArrayList(u8), allocator: std.mem.Allocator, mod
     }
     if (std.mem.eql(u8, kind, "callback_function")) {
         if (namedCallback(module, ty.name)) |callback| {
-            try emitCallbackSignature(out, allocator, module, callback.result, callback.parameters);
+            try emitCallbackSignature(out, allocator, module, callback.result, callback.parameters, depth + 1);
         } else if (namedCallbackInterfaceOperation(module, ty.name)) |operation| {
-            try emitCallbackSignature(out, allocator, module, operation.result, operation.parameters);
+            try emitCallbackSignature(out, allocator, module, operation.result, operation.parameters, depth + 1);
         }
     } else if (std.mem.eql(u8, kind, "callback_interface")) {
         if (namedCallbackInterfaceOperation(module, ty.name)) |operation| {
-            try emitCallbackSignature(out, allocator, module, operation.result, operation.parameters);
+            try emitCallbackSignature(out, allocator, module, operation.result, operation.parameters, depth + 1);
         }
     }
     try emitExtendedAttributes(out, allocator, ty.extended_attributes, "extended_attributes");
@@ -291,16 +299,16 @@ fn emitTypeDescriptor(out: *std.ArrayList(u8), allocator: std.mem.Allocator, mod
     try emit(out, allocator, " }");
 }
 
-fn emitCallbackSignature(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, result: ir.Type, parameters: []const ir.Parameter) Error!void {
+fn emitCallbackSignature(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, result: ir.Type, parameters: []const ir.Parameter, depth: usize) Error!void {
     try emit(out, allocator, ", .callback_result = &");
-    try emitTypeDescriptor(out, allocator, module, result);
+    try emitTypeDescriptorDepth(out, allocator, module, result, depth);
     if (parameters.len == 0) return;
     try emit(out, allocator, ", .callback_parameters = &.{");
     for (parameters) |parameter| {
         try emit(out, allocator, " binding.CallbackParameterDescriptor{ .name = ");
         try emitStringLiteral(out, allocator, parameter.name);
         try emit(out, allocator, ", .type_descriptor = ");
-        try emitTypeDescriptor(out, allocator, module, parameter.ty);
+        try emitTypeDescriptorDepth(out, allocator, module, parameter.ty, depth);
         if (parameter.optional) try emit(out, allocator, ", .optional = true");
         if (parameter.variadic) try emit(out, allocator, ", .variadic = true");
         if (parameter.default_value) |default_value| {

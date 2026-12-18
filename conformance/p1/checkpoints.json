@@ -12,6 +12,18 @@
       "note": "Runtime/Memory batch integrated. Runtime bounded rows are VERIFIED; P1-RUNTI-004 remains BLOCKED pending a real platform-object/realm engine bridge. Next: keep engine-gated Async/V8/WPT rows blocked unless an independently pinned host bridge becomes available.",
       "commit": "5729621f370b3698c961448f131df995bb40e56c",
       "recorded_at": "2026-12-18T02:22:17+00:00"
+    },
+    {
+      "package": "conformance",
+      "note": "Full P1 workflow PASS: inventory, conversion, runtime, IR/codegen, binding smoke, standalone, core parity, semantic reference and stability. Remaining: two Async PARTIAL, Stability fuzz reproducibility PARTIAL, six engine/WPT/V8 BLOCKED, one Async scheduler MISSING.",
+      "commit": "13fb20d34bb2f5078d116ce234129d01652fdb09",
+      "recorded_at": "2026-12-18T02:35:06+00:00"
+    },
+    {
+      "package": "stability",
+      "note": "Full root regression 395/395, zig build/fmt PASS, stress digests stable across four modes, benchmark repeatability PASS. Stability P1-STABI-002 remains PARTIAL because no external fuzz corpus/artifact and Windows coverage-guided fuzz is unavailable.",
+      "commit": "13fb20d34bb2f5078d116ce234129d01652fdb09",
+      "recorded_at": "2026-12-18T02:35:06+00:00"
     }
   ]
 }

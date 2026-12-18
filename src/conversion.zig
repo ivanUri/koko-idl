@@ -4,6 +4,7 @@
 const std = @import("std");
 const runtime = @import("runtime.zig");
 const strings = @import("strings.zig");
+const composite = @import("composite.zig");
 pub const BigInt = @import("bigint.zig").BigInt;
 
 pub const Mode = enum { modulo, clamp, enforce_range };
@@ -13,6 +14,8 @@ pub const ConversionError = runtime.Error || error{
     NoUnionBranch,
     DuplicateRecordKey,
     InvalidRecordKeys,
+    InvalidDictionaryOrder,
+    InvalidDictionaryCleanup,
 };
 
 /// The integer targets covered by the Web IDL numeric conversion matrix.
@@ -275,6 +278,89 @@ pub const BufferSourcePolicy = struct {
     allow_detached: bool = false,
 };
 
+/// A conversion-facing view of an extended attribute.  The parser/IR owns the
+/// spelling; this small borrowed representation keeps conversion policy
+/// independent from the AST and lets generated bindings pass attributes
+/// through without reparsing literals.
+pub const ExtendedAttribute = struct {
+    name: []const u8,
+    value: ?[]const u8 = null,
+};
+
+pub fn hasExtendedAttribute(attributes: []const ExtendedAttribute, name: []const u8) bool {
+    for (attributes) |attribute| if (std.mem.eql(u8, attribute.name, name)) return true;
+    return false;
+}
+
+pub fn extendedAttributeValue(attributes: []const ExtendedAttribute, name: []const u8) ?[]const u8 {
+    for (attributes) |attribute| {
+        if (std.mem.eql(u8, attribute.name, name)) return attribute.value;
+    }
+    return null;
+}
+
+/// Resolve attributes that alter conversion algorithms.  Semantic analysis
+/// remains responsible for rejecting attributes on the wrong declaration;
+/// this layer only applies attributes that are already valid for a value.
+pub fn stringPolicyForAttributes(
+    attributes: []const ExtendedAttribute,
+    fallback: strings.DomStringPolicy,
+) strings.DomStringPolicy {
+    return if (hasExtendedAttribute(attributes, "LegacyNullToEmptyString"))
+        .legacy_null_to_empty
+    else
+        fallback;
+}
+
+pub fn numericModeForAttributes(attributes: []const ExtendedAttribute, fallback: Mode) Mode {
+    if (hasExtendedAttribute(attributes, "EnforceRange")) return .enforce_range;
+    if (hasExtendedAttribute(attributes, "Clamp")) return .clamp;
+    return fallback;
+}
+
+pub fn bufferSourcePolicyForAttributes(
+    attributes: []const ExtendedAttribute,
+    fallback: BufferSourcePolicy,
+) BufferSourcePolicy {
+    var policy = fallback;
+    if (hasExtendedAttribute(attributes, "AllowShared") or hasExtendedAttribute(attributes, "AllowSharedBufferSource")) policy.allow_shared = true;
+    if (hasExtendedAttribute(attributes, "AllowResizable") or hasExtendedAttribute(attributes, "AllowResizableBufferSource")) policy.allow_resizable = true;
+    return policy;
+}
+
+/// A default argument is either a borrowed constant JavaScript value or a
+/// factory that creates one in the current realm.  The conversion layer does
+/// not retain either value; a factory result is consumed immediately by the
+/// supplied converter, preserving exception identity and acquisition order.
+pub const DefaultValue = union(enum) {
+    value: runtime.Value,
+    factory: struct {
+        context: *anyopaque,
+        create: *const fn (*const runtime.Adapter, *anyopaque) Error!runtime.Value,
+    },
+};
+
+pub const ConversionPolicy = struct {
+    nullable: bool = false,
+    optional: bool = false,
+    default_value: ?DefaultValue = null,
+    extended_attributes: []const ExtendedAttribute = &.{},
+    string_policy: strings.DomStringPolicy = .normal,
+    buffer_source: BufferSourcePolicy = .{},
+    max_items: usize = std.math.maxInt(usize),
+};
+
+/// An optional argument is distinct from a converted JavaScript `undefined`.
+/// This distinction is required for defaulted arguments: only an omitted
+/// argument selects the default, while an explicitly supplied `undefined`
+/// still goes through the declared type's conversion algorithm.
+pub fn Optional(comptime T: type) type {
+    return union(enum) {
+        omitted,
+        value: T,
+    };
+}
+
 /// The complete engine-neutral JavaScript type-mapping dispatch surface. The
 /// target carries only semantic choices; host-sensitive operations use the
 /// explicit capabilities passed to `mapValue`.
@@ -309,6 +395,7 @@ pub const TypeMappingCapabilities = struct {
 };
 
 pub const TypeMappingValue = union(enum) {
+    null: void,
     value: runtime.Value,
     boolean: bool,
     numeric: NumericValue,
@@ -416,7 +503,13 @@ pub const CleanupTransaction = struct {
     }
 
     pub fn deferCleanup(self: *CleanupTransaction, context: *anyopaque, cleanup: *const fn (*anyopaque) void) ConversionError!void {
-        try self.actions.append(self.allocator, .{ .context = context, .cleanup = cleanup });
+        self.actions.append(self.allocator, .{ .context = context, .cleanup = cleanup }) catch |err| {
+            // Registration is the ownership hand-off.  If the ledger cannot
+            // grow, release the just-acquired resource immediately instead
+            // of returning OutOfMemory with an untracked allocation alive.
+            cleanup(context);
+            return err;
+        };
     }
 
     pub fn commit(self: *CleanupTransaction) void {
@@ -457,12 +550,80 @@ pub fn nullableValue(
     };
 }
 
-pub fn destroyNullable(comptime T: type, adapter: *const runtime.Adapter, value: *Nullable(T), allocator: std.mem.Allocator, destroy: ?*const fn (*const runtime.Adapter, *T, std.mem.Allocator) void) void {
-    switch (value.*) {
-        .null => {},
-        .value => |*inner| if (destroy) |drop| drop(adapter, inner, allocator),
+pub fn nullableValueWithPolicy(
+    comptime T: type,
+    adapter: *const runtime.Adapter,
+    input: runtime.Value,
+    allocator: std.mem.Allocator,
+    policy: *const ConversionPolicy,
+    convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) ConversionError!T,
+) ConversionError!Nullable(T) {
+    if (!policy.nullable) return .{ .value = try convert(adapter, input, allocator) };
+    return nullableValue(T, adapter, input, allocator, convert);
+}
+
+pub fn optionalValue(
+    comptime T: type,
+    adapter: *const runtime.Adapter,
+    input: ?runtime.Value,
+    allocator: std.mem.Allocator,
+    policy: *const ConversionPolicy,
+    convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) ConversionError!T,
+) ConversionError!Optional(T) {
+    if (input) |provided| return .{ .value = try convert(adapter, provided, allocator) };
+    if (policy.default_value) |default| {
+        const raw = switch (default) {
+            .value => |value| value,
+            .factory => |factory| try factory.create(adapter, factory.context),
+        };
+        return .{ .value = try convert(adapter, raw, allocator) };
     }
+    if (!policy.optional) return error.TypeError;
+    return .omitted;
+}
+
+pub fn defaultValue(
+    comptime T: type,
+    adapter: *const runtime.Adapter,
+    allocator: std.mem.Allocator,
+    policy: *const ConversionPolicy,
+    convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) ConversionError!T,
+) ConversionError!T {
+    var result = try optionalValue(T, adapter, null, allocator, policy, convert);
+    return switch (result) {
+        .value => |value| value,
+        .omitted => error.TypeError,
+    };
+}
+
+pub fn destroyOptional(
+    comptime T: type,
+    adapter: *const runtime.Adapter,
+    value: *Optional(T),
+    allocator: std.mem.Allocator,
+    destroy: ?*const fn (*const runtime.Adapter, *T, std.mem.Allocator) void,
+) void {
+    const moved = value.*;
+    value.* = .omitted;
+    switch (moved) {
+        .omitted => {},
+        .value => |inner| {
+            var owned = inner;
+            if (destroy) |drop| drop(adapter, &owned, allocator);
+        },
+    }
+}
+
+pub fn destroyNullable(comptime T: type, adapter: *const runtime.Adapter, value: *Nullable(T), allocator: std.mem.Allocator, destroy: ?*const fn (*const runtime.Adapter, *T, std.mem.Allocator) void) void {
+    const moved = value.*;
     value.* = .null;
+    switch (moved) {
+        .null => {},
+        .value => |inner| {
+            var owned = inner;
+            if (destroy) |drop| drop(adapter, &owned, allocator);
+        },
+    }
 }
 
 /// Union branch selection is kept explicit because WebIDL semantic analysis
@@ -499,8 +660,10 @@ pub fn unionValue(
 }
 
 pub fn destroyUnionResult(comptime T: type, adapter: *const runtime.Adapter, branches: []const UnionBranch(T), result: *UnionResult(T), allocator: std.mem.Allocator) void {
-    if (result.branch < branches.len) if (branches[result.branch].destroy) |drop| drop(adapter, &result.value, allocator);
+    const branch = result.branch;
+    var value = result.value;
     result.* = undefined;
+    if (branch < branches.len) if (branches[branch].destroy) |drop| drop(adapter, &value, allocator);
 }
 
 /// Convert a synchronous iterable into owned native items.  The iterator is
@@ -563,6 +726,18 @@ pub fn sequenceValue(
     max_items: usize,
 ) ConversionError![]T {
     return sequenceValueWithDestroy(T, allocator, adapter, input, convert, max_items, null);
+}
+
+pub fn sequenceValueWithPolicy(
+    comptime T: type,
+    allocator: std.mem.Allocator,
+    adapter: *const runtime.Adapter,
+    input: runtime.Value,
+    convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) ConversionError!T,
+    policy: *const ConversionPolicy,
+    destroy: ?*const fn (*const runtime.Adapter, *T, std.mem.Allocator) void,
+) ConversionError![]T {
+    return sequenceValueWithDestroy(T, allocator, adapter, input, convert, policy.max_items, destroy);
 }
 
 /// The record-specific adapter contract supplies an ordered snapshot of own
@@ -687,6 +862,34 @@ pub fn recordValue(
     max_entries: usize,
 ) ConversionError![]RecordEntry(K, V) {
     return recordValueWithDestroy(K, V, allocator, record_adapter, input, key_convert, key_equal, value_convert, max_entries, null, null);
+}
+
+pub fn recordValueWithPolicy(
+    comptime K: type,
+    comptime V: type,
+    allocator: std.mem.Allocator,
+    record_adapter: *const RecordAdapter,
+    input: runtime.Value,
+    key_convert: *const fn (*const runtime.Adapter, runtime.PropertyKey, std.mem.Allocator) ConversionError!K,
+    key_equal: *const fn (*const K, *const K) bool,
+    value_convert: *const fn (*const runtime.Adapter, runtime.Value, std.mem.Allocator) ConversionError!V,
+    policy: *const ConversionPolicy,
+    destroy_key: ?*const fn (*const runtime.Adapter, *K, std.mem.Allocator) void,
+    destroy_value: ?*const fn (*const runtime.Adapter, *V, std.mem.Allocator) void,
+) ConversionError![]RecordEntry(K, V) {
+    return recordValueWithDestroy(
+        K,
+        V,
+        allocator,
+        record_adapter,
+        input,
+        key_convert,
+        key_equal,
+        value_convert,
+        policy.max_items,
+        destroy_key,
+        destroy_value,
+    );
 }
 
 fn releaseBigIntView(view: *const BigIntView) void {
@@ -970,6 +1173,104 @@ pub fn mapValue(
     };
 }
 
+/// Apply declaration-level conversion policy before dispatching the common
+/// mapping table.  This is the single policy gate for nested/generated
+/// bindings: attributes never trigger a second conversion or a fallback path.
+pub fn mapValueWithPolicy(
+    adapter: *const runtime.Adapter,
+    value: runtime.Value,
+    allocator: std.mem.Allocator,
+    target: TypeMappingTarget,
+    capabilities: *const TypeMappingCapabilities,
+    policy: *const ConversionPolicy,
+) Error!TypeMappingValue {
+    if (policy.nullable) switch (try adapter.typeOf(adapter.userdata, value)) {
+        .null, .undefined => return .{ .null = {} },
+        else => {},
+    };
+
+    var effective_capabilities = capabilities.*;
+    effective_capabilities.string_policy = stringPolicyForAttributes(
+        policy.extended_attributes,
+        if (policy.string_policy == .normal) capabilities.string_policy else policy.string_policy,
+    );
+
+    var effective_target = target;
+    switch (effective_target) {
+        .numeric => |*numeric| switch (numeric.*) {
+            .integer => |*integer_target| integer_target.mode = numericModeForAttributes(policy.extended_attributes, integer_target.mode),
+            else => {},
+        },
+        .buffer_source => |*buffer_policy| {
+            buffer_policy.allow_shared = buffer_policy.allow_shared or policy.buffer_source.allow_shared;
+            buffer_policy.allow_resizable = buffer_policy.allow_resizable or policy.buffer_source.allow_resizable;
+            buffer_policy.allow_detached = buffer_policy.allow_detached or policy.buffer_source.allow_detached;
+            buffer_policy.* = bufferSourcePolicyForAttributes(policy.extended_attributes, buffer_policy.*);
+        },
+        else => {},
+    }
+    return mapValue(adapter, value, allocator, effective_target, &effective_capabilities);
+}
+
+/// Optional mapping keeps omission separate from an explicit JavaScript value
+/// and applies defaults before entering the type mapping table.  A default
+/// factory result is consumed exactly once and is never retained by this
+/// layer after `mapValueWithPolicy` returns.
+pub fn mapOptionalValue(
+    adapter: *const runtime.Adapter,
+    input: ?runtime.Value,
+    allocator: std.mem.Allocator,
+    target: TypeMappingTarget,
+    capabilities: *const TypeMappingCapabilities,
+    policy: *const ConversionPolicy,
+) Error!Optional(TypeMappingValue) {
+    const provided = input orelse {
+        if (policy.default_value) |default| {
+            const raw = switch (default) {
+                .value => |value| value,
+                .factory => |factory| try factory.create(adapter, factory.context),
+            };
+            return .{ .value = try mapValueWithPolicy(adapter, raw, allocator, target, capabilities, policy) };
+        }
+        if (!policy.optional) return error.TypeError;
+        return .omitted;
+    };
+    return .{ .value = try mapValueWithPolicy(adapter, provided, allocator, target, capabilities, policy) };
+}
+
+pub fn deinitOptionalMapping(
+    value: *Optional(TypeMappingValue),
+    allocator: std.mem.Allocator,
+    adapter: *const runtime.Adapter,
+) void {
+    const moved = value.*;
+    value.* = .omitted;
+    switch (moved) {
+        .omitted => {},
+        .value => |item| {
+            var owned = item;
+            owned.deinit(allocator, adapter);
+        },
+    }
+}
+
+/// Re-export the dictionary contract from the composite engine so generated
+/// conversion plans can keep dictionary inheritance, required members,
+/// defaults, and transactional destruction on the same path as sequences and
+/// records.  The implementation remains in `composite.zig`; no duplicate
+/// member traversal is introduced here.
+pub const DictionaryField = composite.DictionaryField;
+pub const DictionaryTransaction = composite.DictionaryTransaction;
+pub const DictionaryObjectAdapter = composite.DictionaryObjectAdapter;
+pub const dictionaryWithTransaction = composite.dictionaryWithTransaction;
+pub const dictionaryWithTransactionAndObjectConversion = composite.dictionaryWithTransactionAndObjectConversion;
+
+/// The async composite implementation owns iterator closing and partial-item
+/// cleanup.  This alias exposes it from the conversion surface for recursive
+/// element converters without creating a second async algorithm.
+pub const AsyncIterableAdapter = composite.AsyncIterableAdapter;
+pub const asyncSequenceFromIterable = composite.asyncSequenceWithDestroy;
+
 /// Read an IDL attribute through the host's [[Get]]/security boundary and
 /// convert its returned JavaScript value exactly once.  The property result
 /// remains alive until conversion completes, which is required for hosts that
@@ -1001,6 +1302,239 @@ pub fn getConstantValue(
     var property = try runtime.getConstant(adapter, object, key);
     defer runtime.releasePropertyResult(adapter, &property);
     return convert(adapter, property.value, allocator);
+}
+
+/// Host boundary for reverse sequence, FrozenArray, and ObservableArray
+/// conversion.  The host consumes or copies the temporary value slice before
+/// returning.  If construction fails, `release` is used to dispose values
+/// already produced by the element converters.
+pub fn SequenceToJsHost(comptime T: type) type {
+    return struct {
+        userdata: *anyopaque,
+        create: *const fn (*anyopaque, []const runtime.Value, std.mem.Allocator) Error!runtime.Value,
+        release: ?*const fn (*anyopaque, runtime.Value) void = null,
+    };
+}
+
+pub fn sequenceToJs(
+    comptime T: type,
+    allocator: std.mem.Allocator,
+    adapter: *const runtime.Adapter,
+    values: []const T,
+    convert: *const fn (*const runtime.Adapter, *const T, std.mem.Allocator) Error!runtime.Value,
+    max_items: usize,
+    host: *const SequenceToJsHost(T),
+) ConversionError!runtime.Value {
+    if (values.len > max_items) return error.ResourceLimit;
+    const js_values = try allocator.alloc(runtime.Value, values.len);
+    var initialized: usize = 0;
+    var transferred = false;
+    errdefer {
+        if (!transferred) if (host.release) |release| {
+            var index = initialized;
+            while (index != 0) {
+                index -= 1;
+                release(host.userdata, js_values[index]);
+            }
+        };
+        allocator.free(js_values);
+    }
+    for (values, js_values) |*value, *output| {
+        output.* = try convert(adapter, value, allocator);
+        initialized += 1;
+    }
+    const result = try host.create(host.userdata, js_values, allocator);
+    transferred = true;
+    return result;
+}
+
+pub const JsRecordEntry = struct {
+    key: runtime.Value,
+    value: runtime.Value,
+};
+
+pub const RecordToJsHost = struct {
+    userdata: *anyopaque,
+    create: *const fn (*anyopaque, []const JsRecordEntry, std.mem.Allocator) Error!runtime.Value,
+    release: ?*const fn (*anyopaque, runtime.Value) void = null,
+};
+
+pub fn recordToJs(
+    comptime K: type,
+    comptime V: type,
+    allocator: std.mem.Allocator,
+    adapter: *const runtime.Adapter,
+    entries: []const RecordEntry(K, V),
+    convert_key: *const fn (*const runtime.Adapter, *const K, std.mem.Allocator) Error!runtime.Value,
+    convert_value: *const fn (*const runtime.Adapter, *const V, std.mem.Allocator) Error!runtime.Value,
+    max_entries: usize,
+    host: *const RecordToJsHost,
+) ConversionError!runtime.Value {
+    if (entries.len > max_entries) return error.ResourceLimit;
+    const output = try allocator.alloc(JsRecordEntry, entries.len);
+    var initialized: usize = 0;
+    var transferred = false;
+    errdefer {
+        if (!transferred) if (host.release) |release| {
+            var index = initialized;
+            while (index != 0) {
+                index -= 1;
+                release(host.userdata, output[index].value);
+                release(host.userdata, output[index].key);
+            }
+        };
+        allocator.free(output);
+    }
+    for (entries, output) |*entry, *target| {
+        target.key = try convert_key(adapter, &entry.key, allocator);
+        target.value = convert_value(adapter, &entry.value, allocator) catch |err| {
+            if (host.release) |release| release(host.userdata, target.key);
+            return err;
+        };
+        initialized += 1;
+    }
+    const result = try host.create(host.userdata, output, allocator);
+    transferred = true;
+    return result;
+}
+
+pub fn DictionaryToJsField(comptime T: type) type {
+    return struct {
+        name: runtime.PropertyKey,
+        value: T,
+    };
+}
+
+pub const JsDictionaryField = struct {
+    name: runtime.PropertyKey,
+    value: runtime.Value,
+};
+
+pub const DictionaryToJsHost = struct {
+    userdata: *anyopaque,
+    create: *const fn (*anyopaque, []const JsDictionaryField, std.mem.Allocator) Error!runtime.Value,
+    release: ?*const fn (*anyopaque, runtime.Value) void = null,
+};
+
+pub fn dictionaryToJs(
+    comptime T: type,
+    allocator: std.mem.Allocator,
+    adapter: *const runtime.Adapter,
+    fields: []const DictionaryToJsField(T),
+    convert: *const fn (*const runtime.Adapter, *const T, std.mem.Allocator) Error!runtime.Value,
+    max_fields: usize,
+    host: *const DictionaryToJsHost,
+) ConversionError!runtime.Value {
+    if (fields.len > max_fields) return error.ResourceLimit;
+    const output = try allocator.alloc(JsDictionaryField, fields.len);
+    var initialized: usize = 0;
+    var transferred = false;
+    errdefer {
+        if (!transferred) if (host.release) |release| {
+            var index = initialized;
+            while (index != 0) {
+                index -= 1;
+                release(host.userdata, output[index].value);
+            }
+        };
+        allocator.free(output);
+    }
+    for (fields, output) |field, *target| {
+        target.name = field.name;
+        target.value = try convert(adapter, &field.value, allocator);
+        initialized += 1;
+    }
+    const result = try host.create(host.userdata, output, allocator);
+    transferred = true;
+    return result;
+}
+
+pub const NullToJsCapabilities = struct {
+    userdata: *anyopaque,
+    createNull: *const fn (*anyopaque) Error!runtime.Value,
+};
+
+pub fn nullableToJs(
+    comptime T: type,
+    allocator: std.mem.Allocator,
+    value: *const Nullable(T),
+    capabilities: *const NullToJsCapabilities,
+    convert: *const fn (*const T, std.mem.Allocator) Error!runtime.Value,
+) Error!runtime.Value {
+    return switch (value.*) {
+        .null => capabilities.createNull(capabilities.userdata),
+        .value => |*inner| convert(inner, allocator),
+    };
+}
+
+pub const UndefinedToJsCapabilities = struct {
+    userdata: *anyopaque,
+    createUndefined: *const fn (*anyopaque) Error!runtime.Value,
+};
+
+pub fn optionalToJs(
+    comptime T: type,
+    allocator: std.mem.Allocator,
+    value: *const Optional(T),
+    capabilities: *const UndefinedToJsCapabilities,
+    convert: *const fn (*const T, std.mem.Allocator) Error!runtime.Value,
+) Error!runtime.Value {
+    return switch (value.*) {
+        .omitted => capabilities.createUndefined(capabilities.userdata),
+        .value => |*inner| convert(inner, allocator),
+    };
+}
+
+pub fn UnionToJsBranch(comptime T: type) type {
+    return struct {
+        convert: *const fn (*const T, std.mem.Allocator) Error!runtime.Value,
+    };
+}
+
+pub fn unionToJs(
+    comptime T: type,
+    allocator: std.mem.Allocator,
+    value: *const UnionResult(T),
+    branches: []const UnionToJsBranch(T),
+) Error!runtime.Value {
+    if (value.branch >= branches.len) return error.TypeError;
+    return branches[value.branch].convert(&value.value, allocator);
+}
+
+/// Transfer an adopted Promise to the generated binding.  Marking the
+/// resolution released before returning makes a re-entrant destructor safe;
+/// `deinit` becomes a no-op after this ownership transfer.
+pub fn promiseToJs(value: *PromiseValue) Error!runtime.Value {
+    if (value.released) return error.TypeError;
+    const promise = value.resolution.promise;
+    value.released = true;
+    return promise;
+}
+
+pub fn callbackFunctionToJs(adapter: *const runtime.Adapter, value: runtime.Value) Error!runtime.Value {
+    return callbackFunctionValue(adapter, value);
+}
+
+pub fn callbackInterfaceToJs(adapter: *const runtime.Adapter, value: runtime.Value) Error!runtime.Value {
+    return callbackInterfaceValue(adapter, value);
+}
+
+pub fn invokeCallbackFunction(
+    adapter: *const runtime.Adapter,
+    callback: runtime.Value,
+    this_value: runtime.Value,
+    arguments: []const runtime.Value,
+) Error!runtime.Value {
+    return runtime.invokeCallback(adapter, callback, this_value, arguments);
+}
+
+pub fn invokeCallbackInterface(
+    adapter: *const runtime.Adapter,
+    callback: runtime.Value,
+    descriptor: runtime.CallbackInterfaceDescriptor,
+    arguments: []const runtime.Value,
+) Error!runtime.Value {
+    return runtime.invokeCallbackInterface(adapter, callback, descriptor, arguments);
 }
 
 test "modulo matches integer wrapping across signed boundaries" {

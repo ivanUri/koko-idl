@@ -9,6 +9,7 @@
 
 const std = @import("std");
 const bigint = @import("bigint.zig");
+const runtime = @import("runtime.zig");
 
 pub const Error = error{
     TypeError,
@@ -190,6 +191,7 @@ pub const BufferSourceValue = struct {
 };
 
 pub const BigInt = bigint.BigInt;
+pub const Lifetime = runtime.Lifetime;
 
 /// Composite native payloads are structured values. Engine-owned handles
 /// remain explicit Value fields for interfaces/callbacks/promises; known
@@ -232,6 +234,10 @@ pub const CallbackValue = struct {
 
 pub const NativeValue = struct {
     kind: ConversionKind,
+    /// Lifetime is explicit even for scalar values so a composite owner can
+    /// distinguish borrowed engine views from allocator-backed native data.
+    /// `release` remains the one-shot cleanup authority when present.
+    lifetime: Lifetime = .borrowed,
     value: union(enum) {
         void,
         null,

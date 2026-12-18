@@ -448,6 +448,7 @@ pub const Binding = struct {
     native_userdata: *anyopaque,
     allocator: std.mem.Allocator,
     constructor: ?ConstructorDescriptor = null,
+    constructors: []const ConstructorDescriptor = &.{},
     method: ?MethodDescriptor = null,
     /// An overload set is host-owned and must outlive this binding. The
     /// runtime selects by Web IDL's required/optional arity boundary before
@@ -458,7 +459,10 @@ pub const Binding = struct {
     constant: ?ConstantDescriptor = null,
 
     pub fn invokeConstructor(self: *const Binding, arguments: []const Value) Error!Value {
-        const descriptor = self.constructor orelse return self.fail(error.Unsupported);
+        const descriptor = if (self.constructor) |constructor| constructor else if (self.constructors.len != 0)
+            try self.selectConstructor(arguments)
+        else
+            return self.fail(error.Unsupported);
         var converted = try self.convertArguments(arguments, descriptor.parameters);
         defer self.releaseArguments(&converted);
 
@@ -511,6 +515,21 @@ pub const Binding = struct {
                 selected = candidate;
                 selected_score = score.?;
             } else if (score.? == selected_score) return self.fail(error.TypeError);
+        }
+        return selected orelse self.fail(error.TypeError);
+    }
+
+    fn selectConstructor(self: *const Binding, arguments: []const Value) Error!ConstructorDescriptor {
+        var selected: ?ConstructorDescriptor = null;
+        var selected_score: u16 = 0;
+        for (self.constructors) |candidate| {
+            validateParameters(candidate.parameters) catch |err| return self.fail(err);
+            if (!arityMatches(arguments.len, candidate.parameters)) continue;
+            const score = (self.matchParameters(arguments, candidate.parameters) catch |err| return self.fail(err)) orelse continue;
+            if (selected == null or score > selected_score) {
+                selected = candidate;
+                selected_score = score;
+            } else if (score == selected_score) return self.fail(error.TypeError);
         }
         return selected orelse self.fail(error.TypeError);
     }

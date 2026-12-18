@@ -580,6 +580,24 @@ fn emitInterface(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: 
             try emit(out, allocator, ", .invoke = invoke } };\n    }\n\n    pub fn call_");
             try emit(out, allocator, name_text);
             try emit(out, allocator, "(instance: *const binding.Binding, arguments: []const binding.Value) binding.Error!binding.Value {\n        return instance.invokeConstructor(arguments);\n    }\n\n");
+            try emit(out, allocator, "    pub fn descriptor_");
+            try emit(out, allocator, name_text);
+            try emit(out, allocator, "(invoke: binding.NativeConstructor) binding.ConstructorDescriptor {\n        return .{ .name = ");
+            try emitStringLiteral(out, allocator, interface.name);
+            try emit(out, allocator, ", .parameters = &");
+            try emit(out, allocator, name_text);
+            try emit(out, allocator, "_parameters, .result_type = .{ .kind = .interface, .name = ");
+            try emitStringLiteral(out, allocator, interface.name);
+            if (interface.inheritance) |inheritance| {
+                try emit(out, allocator, ", .inheritance = ");
+                try emitStringLiteral(out, allocator, inheritance);
+            }
+            try emit(out, allocator, " }");
+            try emitExtendedAttributes(out, allocator, constructor.extended_attributes, "extended_attributes");
+            try emit(out, allocator, ", .invoke = invoke };\n    }\n\n");
+            if (constructor_ordinal == 0) {
+                try emit(out, allocator, "    pub fn make_init_overloads(host: *const binding.Host, native_userdata: *anyopaque, allocator: std.mem.Allocator, constructors: []const binding.ConstructorDescriptor) binding.Binding {\n        return .{ .host = host, .native_userdata = native_userdata, .allocator = allocator, .constructors = constructors };\n    }\n\n    pub fn call_init_overloads(instance: *const binding.Binding, arguments: []const binding.Value) binding.Error!binding.Value {\n        return instance.invokeConstructor(arguments);\n    }\n\n");
+            }
             constructor_ordinal += 1;
         },
         .attribute => |attribute| {

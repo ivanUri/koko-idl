@@ -36,6 +36,12 @@
       "note": "Added createDefaultAsyncIterator host factory contract: preflight-before-create, object validation, optional same-realm validation, and regression coverage for successful, cross-realm, and preflight-failure paths. Real engine scheduling remains blocked.",
       "commit": "2198cb525e33c4ec23ca295693563b6db0a82c71",
       "recorded_at": "2026-12-18T04:35:27+00:00"
+    },
+    {
+      "package": "runtime",
+      "note": "Added defineExposedGlobalPropertyReferences: construct/host/reference exposure filtering, realm validation, ordered pre-materialization, duplicate rejection, caller scratch bounds, and no define calls on undersized scratch. Real engine global object behavior remains host-owned and P1-RUNTI-004 stays BLOCKED.",
+      "commit": "27b0281c8da2fcfa707f137e13deb66aef157f3c",
+      "recorded_at": "2026-12-18T04:56:05+00:00"
     }
   ]
 }

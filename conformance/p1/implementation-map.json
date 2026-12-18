@@ -757,7 +757,8 @@
       ],
       "implementation": [
         "src/runtime.zig:Realm",
-        "src/runtime.zig:PlatformObject"
+        "src/runtime.zig:PlatformObject",
+        "src/runtime.zig:defineExposedGlobalPropertyReferences"
       ],
       "tests": [
         "py -3 conformance/test_runtime_reference.py"
@@ -866,7 +867,7 @@
       "dependencies": [
         "P1-TYPE--004"
       ],
-      "status": "VERIFIED"
+      "status": "IMPLEMENTED"
     },
     "P1-MEMOR-004": {
       "package": "memory",
@@ -1467,7 +1468,7 @@
       "dependencies": [
         "P1-CONFO-001"
       ],
-      "status": "VERIFIED"
+      "status": "IMPLEMENTED"
     },
     "P1-STABI-002": {
       "package": "stability",
@@ -1501,7 +1502,7 @@
       "dependencies": [
         "P1-STABI-001"
       ],
-      "status": "VERIFIED"
+      "status": "IMPLEMENTED"
     },
     "P1-STABI-003": {
       "package": "stability",
@@ -1533,7 +1534,7 @@
       "dependencies": [
         "P1-MEMOR-003"
       ],
-      "status": "VERIFIED"
+      "status": "IMPLEMENTED"
     },
     "P1-STABI-004": {
       "package": "stability",
@@ -1566,7 +1567,7 @@
       "dependencies": [
         "P1-STABI-001"
       ],
-      "status": "VERIFIED"
+      "status": "IMPLEMENTED"
     }
   }
 }

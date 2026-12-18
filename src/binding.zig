@@ -13,6 +13,7 @@ pub const Error = error{
     TypeError,
     RangeError,
     Exception,
+    JsException,
     OutOfMemory,
     Unsupported,
     InvalidBinding,

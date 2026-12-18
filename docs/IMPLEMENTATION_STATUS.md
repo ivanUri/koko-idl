@@ -1,5 +1,21 @@
 # Implementation status — 2026-12-17
 
+## Primitive binding execution status — 2026-12-18
+
+- Batch A: `IN_PROGRESS`. BigInt is first-class in canonical IR and contract
+  codegen, exact multi-limb constants are emitted, scalar contract strings are
+  lossless UTF-16/ByteString-aware, and executable codegen now preserves
+  primitive width/sign names with a fail-closed typed-array guard.
+- PRIM-01: `IN_PROGRESS`; IR/compiler/contract slice verified by standalone
+  tests. Executable BigInt conversion is pending.
+- PRIM-02/04/08: `IN_PROGRESS`; descriptor mis-mappings are removed in
+  executable codegen, while ABI/runtime conversion coverage is pending.
+- PRIM-03/05/06/07: `IN_PROGRESS`; existing conversion/runtime algorithms are
+  retained and the executable descriptor/dispatch slice is the next batch.
+
+The standalone test suite for this checkpoint passes on Zig 0.17.1 when the
+repository toolchain directory is on `PATH`. No V8 or koko-core claim is made.
+
 ## Scope and interpretation
 
 This is a reusable, runtime-independent WebIDL compiler slice. Passing tests below does not imply complete WHATWG Web IDL conformance or production readiness for browser bindings.

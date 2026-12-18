@@ -12,3 +12,12 @@
 - Add parser/semantic/codegen/composite fuzz targets and expand allocation-failure tests to all conversion paths; iterator and dictionary ownership failure paths now have focused coverage.
 - Expand compiler benchmarks with peak memory/allocation counts and variability reporting.
 - Integrate one koko-core interface on a dedicated branch after V8 and licensing gates pass.
+# Primitive binding remaining work — 2026-12-18
+
+Batch A is complete as a code slice but remains part of the overall primitive
+binding effort. The remaining work is executable ABI descriptors and
+forward/reverse conversion for all scalar targets, string/any/symbol/object
+identity, nullable/optional/default/variadic argument states, scalar overload
+selection, allocation/exception ownership tests, and standalone generated
+binding execution. Real-engine and koko-core integration remain separate Batch
+F gates.

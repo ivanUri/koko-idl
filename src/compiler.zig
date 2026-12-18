@@ -92,11 +92,11 @@ fn appendTypeDependencies(
             std.mem.eql(u8, ty.name, "record")) return;
     }
     const builtins = [_][]const u8{
-        "any",          "boolean",            "byte",           "octet",              "short",             "unsigned short",      "long",            "unsigned long",
-        "long long",    "unsigned long long", "float",          "unrestricted float", "double",            "unrestricted double", "DOMString",       "USVString",
-        "ByteString",   "undefined",          "object",         "symbol",             "ArrayBuffer",       "DataView",            "ArrayBufferView", "BufferSource",
-        "Int8Array",    "Int16Array",         "Int32Array",     "Uint8Array",         "Uint8ClampedArray", "Uint16Array",         "Uint32Array",     "Float32Array",
-        "Float64Array", "BigInt64Array",      "BigUint64Array",
+        "any",          "boolean",            "byte",          "octet",              "short",      "unsigned short",      "long",        "unsigned long",
+        "long long",    "unsigned long long", "float",         "unrestricted float", "double",     "unrestricted double", "DOMString",   "USVString",
+        "bigint",       "ByteString",         "undefined",     "object",             "symbol",     "ArrayBuffer",         "DataView",    "ArrayBufferView",
+        "BufferSource", "Int8Array",          "Int16Array",    "Int32Array",         "Uint8Array", "Uint8ClampedArray",   "Uint16Array", "Uint32Array",
+        "Float32Array", "Float64Array",       "BigInt64Array", "BigUint64Array",
     };
     for (builtins) |builtin| if (std.mem.eql(u8, ty.name, builtin)) return;
     try appendDependency(dependencies, allocator, .{ .path = path, .from = from, .to = ty.name, .kind = .type_reference });
@@ -268,5 +268,15 @@ test "compileIR exposes one canonical module for multi-file input" {
     try std.testing.expectEqualStrings("Child", module.interfaces[0].name);
     try std.testing.expectEqualStrings("Base", module.interfaces[1].name);
     try std.testing.expect(module.interfaces[0].inheritance != null);
+    try std.testing.expectEqual(@as(usize, 0), report.items.items.len);
+}
+
+test "compiler treats bigint as builtin without a synthetic dependency" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    var report = diagnostic.Report.init(arena.allocator());
+    const inputs = [_]Input{.{ .path = "values.idl", .source = "interface Values { bigint echo(bigint value); };" }};
+    const result = try compile(arena.allocator(), &inputs, &report);
+    try std.testing.expectEqual(@as(usize, 0), result.dependencies.len);
     try std.testing.expectEqual(@as(usize, 0), report.items.items.len);
 }

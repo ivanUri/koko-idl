@@ -1938,7 +1938,11 @@ fn isBigIntLiteral(value: []const u8) bool {
     // this through f64: accepting only the lexical integer shape preserves
     // values above the IEEE-754 exact range for the conversion layer.
     if (!isNumericLiteral(value)) return false;
-    for (value) |character| if (character == '.' or character == 'e' or character == 'E') return false;
+    const unsigned = if (value.len != 0 and value[0] == '-') value[1..] else value;
+    // Hexadecimal digits may themselves contain `e`/`E`; only decimal
+    // exponent markers make a literal non-integral here.
+    if (unsigned.len > 2 and unsigned[0] == '0' and (unsigned[1] == 'x' or unsigned[1] == 'X')) return true;
+    for (unsigned) |character| if (character == '.' or character == 'e' or character == 'E') return false;
     return true;
 }
 

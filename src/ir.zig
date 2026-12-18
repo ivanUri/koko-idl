@@ -20,6 +20,7 @@ pub const Kind = enum {
     unrestricted_float,
     double,
     unrestricted_double,
+    bigint,
     dom_string,
     usv_string,
     byte_string,
@@ -424,6 +425,7 @@ fn kindOf(name: []const u8) Kind {
         .{ "unrestricted float", Kind.unrestricted_float },
         .{ "double", Kind.double },
         .{ "unrestricted double", Kind.unrestricted_double },
+        .{ "bigint", Kind.bigint },
         .{ "DOMString", Kind.dom_string },
         .{ "USVString", Kind.usv_string },
         .{ "ByteString", Kind.byte_string },
@@ -1227,6 +1229,22 @@ test "lower primitive signatures into typed IR" {
     try std.testing.expectEqual(@as(usize, 1), result.interfaces.len);
     try std.testing.expectEqual(Kind.long, result.interfaces[0].members[0].operation.result.kind);
     try std.testing.expectEqual(Kind.long, result.interfaces[0].members[0].operation.parameters[1].ty.kind);
+}
+
+test "lower bigint as a first-class canonical primitive" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const source = "interface Values { bigint echo(bigint value); attribute bigint current; };";
+    const module = try lower(arena.allocator(), try parser.parseDocument(arena.allocator(), source));
+    const members = module.interfaces[0].members;
+    try std.testing.expectEqual(Kind.bigint, members[0].operation.result.kind);
+    try std.testing.expectEqual(Kind.bigint, members[0].operation.parameters[0].ty.kind);
+    try std.testing.expectEqual(Kind.bigint, members[1].attribute.ty.kind);
+
+    const json = try toJson(std.testing.allocator, module);
+    defer std.testing.allocator.free(json);
+    try std.testing.expect(std.mem.indexOf(u8, json, "\"kind\":\"bigint\"") != null);
 }
 
 test "serialize IR deterministically" {

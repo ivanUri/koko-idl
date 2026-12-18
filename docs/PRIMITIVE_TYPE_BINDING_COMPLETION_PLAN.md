@@ -6,6 +6,22 @@
 **Toolchain:** Zig 0.17.1  
 **Trạng thái:** PROPOSED / STATIC AUDIT — chưa triển khai hoặc chạy regression riêng cho các phát hiện trong tài liệu này.
 
+## 10. Execution checkpoint — Batch A (2026-12-18)
+
+Batch A is implemented in this batch commit and verified against the standalone
+Zig test suite on Zig 0.17.1. `ir.Kind.bigint` is now canonical, compiler
+builtin dependency collection treats `bigint` as a builtin, and contract
+codegen emits an arbitrary-precision sign/magnitude BigInt contract plus exact
+multi-limb constants. DOMString/USVString contracts use UTF-16 code units while
+ByteString remains octets. Executable codegen preserves scalar width/sign names
+and rejects every typed-array spelling except an explicitly supported
+`Uint8Array`.
+
+This checkpoint does not claim the executable ABI is complete: nullable,
+optional/default, variadic, reverse conversion, ownership and overload
+selection remain Batch B–D work. The test suite was run with the repository's
+Zig 0.17.1 toolchain; external V8/koko-core integration remains out of scope.
+
 ## 1. Mục tiêu và phạm vi
 
 Hoàn thiện end-to-end các kiểu nguyên thủy WebIDL và các kiểu scalar/built-in cơ bản, từ parser, semantic, canonical IR, contract codegen, executable binding đến adapter. Tận dụng thuật toán hiện tại trong `src/conversion.zig`, `src/strings.zig`, `src/runtime.zig` và `src/composite.zig`; không viết lại compiler hoặc tạo conversion engine thứ hai.

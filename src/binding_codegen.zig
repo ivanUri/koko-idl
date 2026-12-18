@@ -60,13 +60,28 @@ fn emitIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator, name: [
 fn conversionKind(ty: ir.Type) Error![]const u8 {
     if (ty.nullable) return error.UnsupportedBindingType;
     return switch (ty.kind) {
-        .undefined => "void",
+        .undefined => "undefined",
         .boolean => "boolean",
-        .byte, .octet, .short, .unsigned_short, .long => "long",
-        .dom_string, .byte_string => "dom_string",
+        .byte => "byte",
+        .octet => "octet",
+        .short => "short",
+        .unsigned_short => "unsigned_short",
+        .long => "long",
+        .unsigned_long => "unsigned_long",
+        .long_long => "long_long",
+        .unsigned_long_long => "unsigned_long_long",
+        .float => "float",
+        .unrestricted_float => "unrestricted_float",
+        .double => "double",
+        .unrestricted_double => "unrestricted_double",
+        .bigint => "bigint",
+        .dom_string => "dom_string",
+        .byte_string => "byte_string",
         .usv_string => "usv_string",
-        .typed_array => "typed_array_u8",
+        .typed_array => if (std.mem.eql(u8, ty.name, "Uint8Array")) "typed_array_u8" else error.UnsupportedBindingType,
         .named, .object => "object",
+        .any => "any",
+        .symbol => "symbol",
         else => error.UnsupportedBindingType,
     };
 }
@@ -248,6 +263,26 @@ test "reject unsupported executable binding shapes" {
     defer arena.deinit();
     const module = try ir.lower(arena.allocator(), try parser.parseDocument(arena.allocator(), "interface Unsupported { Promise<long> fetch(); };"));
     try std.testing.expectError(error.UnsupportedBindingType, generateIR(std.testing.allocator, module, "src/binding.zig"));
+}
+
+test "preserve primitive width and reject non-Uint8 typed-array mappings" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const module = try ir.lower(arena.allocator(), try parser.parseDocument(arena.allocator(), "interface Primitive { byte b(byte value); octet o(octet value); unsigned short us(unsigned short value); long long ll(long long value); float f(float value); unrestricted double d(unrestricted double value); bigint bi(bigint value); ByteString bytes(ByteString value); };"));
+    const generated = try generateIR(std.testing.allocator, module, "src/binding.zig");
+    defer std.testing.allocator.free(generated);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ".kind = .byte") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ".kind = .octet") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ".kind = .unsigned_short") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ".kind = .long_long") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ".kind = .float") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ".kind = .unrestricted_double") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ".kind = .bigint") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ".kind = .byte_string") != null);
+
+    const bad = try ir.lower(arena.allocator(), try parser.parseDocument(arena.allocator(), "interface Views { Uint16Array view(Uint16Array input); };"));
+    try std.testing.expectError(error.UnsupportedBindingType, generateIR(std.testing.allocator, bad, "src/binding.zig"));
 }
 
 test "generate overload descriptors and one overload-set factory" {

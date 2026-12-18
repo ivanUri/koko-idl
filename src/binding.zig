@@ -519,15 +519,25 @@ pub const Binding = struct {
         var score: u16 = 0;
         for (arguments, 0..) |argument, index| {
             const parameter = parameters[if (index < parameters.len) index else parameters.len - 1];
-            const contribution = (if (self.host.matchType) |match| blk: {
-                break :blk match(self.host.userdata, argument, &parameter.type_descriptor) catch |err| return self.fail(err);
-            } else blk: {
-                const kind = self.host.typeOf(self.host.userdata, argument) catch |err| return self.fail(err);
-                break :blk matchValueKind(kind, parameter);
-            }) orelse return null;
+            const contribution = (self.matchParameter(argument, parameter) catch |err| return self.fail(err)) orelse return null;
             score +|= contribution;
         }
         return score;
+    }
+
+    fn matchParameter(self: *const Binding, argument: Value, parameter: Parameter) Error!?u16 {
+        // A zero-value descriptor means the caller is using the pre-recursive
+        // ABI. Do not ask a descriptor-aware host to treat a hand-authored
+        // scalar as `any`, otherwise old overload tables lose type priority.
+        if (parameter.type_descriptor.kind == .any and parameter.kind != .any) {
+            const kind = self.host.typeOf(self.host.userdata, argument) catch |err| return self.fail(err);
+            return matchValueKind(kind, parameter);
+        }
+        if (self.host.matchType) |match| {
+            return match(self.host.userdata, argument, &parameter.type_descriptor) catch |err| return self.fail(err);
+        }
+        const kind = self.host.typeOf(self.host.userdata, argument) catch |err| return self.fail(err);
+        return matchValueKind(kind, parameter);
     }
 
     pub fn getAttribute(self: *const Binding, receiver: Value) Error!Value {

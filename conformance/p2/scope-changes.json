@@ -109,6 +109,16 @@
       "recorded_at": "2026-12-18T16:39:27+07:00",
       "commit": "d09622e3bda90a27ee81228acb84d6dc87d553c3",
       "core_commit": "0b4ef8f573d037b3a690a5b155c8d3211a85326b"
+    },
+    {
+      "kind": "SCOPE_LOCK_UPDATED",
+      "old_scope_hash": "a08cbf8ebe534b2f6c94bf6ca72b6ff41b90c9e7cd2c1ffee45c4d6e46f399a6",
+      "new_scope_hash": "81535211c77fb08e10eb7b13e159754e1039a99abfdffefc92383c14e95f831d",
+      "entry_count": 6439,
+      "reason": "The source-derived denominator changed after re-scanning the current checkout; no requirement was removed or renamed by hand.",
+      "recorded_at": "2026-12-18T16:51:00+07:00",
+      "commit": "40ae0547c604e7befb570eb9c7d52e87b469284a",
+      "core_commit": "1056533862f8a6d138df84d1807335b20436be35"
     }
   ]
 }

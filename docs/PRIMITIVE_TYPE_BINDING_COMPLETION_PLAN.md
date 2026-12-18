@@ -227,6 +227,30 @@ Baseline:
 
 Giữ `docs/IMPLEMENTATION_STATUS.md`, `docs/REMAINING_WORK.md`, API/architecture nếu cần, conformance maps/progress/checkpoints/report và test-evidence nhất quán với thay đổi; không sửa inventory counts để che lỗi. Ghi rõ baseline commit, commit mới, status từng PRIM và các bloque chưa giải quyết. Chỉ mark DONE khi đủ reviewed scope + independent tests + reproducible evidence. Tài liệu này là implementation plan; không phải bằng chứng đã thực hiện.
 
+## Batch B–D execution checkpoint (2026-12-18)
+
+Batch A is recorded by commit `765e03d`; Batch B by `ddd780f`; Batch C by
+`85301db`; and Batch D by `2c3ba42`. The standalone executable slice now has
+one canonical owned BigInt type shared by `conversion.zig` and `binding.zig`,
+exact native kinds for all 14 primitive types, descriptor-carried numeric and
+string policies, distinct string storage, explicit value identity kinds,
+nullable/optional/default/omitted/variadic states, and scalar overload
+selection before conversion.
+
+Actual evidence on Zig 0.17.1: root tests `405/405` with `-fno-fuzz`, binding
+ABI tests `9/9`, binding-codegen tests `6/6`, and
+`conformance/test_binding_codegen.py` generated, compiled and executed the
+calculator wrapper. The previous 724-row conformance denominator is
+unchanged. V8, WPT differential execution, BufferSource integration and
+koko-core migration remain Batch F blockers and are not claimed here.
+
+The ABI migration contract is additive for descriptor-aware hosts:
+`convertDescriptor`, `convertDefaultDescriptor`, and `toJsDescriptor` are
+optional; existing `convert`, `convertDefault`, and `toJs` callbacks remain
+valid. New generated bindings use exact string payload fields (`dom_string`,
+`usv_string`, `byte_string`) and `binding.BigInt`; the old generic string
+payload is no longer accepted, so hosts must migrate to the lossless fields.
+
 ## 8. Không làm
 
 - Không viết lại conversion algorithms đã đúng, không tạo engine mới hoặc import V8/koko-core vào compiler.

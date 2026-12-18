@@ -20,6 +20,24 @@ generated-file copy, or source import was performed.
 - `BLOCKED` means the next gate requires the koko-core/V8/WPT side of the
   boundary. A blocked row is intentionally not counted as a PASS.
 
+## Primitive binding standalone checkpoint — 2026-12-18
+
+This additive map records the primitive slice without changing the existing
+P1/P2 denominator or converting runtime-engine parity into a false PASS.
+
+| Scope | Before | After standalone batches A–D | Evidence / remaining gate |
+| --- | --- | --- | --- |
+| 14 WebIDL primitives in canonical IR | BigInt missing as a first-class kind | 14/14 lossless kinds, including owned BigInt | root/IR/codegen tests; V8 differential remains separate |
+| Integer ABI | byte–short collapsed to `long`; unsigned and 64-bit kinds missing | 8 exact integer kinds with modulo/clamp/enforce-range descriptor policy | binding ABI and conversion reference tests; host implements actual JS coercion |
+| Float ABI | only partial scalar binding mapping | restricted/unrestricted float and double kinds | binding ABI tests; engine-side ToNumber remains host-owned |
+| String ABI | ByteString could map as DOMString; one byte payload | DOMString UTF-16, USVString UTF-16, ByteString octets | independent string and binding vectors; V8/TextEncoder integration is Batch F |
+| any/symbol/undefined/object | incomplete identity discriminants | explicit identity/sentinel kinds and fail-closed named/object mapping | binding ABI tests; real engine brand behavior remains external |
+| nullable/optional/default/variadic | nullable/variadic rejected or omitted | descriptor metadata and executable argument-state handling | binding ABI/codegen tests; full WebIDL overload set remains out of scope |
+| typed arrays | arbitrary typed array could map to `Uint8Array` | only `Uint8Array` emitted; result requires host capability | codegen rejection and ABI guard; BufferSource/V8 is Batch F |
+
+Standalone status is `VERIFIED` for the rows above at the stated scope, not
+for browser/runtime integration.
+
 ## Migration matrix
 
 | ID | Capability | koko-idl evidence | koko-core read-only evidence | Status | Migration gate / blocker |

@@ -1,0 +1,55 @@
+{
+  "repository": "koko-idl",
+  "date": "2026-12-18",
+  "toolchain": "Zig 0.17.1",
+  "scope": "standalone primitive binding batches A-E",
+  "inventory_denominator_changed": false,
+  "commits": ["765e03d", "ddd780f", "85301db", "2c3ba42"],
+  "results": [
+    {
+      "command": "zig test src/root.zig -fno-fuzz",
+      "result": "PASS",
+      "cases": "405/405",
+      "note": "The runner prints the existing deterministic fuzz corpus summary; the process exit code is 0."
+    },
+    {
+      "command": "zig test src/root.zig -fno-fuzz --test-filter \"binding ABI\"",
+      "result": "PASS",
+      "cases": "9/9"
+    },
+    {
+      "command": "zig test src/root.zig -fno-fuzz --test-filter \"binding_codegen\"",
+      "result": "PASS",
+      "cases": "6/6"
+    },
+    {
+      "command": "py conformance/test_binding_codegen.py",
+      "result": "PASS",
+      "note": "Generated calculator wrapper compiled and invoked its native callback."
+    },
+    {
+      "command": "zig build fmt",
+      "result": "PASS"
+    },
+    {
+      "command": "zig build",
+      "result": "PASS"
+    },
+    {
+      "command": "zig build test -Doptimize=Debug|ReleaseSafe|ReleaseFast|ReleaseSmall",
+      "result": "PASS",
+      "note": "Each process exited 0 using isolated temporary caches. The Zig build runner emits the existing fuzz-protocol diagnostic on stderr; no test failure was reported by the process."
+    },
+    {
+      "command": "py conformance/workflow.py validate && py conformance/workflow.py test",
+      "result": "PASS",
+      "note": "Work queue validation passed; parser, grammar, semantic, conversion, runtime/composite and IR/codegen reference gates reported no errors."
+    }
+  ],
+  "blocked": [
+    "V8 or other real JavaScript engine execution",
+    "WPT/WebIDL differential runtime verification",
+    "koko-core/TextEncoder production migration",
+    "full BufferSource and typed-array engine integration"
+  ]
+}

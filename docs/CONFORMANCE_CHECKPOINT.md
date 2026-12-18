@@ -2,7 +2,21 @@
 
 Repository: `koko-idl`  
 Branch: `main`  
-Latest implementation checkpoint: `3e2d75b`; source batches are `d691571`, `e5d361c`, `b2fde68`, `aeb8aa5`, `f7aa7bd`, `3a614d3`, `c0b4d6a`, `0d27ade`, `9a8f27a`, `c34d830`, `ad000df`, `4f76e33`, `a1a15e0` and `3e2d75b`, with metadata recorded after direct evidence review.
+Latest historical workflow checkpoint: `3e2d75b`; primitive standalone
+implementation checkpoints are `765e03d`, `ddd780f`, `85301db` and `2c3ba42`.
+
+## Primitive binding checkpoint — 2026-12-18
+
+Primitive batches A–D are implemented in commits `765e03d`, `ddd780f`,
+`85301db` and `2c3ba42`. The current standalone evidence is: Zig 0.17.1
+root suite `405/405` with `-fno-fuzz`; binding ABI `9/9`; binding-codegen
+`6/6`; and generated calculator binding compilation plus native callback
+execution passed via `conformance/test_binding_codegen.py`.
+
+The 724-row conformance denominator is unchanged. These results verify the
+runtime-neutral compiler/ABI slice only. V8/WPT differential execution,
+BufferSource/typed-array engine behavior and koko-core migration are BLOCKED
+until the separate Batch F integration gate; no PASS is recorded for them.
 
 ## Verified state
 

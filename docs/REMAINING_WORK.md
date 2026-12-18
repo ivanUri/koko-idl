@@ -14,10 +14,17 @@
 - Integrate one koko-core interface on a dedicated branch after V8 and licensing gates pass.
 # Primitive binding remaining work — 2026-12-18
 
-Batch A is complete as a code slice but remains part of the overall primitive
-binding effort. The remaining work is executable ABI descriptors and
-forward/reverse conversion for all scalar targets, string/any/symbol/object
-identity, nullable/optional/default/variadic argument states, scalar overload
-selection, allocation/exception ownership tests, and standalone generated
-binding execution. Real-engine and koko-core integration remain separate Batch
-F gates.
+Batches A–D are complete for the standalone, runtime-neutral compiler/ABI
+scope. Remaining work is intentionally outside this standalone implementation:
+
+- Batch E is `VERIFIED` for the standalone scope: Debug/ReleaseSafe/
+  ReleaseFast/ReleaseSmall, formatting/build, deterministic reference workflow
+  and generated binding smoke evidence are recorded. The existing conformance
+  denominator is unchanged.
+- Batch F: integrate a real JavaScript engine and koko-core, including V8
+  coercion/brand behavior, TextEncoder consumers, BufferSource and complete
+  typed-array semantics, WPT/WebIDL differential tests, and production
+  lifetime/exception verification.
+- Full union, dictionary, sequence, Promise and collection binding generation
+  remains unsupported by this primitive backend and must continue to fail
+  explicitly rather than silently mapping to `object`.

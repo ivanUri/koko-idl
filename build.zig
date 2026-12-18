@@ -24,8 +24,13 @@ pub fn build(b: *std.Build) void {
     const run_step = b.step("run", "Run koko-idl");
     run_step.dependOn(&run.step);
 
-    const tests = b.addTest(.{ .root_module = module });
     const use_llvm = b.option(bool, "llvm", "Use LLVM for coverage-guided fuzzing");
+    const tests = b.addTest(.{ .root_module = module });
+    // Unit-test builds run the deterministic corpus as an ordinary test
+    // executable. Coverage-guided fuzzing remains an explicit opt-in through
+    // -Dllvm; leaving the build runner's fuzz protocol enabled by default
+    // makes Zig 0.17 report a non-zero status after deterministic tests pass.
+    tests.root_module.fuzz = use_llvm orelse false;
     tests.use_llvm = use_llvm;
     const run_tests = b.addRunArtifact(tests);
     const test_step = b.step("test", "Run compiler unit tests");

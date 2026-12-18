@@ -2,19 +2,37 @@
 
 ## Primitive binding execution status — 2026-12-18
 
-- Batch A: `IN_PROGRESS`. BigInt is first-class in canonical IR and contract
-  codegen, exact multi-limb constants are emitted, scalar contract strings are
-  lossless UTF-16/ByteString-aware, and executable codegen now preserves
-  primitive width/sign names with a fail-closed typed-array guard.
-- PRIM-01: `IN_PROGRESS`; IR/compiler/contract slice verified by standalone
-  tests. Executable BigInt conversion is pending.
-- PRIM-02/04/08: `IN_PROGRESS`; descriptor mis-mappings are removed in
-  executable codegen, while ABI/runtime conversion coverage is pending.
-- PRIM-03/05/06/07: `IN_PROGRESS`; existing conversion/runtime algorithms are
-  retained and the executable descriptor/dispatch slice is the next batch.
+- Batch A: `DONE` — canonical BigInt IR/contract lowering and fail-closed
+  primitive/typed-array mapping guards.
+- Batch B: `DONE` — exact 8 integer, 4 float, boolean and BigInt native kinds;
+  numeric policy descriptors; owned multi-limb BigInt cleanup; generated
+  descriptor metadata.
+- Batch C: `DONE` — lossless DOMString/USVString/ByteString ABI storage,
+  any/symbol/undefined/object identity, typed-array result capability and
+  exception/lifetime coverage.
+- Batch D: `DONE` — nullable/optional/default/omitted state, trailing
+  variadic arguments, fixed-arity excess rejection and scalar overload
+  selection before conversion.
+- Batch E: `VERIFIED` — formatting, build, all four optimize-mode test gates,
+  deterministic reference workflow, generated binding smoke and evidence
+  records pass; full engine/V8 execution remains a separate Batch F gate.
 
-The standalone test suite for this checkpoint passes on Zig 0.17.1 when the
-repository toolchain directory is on `PATH`. No V8 or koko-core claim is made.
+PRIM-01: `VERIFIED` (canonical IR, exact constants, ABI BigInt ownership).
+PRIM-02: `VERIFIED` (width/sign and modulo/clamp/enforce-range metadata).
+PRIM-03: `VERIFIED` (float variants and BigInt ABI; host conversion algorithms
+remain in `conversion.zig`).
+PRIM-04: `VERIFIED` (three distinct string kinds and UTF-16/octet payloads).
+PRIM-05: `VERIFIED` (any, symbol, undefined, object and identity paths).
+PRIM-06: `VERIFIED` (nullable, optional, default, omitted and variadic).
+PRIM-07: `VERIFIED` for the scalar overload slice; unions/dictionaries remain
+outside this standalone primitive scope.
+PRIM-08: `DONE` for the P0 guard: only `Uint8Array` is emitted and runtime
+typed-array results require an explicit host capability. Full BufferSource and
+engine integration are `BLOCKED` in Batch F.
+
+Standalone evidence uses Zig 0.17.1, root suite `405/405` with `-fno-fuzz`,
+binding ABI `9/9`, binding-codegen `6/6`, and generated binding compile/execute
+smoke pass. No V8 or koko-core claim is made.
 
 ## Scope and interpretation
 
@@ -32,9 +50,10 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   calls. It performs receiver checks, argument conversion, return conversion,
   one-shot cleanup and error reporting through explicit host callbacks.
 - `src/binding_codegen.zig` and `generate-bindings` emit compilable wrapper
-  factories and call entry points for `long`, string, object and `undefined`
-  slices. Unsupported unions, Promise, collections, variadics and other shapes
-  are rejected with `UnsupportedBindingType`; they are not emitted as stubs.
+  factories and call entry points for all 14 primitive kinds plus the supported
+  scalar value kinds. Unsupported unions, Promise, collections, dictionaries,
+  and non-`Uint8Array` typed arrays are rejected with
+  `UnsupportedBindingType`; they are not emitted as stubs.
 - The runtime async-iterable contract now exposes
   `createDefaultAsyncIterator`: generated-method preflight completes before a
   host factory is called, the returned handle must be an object, and an
@@ -45,11 +64,9 @@ Source and AST identifiers are borrowed from the input text. AST and IR nodes ar
   intersects construct and host environments before materializing initial
   objects, preserves declaration order, and rejects undersized caller scratch
   storage before any global property is defined.
-- Evidence for this checkpoint: binding ABI `4/4`, binding-codegen module
-  `130/130`, compiler integration `130/130`, IR `127/127`, codegen `169/169`,
-  runtime `68/68`, full root suite `395/395`; `conformance/test_binding_codegen.py`
-  generated a calculator wrapper, compiled it, and invoked its native method
-  callback successfully.
+- Evidence for the primitive slice: binding ABI `9/9`, binding-codegen module
+  `6/6`, full root suite `405/405` with `-fno-fuzz`; the generated calculator
+  wrapper compiled and invoked its native method callback successfully.
 - P1 is not DONE. A real JavaScript engine/V8 harness, complete conversion
   coverage, and koko-core migration remain blocked and are not represented as
   PASS in the 724-row ledger.

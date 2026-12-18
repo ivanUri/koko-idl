@@ -224,10 +224,14 @@ fn conversionKind(module: ir.Module, ty: ir.Type) Error![]const u8 {
 /// carries generic element/key/value types, union branches, typedef identity,
 /// nullability, and source extended attributes to the host conversion layer.
 fn emitTypeDescriptor(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, ty: ir.Type) Error!void {
-    return emitTypeDescriptorDepth(out, allocator, module, ty, 0);
+    return emitTypeDescriptorDepth(out, allocator, module, ty, 0, false);
 }
 
-fn emitTypeDescriptorDepth(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, ty: ir.Type, depth: usize) Error!void {
+fn emitTypeDescriptorWithUndefined(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, ty: ir.Type) Error!void {
+    return emitTypeDescriptorDepth(out, allocator, module, ty, 0, true);
+}
+
+fn emitTypeDescriptorDepth(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, ty: ir.Type, depth: usize, allows_undefined: bool) Error!void {
     // IR types are normally finite after semantic typedef-cycle validation,
     // but hand-built modules and recursive callback schemas can still feed a
     // backend cyclic data. Fail deterministically before stack exhaustion.
@@ -236,6 +240,7 @@ fn emitTypeDescriptorDepth(out: *std.ArrayList(u8), allocator: std.mem.Allocator
     try emit(out, allocator, ".{ .kind = .");
     try emit(out, allocator, kind);
     if (ty.nullable) try emit(out, allocator, ", .nullable = true");
+    if (allows_undefined) try emit(out, allocator, ", .allows_undefined = true");
     const type_numeric_policy = try numericPolicy(ty, &.{});
     if (!std.mem.eql(u8, type_numeric_policy, "modulo")) {
         try emit(out, allocator, ", .numeric_policy = .");
@@ -263,7 +268,7 @@ fn emitTypeDescriptorDepth(out: *std.ArrayList(u8), allocator: std.mem.Allocator
         try emit(out, allocator, ", .arguments = &.{");
         for (ty.arguments) |argument| {
             try emit(out, allocator, " ");
-            try emitTypeDescriptorDepth(out, allocator, module, argument, depth + 1);
+            try emitTypeDescriptorDepth(out, allocator, module, argument, depth + 1, false);
             try emit(out, allocator, ",");
         }
         try emit(out, allocator, " }");
@@ -277,7 +282,7 @@ fn emitTypeDescriptorDepth(out: *std.ArrayList(u8), allocator: std.mem.Allocator
                     try emit(out, allocator, " binding.TypeFieldDescriptor{ .name = ");
                     try emitStringLiteral(out, allocator, field.name);
                     try emit(out, allocator, ", .type_descriptor = ");
-                    try emitTypeDescriptorDepth(out, allocator, module, field.ty, depth + 1);
+                    try emitTypeDescriptorDepth(out, allocator, module, field.ty, depth + 1, false);
                     if (field.required) try emit(out, allocator, ", .required = true");
                     if (field.default_value) |default_value| {
                         try emit(out, allocator, ", .default_value = ");
@@ -312,7 +317,7 @@ fn emitTypeDescriptorDepth(out: *std.ArrayList(u8), allocator: std.mem.Allocator
 
 fn emitCallbackSignature(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, result: ir.Type, parameters: []const ir.Parameter, depth: usize) Error!void {
     try emit(out, allocator, ", .callback_result = &");
-    try emitTypeDescriptorDepth(out, allocator, module, result, depth);
+    try emitTypeDescriptorDepth(out, allocator, module, result, depth, false);
     if (parameters.len == 0) return;
     try emit(out, allocator, ", .callback_parameters = ");
     try emitCallbackParameters(out, allocator, module, parameters, depth);
@@ -327,7 +332,7 @@ fn emitCallbackParameters(out: *std.ArrayList(u8), allocator: std.mem.Allocator,
         try emit(out, allocator, " binding.CallbackParameterDescriptor{ .name = ");
         try emitStringLiteral(out, allocator, parameter.name);
         try emit(out, allocator, ", .type_descriptor = ");
-        try emitTypeDescriptorDepth(out, allocator, module, parameter.ty, depth);
+        try emitTypeDescriptorDepth(out, allocator, module, parameter.ty, depth, false);
         if (parameter.optional) try emit(out, allocator, ", .optional = true");
         if (parameter.variadic) try emit(out, allocator, ", .variadic = true");
         if (!std.mem.eql(u8, parameter_numeric_policy, "modulo")) {
@@ -407,7 +412,7 @@ fn operationSuffix(out: *std.ArrayList(u8), allocator: std.mem.Allocator, operat
     }
 }
 
-fn emitGeneratedOperation(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, interface_name: []const u8, operation: ir.Operation) Error!void {
+fn emitGeneratedOperation(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, interface_name: []const u8, operation: ir.Operation, allows_undefined: bool) Error!void {
     const result_kind = try conversionKind(module, operation.result);
     const result_numeric_policy = try numericPolicy(operation.result, &.{});
     const result_string_policy = stringPolicy(operation.result, &.{});
@@ -422,7 +427,7 @@ fn emitGeneratedOperation(out: *std.ArrayList(u8), allocator: std.mem.Allocator,
     try emit(out, allocator, "_parameters, .return_kind = .");
     try emit(out, allocator, result_kind);
     try emit(out, allocator, ", .result_type = ");
-    try emitTypeDescriptor(out, allocator, module, operation.result);
+    if (allows_undefined) try emitTypeDescriptorWithUndefined(out, allocator, module, operation.result) else try emitTypeDescriptor(out, allocator, module, operation.result);
     try emitReceiverDescriptor(out, allocator, module, interface_name);
     if (operation.result.nullable) try emit(out, allocator, ", .return_nullable = true");
     if (!std.mem.eql(u8, result_numeric_policy, "modulo")) {
@@ -456,7 +461,7 @@ fn emitGeneratedOperation(out: *std.ArrayList(u8), allocator: std.mem.Allocator,
     try emit(out, allocator, "_parameters, .return_kind = .");
     try emit(out, allocator, result_kind);
     try emit(out, allocator, ", .result_type = ");
-    try emitTypeDescriptor(out, allocator, module, operation.result);
+    if (allows_undefined) try emitTypeDescriptorWithUndefined(out, allocator, module, operation.result) else try emitTypeDescriptor(out, allocator, module, operation.result);
     try emitReceiverDescriptor(out, allocator, module, interface_name);
     if (operation.result.nullable) try emit(out, allocator, ", .return_nullable = true");
     if (!std.mem.eql(u8, result_numeric_policy, "modulo")) {
@@ -482,7 +487,7 @@ fn collectionType(kind: ir.Kind, name: []const u8) ir.Type {
 }
 
 fn emitCollectionOperation(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, interface_name: []const u8, name: []const u8, result: ir.Type, parameters: []const ir.Parameter, special: []const u8, extended_attributes: []const ast.ExtendedAttribute) Error!void {
-    try emitGeneratedOperation(out, allocator, module, interface_name, .{ .name = name, .result = result, .parameters = parameters, .special = special, .extended_attributes = extended_attributes });
+    try emitGeneratedOperation(out, allocator, module, interface_name, .{ .name = name, .result = result, .parameters = parameters, .special = special, .extended_attributes = extended_attributes }, std.mem.eql(u8, special, "maplike.get"));
 }
 
 fn emitMaplikeOperations(out: *std.ArrayList(u8), allocator: std.mem.Allocator, module: ir.Module, interface_name: []const u8, item: ir.Maplike) Error!void {
@@ -893,6 +898,7 @@ test "generate collection member operation descriptors" {
     defer std.testing.allocator.free(generated);
     try std.testing.expect(std.mem.indexOf(u8, generated, "make_maplike_get") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, ".special = \"maplike.get\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ".allows_undefined = true") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, "make_maplike_set") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, "make_setlike_add") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, ".special = \"setlike.entries\"") != null);

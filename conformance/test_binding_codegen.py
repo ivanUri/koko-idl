@@ -33,7 +33,8 @@ def run(zig: Path, args: list[str], cwd: Path = ROOT) -> str:
     )
     output = result.stdout + result.stderr
     if result.returncode:
-        raise AssertionError(f"command failed ({result.returncode}): {args}\n{output[-4000:]}")
+        diagnostics = output.replace("\r", "\n")
+        raise AssertionError(f"command failed ({result.returncode}): {args}\n{diagnostics[-12000:]}")
     return output
 
 
@@ -56,6 +57,10 @@ const HostFns = struct {{
     fn typeOf(userdata: *anyopaque, value: binding.Value) binding.Error!binding.ValueKind {{
         const current = state(userdata);
         return if (same(value, current.receiver) or same(value, current.result)) .object else .number;
+    }}
+
+    fn isInstanceOf(userdata: *anyopaque, value: binding.Value, descriptor: *const binding.TypeDescriptor) binding.Error!bool {{
+        return descriptor.kind == .interface and same(value, state(userdata).receiver);
     }}
 
     fn convert(_: *anyopaque, _: binding.Value, kind: binding.ConversionKind) binding.Error!binding.NativeValue {{
@@ -91,6 +96,7 @@ test "CLI-generated binding invokes a native method" {{
     const host = binding.Host{{
         .userdata = @ptrCast(&state),
         .typeOf = HostFns.typeOf,
+        .isInstanceOf = HostFns.isInstanceOf,
         .convert = HostFns.convert,
         .toJs = HostFns.toJs,
     }};
@@ -121,6 +127,10 @@ const HostFns = struct {{
     fn typeOf(userdata: *anyopaque, value: binding.Value) binding.Error!binding.ValueKind {{
         const current = state(userdata);
         return if (same(value, current.receiver) or same(value, current.result)) .object else .number;
+    }}
+
+    fn isInstanceOf(userdata: *anyopaque, value: binding.Value, descriptor: *const binding.TypeDescriptor) binding.Error!bool {{
+        return descriptor.kind == .interface and same(value, state(userdata).receiver);
     }}
 
     fn convert(_: *anyopaque, _: binding.Value, kind: binding.ConversionKind) binding.Error!binding.NativeValue {{
@@ -179,6 +189,7 @@ test "generated wrapper executes all 14 primitive conversions" {{
     const host = binding.Host{{
         .userdata = @ptrCast(&state),
         .typeOf = HostFns.typeOf,
+        .isInstanceOf = HostFns.isInstanceOf,
         .convert = HostFns.convert,
         .toJs = HostFns.toJs,
     }};
@@ -209,6 +220,9 @@ const HostFns = struct {{
     }}
     fn typeOf(_: *anyopaque, _: binding.Value) binding.Error!binding.ValueKind {{
         return .object;
+    }}
+    fn isInstanceOf(_: *anyopaque, _: binding.Value, descriptor: *const binding.TypeDescriptor) binding.Error!bool {{
+        return descriptor.kind == .interface;
     }}
     fn undefinedValue(userdata: *anyopaque) binding.Error!binding.Value {{
         return state(userdata).undefined_value;
@@ -279,6 +293,9 @@ const HostFns = struct {{
     fn typeOf(_: *anyopaque, _: binding.Value) binding.Error!binding.ValueKind {{
         return .object;
     }}
+    fn isInstanceOf(userdata: *anyopaque, value: binding.Value, descriptor: *const binding.TypeDescriptor) binding.Error!bool {{
+        return descriptor.kind == .interface and @intFromPtr(value.handle) == @intFromPtr(state(userdata).receiver.handle);
+    }}
     fn convert(_: *anyopaque, _: binding.Value, kind: binding.ConversionKind) binding.Error!binding.NativeValue {{
         return switch (kind) {{
             .dom_string => .{{ .kind = .dom_string, .value = .{{ .dom_string = &.{{ 107, 101, 121 }} }} }},
@@ -313,6 +330,7 @@ test "generated maplike wrappers execute host callbacks" {{
     const host = binding.Host{{
         .userdata = @ptrCast(&state),
         .typeOf = HostFns.typeOf,
+        .isInstanceOf = HostFns.isInstanceOf,
         .convert = HostFns.convert,
         .toJs = HostFns.toJs,
     }};
@@ -340,6 +358,7 @@ def main() -> int:
         # koko-core or external source is involved.
         shutil.copy2(ROOT / "src" / "binding.zig", directory / "binding.zig")
         shutil.copy2(ROOT / "src" / "bigint.zig", directory / "bigint.zig")
+        shutil.copy2(ROOT / "src" / "runtime.zig", directory / "runtime.zig")
         runtime_import = "binding.zig"
         run(
             zig,

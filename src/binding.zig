@@ -151,6 +151,11 @@ pub const CallbackDescriptor = struct {
 pub const TypeDescriptor = struct {
     kind: ConversionKind,
     nullable: bool = false,
+    /// A result may be the JavaScript `undefined` sentinel in addition to
+    /// the declared type. This is distinct from `nullable`: maplike `get()`
+    /// returns `undefined` for a missing key while a stored nullable value is
+    /// returned as `null`.
+    allows_undefined: bool = false,
     numeric_policy: NumericPolicy = .modulo,
     string_policy: StringPolicy = .normal,
     buffer_policy: BufferSourcePolicy = .{},
@@ -1063,6 +1068,12 @@ fn nativeValueMatchesResult(value: NativeValue, expected: ConversionKind, nullab
 
 fn nativeValueMatchesDescriptor(value: NativeValue, expected: ConversionKind, nullable: bool, buffer_policy: BufferSourcePolicy, descriptor: TypeDescriptor) bool {
     const descriptor_buffer_policy = mergeBufferSourcePolicy(buffer_policy, descriptor.buffer_policy);
+    if (descriptor.allows_undefined) {
+        switch (value.value) {
+            .undefined => return value.kind == .undefined,
+            else => {},
+        }
+    }
     if (!nativeValueMatches(value, expected, nullable, descriptor_buffer_policy)) return false;
     return switch (value.value) {
         .sequence, .frozen_array, .observable_array => |sequence| {
@@ -1789,6 +1800,73 @@ test "binding ABI keeps any symbol undefined nullable omitted and default distin
     const extra = [_]Value{ state.input, state.input, state.input, state.object, state.null_input, state.input, state.input, state.input };
     try std.testing.expectError(error.TypeError, binding.invokeMethod(state.object, &extra));
     try std.testing.expectEqual(@as(usize, 1), state.default_calls);
+}
+
+test "binding ABI distinguishes a missing maplike key from a stored nullable value" {
+    const State = struct {
+        object: Value,
+        key: Value,
+        missing_result: Value,
+        null_result: Value,
+        missing: bool = true,
+    };
+    const TestHost = struct {
+        fn state(userdata: *anyopaque) *State {
+            return @ptrCast(@alignCast(userdata));
+        }
+        fn typeOf(userdata: *anyopaque, value: Value) Error!ValueKind {
+            return if (same(value, state(userdata).object)) .object else .number;
+        }
+        fn convert(_: *anyopaque, _: Value, kind: ConversionKind) Error!NativeValue {
+            if (kind != .long) return error.Unsupported;
+            return .{ .kind = .long, .value = .{ .long = 7 } };
+        }
+        fn toJs(userdata: *anyopaque, value: *const NativeValue) Error!Value {
+            const current = state(userdata);
+            return switch (value.value) {
+                .undefined => current.missing_result,
+                .null => current.null_result,
+                else => error.TypeError,
+            };
+        }
+        fn get(userdata: *anyopaque, _: Value, _: []const NativeValue) Error!NativeValue {
+            const current = state(userdata);
+            if (current.missing) return .{ .kind = .undefined, .value = .{ .undefined = current.missing_result } };
+            return .{ .kind = .long, .value = .null };
+        }
+    };
+
+    var markers: [4]u8 = .{ 0, 1, 2, 3 };
+    var state = State{
+        .object = .{ .handle = @ptrCast(&markers[0]) },
+        .key = .{ .handle = @ptrCast(&markers[1]) },
+        .missing_result = .{ .handle = @ptrCast(&markers[2]) },
+        .null_result = .{ .handle = @ptrCast(&markers[3]) },
+    };
+    const host = Host{
+        .userdata = @ptrCast(&state),
+        .typeOf = TestHost.typeOf,
+        .convert = TestHost.convert,
+        .toJs = TestHost.toJs,
+    };
+    const parameters = [_]Parameter{.{ .name = "key", .kind = .long }};
+    const binding = Binding{
+        .host = &host,
+        .native_userdata = @ptrCast(&state),
+        .allocator = std.testing.allocator,
+        .method = .{
+            .name = "get",
+            .parameters = &parameters,
+            .return_kind = .long,
+            .return_nullable = true,
+            .result_type = .{ .kind = .long, .nullable = true, .allows_undefined = true },
+            .invoke = TestHost.get,
+        },
+    };
+
+    try std.testing.expect(same(try binding.invokeMethod(state.object, &[_]Value{state.key}), state.missing_result));
+    state.missing = false;
+    try std.testing.expect(same(try binding.invokeMethod(state.object, &[_]Value{state.key}), state.null_result));
 }
 
 test "binding ABI expands a trailing variadic parameter without dropping arguments" {

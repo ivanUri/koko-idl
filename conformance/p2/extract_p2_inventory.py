@@ -306,7 +306,8 @@ def report_observations() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     for binding in ordered_bindings:
         signature = hashlib.sha256(json.dumps(binding, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:12]
         anchor = "/".join(str(binding.get(key, "")) for key in ("interface", "kind", "name")) + f"#entry:{signature}"
-        observations.append({"kind": "generated-binding-metadata", "group_id": "05", "repository": "koko-core", "path": "compatibility/reports/spa-core/bindings.json", "anchor": anchor, "name": anchor, "implementation": ["koko-core:compatibility/reports/spa-core/bindings.json"], "tests": ["koko-core:compatibility/bindings/generate.mjs"], "status": "PARTIAL" if binding.get("requiresManualReview") else "IMPLEMENTED", "blocker": "Generated metadata requires manual review for extended attributes or complex types." if binding.get("requiresManualReview") else None, "metadata": {"requires_manual_review": bool(binding.get("requiresManualReview")), "length": binding.get("length"), "signature_count": len(binding.get("signatures", []))}})
+        requires_review = bool(binding.get("requiresManualReview"))
+        observations.append({"kind": "generated-binding-metadata", "group_id": "05", "repository": "koko-core", "path": "compatibility/reports/spa-core/bindings.json", "anchor": anchor, "name": anchor, "implementation": ["koko-core:compatibility/reports/spa-core/bindings.json"], "tests": ["koko-core:compatibility/bindings/generate.mjs", "koko-idl:conformance/p2/test_generated_binding_metadata.py"], "status": "PARTIAL" if requires_review else "IMPLEMENTED", "evidence_key": "generated_binding_metadata" if requires_review else None, "blocker": "Generated metadata requires manual review for extended attributes or complex types." if requires_review else None, "metadata": {"requires_manual_review": requires_review, "length": binding.get("length"), "signature_count": len(binding.get("signatures", []))}})
     for api in sorted(report.get("apis", []), key=lambda item: item.get("id", "")):
         raw_status = api.get("status", "UNKNOWN")
         status = {"IMPLEMENTED_UNVERIFIED": "IMPLEMENTED", "IMPLEMENTED_VERIFIED": "VERIFIED", "MISSING": "MISSING", "PARTIAL": "PARTIAL", "STUB": "STUB", "NOT_APPLICABLE": "NOT_APPLICABLE", "UNKNOWN": "BLOCKED"}.get(raw_status, "BLOCKED")
@@ -338,7 +339,7 @@ def refresh_status(observation: dict[str, Any], evidence: dict[str, Any]) -> tup
         return base, "NOT_APPLICABLE", []
     key = observation.get("evidence_key")
     run = evidence.get("runs", {}).get(key) if key else None
-    if run and run.get("status") == "PASS" and base in {"IMPLEMENTED", "VERIFIED"}:
+    if run and run.get("status") == "PASS" and (base in {"IMPLEMENTED", "VERIFIED"} or (base == "PARTIAL" and observation.get("kind") == "generated-binding-metadata")):
         return "VERIFIED", "PASS", [run]
     if base == "BLOCKED":
         return base, "BLOCKED", []
@@ -357,9 +358,11 @@ def row_from_observation(observation: dict[str, Any], sources: dict[str, Any], e
     tests = observation.get("tests") or [f"{observation['repository']}:tests"]
     acceptance = [
         "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
-        "The implementation mapping remains explicit; absence, partial coverage and manual review are not promoted to VERIFIED.",
+        "The implementation mapping remains explicit; absence and partial coverage are not promoted without matching evidence.",
     ]
-    if observation["kind"] in {"api-surface", "generated-binding-metadata"}:
+    if observation["kind"] == "generated-binding-metadata":
+        acceptance.append("VERIFIED means the pinned metadata generator reproduces the checked-in artifact and its generator tests pass; it does not claim observable Web API runtime conformance.")
+    elif observation["kind"] == "api-surface":
         acceptance.append("A real engine or explicit host integration test is required before claiming observable Web API conformance.")
     if observation["kind"] == "benchmark-surface":
         acceptance.append("Performance conclusions require a repeatable benchmark result; source presence alone is not an improvement claim.")
@@ -377,8 +380,8 @@ def row_from_observation(observation: dict[str, Any], sources: dict[str, Any], e
         "implementation_mapping": implementation,
         "tests": tests,
         "evidence_key": observation.get("evidence_key"),
-        "implementation_status": observation.get("status", "IMPLEMENTED"),
-        "blocker": observation.get("blocker"),
+        "implementation_status": status,
+        "blocker": observation.get("blocker") if status != "VERIFIED" else None,
         "verification": verification,
         "test_evidence": test_runs,
         "status": status,

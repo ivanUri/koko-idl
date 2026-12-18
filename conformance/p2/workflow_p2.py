@@ -39,6 +39,8 @@ def run(command: list[str]) -> dict[str, object]:
 def json_snapshot() -> str:
     digest = hashlib.sha256()
     for path in sorted(ROOT.glob("*.json")):
+        if path.name == "test-evidence.json":
+            continue
         digest.update(path.name.encode())
         digest.update(path.read_bytes())
     return digest.hexdigest()
@@ -46,6 +48,7 @@ def json_snapshot() -> str:
 
 def test() -> int:
     commands = [
+        ("generated_binding_metadata", [sys.executable, "conformance/p2/test_generated_binding_metadata.py"]),
         ("extract", [sys.executable, "conformance/p2/extract_p2_inventory.py"]),
         ("audit", [sys.executable, "conformance/p2/audit_p2_inventory.py"]),
     ]
@@ -55,6 +58,7 @@ def test() -> int:
     for key, command in commands:
         result = run(command)
         runs[key] = result
+        write_json(ROOT / "test-evidence.json", {"schema_version": 1, "runs": runs})
         print(f"{key}: {result['status']} ({result['command']})")
         if result["status"] != "PASS":
             write_json(ROOT / "test-evidence.json", {"schema_version": 1, "runs": runs})

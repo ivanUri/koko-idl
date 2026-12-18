@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "scope_hash": "ea2895a62800e88f0f3ef65a219152b343df2613aca74e99aa1ccee55f103fea",
-  "entry_count": 6437,
+  "scope_hash": "a144e10c02815598e08131d1153c52aa3106997c0f719d28eff4d626cc098557",
+  "entry_count": 6438,
   "source_commits": {
-    "koko-idl": "938af44ebc7505b43ca8f2cd93cb3f372bfabdfc",
-    "koko-core": "f58ca2a70915096c06dad02f2d38e5a4ae313a9d",
+    "koko-idl": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+    "koko-core": "bd3fea53f8be44b6d35ecf0512e655311412e3b1",
     "webref": "fbf4756ee9a95eedf4ef55a3286b6f8b1c7d8731",
     "wpt": null,
     "chromium-blink": null,
@@ -15,8 +15,8 @@
     "webidl2": null
   },
   "source_trees": {
-    "koko-idl": "92d890f66bae11b6970d7b5661f1921c3a770b6f",
-    "koko-core": "c23d359cc132b29c058ace7ccaf57824e7671d03",
+    "koko-idl": "d50f42c9d8bca8155d0404bb8d7db56addf12e49",
+    "koko-core": "9ccf7d5b2466386e15e2db26e7f81b9ff69dcbac",
     "webref": "8c6e2999f447b521d76e501744df82741761393f",
     "wpt": null,
     "chromium-blink": null,
@@ -26,7 +26,7 @@
     "gecko": null,
     "webidl2": null
   },
-  "locked_at": "2026-12-18T15:11:32+07:00",
-  "locked_by_commit": "938af44ebc7505b43ca8f2cd93cb3f372bfabdfc",
-  "locked_core_commit": "f58ca2a70915096c06dad02f2d38e5a4ae313a9d"
+  "locked_at": "2026-12-18T16:00:56+07:00",
+  "locked_by_commit": "3b79db928a59fd6c979b991374c91dc7f06e8d7a",
+  "locked_core_commit": "bd3fea53f8be44b6d35ecf0512e655311412e3b1"
 }

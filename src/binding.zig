@@ -223,6 +223,7 @@ pub const BufferSourceValue = struct {
 
 pub const BigInt = bigint.BigInt;
 pub const Lifetime = runtime.Lifetime;
+pub const ArgumentPresence = enum { explicit, omitted, defaulted };
 
 /// Composite native payloads are structured values. Engine-owned handles
 /// remain explicit Value fields for interfaces/callbacks/promises; known
@@ -317,6 +318,10 @@ pub const NativeValue = struct {
     /// False means the descriptor slot was omitted by the caller. It is kept
     /// distinct from an explicit undefined or null value.
     present: bool = true,
+    /// Presence is kept separately from the converted payload. In particular,
+    /// an omitted optional argument, an explicit `undefined`, and a value
+    /// produced from an IDL default must not collapse to the same ABI state.
+    presence: ArgumentPresence = .explicit,
     /// Original borrowed argument when a host conversion wants to apply an
     /// IDL default based on an explicit `undefined` input.
     source: ?Value = null,
@@ -675,7 +680,11 @@ pub const Binding = struct {
     const ParameterOrder = enum { left, right, equal };
 
     fn parametersMatch(self: *const Binding, arguments: []const Value, parameters: []const Parameter) Error!bool {
-        for (arguments, 0..) |argument, index| {
+        const count = if (parameters.len != 0 and parameters[parameters.len - 1].variadic)
+            arguments.len
+        else
+            @min(arguments.len, parameters.len);
+        for (arguments[0..count], 0..) |argument, index| {
             const parameter = parameters[if (index < parameters.len) index else parameters.len - 1];
             if ((self.matchParameter(argument, parameter) catch |err| return self.fail(err)) == null) return false;
         }
@@ -683,7 +692,8 @@ pub const Binding = struct {
     }
 
     fn compareParameters(self: *const Binding, arguments: []const Value, left: []const Parameter, right: []const Parameter) Error!ParameterOrder {
-        for (arguments, 0..) |argument, index| {
+        const count = @min(arguments.len, @min(left.len, right.len));
+        for (arguments[0..count], 0..) |argument, index| {
             const left_parameter = left[if (index < left.len) index else left.len - 1];
             const right_parameter = right[if (index < right.len) index else right.len - 1];
             const left_rank = (self.matchParameter(argument, left_parameter) catch |err| return self.fail(err)) orelse 0;
@@ -691,6 +701,21 @@ pub const Binding = struct {
             if (left_rank > right_rank) return .left;
             if (right_rank > left_rank) return .right;
         }
+        // Once the shared prefix is indistinguishable, prefer the candidate
+        // that consumes more of the supplied argument list. This matters when
+        // fixed-arity operations are called with extra JavaScript arguments:
+        // the extras are ignored by a shorter candidate, but they still select
+        // the longer effective overload when its prefix matches.
+        const left_width = if (left.len != 0 and left[left.len - 1].variadic)
+            arguments.len
+        else
+            @min(arguments.len, left.len);
+        const right_width = if (right.len != 0 and right[right.len - 1].variadic)
+            arguments.len
+        else
+            @min(arguments.len, right.len);
+        if (left_width > right_width) return .left;
+        if (right_width > left_width) return .right;
         return .equal;
     }
 
@@ -804,7 +829,10 @@ pub const Binding = struct {
         validateParameters(parameters) catch |err| return self.fail(err);
         if (!arityMatches(arguments.len, parameters)) return self.fail(error.TypeError);
 
-        const output_len = if (parameters.len != 0 and parameters[parameters.len - 1].variadic) arguments.len else parameters.len;
+        const output_len = if (parameters.len != 0 and parameters[parameters.len - 1].variadic)
+            @max(arguments.len, parameters.len - 1)
+        else
+            parameters.len;
         var converted = self.allocator.alloc(NativeValue, output_len) catch |err| return self.fail(err);
         var converted_count: usize = 0;
         errdefer {
@@ -833,15 +861,44 @@ pub const Binding = struct {
                         return self.fail(error.TypeError);
                     }
                     value.present = true;
+                    value.presence = .defaulted;
                     converted[index] = value;
                     converted_count += 1;
                 } else {
-                    converted[index] = .{ .kind = parameter.kind, .value = .null, .present = false };
+                    converted[index] = .{ .kind = parameter.kind, .value = .null, .present = false, .presence = .omitted };
                     converted_count += 1;
                 }
                 continue;
             }
             const argument = arguments[index];
+            // Web IDL applies an optional argument's default when the caller
+            // supplies `undefined`, just as it does when the slot is omitted.
+            // Inspecting the value kind is deliberately side-effect free; the
+            // host conversion hook is not entered until this distinction is
+            // made. Explicit null never takes this branch.
+            if (parameter.default_value != null and
+                (self.host.typeOf(self.host.userdata, argument) catch |err| return self.fail(err)) == .undefined)
+            {
+                const literal = parameter.default_value.?;
+                var value: NativeValue = undefined;
+                if (self.host.convertDefaultDescriptor) |convert_default| {
+                    value = convert_default(self.host.userdata, literal, &parameter) catch |err| return self.fail(err);
+                } else if (self.host.convertDefault) |convert_default| {
+                    value = convert_default(self.host.userdata, literal, parameter.kind) catch |err| return self.fail(err);
+                } else {
+                    return self.fail(error.Unsupported);
+                }
+                if (!nativeValueMatchesParameter(value, parameter)) {
+                    releaseNativeValue(self.host.userdata, &value);
+                    return self.fail(error.TypeError);
+                }
+                value.present = true;
+                value.presence = .defaulted;
+                value.source = argument;
+                converted[index] = value;
+                converted_count += 1;
+                continue;
+            }
             var value: NativeValue = undefined;
             if (self.host.convertDescriptor) |convert| {
                 value = convert(self.host.userdata, argument, &parameter) catch |err| return self.fail(err);
@@ -854,6 +911,7 @@ pub const Binding = struct {
                 return self.fail(error.TypeError);
             }
             value.present = true;
+            value.presence = .explicit;
             converted[index] = value;
             converted_count += 1;
         }
@@ -1148,9 +1206,11 @@ fn minimumArity(parameters: []const Parameter) usize {
 
 fn arityMatches(argument_count: usize, parameters: []const Parameter) bool {
     if (argument_count < minimumArity(parameters)) return false;
-    if (parameters.len == 0) return argument_count == 0;
-    if (parameters[parameters.len - 1].variadic) return true;
-    return argument_count <= parameters.len;
+    if (parameters.len == 0) return true;
+    // Ordinary Web IDL calls ignore arguments after the declared operation or
+    // constructor parameter list. Only the minimum required arity rejects a
+    // call; a trailing variadic parameter remains unbounded as before.
+    return true;
 }
 
 fn callbackMinimumArity(parameters: []const CallbackParameterDescriptor) usize {
@@ -1736,6 +1796,7 @@ test "binding ABI keeps any symbol undefined nullable omitted and default distin
                 .symbol => .{ .kind = .symbol, .value = .{ .symbol = value } },
                 .undefined => .{ .kind = .undefined, .value = .{ .undefined = value } },
                 .object => .{ .kind = .object, .value = .{ .object = current.object } },
+                .usv_string => .{ .kind = .usv_string, .value = .{ .usv_string = &.{} } },
                 .dom_string => if (same(value, current.null_input))
                     .{ .kind = .dom_string, .value = .null }
                 else
@@ -1757,9 +1818,10 @@ test "binding ABI keeps any symbol undefined nullable omitted and default distin
             if (arguments[0].kind != .any or arguments[1].kind != .symbol or arguments[2].kind != .undefined or arguments[3].kind != .object) return error.TypeError;
             if (arguments[4].kind != .dom_string or arguments[4].value != .null) return error.TypeError;
             if (!arguments[5].present) {
-                if (arguments[5].kind != .usv_string) return error.TypeError;
-            } else return error.TypeError;
+                if (arguments[5].kind != .usv_string or arguments[5].presence != .omitted) return error.TypeError;
+            } else if (arguments[5].presence != .explicit) return error.TypeError;
             if (arguments[6].kind != .long or !arguments[6].present or arguments[6].value.long != 42) return error.TypeError;
+            if (arguments[6].presence != .defaulted) return error.TypeError;
             return .{ .kind = .undefined, .value = .{ .undefined = undefined } };
         }
     };
@@ -1798,8 +1860,8 @@ test "binding ABI keeps any symbol undefined nullable omitted and default distin
     _ = try binding.invokeMethod(state.object, &arguments);
     try std.testing.expectEqual(@as(usize, 1), state.default_calls);
     const extra = [_]Value{ state.input, state.input, state.input, state.object, state.null_input, state.input, state.input, state.input };
-    try std.testing.expectError(error.TypeError, binding.invokeMethod(state.object, &extra));
-    try std.testing.expectEqual(@as(usize, 1), state.default_calls);
+    _ = try binding.invokeMethod(state.object, &extra);
+    try std.testing.expectEqual(@as(usize, 2), state.default_calls);
 }
 
 test "binding ABI distinguishes a missing maplike key from a stored nullable value" {
@@ -1891,8 +1953,12 @@ test "binding ABI expands a trailing variadic parameter without dropping argumen
             return state(userdata).result;
         }
         fn invoke(_: *anyopaque, _: Value, arguments: []const NativeValue) Error!NativeValue {
-            if (arguments.len != 4) return error.TypeError;
-            for (arguments) |argument| if (argument.kind != .long) return error.TypeError;
+            if (arguments.len == 1) {
+                if (arguments[0].kind != .long or arguments[0].present or arguments[0].presence != .omitted) return error.TypeError;
+            } else {
+                if (arguments.len != 4) return error.TypeError;
+                for (arguments) |argument| if (argument.kind != .long) return error.TypeError;
+            }
             return .{ .kind = .undefined, .value = .{ .undefined = undefined } };
         }
     };
@@ -1909,7 +1975,7 @@ test "binding ABI expands a trailing variadic parameter without dropping argumen
         .toJs = TestHost.toJs,
     };
     const parameters = [_]Parameter{
-        .{ .name = "first", .kind = .long },
+        .{ .name = "first", .kind = .long, .optional = true },
         .{ .name = "rest", .kind = .long, .variadic = true },
     };
     const binding = Binding{
@@ -1920,6 +1986,8 @@ test "binding ABI expands a trailing variadic parameter without dropping argumen
     };
     const arguments = [_]Value{ state.result, state.result, state.result, state.result };
     _ = try binding.invokeMethod(state.object, &arguments);
+    try std.testing.expectEqual(@as(usize, 4), state.converted);
+    _ = try binding.invokeMethod(state.object, &.{});
     try std.testing.expectEqual(@as(usize, 4), state.converted);
 }
 

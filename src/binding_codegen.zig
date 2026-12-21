@@ -500,10 +500,16 @@ fn emitMaplikeOperations(out: *std.ArrayList(u8), allocator: std.mem.Allocator, 
     const get_parameters = [_]ir.Parameter{.{ .name = "key", .ty = item.key }};
     const has_parameters = get_parameters;
     const set_parameters = [_]ir.Parameter{ .{ .name = "key", .ty = item.key }, .{ .name = "value", .ty = item.value } };
-    const callback_parameters = [_]ir.Parameter{.{ .name = "callback", .ty = function_type }};
+    // Web IDL's synthesized forEach has an optional thisArg. It is an `any`
+    // value, not part of the collection's key/value type, and must remain
+    // omitted when the caller does not supply it so the runtime adapter can
+    // pass a null `this_value` through its existing contract.
+    const callback_parameters = [_]ir.Parameter{
+        .{ .name = "callback", .ty = function_type },
+        .{ .name = "thisArg", .ty = collectionType(.any, "any"), .optional = true },
+    };
     try emitCollectionOperation(out, allocator, module, interface_name, "maplike_size", size_type, &.{}, "maplike.size", item.extended_attributes);
-    var optional_value = item.value;
-    optional_value.nullable = true;
+    const optional_value = item.value;
     try emitCollectionOperation(out, allocator, module, interface_name, "maplike_get", optional_value, &get_parameters, "maplike.get", item.extended_attributes);
     try emitCollectionOperation(out, allocator, module, interface_name, "maplike_has", boolean_type, &has_parameters, "maplike.has", item.extended_attributes);
     try emitCollectionOperation(out, allocator, module, interface_name, "maplike_keys", object_type, &.{}, "maplike.keys", item.extended_attributes);
@@ -526,7 +532,10 @@ fn emitSetlikeOperations(out: *std.ArrayList(u8), allocator: std.mem.Allocator, 
     const self_type = collectionType(.named, interface_name);
     const function_type = collectionType(.named, "Function");
     const value_parameters = [_]ir.Parameter{.{ .name = "value", .ty = item.value }};
-    const callback_parameters = [_]ir.Parameter{.{ .name = "callback", .ty = function_type }};
+    const callback_parameters = [_]ir.Parameter{
+        .{ .name = "callback", .ty = function_type },
+        .{ .name = "thisArg", .ty = collectionType(.any, "any"), .optional = true },
+    };
     try emitCollectionOperation(out, allocator, module, interface_name, "setlike_size", size_type, &.{}, "setlike.size", item.extended_attributes);
     try emitCollectionOperation(out, allocator, module, interface_name, "setlike_has", boolean_type, &value_parameters, "setlike.has", item.extended_attributes);
     try emitCollectionOperation(out, allocator, module, interface_name, "setlike_keys", object_type, &.{}, "setlike.keys", item.extended_attributes);
@@ -899,6 +908,8 @@ test "generate collection member operation descriptors" {
     try std.testing.expect(std.mem.indexOf(u8, generated, "make_maplike_get") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, ".special = \"maplike.get\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, ".allows_undefined = true") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ".name = \"thisArg\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ".optional = true") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, "make_maplike_set") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, "make_setlike_add") != null);
     try std.testing.expect(std.mem.indexOf(u8, generated, ".special = \"setlike.entries\"") != null);

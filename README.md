@@ -46,4 +46,4 @@ These are intended commands; build and test success must be independently verifi
 3. Next: WebIDL2.js differential corpus, complete overload semantics and generated wrapper execution.
 4. Later: optional koko-core migration and V8 adapter after ABI/lifetime compatibility gates pass.
 
-See [implementation status](docs/IMPLEMENTATION_STATUS.md), [architecture](docs/ARCHITECTURE.md), and the final reports under `docs/` for the verified scope and remaining deviations.
+See [implementation status](docs/IMPLEMENTATION_STATUS.md), [architecture](docs/ARCHITECTURE.md), and [the conformance checkpoint](docs/CONFORMANCE_CHECKPOINT.md) for the verified scope and remaining deviations.

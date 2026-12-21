@@ -10,6 +10,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          # release_gate.py validates historical commits referenced by PASS
+          # rows; a shallow checkout makes valid evidence look unavailable.
+          fetch-depth: 0
       - name: Install pinned Zig
         uses: mlugg/setup-zig@v2
         with:
@@ -25,6 +29,8 @@ jobs:
         run: python3 -m unittest conformance/test_p1_inventory.py -v
       - name: P1 executable standalone gates
         run: python3 conformance/p1/workflow_p1.py test
+      - name: P1 inventory integrity after evidence capture
+        run: python3 conformance/p1/workflow_p1.py validate
       - name: Release ledger structural gate
         run: python3 conformance/release_gate.py
       - name: Release ledger unit test

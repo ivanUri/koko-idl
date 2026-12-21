@@ -65,9 +65,14 @@ def test() -> int:
         runs[key] = result
         print(f"{key}: {result['status']} ({result['command']})")
         if result["status"] != "PASS":
+            # Evidence is useful for diagnosing a failed gate, but extraction
+            # must not rewrite protected inventories before the read-only core
+            # parity audit has had its chance to inspect the checkout.
             write_json(ROOT / "test-evidence.json", {"schema_version": 1, "runs": runs})
-            extract_p1_inventory.extract()
             return int(result["exit_code"])
+    # core_parity runs before any generated P1 evidence/inventory files are
+    # refreshed. Its audit treats protected-file mutations as a failure, so
+    # ordering is part of the workflow contract even when later gates fail.
     write_json(ROOT / "test-evidence.json", {"schema_version": 1, "runs": runs})
     extract_p1_inventory.extract()
     return 0

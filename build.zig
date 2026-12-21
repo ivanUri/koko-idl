@@ -36,8 +36,26 @@ pub fn build(b: *std.Build) void {
     const test_step = b.step("test", "Run compiler unit tests");
     test_step.dependOn(&run_tests.step);
 
+    const runtime_module = b.createModule(.{
+        .root_source_file = b.path("src/runtime.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    const async_scheduler_tests = b.addTest(.{
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tests/async_scheduler_contract.zig"),
+            .target = target,
+            .optimize = optimize,
+            .imports = &.{.{ .name = "koko_runtime", .module = runtime_module }},
+        }),
+    });
+    async_scheduler_tests.root_module.fuzz = false;
+    const run_async_scheduler_tests = b.addRunArtifact(async_scheduler_tests);
+    const async_scheduler_step = b.step("test-async-scheduler-contract", "Run the runtime-neutral async scheduler contract");
+    async_scheduler_step.dependOn(&run_async_scheduler_tests.step);
+
     const fmt_step = b.step("fmt", "Check formatting");
-    const fmt = b.addFmt(.{ .paths = b.pathList(&.{ "src", "build.zig", "build.zig.zon" }), .check = true });
+    const fmt = b.addFmt(.{ .paths = b.pathList(&.{ "src", "tests", "build.zig", "build.zig.zon" }), .check = true });
     fmt_step.dependOn(&fmt.step);
 
     const benchmark = b.addExecutable(.{

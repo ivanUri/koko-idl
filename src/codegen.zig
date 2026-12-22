@@ -469,7 +469,10 @@ fn emitType(out: *std.ArrayList(u8), allocator: std.mem.Allocator, ty: ir.Type) 
         .unrestricted_double => "f64",
         .bigint => "__koko_idl_BigInt",
         .undefined => "void",
-        .dom_string, .usv_string => "[]const u16",
+        .dom_string, .usv_string => switch (string_encoding) {
+            .utf16 => "[]const u16",
+            .utf8 => "[]const u8",
+        },
         .byte_string => "[]const u8",
         else => return error.UnsupportedType,
     };
@@ -1859,6 +1862,28 @@ fn emitSourceOrderedArrays(out: *std.ArrayList(u8), allocator: std.mem.Allocator
     return true;
 }
 
+/// How a generated contract stores `DOMString` and `USVString`.
+pub const StringEncoding = enum {
+    /// Lossless: any sequence of UTF-16 code units, lone surrogates included.
+    utf16,
+    /// For hosts whose boundary is UTF-8, such as JSON over HTTP. A lone
+    /// surrogate has no UTF-8 form, so the host must reject it.
+    utf8,
+};
+
+pub const Options = struct { strings: StringEncoding = .utf16 };
+
+/// Set for the duration of one `generateIRWithOptions` call, so that the many
+/// type emitters need no extra parameter.
+threadlocal var string_encoding: StringEncoding = .utf16;
+
+pub fn generateIRWithOptions(allocator: std.mem.Allocator, doc: ir.Module, options: Options) Error![]u8 {
+    const previous = string_encoding;
+    string_encoding = options.strings;
+    defer string_encoding = previous;
+    return generateIR(allocator, doc);
+}
+
 /// Generate declarations from a validated, lowered module.
 pub fn generateIR(allocator: std.mem.Allocator, doc: ir.Module) Error![]u8 {
     var out: std.ArrayList(u8) = .empty;
@@ -2972,4 +2997,29 @@ test "generate an enumeration containing the empty string" {
     defer std.testing.allocator.free(generated);
     try std.testing.expect(std.mem.indexOf(u8, generated, "enum { " ++ empty_enum_value_name ++ ", blob, ") != null);
     try expectGeneratedZigCompiles(generated);
+}
+
+test "UTF-8 strings are an explicit option that does not leak into later calls" {
+    const parser = @import("parser.zig");
+    const semantic = @import("semantic.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const idl = "typedef sequence<USVString> Names; dictionary D { required DOMString name; DOMString? nickname; " ++
+        "record<DOMString, long> scores; Names names; sequence<unsigned short> units; };";
+    const document = try parser.parseDocument(arena.allocator(), idl);
+    try semantic.analyze(document);
+    const module = try ir.lower(arena.allocator(), document);
+
+    const utf8 = try generateIRWithOptions(std.testing.allocator, module, .{ .strings = .utf8 });
+    defer std.testing.allocator.free(utf8);
+    try std.testing.expect(std.mem.indexOf(u8, utf8, "name: []const u8,") != null);
+    try std.testing.expect(std.mem.indexOf(u8, utf8, "key: []const u8, value: i32") != null);
+    // Numeric sequences keep their width.
+    try std.testing.expect(std.mem.indexOf(u8, utf8, "units: ?[]const u16,") != null);
+    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, utf8, "[]const u16"));
+    try expectGeneratedZigCompiles(utf8);
+
+    const utf16 = try generateIR(std.testing.allocator, module);
+    defer std.testing.allocator.free(utf16);
+    try std.testing.expect(std.mem.indexOf(u8, utf16, "name: []const u16,") != null);
 }

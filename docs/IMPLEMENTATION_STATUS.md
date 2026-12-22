@@ -26,7 +26,7 @@ It does not import V8 or `koko-core`.
 
 ## Evidence
 
-The isolated root suite passes `418/418` tests on Zig 0.17.1. The async
+The isolated root suite passes `419/419` tests on Zig 0.17.1. The async
 scheduler contract is an official `zig build test-async-scheduler-contract`
 target and is run in Debug, ReleaseSafe, ReleaseFast and ReleaseSmall modes.
 Generated binding, allocation-failure, parser, semantic, conversion, runtime,
@@ -35,6 +35,14 @@ IR/codegen and stability gates are standalone-only evidence.
 The conformance ledger remains unchanged at 724 requirements: 697 PASS,
 27 UNTESTED, 0 FAIL. UNTESTED and engine-dependent rows are not promoted by
 symbol presence or mock-only evidence.
+
+## String storage
+
+- Generated contracts store `DOMString` and `USVString` as UTF-16
+  (`[]const u16`) by default.
+- `koko-idl generate --utf8-strings` stores them as `[]const u8` for hosts with
+  a UTF-8 boundary. The host must reject lone surrogates. The option does not
+  affect `generate-bindings`.
 
 ## Generated names
 

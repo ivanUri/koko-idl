@@ -12,7 +12,7 @@ fn usage() void {
             "  koko-idl parse <file.idl>\n" ++
             "  koko-idl inspect <file.idl>\n" ++
             "  koko-idl dump-ir <file.idl>\n" ++
-            "  koko-idl generate <file.idl> [more.idl ...] <output.zig>\n" ++
+            "  koko-idl generate [--utf8-strings] <file.idl> [more.idl ...] <output.zig>\n" ++
             "  koko-idl generate-bindings [--runtime-import <path>] <file.idl> [more.idl ...] <output.zig>\n" ++
             "  koko-idl version | help\n",
         .{},
@@ -65,7 +65,7 @@ fn validate(init: std.process.Init, allocator: std.mem.Allocator, paths: []const
     }
 }
 
-fn generate(init: std.process.Init, allocator: std.mem.Allocator, paths: []const []const u8, output_path: []const u8) !void {
+fn generate(init: std.process.Init, allocator: std.mem.Allocator, paths: []const []const u8, output_path: []const u8, strings: idl.codegen.StringEncoding) !void {
     var arena = std.heap.ArenaAllocator.init(allocator);
     defer arena.deinit();
     var inputs: std.ArrayList(idl.compiler.Input) = .empty;
@@ -88,7 +88,7 @@ fn generate(init: std.process.Init, allocator: std.mem.Allocator, paths: []const
         std.debug.print("generation failed: {s}\n{s}\n", .{ @errorName(err), diagnostics });
         return err;
     };
-    const output = try idl.codegen.generateIR(allocator, module);
+    const output = try idl.codegen.generateIRWithOptions(allocator, module, .{ .strings = strings });
     defer allocator.free(output);
     try std.Io.Dir.cwd().writeFile(init.io, .{ .sub_path = output_path, .data = output });
 }
@@ -146,8 +146,10 @@ pub fn main(init: std.process.Init) !void {
     }
 
     if (std.mem.eql(u8, args[1], "generate")) {
-        if (args.len < 4) return error.InvalidArguments;
-        return generate(init, allocator, args[2 .. args.len - 1], args[args.len - 1]);
+        const utf8 = args.len > 2 and std.mem.eql(u8, args[2], "--utf8-strings");
+        const first_path: usize = if (utf8) 3 else 2;
+        if (args.len < first_path + 2) return error.InvalidArguments;
+        return generate(init, allocator, args[first_path .. args.len - 1], args[args.len - 1], if (utf8) .utf8 else .utf16);
     }
     if (std.mem.eql(u8, args[1], "generate-bindings")) {
         var first_path: usize = 2;

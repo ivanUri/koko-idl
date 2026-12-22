@@ -13,6 +13,7 @@ except ModuleNotFoundError:  # Direct execution from conformance/p1.
 
 
 class CoreParityAuditTests(unittest.TestCase):
+    @unittest.skipUnless(core_parity_audit.DEFAULT_CORE_ROOT.is_dir(), "koko-core is not checked out next to this repository")
     def test_locked_sibling_core_matches_all_declared_anchors(self) -> None:
         result = core_parity_audit.audit()
         self.assertTrue(result["valid"], result)

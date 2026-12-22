@@ -15,7 +15,7 @@ import json
 import re
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 
@@ -65,7 +65,8 @@ def relative_path(value: str) -> Path | None:
     """Return a safe repository-relative path, rejecting traversal."""
 
     candidate = Path(value)
-    if candidate.is_absolute() or any(part == ".." for part in candidate.parts):
+    # A drive or root in either path style escapes the repository on some host.
+    if candidate.is_absolute() or PureWindowsPath(value).anchor or any(part == ".." for part in candidate.parts):
         return None
     return candidate
 

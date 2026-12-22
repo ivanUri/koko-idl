@@ -23,7 +23,8 @@ def read(name: str) -> Any:
 
 
 def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    # Line endings differ between Windows and Linux checkouts of the same commit.
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def git_exists(commit: str | None) -> bool:

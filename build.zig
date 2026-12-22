@@ -30,7 +30,9 @@ pub fn build(b: *std.Build) void {
     // executable. Coverage-guided fuzzing remains an explicit opt-in through
     // -Dllvm; leaving the build runner's fuzz protocol enabled by default
     // makes Zig 0.17 report a non-zero status after deterministic tests pass.
-    tests.root_module.fuzz = use_llvm orelse false;
+    // With -Dllvm the module stays unset so `--fuzz` decides: forcing it to
+    // true makes Zig 0.17.1's fuzzer segfault in ensureCorpusLoaded.
+    if (!(use_llvm orelse false)) tests.root_module.fuzz = false;
     tests.use_llvm = use_llvm;
     const run_tests = b.addRunArtifact(tests);
     const test_step = b.step("test", "Run compiler unit tests");

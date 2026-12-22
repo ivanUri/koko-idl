@@ -215,7 +215,8 @@ def sha256_bytes(data: bytes) -> str:
 
 
 def sha256_file(path: Path) -> str:
-    return sha256_bytes(path.read_bytes()) if path.exists() else "MISSING"
+    # Line endings differ between Windows and Linux checkouts of the same commit.
+    return sha256_bytes(path.read_bytes().replace(b"\r\n", b"\n")) if path.exists() else "MISSING"
 
 
 def git_head(path: Path) -> str | None:

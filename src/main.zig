@@ -91,7 +91,6 @@ fn generate(init: std.process.Init, allocator: std.mem.Allocator, paths: []const
     const output = try idl.codegen.generateIR(allocator, module);
     defer allocator.free(output);
     try std.Io.Dir.cwd().writeFile(init.io, .{ .sub_path = output_path, .data = output });
-    std.debug.print("Generated {s} from {d} IDL fragments\n", .{ output_path, paths.len });
 }
 
 fn generateBindings(init: std.process.Init, allocator: std.mem.Allocator, paths: []const []const u8, output_path: []const u8, runtime_import: []const u8) !void {
@@ -120,7 +119,6 @@ fn generateBindings(init: std.process.Init, allocator: std.mem.Allocator, paths:
     const output = try idl.binding_codegen.generateIR(allocator, module, runtime_import);
     defer allocator.free(output);
     try std.Io.Dir.cwd().writeFile(init.io, .{ .sub_path = output_path, .data = output });
-    std.debug.print("Generated executable binding wrappers {s} from {d} IDL fragments\n", .{ output_path, paths.len });
 }
 
 pub fn main(init: std.process.Init) !void {

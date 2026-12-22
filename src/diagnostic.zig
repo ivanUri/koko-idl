@@ -93,7 +93,7 @@ pub fn codeFor(err: anyerror) Code {
         error.UnterminatedComment => .unterminated_comment,
         error.UnterminatedString => .unterminated_string,
         error.InvalidEscape => .invalid_escape,
-        error.UnsupportedSyntax => .unsupported_syntax,
+        error.UnsupportedSyntax, error.NestingTooDeep => .unsupported_syntax,
         else => .semantic_error,
     };
 }

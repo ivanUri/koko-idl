@@ -1832,7 +1832,9 @@ fn emitSourceOrderedArrays(out: *std.ArrayList(u8), allocator: std.mem.Allocator
     if (!complete) return false;
 
     std.mem.sort(OrderedDefinition, ordered.items, {}, orderedDefinitionLessThan);
-    for (ordered.items[1..], 1..) |item, index| {
+    // A module without definitions (an empty or comment-only source) is valid.
+    for (ordered.items, 0..) |item, index| {
+        if (index == 0) continue;
         if (item.order == ordered.items[index - 1].order) return error.InvalidDefinitionSequence;
     }
     var emitted = std.StringHashMap(void).init(allocator);
@@ -2938,4 +2940,21 @@ fn generatedCodeAllocationFailureScenario(allocator: std.mem.Allocator) !void {
 
 test "generateIR releases validation and manifest allocations on failure" {
     try std.testing.checkAllAllocationFailures(std.testing.allocator, generatedCodeAllocationFailureScenario, .{});
+}
+
+test "generate compilable output for empty modules and nested sequences" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const sources = [_][]const u8{
+        "",
+        "  \n\t",
+        "// only a comment\n",
+        "dictionary D { sequence<sequence<long>> matrix; };",
+    };
+    for (sources) |source| {
+        const generated = try generate(std.testing.allocator, try parser.parseDocument(arena.allocator(), source));
+        defer std.testing.allocator.free(generated);
+        try expectGeneratedZigCompiles(generated);
+    }
 }

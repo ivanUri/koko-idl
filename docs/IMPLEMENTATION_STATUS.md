@@ -26,7 +26,7 @@ It does not import V8 or `koko-core`.
 
 ## Evidence
 
-The isolated root suite passes `414/414` tests on Zig 0.17.1. The async
+The isolated root suite passes `417/417` tests on Zig 0.17.1. The async
 scheduler contract is an official `zig build test-async-scheduler-contract`
 target and is run in Debug, ReleaseSafe, ReleaseFast and ReleaseSmall modes.
 Generated binding, allocation-failure, parser, semantic, conversion, runtime,
@@ -35,6 +35,15 @@ IR/codegen and stability gates are standalone-only evidence.
 The conformance ledger remains unchanged at 724 requirements: 697 PASS,
 27 UNTESTED, 0 FAIL. UNTESTED and engine-dependent rows are not promoted by
 symbol presence or mock-only evidence.
+
+## Input limits
+
+- `<>` and union types may nest 128 levels; deeper input fails with
+  `NestingTooDeep`.
+- Long typedef or inheritance chains are not bounded and scale badly. Measured
+  on Windows (Debug): 200 links take about 1-2 s, 400 links 10 s or more, and a
+  20000-link typedef chain overflows the stack. Do not compile untrusted IDL
+  without a process time and memory limit.
 
 ## Explicit boundaries
 

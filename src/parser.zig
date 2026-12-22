@@ -20,7 +20,8 @@ fn withMemberSpan(member: ast.Member, span: ast.Span) ast.Member {
     return result;
 }
 
-pub const Error = lexer.Error || error{ UnexpectedToken, UnsupportedSyntax, TooManyDefinitions, OutOfMemory };
+pub const Error = lexer.Error || error{ UnexpectedToken, UnsupportedSyntax, TooManyDefinitions, NestingTooDeep, OutOfMemory };
+
 pub const Summary = struct {
     interfaces: usize = 0,
     attributes: usize = 0,
@@ -35,6 +36,7 @@ const Parser = struct {
     recovery_report: ?*diagnostic.Report = null,
     recovery_path: ?[]const u8 = null,
     recovery_first_error: ?Error = null,
+    type_depth: usize = 0,
 
     fn init(allocator: std.mem.Allocator, source: []const u8) Error!Parser {
         var scanner = lexer.Scanner.init(source);
@@ -239,6 +241,9 @@ const Parser = struct {
     }
 
     fn parseType(self: *Parser) Error!ast.Type {
+        if (self.type_depth == ast.max_type_depth) return error.NestingTooDeep;
+        self.type_depth += 1;
+        defer self.type_depth -= 1;
         const start = ast.Span{ .start = self.current.offset, .line = self.current.line, .column = self.current.column };
         const extended_attributes = try self.parseExtendedAttributes();
         if (self.matches("(")) {

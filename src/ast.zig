@@ -14,6 +14,12 @@ pub const ExtendedAttribute = struct {
     span: Span = .{},
 };
 
+/// Deepest accepted nesting of `<>` and union types. Types are the only
+/// recursive grammar production, so this also bounds later walks over them.
+/// Walks that expand typedefs add it to their cycle bound, because nesting and
+/// typedef hops share one depth counter.
+pub const max_type_depth = 128;
+
 pub const Type = struct {
     name: []const u8,
     nullable: bool = false,

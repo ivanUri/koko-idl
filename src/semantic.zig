@@ -134,7 +134,7 @@ fn typeEquivalent(a: ast.Type, b: ast.Type) bool {
 }
 
 fn resolvedType(doc: ast.Document, ty: ast.Type, depth: usize) ast.Type {
-    if (depth > doc.typedefs.len + 1 or ty.union_types.len != 0 or ty.generic_args.len != 0) return ty;
+    if (depth > doc.typedefs.len + ast.max_type_depth or ty.union_types.len != 0 or ty.generic_args.len != 0) return ty;
     if (typedefIndex(doc, ty.name)) |index| {
         var result = resolvedType(doc, doc.typedefs[index].ty, depth + 1);
         result.nullable = result.nullable or ty.nullable;
@@ -144,7 +144,7 @@ fn resolvedType(doc: ast.Document, ty: ast.Type, depth: usize) ast.Type {
 }
 
 fn typeEquivalentResolved(doc: ast.Document, left: ast.Type, right: ast.Type, depth: usize) bool {
-    if (depth > doc.typedefs.len + 1) return false;
+    if (depth > doc.typedefs.len + ast.max_type_depth) return false;
     const a = resolvedType(doc, left, depth);
     const b = resolvedType(doc, right, depth);
     if (!equal(a.name, b.name) or a.nullable != b.nullable or a.generic_args.len != b.generic_args.len or
@@ -155,7 +155,7 @@ fn typeEquivalentResolved(doc: ast.Document, left: ast.Type, right: ast.Type, de
 }
 
 fn validateTypeImpl(doc: ast.Document, ty: ast.Type, depth: usize) Error!void {
-    if (depth > doc.typedefs.len + 1) return error.TypedefCycle;
+    if (depth > doc.typedefs.len + ast.max_type_depth) return error.TypedefCycle;
     if (ty.union_types.len == 0 and ty.generic_args.len == 0) {
         if (typedefIndex(doc, ty.name)) |index| {
             var resolved = doc.typedefs[index].ty;
@@ -225,7 +225,7 @@ fn isDirectType(doc: ast.Document, ty: ast.Type, name: []const u8) bool {
 }
 
 fn containsTopLevelTypeNameResolved(doc: ast.Document, ty: ast.Type, name: []const u8, depth: usize) bool {
-    if (depth > doc.typedefs.len + 1) return false;
+    if (depth > doc.typedefs.len + ast.max_type_depth) return false;
     const resolved = resolvedType(doc, ty, depth);
     if (resolved.union_types.len != 0) {
         for (resolved.union_types) |member| if (containsTopLevelTypeNameResolved(doc, member, name, depth + 1)) return true;
@@ -304,7 +304,7 @@ fn nullableUnionMemberCount(ty: ast.Type) usize {
 }
 
 fn nullableUnionMemberCountResolved(doc: ast.Document, ty: ast.Type, depth: usize) usize {
-    if (depth > doc.typedefs.len + 1) return 2;
+    if (depth > doc.typedefs.len + ast.max_type_depth) return 2;
     if (ty.union_types.len == 0 and ty.generic_args.len == 0) {
         if (typedefIndex(doc, ty.name)) |index| {
             var resolved = doc.typedefs[index].ty;
@@ -341,7 +341,7 @@ fn flattenedUnionMemberAt(ty: ast.Type, index: usize) ast.Type {
 }
 
 fn typeIncludesNullableResolved(doc: ast.Document, ty: ast.Type, depth: usize) bool {
-    if (depth > doc.typedefs.len + 1) return true;
+    if (depth > doc.typedefs.len + ast.max_type_depth) return true;
     if (ty.nullable) return true;
     if (typedefIndex(doc, ty.name)) |index| return typeIncludesNullableResolved(doc, doc.typedefs[index].ty, depth + 1);
     return ty.union_types.len != 0 and nullableUnionMemberCount(ty) == 1;
@@ -359,7 +359,7 @@ fn typeContainsUndefined(ty: ast.Type) bool {
 }
 
 fn typeContainsUndefinedResolved(doc: ast.Document, ty: ast.Type, depth: usize) bool {
-    if (depth > doc.typedefs.len + 1) return true;
+    if (depth > doc.typedefs.len + ast.max_type_depth) return true;
     if (typedefIndex(doc, ty.name)) |index| return typeContainsUndefinedResolved(doc, doc.typedefs[index].ty, depth + 1);
     if (equal(ty.name, "undefined")) return true;
     for (ty.union_types) |member| if (typeContainsUndefinedResolved(doc, member, depth + 1)) return true;
@@ -368,7 +368,7 @@ fn typeContainsUndefinedResolved(doc: ast.Document, ty: ast.Type, depth: usize) 
 }
 
 fn resolvesDictionaryType(doc: ast.Document, ty: ast.Type, depth: usize) bool {
-    if (depth > doc.typedefs.len + doc.dictionaries.len + 1) return false;
+    if (depth > doc.typedefs.len + doc.dictionaries.len + ast.max_type_depth) return false;
     if (dictionaryIndex(doc, ty.name) != null) return true;
     if (typedefIndex(doc, ty.name)) |index| return resolvesDictionaryType(doc, doc.typedefs[index].ty, depth + 1);
     for (ty.union_types) |member| if (resolvesDictionaryType(doc, member, depth + 1)) return true;
@@ -376,7 +376,7 @@ fn resolvesDictionaryType(doc: ast.Document, ty: ast.Type, depth: usize) bool {
 }
 
 fn typeContainsNullableDictionaryDepth(doc: ast.Document, ty: ast.Type, depth: usize) bool {
-    if (depth > doc.typedefs.len + doc.dictionaries.len + 1) return false;
+    if (depth > doc.typedefs.len + doc.dictionaries.len + ast.max_type_depth) return false;
     if (ty.nullable) {
         if (resolvesDictionaryType(doc, ty, depth + 1)) return true;
     }
@@ -397,7 +397,7 @@ fn isIntegerType(name: []const u8) bool {
 }
 
 fn isPrimitiveConstantType(doc: ast.Document, ty: ast.Type, depth: usize) bool {
-    if (depth > doc.typedefs.len + 1) return false;
+    if (depth > doc.typedefs.len + ast.max_type_depth) return false;
     const resolved = resolvedType(doc, ty, depth);
     if (resolved.nullable or resolved.union_types.len != 0 or resolved.generic_args.len != 0) return false;
     return equal(resolved.name, "bigint") or equal(resolved.name, "boolean") or
@@ -1203,7 +1203,7 @@ fn interfaceAttribute(doc: ast.Document, name: []const u8, member_name: []const 
 }
 
 fn forwardedAttributeChainValid(doc: ast.Document, name: []const u8, member_name: []const u8, depth: usize) Error!bool {
-    if (depth > doc.interfaces.len + doc.typedefs.len + 1) return false;
+    if (depth > doc.interfaces.len + doc.typedefs.len + ast.max_type_depth) return false;
     const source = try interfaceAttribute(doc, name, member_name, 0) orelse return false;
     const forward = extendedAttribute(source.extended_attributes, "PutForwards") orelse return !source.readonly;
     const target_type = resolvedType(doc, source.ty, 0);
@@ -1334,7 +1334,7 @@ fn interfaceHasToJSON(doc: ast.Document, name: []const u8, depth: usize) bool {
 }
 
 fn isJsonType(doc: ast.Document, ty: ast.Type, depth: usize) bool {
-    if (depth > doc.typedefs.len + doc.dictionaries.len + doc.interfaces.len + 1) return false;
+    if (depth > doc.typedefs.len + doc.dictionaries.len + doc.interfaces.len + ast.max_type_depth) return false;
     const resolved = resolvedType(doc, ty, 0);
     if (resolved.nullable) {
         var nonnull = resolved;
@@ -1973,7 +1973,7 @@ fn dictionaryNamed(doc: ast.Document, name: []const u8) bool {
 }
 
 fn defaultMatchesType(doc: ast.Document, ty: ast.Type, value: []const u8, depth: usize) bool {
-    if (depth > doc.typedefs.len + 1) return false;
+    if (depth > doc.typedefs.len + ast.max_type_depth) return false;
     if (typedefIndex(doc, ty.name)) |index| {
         var resolved = doc.typedefs[index].ty;
         resolved.nullable = resolved.nullable or ty.nullable;
@@ -2039,7 +2039,7 @@ fn dictionaryHasRequiredMembers(doc: ast.Document, index: usize, depth: usize) E
 }
 
 fn includesDefaultableDictionary(doc: ast.Document, ty: ast.Type, depth: usize) Error!bool {
-    if (depth > doc.dictionaries.len + doc.typedefs.len + 1) return error.TypedefCycle;
+    if (depth > doc.dictionaries.len + doc.typedefs.len + ast.max_type_depth) return error.TypedefCycle;
     for (ty.union_types) |member| if (try includesDefaultableDictionary(doc, member, depth + 1)) return true;
     if (dictionaryIndex(doc, ty.name)) |index| return !(try dictionaryHasRequiredMembers(doc, index, 0));
     if (typedefIndex(doc, ty.name)) |index| return includesDefaultableDictionary(doc, doc.typedefs[index].ty, depth + 1);
@@ -2047,7 +2047,7 @@ fn includesDefaultableDictionary(doc: ast.Document, ty: ast.Type, depth: usize) 
 }
 
 fn typeContainsObservableArray(doc: ast.Document, ty: ast.Type, depth: usize) bool {
-    if (depth > doc.typedefs.len + 1) return false;
+    if (depth > doc.typedefs.len + ast.max_type_depth) return false;
     if (equal(ty.name, "ObservableArray")) return true;
     for (ty.generic_args) |argument| if (typeContainsObservableArray(doc, argument, depth + 1)) return true;
     for (ty.union_types) |member| if (typeContainsObservableArray(doc, member, depth + 1)) return true;
@@ -2056,14 +2056,14 @@ fn typeContainsObservableArray(doc: ast.Document, ty: ast.Type, depth: usize) bo
 }
 
 fn observableArrayElement(doc: ast.Document, ty: ast.Type, depth: usize) ?ast.Type {
-    if (depth > doc.typedefs.len + 1) return null;
+    if (depth > doc.typedefs.len + ast.max_type_depth) return null;
     if (equal(ty.name, "ObservableArray")) return if (ty.generic_args.len == 1) ty.generic_args[0] else null;
     if (typedefIndex(doc, ty.name)) |index| return observableArrayElement(doc, doc.typedefs[index].ty, depth + 1);
     return null;
 }
 
 fn invalidObservableArrayElement(doc: ast.Document, ty: ast.Type, depth: usize) bool {
-    if (depth > doc.typedefs.len + doc.dictionaries.len + 1) return false;
+    if (depth > doc.typedefs.len + doc.dictionaries.len + ast.max_type_depth) return false;
     if (equal(ty.name, "sequence") or equal(ty.name, "record") or equal(ty.name, "ObservableArray") or
         dictionaryIndex(doc, ty.name) != null) return true;
     if (typedefIndex(doc, ty.name)) |index| {
@@ -2109,7 +2109,7 @@ fn typedefIndex(doc: ast.Document, name: []const u8) ?usize {
 }
 
 fn typedefReaches(doc: ast.Document, ty: ast.Type, target: []const u8, depth: usize) Error!bool {
-    if (depth > doc.typedefs.len + 1) return error.TypedefCycle;
+    if (depth > doc.typedefs.len + ast.max_type_depth) return error.TypedefCycle;
     if (equal(ty.name, target)) return true;
     if (typedefIndex(doc, ty.name)) |index| return typedefReaches(doc, doc.typedefs[index].ty, target, depth + 1);
     for (ty.generic_args) |arg| if (try typedefReaches(doc, arg, target, depth + 1)) return true;
@@ -2500,7 +2500,7 @@ fn inheritedDictionaryHasMember(doc: ast.Document, start: usize, name: []const u
 }
 
 fn typeIncludesDictionary(doc: ast.Document, ty: ast.Type, target: []const u8, depth: usize) Error!bool {
-    if (depth > doc.dictionaries.len + doc.typedefs.len + 1) return error.InvalidDictionaryMemberCycle;
+    if (depth > doc.dictionaries.len + doc.typedefs.len + ast.max_type_depth) return error.InvalidDictionaryMemberCycle;
     if (equal(ty.name, target)) return true;
     for (ty.generic_args) |arg| if (try typeIncludesDictionary(doc, arg, target, depth + 1)) return true;
     for (ty.union_types) |member| if (try typeIncludesDictionary(doc, member, target, depth + 1)) return true;
@@ -4451,4 +4451,49 @@ test "whatwg.sections.idl-DOMException-derived-interfaces and idl-DOMException-d
 
     const serializable_dictionary = try parser.parseDocument(arena.allocator(), "[Serializable] dictionary Invalid {};");
     try std.testing.expectError(error.InvalidExtendedAttribute, analyze(serializable_dictionary));
+}
+
+test "nested generic and union types are accepted without typedefs" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const sources = [_][]const u8{
+        "dictionary D { sequence<sequence<long>> matrix; };",
+        "dictionary D { sequence<sequence<sequence<sequence<long>>>> deep; };",
+        "dictionary D { record<DOMString, sequence<sequence<long>>> groups; };",
+        "dictionary D { sequence<(long or sequence<DOMString>)> mixed; };",
+        "interface X { Promise<sequence<sequence<long>>> load(optional sequence<sequence<long>> rows); };",
+        "typedef sequence<sequence<long>> Matrix; dictionary D { sequence<sequence<Matrix>> all; };",
+    };
+    for (sources) |source| try analyze(try parser.parseDocument(arena.allocator(), source));
+
+    const hidden = "dictionary D { sequence<sequence<undefined>> values; };";
+    try std.testing.expectError(error.InvalidUndefinedArgument, analyze(try parser.parseDocument(arena.allocator(), hidden)));
+}
+
+/// `open`, then `inner`, then `close`: a dictionary member with a type
+/// nested `levels` deep.
+fn nestedMemberSource(allocator: std.mem.Allocator, open: []const u8, close: []const u8, levels: usize) ![]u8 {
+    var source: std.ArrayList(u8) = .empty;
+    try source.appendSlice(allocator, "dictionary D { ");
+    for (0..levels) |_| try source.appendSlice(allocator, open);
+    try source.appendSlice(allocator, "long");
+    for (0..levels) |_| try source.appendSlice(allocator, close);
+    try source.appendSlice(allocator, " v; };");
+    return source.toOwnedSlice(allocator);
+}
+
+test "type nesting beyond the limit is a diagnostic, not a stack overflow" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const allocator = arena.allocator();
+    const accepted = try nestedMemberSource(allocator, "sequence<", ">", ast.max_type_depth - 1);
+    try analyze(try parser.parseDocument(allocator, accepted));
+    const rejected = [_][]u8{
+        try nestedMemberSource(allocator, "sequence<", ">", ast.max_type_depth),
+        try nestedMemberSource(allocator, "sequence<", ">", 5000),
+        try nestedMemberSource(allocator, "(long or ", ")", 5000),
+    };
+    for (rejected) |source| try std.testing.expectError(error.NestingTooDeep, parser.parseDocument(allocator, source));
 }

@@ -347,6 +347,10 @@ fn parseBigIntLiteral(allocator: std.mem.Allocator, value: []const u8) !ParsedBi
     return .{ .negative = negative and limbs.items.len != 0, .limbs = try limbs.toOwnedSlice(allocator) };
 }
 
+/// Field name for the IDL value `""`, which Zig cannot spell: an identifier may
+/// not be empty. Hosts must map this tag back to the empty string.
+pub const empty_enum_value_name = "__koko_idl_empty";
+
 fn emitEnum(out: *std.ArrayList(u8), allocator: std.mem.Allocator, enumeration: ir.Enumeration) Error!void {
     try emitSourceMetadata(out, allocator, "", enumeration.source_order, &.{}, &.{});
     try emitExtendedAttributeComments(out, allocator, enumeration.extended_attributes, "");
@@ -358,8 +362,8 @@ fn emitEnum(out: *std.ArrayList(u8), allocator: std.mem.Allocator, enumeration: 
     for (enumeration.values, 0..) |value, i| {
         if (i != 0) try emit(out, allocator, ", ");
         if (value.len < 2 or value[0] != '"' or value[value.len - 1] != '"') return error.InvalidIdentifier;
-        const name = if (value.len >= 2 and value[0] == '"' and value[value.len - 1] == '"') value[1 .. value.len - 1] else value;
-        if (name.len == 0) return error.InvalidIdentifier;
+        const text = value[1 .. value.len - 1];
+        const name = if (text.len == 0) empty_enum_value_name else text;
         // Validate the generated field set too. This protects hand-built IR
         // and keeps the backend invariant independent of semantic analysis.
         try emitted_names.add(name);
@@ -2957,4 +2961,15 @@ test "generate compilable output for empty modules and nested sequences" {
         defer std.testing.allocator.free(generated);
         try expectGeneratedZigCompiles(generated);
     }
+}
+
+test "generate an enumeration containing the empty string" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const idl = "enum ResponseType { \"\", \"blob\", \"with space\" }; dictionary D { ResponseType type = \"\"; };";
+    const generated = try generate(std.testing.allocator, try parser.parseDocument(arena.allocator(), idl));
+    defer std.testing.allocator.free(generated);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "enum { " ++ empty_enum_value_name ++ ", blob, ") != null);
+    try expectGeneratedZigCompiles(generated);
 }

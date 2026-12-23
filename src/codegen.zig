@@ -10,18 +10,28 @@ pub const Limits = struct {
 
 pub const Error = ir.Error || error{ OutOfMemory, UnsupportedType, UnsupportedOverload, InvalidDefinitionSequence, InvalidParameterList, OutputTooLarge };
 
-fn emit(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: []const u8) error{OutOfMemory}!void {
+fn outputAppendFits(current_len: usize, append_len: usize) bool {
+    return current_len <= Limits.max_output_bytes and append_len <= Limits.max_output_bytes - current_len;
+}
+
+fn emit(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: []const u8) Error!void {
+    if (!outputAppendFits(out.items.len, value.len)) return error.OutputTooLarge;
     try out.appendSlice(allocator, value);
 }
 
-fn emitCommentToken(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: []const u8) error{OutOfMemory}!void {
+fn emitByte(out: *std.ArrayList(u8), allocator: std.mem.Allocator, byte: u8) Error!void {
+    if (!outputAppendFits(out.items.len, 1)) return error.OutputTooLarge;
+    try out.append(allocator, byte);
+}
+
+fn emitCommentToken(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: []const u8) Error!void {
     for (value) |byte| {
         if (std.ascii.isAlphanumeric(byte) or byte == '_' or byte == '-' or byte == '.') {
-            try out.append(allocator, byte);
+            try emitByte(out, allocator, byte);
         } else {
             var encoded: [4]u8 = undefined;
             const text = std.fmt.bufPrint(&encoded, "\\x{X:0>2}", .{byte}) catch return error.OutOfMemory;
-            try out.appendSlice(allocator, text);
+            try emit(out, allocator, text);
         }
     }
 }
@@ -31,7 +41,7 @@ fn emitCommentToken(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value
 /// may contain arbitrary bytes. Keeping the escaping here separate from
 /// comment-token escaping makes the manifest both valid Zig and lossless for
 /// the byte range accepted by the IR.
-fn emitStringLiteral(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: []const u8) error{OutOfMemory}!void {
+fn emitStringLiteral(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: []const u8) Error!void {
     try emit(out, allocator, "\"");
     for (value) |byte| switch (byte) {
         '"' => try emit(out, allocator, "\\\""),
@@ -44,7 +54,7 @@ fn emitStringLiteral(out: *std.ArrayList(u8), allocator: std.mem.Allocator, valu
             const text = std.fmt.bufPrint(&encoded, "\\x{X:0>2}", .{byte}) catch return error.OutOfMemory;
             try emit(out, allocator, text);
         },
-        else => try out.append(allocator, byte),
+        else => try emitByte(out, allocator, byte),
     };
     try emit(out, allocator, "\"");
 }
@@ -214,7 +224,7 @@ fn isZigKeyword(name: []const u8) bool {
     return false;
 }
 
-fn emitIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: []const u8) error{OutOfMemory}!void {
+fn emitIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: []const u8) Error!void {
     if (isIdentifierSyntax(value) and !isZigKeyword(value)) {
         try emit(out, allocator, value);
     } else {
@@ -225,7 +235,7 @@ fn emitIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: 
 /// Emit an escaped Zig identifier. Enum values and hand-built IR may contain
 /// punctuation or quote characters even though declaration names are checked
 /// earlier. Keep that source spelling inside a valid Zig identifier token.
-fn emitQuotedIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: []const u8) error{OutOfMemory}!void {
+fn emitQuotedIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: []const u8) Error!void {
     try emit(out, allocator, "@\"");
     for (value) |byte| {
         switch (byte) {
@@ -239,13 +249,13 @@ fn emitQuotedIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator, v
                 const text = std.fmt.bufPrint(&encoded, "\\x{X:0>2}", .{byte}) catch return error.OutOfMemory;
                 try emit(out, allocator, text);
             },
-            else => try out.append(allocator, byte),
+            else => try emitByte(out, allocator, byte),
         }
     }
     try emit(out, allocator, "\"");
 }
 
-fn emitAttributeIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator, prefix: []const u8, name: []const u8) error{OutOfMemory}!void {
+fn emitAttributeIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator, prefix: []const u8, name: []const u8) Error!void {
     const quoted = !isIdentifierSyntax(name);
     if (quoted) {
         var full_name: std.ArrayList(u8) = .empty;
@@ -3051,6 +3061,13 @@ test "generate an enumeration containing the empty string" {
     defer std.testing.allocator.free(generated);
     try std.testing.expect(std.mem.indexOf(u8, generated, "enum { " ++ empty_enum_value_name ++ ", blob, ") != null);
     try expectGeneratedZigCompiles(generated);
+}
+
+test "output limit accepts the boundary and rejects growth beyond it" {
+    try std.testing.expect(outputAppendFits(Limits.max_output_bytes - 1, 1));
+    try std.testing.expect(outputAppendFits(Limits.max_output_bytes, 0));
+    try std.testing.expect(!outputAppendFits(Limits.max_output_bytes, 1));
+    try std.testing.expect(!outputAppendFits(Limits.max_output_bytes + 1, 0));
 }
 
 test "enum empty-string mapping avoids reserved sentinel collisions" {

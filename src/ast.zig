@@ -191,6 +191,7 @@ pub const Include = struct {
 pub const SymbolIndex = struct {
     allocator: std.mem.Allocator,
     interfaces: std.StringHashMap(usize),
+    primary_interfaces: std.StringHashMap(usize),
     dictionaries: std.StringHashMap(usize),
     enumerations: std.StringHashMap(usize),
     typedefs: std.StringHashMap(usize),
@@ -202,6 +203,7 @@ pub const SymbolIndex = struct {
         var result = SymbolIndex{
             .allocator = allocator,
             .interfaces = std.StringHashMap(usize).init(allocator),
+            .primary_interfaces = std.StringHashMap(usize).init(allocator),
             .dictionaries = std.StringHashMap(usize).init(allocator),
             .enumerations = std.StringHashMap(usize).init(allocator),
             .typedefs = std.StringHashMap(usize).init(allocator),
@@ -210,6 +212,8 @@ pub const SymbolIndex = struct {
         };
         errdefer result.deinit();
         for (doc.interfaces, 0..) |item, index| if (result.interfaces.get(item.name) == null) try result.interfaces.put(item.name, index);
+        for (doc.interfaces, 0..) |item, index| if (!item.partial and result.primary_interfaces.get(item.name) == null)
+            try result.primary_interfaces.put(item.name, index);
         for (doc.dictionaries, 0..) |item, index| if (result.dictionaries.get(item.name) == null) try result.dictionaries.put(item.name, index);
         for (doc.enumerations, 0..) |item, index| if (result.enumerations.get(item.name) == null) try result.enumerations.put(item.name, index);
         for (doc.typedefs, 0..) |item, index| if (result.typedefs.get(item.name) == null) try result.typedefs.put(item.name, index);
@@ -222,6 +226,7 @@ pub const SymbolIndex = struct {
 
     pub fn deinit(self: *SymbolIndex) void {
         self.interfaces.deinit();
+        self.primary_interfaces.deinit();
         self.dictionaries.deinit();
         self.enumerations.deinit();
         self.typedefs.deinit();

@@ -120,7 +120,7 @@ fn interfaceObjectBuiltin(name: []const u8) bool {
 fn typeExists(doc: ast.Document, name: []const u8) bool {
     if (builtin(name)) return true;
     if (doc.symbol_index) |index| {
-        const declared_interface = if (index.interfaces.get(name)) |interface_index| !doc.interfaces[interface_index].mixin else false;
+        const declared_interface = if (index.primary_interfaces.get(name)) |interface_index| !doc.interfaces[interface_index].mixin else false;
         return declared_interface or index.dictionaries.get(name) != null or
             index.enumerations.get(name) != null or index.typedefs.get(name) != null or index.callbacks.get(name) != null;
     }
@@ -179,8 +179,8 @@ fn cacheTypedefResolutions(allocator: std.mem.Allocator, doc: ast.Document) Erro
         if (resolved[start] != null) continue;
         path.clearRetainingCapacity();
         var current = start;
-        var nullable = false;
         var terminal: ast.Type = doc.typedefs[start].ty;
+        var terminal_is_direct_target = false;
         while (true) {
             if (resolved[current]) |cached| {
                 terminal = cached;
@@ -188,21 +188,30 @@ fn cacheTypedefResolutions(allocator: std.mem.Allocator, doc: ast.Document) Erro
             }
             try path.append(allocator, current);
             const target = doc.typedefs[current].ty;
-            nullable = nullable or target.nullable;
             if (target.union_types.len != 0 or target.generic_args.len != 0) {
                 terminal = target;
+                terminal_is_direct_target = true;
                 break;
             }
             const next = typedefIndex(doc, target.name) orelse {
                 terminal = target;
+                terminal_is_direct_target = true;
                 break;
             };
             current = next;
         }
-        for (path.items) |index| {
+        var path_index = path.items.len;
+        while (path_index != 0) {
+            path_index -= 1;
             var cached = terminal;
-            cached.nullable = cached.nullable or nullable;
-            resolved[index] = cached;
+            // The terminal typedef already contains its own target's
+            // nullability. Every earlier alias must add only its direct
+            // target nullability while walking back toward the root.
+            if (!(terminal_is_direct_target and path_index == path.items.len - 1)) {
+                cached.nullable = cached.nullable or doc.typedefs[path.items[path_index]].ty.nullable;
+            }
+            resolved[path.items[path_index]] = cached;
+            terminal = cached;
         }
     }
 }
@@ -2273,16 +2282,18 @@ fn validateObservableArrayUse(doc: ast.Document, ty: ast.Type, allow_regular_att
 }
 
 fn interfaceIndex(doc: ast.Document, name: []const u8) ?usize {
-    if (doc.symbol_index) |index| return index.interfaces.get(name);
+    if (doc.symbol_index) |index| return index.primary_interfaces.get(name);
+    for (doc.interfaces, 0..) |item, i| if (equal(item.name, name) and !item.partial) return i;
     for (doc.interfaces, 0..) |item, i| if (equal(item.name, name)) return i;
     return null;
 }
 
 fn interfaceInheritance(doc: ast.Document, name: []const u8) ?[]const u8 {
     if (doc.symbol_index) |index| {
-        const item = doc.interfaces[index.interfaces.get(name) orelse return null];
+        const item = doc.interfaces[index.primary_interfaces.get(name) orelse return null];
         return item.inheritance;
     }
+    for (doc.interfaces) |item| if (equal(item.name, name) and !item.partial) return item.inheritance;
     for (doc.interfaces) |item| if (equal(item.name, name)) if (item.inheritance) |parent| return parent;
     return null;
 }
@@ -4918,4 +4929,43 @@ test "resolved typedef chains preserve nullable state across every hop" {
 
     const invalid_undefined = try parser.parseDocument(arena.allocator(), "typedef undefined Maybe; typedef Maybe Alias; interface UndefinedUse { undefined take(Alias? value); }; ");
     try std.testing.expectError(error.InvalidNullableVoid, analyze(invalid_undefined));
+}
+
+test "typedef cache keeps nullable state local to each reverse dependency result" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const parsed = try parser.parseDocument(arena.allocator(), "typedef Nullable Alias; typedef Base? Nullable; typedef long Base;");
+    var symbol_index = try ast.SymbolIndex.init(std.testing.allocator, parsed);
+    defer symbol_index.deinit();
+    var indexed = parsed;
+    indexed.symbol_index = &symbol_index;
+    try validateTypedefCycles(std.testing.allocator, indexed);
+    try cacheTypedefResolutions(std.testing.allocator, indexed);
+
+    const base = resolvedType(indexed, .{ .name = "Base" }, 0);
+    const alias = resolvedType(indexed, .{ .name = "Alias" }, 0);
+    try std.testing.expect(!base.nullable);
+    try std.testing.expect(alias.nullable);
+}
+
+test "symbol index resolves the primary interface independent of fragment order" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const sources = [_][]const u8{
+        "partial interface Child {}; interface Child : Parent {}; interface Parent {};",
+        "interface Child : Parent {}; partial interface Child {}; interface Parent {};",
+    };
+    for (sources) |source| {
+        const parsed = try parser.parseDocument(arena.allocator(), source);
+        var symbol_index = try ast.SymbolIndex.init(std.testing.allocator, parsed);
+        defer symbol_index.deinit();
+        var indexed = parsed;
+        indexed.symbol_index = &symbol_index;
+        const child_index = interfaceIndex(indexed, "Child") orelse unreachable;
+        try std.testing.expect(!indexed.interfaces[child_index].partial);
+        try std.testing.expectEqualStrings("Parent", interfaceInheritance(indexed, "Child") orelse unreachable);
+        try analyze(parsed);
+    }
 }

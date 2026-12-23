@@ -67,7 +67,19 @@ fn appendSymbol(symbols: *std.ArrayList(Symbol), allocator: std.mem.Allocator, s
 }
 
 fn appendDependency(dependencies: *std.ArrayList(Dependency), allocator: std.mem.Allocator, dependency: Dependency) !void {
+    if (dependencies.items.len >= Limits.max_dependencies) return error.ResourceLimit;
     try dependencies.append(allocator, dependency);
+}
+
+fn freeDocument(allocator: std.mem.Allocator, document: ast.Document) void {
+    if (document.interfaces.len != 0) allocator.free(document.interfaces);
+    if (document.dictionaries.len != 0) allocator.free(document.dictionaries);
+    if (document.enumerations.len != 0) allocator.free(document.enumerations);
+    if (document.typedefs.len != 0) allocator.free(document.typedefs);
+    if (document.callbacks.len != 0) allocator.free(document.callbacks);
+    if (document.namespaces.len != 0) allocator.free(document.namespaces);
+    if (document.includes.len != 0) allocator.free(document.includes);
+    if (document.definitions.len != 0) allocator.free(document.definitions);
 }
 
 fn lessDependency(left: Dependency, right: Dependency) bool {
@@ -146,6 +158,16 @@ pub fn compile(allocator: std.mem.Allocator, inputs: []const Input, report: *dia
     var definitions: std.ArrayList(ast.Definition) = .empty;
     var symbols: std.ArrayList(Symbol) = .empty;
     var dependencies: std.ArrayList(Dependency) = .empty;
+    defer interfaces.deinit(allocator);
+    defer dictionaries.deinit(allocator);
+    defer enumerations.deinit(allocator);
+    defer typedefs.deinit(allocator);
+    defer callbacks.deinit(allocator);
+    defer namespaces.deinit(allocator);
+    defer includes.deinit(allocator);
+    defer definitions.deinit(allocator);
+    defer symbols.deinit(allocator);
+    defer dependencies.deinit(allocator);
     var total_source_bytes: usize = 0;
     var total_definitions: usize = 0;
 
@@ -153,6 +175,7 @@ pub fn compile(allocator: std.mem.Allocator, inputs: []const Input, report: *dia
         total_source_bytes = std.math.add(usize, total_source_bytes, input.source.len) catch return error.ResourceLimit;
         if (total_source_bytes > Limits.max_total_source_bytes) return error.ResourceLimit;
         const doc = parser.parseDocumentWithDiagnostics(allocator, input.source, report, input.path) catch |err| return err;
+        defer freeDocument(allocator, doc);
         total_definitions = std.math.add(usize, total_definitions, doc.definitions.len) catch return error.ResourceLimit;
         if (total_definitions > Limits.max_total_definitions) return error.ResourceLimit;
         for (doc.interfaces) |item| {
@@ -213,6 +236,7 @@ pub fn compile(allocator: std.mem.Allocator, inputs: []const Input, report: *dia
         .includes = try includes.toOwnedSlice(allocator),
         .definitions = try definitions.toOwnedSlice(allocator),
     };
+    errdefer freeDocument(allocator, document);
     semantic.analyzeWithAllocator(allocator, document) catch |err| {
         try report.add(.{ .code = diagnostic.codeFor(err), .message = @errorName(err) });
         return err;
@@ -259,6 +283,24 @@ test "compile multiple files with cross-file references and stable symbols" {
     try std.testing.expectEqual(@as(usize, 0), report.items.items.len);
 }
 
+test "compile resolves typedef nullability across files in either declaration order" {
+    const typedef_sources = [_][]const u8{
+        "typedef long Base; typedef Base? Nullable; typedef Nullable Alias;",
+        "typedef Nullable Alias; typedef Base? Nullable; typedef long Base;",
+    };
+    for (typedef_sources) |typedef_source| {
+        var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+        defer arena.deinit();
+        var report = diagnostic.Report.init(arena.allocator());
+        const inputs = [_]Input{
+            .{ .path = "use.idl", .source = "interface Use { undefined f((Base or DOMString) value); };" },
+            .{ .path = "types.idl", .source = typedef_source },
+        };
+        _ = try compile(arena.allocator(), &inputs, &report);
+        try std.testing.expectEqual(@as(usize, 0), report.items.items.len);
+    }
+}
+
 test "compile reports malformed source with a path and location" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
@@ -293,4 +335,17 @@ test "compiler treats bigint as builtin without a synthetic dependency" {
     const result = try compile(arena.allocator(), &inputs, &report);
     try std.testing.expectEqual(@as(usize, 0), result.dependencies.len);
     try std.testing.expectEqual(@as(usize, 0), report.items.items.len);
+}
+
+test "dependency limit is checked before append or buffer growth" {
+    var dependencies: std.ArrayList(Dependency) = .empty;
+    defer dependencies.deinit(std.testing.allocator);
+    try dependencies.ensureTotalCapacity(std.testing.allocator, Limits.max_dependencies);
+    dependencies.items.len = Limits.max_dependencies;
+    try std.testing.expectError(error.ResourceLimit, appendDependency(&dependencies, std.testing.allocator, .{
+        .path = "limit.idl",
+        .from = "Owner",
+        .to = "Target",
+        .kind = .type_reference,
+    }));
 }

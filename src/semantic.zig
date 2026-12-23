@@ -119,6 +119,11 @@ fn interfaceObjectBuiltin(name: []const u8) bool {
 
 fn typeExists(doc: ast.Document, name: []const u8) bool {
     if (builtin(name)) return true;
+    if (doc.symbol_index) |index| {
+        const declared_interface = if (index.interfaces.get(name)) |interface_index| !doc.interfaces[interface_index].mixin else false;
+        return declared_interface or index.dictionaries.get(name) != null or
+            index.enumerations.get(name) != null or index.typedefs.get(name) != null or index.callbacks.get(name) != null;
+    }
     for (doc.interfaces) |item| if (equal(item.name, name) and !item.mixin) return true;
     for (doc.dictionaries) |item| if (equal(item.name, name)) return true;
     for (doc.enumerations) |item| if (equal(item.name, name)) return true;
@@ -136,19 +141,70 @@ fn typeEquivalent(a: ast.Type, b: ast.Type) bool {
 
 fn resolvedType(doc: ast.Document, ty: ast.Type, depth: usize) ast.Type {
     if (depth > doc.typedefs.len + ast.max_type_depth or ty.union_types.len != 0 or ty.generic_args.len != 0) return ty;
+    if (doc.symbol_index) |index| if (index.typedefs.get(ty.name)) |typedef_index| if (index.resolved_typedefs) |resolved| if (resolved[typedef_index]) |cached| {
+        var result = cached;
+        result.nullable = result.nullable or ty.nullable;
+        return result;
+    };
     var current = ty;
+    var nullable = ty.nullable;
     var hops: usize = 0;
     while (typedefIndex(doc, current.name)) |index| {
-        if (hops > doc.typedefs.len + ast.max_type_depth) return current;
+        if (hops > doc.typedefs.len + ast.max_type_depth) {
+            current.nullable = current.nullable or nullable;
+            return current;
+        }
+        nullable = nullable or current.nullable or doc.typedefs[index].ty.nullable;
         current = doc.typedefs[index].ty;
         hops += 1;
         if (current.union_types.len != 0 or current.generic_args.len != 0) {
-            current.nullable = current.nullable or ty.nullable;
+            current.nullable = current.nullable or nullable;
             return current;
         }
     }
-    current.nullable = current.nullable or ty.nullable;
+    current.nullable = current.nullable or nullable;
     return current;
+}
+
+/// Precompute the terminal type and accumulated nullability for every direct
+/// typedef chain once per compilation. The semantic pass still keeps the
+/// iterative fallback for callers that provide an unindexed AST directly.
+fn cacheTypedefResolutions(allocator: std.mem.Allocator, doc: ast.Document) Error!void {
+    const symbol_index = doc.symbol_index orelse return;
+    const resolved = symbol_index.resolved_typedefs orelse return;
+    var path: std.ArrayList(usize) = .empty;
+    defer path.deinit(allocator);
+
+    for (doc.typedefs, 0..) |_, start| {
+        if (resolved[start] != null) continue;
+        path.clearRetainingCapacity();
+        var current = start;
+        var nullable = false;
+        var terminal: ast.Type = doc.typedefs[start].ty;
+        while (true) {
+            if (resolved[current]) |cached| {
+                terminal = cached;
+                break;
+            }
+            try path.append(allocator, current);
+            const target = doc.typedefs[current].ty;
+            nullable = nullable or target.nullable;
+            if (target.union_types.len != 0 or target.generic_args.len != 0) {
+                terminal = target;
+                break;
+            }
+            const next = typedefIndex(doc, target.name) orelse {
+                terminal = target;
+                break;
+            };
+            current = next;
+        }
+        for (path.items) |index| {
+            var cached = terminal;
+            cached.nullable = cached.nullable or nullable;
+            resolved[index] = cached;
+        }
+    }
 }
 
 fn typeEquivalentResolved(doc: ast.Document, left: ast.Type, right: ast.Type, depth: usize) bool {
@@ -321,16 +377,20 @@ fn nullableUnionMemberCount(ty: ast.Type) usize {
 
 fn nullableUnionMemberCountResolved(doc: ast.Document, ty: ast.Type, depth: usize) usize {
     if (depth > doc.typedefs.len + ast.max_type_depth) return 2;
-    if (ty.union_types.len == 0 and ty.generic_args.len == 0) {
-        if (typedefIndex(doc, ty.name)) |index| {
-            var resolved = doc.typedefs[index].ty;
-            resolved.nullable = resolved.nullable or ty.nullable;
-            return nullableUnionMemberCountResolved(doc, resolved, depth + 1);
-        }
+    var current = ty;
+    var nullable = ty.nullable;
+    var hops: usize = 0;
+    while (current.union_types.len == 0 and current.generic_args.len == 0) {
+        const index = typedefIndex(doc, current.name) orelse break;
+        nullable = nullable or current.nullable or doc.typedefs[index].ty.nullable;
+        current = doc.typedefs[index].ty;
+        hops += 1;
+        if (hops > doc.typedefs.len + ast.max_type_depth) return 2;
     }
-    if (ty.union_types.len == 0) return if (ty.nullable) 1 else 0;
+    current.nullable = current.nullable or nullable;
+    if (current.union_types.len == 0) return if (current.nullable) 1 else 0;
     var count: usize = 0;
-    for (ty.union_types) |member| count += nullableUnionMemberCountResolved(doc, member, depth + 1);
+    for (current.union_types) |member| count += nullableUnionMemberCountResolved(doc, member, depth + 1);
     return count;
 }
 
@@ -358,9 +418,18 @@ fn flattenedUnionMemberAt(ty: ast.Type, index: usize) ast.Type {
 
 fn typeIncludesNullableResolved(doc: ast.Document, ty: ast.Type, depth: usize) bool {
     if (depth > doc.typedefs.len + ast.max_type_depth) return true;
-    if (ty.nullable) return true;
-    if (typedefIndex(doc, ty.name)) |index| return typeIncludesNullableResolved(doc, doc.typedefs[index].ty, depth + 1);
-    return ty.union_types.len != 0 and nullableUnionMemberCount(ty) == 1;
+    var current = ty;
+    var nullable = ty.nullable;
+    var hops: usize = 0;
+    while (current.union_types.len == 0 and current.generic_args.len == 0) {
+        const index = typedefIndex(doc, current.name) orelse break;
+        nullable = nullable or current.nullable or doc.typedefs[index].ty.nullable;
+        current = doc.typedefs[index].ty;
+        hops += 1;
+        if (hops > doc.typedefs.len + ast.max_type_depth) return true;
+    }
+    if (nullable or current.nullable) return true;
+    return current.union_types.len != 0 and nullableUnionMemberCount(current) == 1;
 }
 
 fn includesDictionaryType(doc: ast.Document, ty: ast.Type) bool {
@@ -376,29 +445,53 @@ fn typeContainsUndefined(ty: ast.Type) bool {
 
 fn typeContainsUndefinedResolved(doc: ast.Document, ty: ast.Type, depth: usize) bool {
     if (depth > doc.typedefs.len + ast.max_type_depth) return true;
-    if (typedefIndex(doc, ty.name)) |index| return typeContainsUndefinedResolved(doc, doc.typedefs[index].ty, depth + 1);
-    if (equal(ty.name, "undefined")) return true;
-    for (ty.union_types) |member| if (typeContainsUndefinedResolved(doc, member, depth + 1)) return true;
-    for (ty.generic_args) |member| if (typeContainsUndefinedResolved(doc, member, depth + 1)) return true;
+    var current = ty;
+    var hops: usize = 0;
+    while (current.union_types.len == 0 and current.generic_args.len == 0) {
+        if (equal(current.name, "undefined")) return true;
+        const index = typedefIndex(doc, current.name) orelse break;
+        current = doc.typedefs[index].ty;
+        hops += 1;
+        if (hops > doc.typedefs.len + ast.max_type_depth) return true;
+    }
+    if (equal(current.name, "undefined")) return true;
+    for (current.union_types) |member| if (typeContainsUndefinedResolved(doc, member, depth + 1)) return true;
+    for (current.generic_args) |member| if (typeContainsUndefinedResolved(doc, member, depth + 1)) return true;
     return false;
 }
 
 fn resolvesDictionaryType(doc: ast.Document, ty: ast.Type, depth: usize) bool {
     if (depth > doc.typedefs.len + doc.dictionaries.len + ast.max_type_depth) return false;
-    if (dictionaryIndex(doc, ty.name) != null) return true;
-    if (typedefIndex(doc, ty.name)) |index| return resolvesDictionaryType(doc, doc.typedefs[index].ty, depth + 1);
-    for (ty.union_types) |member| if (resolvesDictionaryType(doc, member, depth + 1)) return true;
+    var current = ty;
+    var hops: usize = 0;
+    while (current.union_types.len == 0 and current.generic_args.len == 0) {
+        if (dictionaryIndex(doc, current.name) != null) return true;
+        const index = typedefIndex(doc, current.name) orelse break;
+        current = doc.typedefs[index].ty;
+        hops += 1;
+        if (hops > doc.typedefs.len + doc.dictionaries.len + ast.max_type_depth) return false;
+    }
+    if (dictionaryIndex(doc, current.name) != null) return true;
+    for (current.union_types) |member| if (resolvesDictionaryType(doc, member, depth + 1)) return true;
     return false;
 }
 
 fn typeContainsNullableDictionaryDepth(doc: ast.Document, ty: ast.Type, depth: usize) bool {
     if (depth > doc.typedefs.len + doc.dictionaries.len + ast.max_type_depth) return false;
-    if (ty.nullable) {
-        if (resolvesDictionaryType(doc, ty, depth + 1)) return true;
+    var current = ty;
+    var nullable = ty.nullable;
+    var hops: usize = 0;
+    while (current.union_types.len == 0 and current.generic_args.len == 0) {
+        nullable = nullable or current.nullable;
+        const index = typedefIndex(doc, current.name) orelse break;
+        current = doc.typedefs[index].ty;
+        hops += 1;
+        if (hops > doc.typedefs.len + doc.dictionaries.len + ast.max_type_depth) return false;
     }
-    if (typedefIndex(doc, ty.name)) |index| if (typeContainsNullableDictionaryDepth(doc, doc.typedefs[index].ty, depth + 1)) return true;
-    for (ty.union_types) |member| if (typeContainsNullableDictionaryDepth(doc, member, depth + 1)) return true;
-    for (ty.generic_args) |member| if (typeContainsNullableDictionaryDepth(doc, member, depth + 1)) return true;
+    nullable = nullable or current.nullable;
+    if (nullable and resolvesDictionaryType(doc, current, depth + 1)) return true;
+    for (current.union_types) |member| if (typeContainsNullableDictionaryDepth(doc, member, depth + 1)) return true;
+    for (current.generic_args) |member| if (typeContainsNullableDictionaryDepth(doc, member, depth + 1)) return true;
     return false;
 }
 
@@ -914,20 +1007,25 @@ fn indexedPropertyGetterType(doc: ast.Document, members: []const ast.Member) ?as
 }
 
 fn interfaceHasIndexedPropertyGetter(doc: ast.Document, name: []const u8, depth: usize) Error!?ast.Type {
-    if (depth > doc.interfaces.len) return error.InheritanceCycle;
-    if (interfaceIndex(doc, name) == null) return error.UnknownInheritance;
-    for (doc.interfaces) |fragment| {
-        if (!equal(fragment.name, name)) continue;
-        if (indexedPropertyGetterType(doc, fragment.members)) |result| return result;
+    _ = depth;
+    var current = name;
+    var steps: usize = 0;
+    while (true) {
+        if (steps > doc.interfaces.len) return error.InheritanceCycle;
+        if (interfaceIndex(doc, current) == null) return error.UnknownInheritance;
+        for (doc.interfaces) |fragment| {
+            if (!equal(fragment.name, current)) continue;
+            if (indexedPropertyGetterType(doc, fragment.members)) |result| return result;
+        }
+        for (doc.includes) |include| {
+            if (!equal(include.target, current)) continue;
+            for (doc.interfaces) |mixin| if (mixin.mixin and equal(mixin.name, include.mixin)) {
+                if (indexedPropertyGetterType(doc, mixin.members)) |result| return result;
+            };
+        }
+        current = interfaceInheritance(doc, current) orelse return null;
+        steps += 1;
     }
-    for (doc.includes) |include| {
-        if (!equal(include.target, name)) continue;
-        for (doc.interfaces) |mixin| if (mixin.mixin and equal(mixin.name, include.mixin)) {
-            if (indexedPropertyGetterType(doc, mixin.members)) |result| return result;
-        };
-    }
-    const parent = interfaceInheritance(doc, name) orelse return null;
-    return interfaceHasIndexedPropertyGetter(doc, parent, depth + 1);
 }
 
 fn interfaceDefinesNamedPropertyGetter(doc: ast.Document, name: []const u8) bool {
@@ -936,15 +1034,20 @@ fn interfaceDefinesNamedPropertyGetter(doc: ast.Document, name: []const u8) bool
 }
 
 fn interfaceHasNamedPropertyGetter(doc: ast.Document, name: []const u8, depth: usize) Error!bool {
-    if (depth > doc.interfaces.len) return error.InheritanceCycle;
-    for (doc.interfaces) |fragment| if (equal(fragment.name, name) and hasNamedPropertyGetter(doc, fragment.members)) return true;
-    if (interfaceIndex(doc, name) == null) return error.UnknownInheritance;
-    for (doc.includes) |include| {
-        if (!equal(include.target, name)) continue;
-        for (doc.interfaces) |mixin| if (mixin.mixin and equal(mixin.name, include.mixin) and hasNamedPropertyGetter(doc, mixin.members)) return true;
+    _ = depth;
+    var current = name;
+    var steps: usize = 0;
+    while (true) {
+        if (steps > doc.interfaces.len) return error.InheritanceCycle;
+        for (doc.interfaces) |fragment| if (equal(fragment.name, current) and hasNamedPropertyGetter(doc, fragment.members)) return true;
+        if (interfaceIndex(doc, current) == null) return error.UnknownInheritance;
+        for (doc.includes) |include| {
+            if (!equal(include.target, current)) continue;
+            for (doc.interfaces) |mixin| if (mixin.mixin and equal(mixin.name, include.mixin) and hasNamedPropertyGetter(doc, mixin.members)) return true;
+        }
+        current = interfaceInheritance(doc, current) orelse return false;
+        steps += 1;
     }
-    const parent = interfaceInheritance(doc, name) orelse return false;
-    return interfaceHasNamedPropertyGetter(doc, parent, depth + 1);
 }
 
 fn memberHasLegacyUnforgeable(member: ast.Member) bool {
@@ -965,20 +1068,25 @@ fn memberIsUnforgeableShadowCandidate(member: ast.Member, name: []const u8) bool
 }
 
 fn interfaceHasUnforgeableMember(doc: ast.Document, name: []const u8, member_name: []const u8, depth: usize) Error!bool {
-    if (depth > doc.interfaces.len) return error.InheritanceCycle;
-    if (interfaceIndex(doc, name) == null) return error.UnknownInheritance;
-    for (doc.interfaces) |fragment| {
-        if (!equal(fragment.name, name)) continue;
-        for (fragment.members) |member| if (equal(member.name(), member_name) and memberHasLegacyUnforgeable(member)) return true;
+    _ = depth;
+    var current = name;
+    var steps: usize = 0;
+    while (true) {
+        if (steps > doc.interfaces.len) return error.InheritanceCycle;
+        if (interfaceIndex(doc, current) == null) return error.UnknownInheritance;
+        for (doc.interfaces) |fragment| {
+            if (!equal(fragment.name, current)) continue;
+            for (fragment.members) |member| if (equal(member.name(), member_name) and memberHasLegacyUnforgeable(member)) return true;
+        }
+        for (doc.includes) |include| {
+            if (!equal(include.target, current)) continue;
+            for (doc.interfaces) |mixin| if (mixin.mixin and equal(mixin.name, include.mixin)) {
+                for (mixin.members) |member| if (equal(member.name(), member_name) and memberHasLegacyUnforgeable(member)) return true;
+            };
+        }
+        current = interfaceInheritance(doc, current) orelse return false;
+        steps += 1;
     }
-    for (doc.includes) |include| {
-        if (!equal(include.target, name)) continue;
-        for (doc.interfaces) |mixin| if (mixin.mixin and equal(mixin.name, include.mixin)) {
-            for (mixin.members) |member| if (equal(member.name(), member_name) and memberHasLegacyUnforgeable(member)) return true;
-        };
-    }
-    const parent = interfaceInheritance(doc, name) orelse return false;
-    return interfaceHasUnforgeableMember(doc, parent, member_name, depth + 1);
 }
 
 fn validateLegacyUnforgeableRules(doc: ast.Document, iface: ast.Interface) Error!void {
@@ -1009,11 +1117,17 @@ fn interfaceHasExtendedAttribute(doc: ast.Document, name: []const u8, attribute_
 }
 
 fn hasInterfaceAncestorExtendedAttribute(doc: ast.Document, start: usize, attribute_name: []const u8, depth: usize) Error!bool {
-    if (depth > doc.interfaces.len) return error.InheritanceCycle;
-    const parent = interfaceInheritance(doc, doc.interfaces[start].name) orelse return false;
-    const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
-    if (interfaceHasExtendedAttribute(doc, parent, attribute_name)) return true;
-    return hasInterfaceAncestorExtendedAttribute(doc, parent_index, attribute_name, depth + 1);
+    _ = depth;
+    var current = start;
+    var steps: usize = 0;
+    while (true) {
+        if (steps > doc.interfaces.len) return error.InheritanceCycle;
+        const parent = interfaceInheritance(doc, doc.interfaces[current].name) orelse return false;
+        const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
+        if (interfaceHasExtendedAttribute(doc, parent, attribute_name)) return true;
+        current = parent_index;
+        steps += 1;
+    }
 }
 
 fn validateInterfaceLegacyExtendedAttributes(doc: ast.Document, iface: ast.Interface) Error!void {
@@ -1038,6 +1152,7 @@ fn validateInterfaceLegacyExtendedAttributes(doc: ast.Document, iface: ast.Inter
 }
 
 fn namespaceDeclared(doc: ast.Document, name: []const u8) bool {
+    if (doc.symbol_index) |index| return index.namespaces.get(name) != null;
     for (doc.namespaces) |item| if (equal(item.name, name)) return true;
     return false;
 }
@@ -1161,26 +1276,31 @@ fn declaredInterface(doc: ast.Document, name: []const u8) bool {
 }
 
 fn interfaceHasWritableAttribute(doc: ast.Document, name: []const u8, member_name: []const u8, depth: usize) Error!bool {
-    if (depth > doc.interfaces.len) return error.InheritanceCycle;
-    if (interfaceIndex(doc, name) == null) return error.UnknownType;
-    for (doc.interfaces) |fragment| {
-        if (!equal(fragment.name, name)) continue;
-        for (fragment.members) |member| switch (member) {
-            .attribute => |attribute| if (equal(attribute.name, member_name) and !attribute.readonly) return true,
-            else => {},
-        };
-    }
-    for (doc.includes) |include| {
-        if (!equal(include.target, name)) continue;
-        for (doc.interfaces) |mixin| if (mixin.mixin and equal(mixin.name, include.mixin)) {
-            for (mixin.members) |member| switch (member) {
+    _ = depth;
+    var current = name;
+    var steps: usize = 0;
+    while (true) {
+        if (steps > doc.interfaces.len) return error.InheritanceCycle;
+        if (interfaceIndex(doc, current) == null) return error.UnknownType;
+        for (doc.interfaces) |fragment| {
+            if (!equal(fragment.name, current)) continue;
+            for (fragment.members) |member| switch (member) {
                 .attribute => |attribute| if (equal(attribute.name, member_name) and !attribute.readonly) return true,
                 else => {},
             };
-        };
+        }
+        for (doc.includes) |include| {
+            if (!equal(include.target, current)) continue;
+            for (doc.interfaces) |mixin| if (mixin.mixin and equal(mixin.name, include.mixin)) {
+                for (mixin.members) |member| switch (member) {
+                    .attribute => |attribute| if (equal(attribute.name, member_name) and !attribute.readonly) return true,
+                    else => {},
+                };
+            };
+        }
+        current = interfaceInheritance(doc, current) orelse return false;
+        steps += 1;
     }
-    if (interfaceInheritance(doc, name)) |parent| return interfaceHasWritableAttribute(doc, parent, member_name, depth + 1);
-    return false;
 }
 
 fn isInterfaceObjectType(doc: ast.Document, ty: ast.Type) bool {
@@ -1195,42 +1315,52 @@ fn isPromiseType(doc: ast.Document, ty: ast.Type) bool {
 }
 
 fn interfaceAttribute(doc: ast.Document, name: []const u8, member_name: []const u8, depth: usize) Error!?ast.Attribute {
-    if (depth > doc.interfaces.len) return error.InheritanceCycle;
-    if (interfaceIndex(doc, name) == null) return error.UnknownType;
-    // Partial interface declarations contribute members to the same exposed
-    // interface. Searching only the first fragment makes PutForwards and
-    // inherited attribute checks depend on source-file ordering.
-    for (doc.interfaces) |fragment| {
-        if (!equal(fragment.name, name)) continue;
-        for (fragment.members) |member| switch (member) {
-            .attribute => |attribute| if (equal(attribute.name, member_name)) return attribute,
-            else => {},
-        };
-    }
-    for (doc.includes) |include| {
-        if (!equal(include.target, name)) continue;
-        for (doc.interfaces) |mixin| if (mixin.mixin and equal(mixin.name, include.mixin)) {
-            for (mixin.members) |member| switch (member) {
+    _ = depth;
+    var current = name;
+    var steps: usize = 0;
+    while (true) {
+        if (steps > doc.interfaces.len) return error.InheritanceCycle;
+        if (interfaceIndex(doc, current) == null) return error.UnknownType;
+        // Partial interface declarations contribute members to the same
+        // exposed interface. Search every fragment before walking upward.
+        for (doc.interfaces) |fragment| {
+            if (!equal(fragment.name, current)) continue;
+            for (fragment.members) |member| switch (member) {
                 .attribute => |attribute| if (equal(attribute.name, member_name)) return attribute,
                 else => {},
             };
-        };
+        }
+        for (doc.includes) |include| {
+            if (!equal(include.target, current)) continue;
+            for (doc.interfaces) |mixin| if (mixin.mixin and equal(mixin.name, include.mixin)) {
+                for (mixin.members) |member| switch (member) {
+                    .attribute => |attribute| if (equal(attribute.name, member_name)) return attribute,
+                    else => {},
+                };
+            };
+        }
+        current = interfaceInheritance(doc, current) orelse return null;
+        steps += 1;
     }
-    if (interfaceInheritance(doc, name)) |parent| return interfaceAttribute(doc, parent, member_name, depth + 1);
-    return null;
 }
 
 fn forwardedAttributeChainValid(doc: ast.Document, name: []const u8, member_name: []const u8, depth: usize) Error!bool {
-    if (depth > doc.interfaces.len + doc.typedefs.len + ast.max_type_depth) return false;
-    const source = try interfaceAttribute(doc, name, member_name, 0) orelse return false;
-    const forward = extendedAttribute(source.extended_attributes, "PutForwards") orelse return !source.readonly;
-    const target_type = resolvedType(doc, source.ty, 0);
-    if (!isInterfaceObjectType(doc, source.ty) or forward.value == null) return false;
-    const target_name = target_type.name;
-    const target_attribute = try interfaceAttribute(doc, target_name, forward.value.?, 0) orelse return false;
-    if (extendedAttribute(target_attribute.extended_attributes, "PutForwards") != null)
-        return forwardedAttributeChainValid(doc, target_name, forward.value.?, depth + 1);
-    return !target_attribute.readonly;
+    _ = depth;
+    var current_name = name;
+    var current_member = member_name;
+    var steps: usize = 0;
+    while (true) {
+        if (steps > doc.interfaces.len + doc.typedefs.len + ast.max_type_depth) return false;
+        const source = try interfaceAttribute(doc, current_name, current_member, 0) orelse return false;
+        const forward = extendedAttribute(source.extended_attributes, "PutForwards") orelse return !source.readonly;
+        const target_type = resolvedType(doc, source.ty, 0);
+        if (!isInterfaceObjectType(doc, source.ty) or forward.value == null) return false;
+        current_name = target_type.name;
+        current_member = forward.value.?;
+        const target_attribute = try interfaceAttribute(doc, current_name, current_member, 0) orelse return false;
+        if (extendedAttribute(target_attribute.extended_attributes, "PutForwards") == null) return !target_attribute.readonly;
+        steps += 1;
+    }
 }
 
 fn validateOperationExtendedAttributes(doc: ast.Document, operation: ast.Operation) Error!void {
@@ -1324,31 +1454,33 @@ fn validateAttributeExtendedAttributes(doc: ast.Document, attribute: ast.Attribu
 }
 
 fn interfaceHasToJSON(doc: ast.Document, name: []const u8, depth: usize) bool {
-    if (depth > doc.interfaces.len) return false;
-    if (interfaceIndex(doc, name) == null) return false;
-    for (doc.interfaces) |fragment| {
-        if (!equal(fragment.name, name)) continue;
-        for (fragment.members) |member| switch (member) {
-            .operation => |operation| if (equal(operation.name, "toJSON")) return true,
-            else => {},
-        };
-    }
-    // Included interface mixins contribute members to the effective
-    // interface.  Omitting this edge makes JSON-serializable interfaces
-    // depend on whether a toJSON declaration was written directly or arrived
-    // through an includes statement.
-    for (doc.includes) |include| {
-        if (!equal(include.target, name)) continue;
-        for (doc.interfaces) |mixin| {
-            if (!mixin.mixin or !equal(mixin.name, include.mixin)) continue;
-            for (mixin.members) |member| switch (member) {
+    _ = depth;
+    var current = name;
+    var steps: usize = 0;
+    while (true) {
+        if (steps > doc.interfaces.len) return false;
+        if (interfaceIndex(doc, current) == null) return false;
+        for (doc.interfaces) |fragment| {
+            if (!equal(fragment.name, current)) continue;
+            for (fragment.members) |member| switch (member) {
                 .operation => |operation| if (equal(operation.name, "toJSON")) return true,
                 else => {},
             };
         }
+        // Included interface mixins contribute to the effective interface.
+        for (doc.includes) |include| {
+            if (!equal(include.target, current)) continue;
+            for (doc.interfaces) |mixin| {
+                if (!mixin.mixin or !equal(mixin.name, include.mixin)) continue;
+                for (mixin.members) |member| switch (member) {
+                    .operation => |operation| if (equal(operation.name, "toJSON")) return true,
+                    else => {},
+                };
+            }
+        }
+        current = interfaceInheritance(doc, current) orelse return false;
+        steps += 1;
     }
-    if (interfaceInheritance(doc, name)) |parent| return interfaceHasToJSON(doc, parent, depth + 1);
-    return false;
 }
 
 fn isJsonType(doc: ast.Document, ty: ast.Type, depth: usize) bool {
@@ -1848,6 +1980,11 @@ fn callbackOperationGroupCount(members: []const ast.Member) usize {
 }
 
 fn enumContains(doc: ast.Document, name: []const u8, value: []const u8) bool {
+    if (doc.symbol_index) |index| {
+        const item = doc.enumerations[index.enumerations.get(name) orelse return true];
+        for (item.values) |candidate| if (equal(candidate, value)) return true;
+        return false;
+    }
     for (doc.enumerations) |item| {
         if (!equal(item.name, name)) continue;
         for (item.values) |candidate| if (equal(candidate, value)) return true;
@@ -1992,11 +2129,21 @@ fn dictionaryNamed(doc: ast.Document, name: []const u8) bool {
 
 fn defaultMatchesType(doc: ast.Document, ty: ast.Type, value: []const u8, depth: usize) bool {
     if (depth > doc.typedefs.len + ast.max_type_depth) return false;
-    if (typedefIndex(doc, ty.name)) |index| {
-        var resolved = doc.typedefs[index].ty;
-        resolved.nullable = resolved.nullable or ty.nullable;
-        return defaultMatchesType(doc, resolved, value, depth + 1);
+    var current = ty;
+    var nullable = ty.nullable;
+    var hops: usize = 0;
+    while (current.union_types.len == 0 and current.generic_args.len == 0) {
+        const index = typedefIndex(doc, current.name) orelse break;
+        nullable = nullable or current.nullable or doc.typedefs[index].ty.nullable;
+        current = doc.typedefs[index].ty;
+        hops += 1;
+        if (hops > doc.typedefs.len + ast.max_type_depth) return false;
     }
+    current.nullable = current.nullable or nullable;
+    return defaultMatchesTypeResolved(doc, current, value, depth);
+}
+
+fn defaultMatchesTypeResolved(doc: ast.Document, ty: ast.Type, value: []const u8, depth: usize) bool {
     if (equal(value, "null")) return ty.nullable or equal(ty.name, "any");
     if (ty.union_types.len != 0) {
         for (ty.union_types) |member| if (defaultMatchesType(doc, member, value, depth + 1)) return true;
@@ -2071,28 +2218,50 @@ fn includesDefaultableDictionary(doc: ast.Document, ty: ast.Type, depth: usize) 
 
 fn typeContainsObservableArray(doc: ast.Document, ty: ast.Type, depth: usize) bool {
     if (depth > doc.typedefs.len + ast.max_type_depth) return false;
-    if (equal(ty.name, "ObservableArray")) return true;
-    for (ty.generic_args) |argument| if (typeContainsObservableArray(doc, argument, depth + 1)) return true;
-    for (ty.union_types) |member| if (typeContainsObservableArray(doc, member, depth + 1)) return true;
-    if (typedefIndex(doc, ty.name)) |index| return typeContainsObservableArray(doc, doc.typedefs[index].ty, depth + 1);
+    var current = ty;
+    var hops: usize = 0;
+    while (current.union_types.len == 0 and current.generic_args.len == 0) {
+        if (equal(current.name, "ObservableArray")) return true;
+        const index = typedefIndex(doc, current.name) orelse break;
+        current = doc.typedefs[index].ty;
+        hops += 1;
+        if (hops > doc.typedefs.len + ast.max_type_depth) return false;
+    }
+    if (equal(current.name, "ObservableArray")) return true;
+    for (current.generic_args) |argument| if (typeContainsObservableArray(doc, argument, depth + 1)) return true;
+    for (current.union_types) |member| if (typeContainsObservableArray(doc, member, depth + 1)) return true;
     return false;
 }
 
 fn observableArrayElement(doc: ast.Document, ty: ast.Type, depth: usize) ?ast.Type {
     if (depth > doc.typedefs.len + ast.max_type_depth) return null;
-    if (equal(ty.name, "ObservableArray")) return if (ty.generic_args.len == 1) ty.generic_args[0] else null;
-    if (typedefIndex(doc, ty.name)) |index| return observableArrayElement(doc, doc.typedefs[index].ty, depth + 1);
+    var current = ty;
+    var hops: usize = 0;
+    while (current.union_types.len == 0 and current.generic_args.len == 0) {
+        const index = typedefIndex(doc, current.name) orelse break;
+        current = doc.typedefs[index].ty;
+        hops += 1;
+        if (hops > doc.typedefs.len + ast.max_type_depth) return null;
+    }
+    if (equal(current.name, "ObservableArray")) return if (current.generic_args.len == 1) current.generic_args[0] else null;
     return null;
 }
 
 fn invalidObservableArrayElement(doc: ast.Document, ty: ast.Type, depth: usize) bool {
     if (depth > doc.typedefs.len + doc.dictionaries.len + ast.max_type_depth) return false;
-    if (equal(ty.name, "sequence") or equal(ty.name, "record") or equal(ty.name, "ObservableArray") or
-        dictionaryIndex(doc, ty.name) != null) return true;
-    if (typedefIndex(doc, ty.name)) |index| {
-        if (invalidObservableArrayElement(doc, doc.typedefs[index].ty, depth + 1)) return true;
+    var current = ty;
+    var hops: usize = 0;
+    while (current.union_types.len == 0 and current.generic_args.len == 0) {
+        if (equal(current.name, "sequence") or equal(current.name, "record") or equal(current.name, "ObservableArray") or
+            dictionaryIndex(doc, current.name) != null) return true;
+        const index = typedefIndex(doc, current.name) orelse break;
+        current = doc.typedefs[index].ty;
+        hops += 1;
+        if (hops > doc.typedefs.len + doc.dictionaries.len + ast.max_type_depth) return false;
     }
-    for (ty.union_types) |member| if (invalidObservableArrayElement(doc, member, depth + 1)) return true;
+    if (equal(current.name, "sequence") or equal(current.name, "record") or equal(current.name, "ObservableArray") or
+        dictionaryIndex(doc, current.name) != null) return true;
+    for (current.union_types) |member| if (invalidObservableArrayElement(doc, member, depth + 1)) return true;
     return false;
 }
 
@@ -2104,21 +2273,28 @@ fn validateObservableArrayUse(doc: ast.Document, ty: ast.Type, allow_regular_att
 }
 
 fn interfaceIndex(doc: ast.Document, name: []const u8) ?usize {
+    if (doc.symbol_index) |index| return index.interfaces.get(name);
     for (doc.interfaces, 0..) |item, i| if (equal(item.name, name)) return i;
     return null;
 }
 
 fn interfaceInheritance(doc: ast.Document, name: []const u8) ?[]const u8 {
+    if (doc.symbol_index) |index| {
+        const item = doc.interfaces[index.interfaces.get(name) orelse return null];
+        return item.inheritance;
+    }
     for (doc.interfaces) |item| if (equal(item.name, name)) if (item.inheritance) |parent| return parent;
     return null;
 }
 
 fn dictionaryIndex(doc: ast.Document, name: []const u8) ?usize {
+    if (doc.symbol_index) |index| return index.dictionaries.get(name);
     for (doc.dictionaries, 0..) |item, i| if (equal(item.name, name)) return i;
     return null;
 }
 
 fn typedefIndex(doc: ast.Document, name: []const u8) ?usize {
+    if (doc.symbol_index) |index| return index.typedefs.get(name);
     // Most generated IDL aliases refer to an earlier alias. Searching from the
     // end makes that hot path O(1) while preserving source order and API shape.
     var i = doc.typedefs.len;
@@ -2684,10 +2860,15 @@ fn validateTypedefCycles(allocator: std.mem.Allocator, doc: ast.Document) Error!
 }
 
 /// Validate all definitions and references without mutating ownership.
-pub fn analyzeWithAllocator(allocator: std.mem.Allocator, doc: ast.Document) Error!void {
+pub fn analyzeWithAllocator(allocator: std.mem.Allocator, input_doc: ast.Document) Error!void {
+    var symbol_index = try ast.SymbolIndex.init(allocator, input_doc);
+    defer symbol_index.deinit();
+    var doc = input_doc;
+    doc.symbol_index = &symbol_index;
     try validateNamedDefinitionCollisions(allocator, doc);
     try validatePartialGroups(allocator, doc);
     try validateTypedefCycles(allocator, doc);
+    try cacheTypedefResolutions(allocator, doc);
     try validateInterfaceInheritanceGraph(allocator, doc);
     try validateDictionaryInheritanceGraph(allocator, doc);
     var any_collection = false;
@@ -4714,4 +4895,27 @@ test "large typedef and inheritance chains stay iterative" {
         try inheritance_source.appendSlice(allocator, line);
     }
     try analyze(try parser.parseDocument(allocator, inheritance_source.items));
+}
+
+test "resolved typedef chains preserve nullable state across every hop" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const doc = try parser.parseDocument(arena.allocator(), "typedef long Base; typedef Base? Nullable; typedef Nullable Alias; dictionary Example { Alias value; }; ");
+    const resolved = resolvedType(doc, .{ .name = "Alias" }, 0);
+    try std.testing.expectEqualStrings("long", resolved.name);
+    try std.testing.expect(resolved.nullable);
+    try analyze(doc);
+
+    const generic = try parser.parseDocument(arena.allocator(), "typedef long? Maybe; interface Generic { attribute sequence<Maybe> values; }; ");
+    try analyze(generic);
+
+    const invalid_union = try parser.parseDocument(arena.allocator(), "typedef long? Maybe; interface Union { undefined take((Maybe or DOMString) value); }; ");
+    try std.testing.expectError(error.InvalidUnion, analyze(invalid_union));
+
+    const invalid_dictionary = try parser.parseDocument(arena.allocator(), "dictionary Options {}; typedef Options Maybe; interface DictionaryUse { undefined take(Maybe? value); }; ");
+    try std.testing.expectError(error.InvalidNullableDictionary, analyze(invalid_dictionary));
+
+    const invalid_undefined = try parser.parseDocument(arena.allocator(), "typedef undefined Maybe; typedef Maybe Alias; interface UndefinedUse { undefined take(Alias? value); }; ");
+    try std.testing.expectError(error.InvalidNullableVoid, analyze(invalid_undefined));
 }

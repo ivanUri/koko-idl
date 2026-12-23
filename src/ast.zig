@@ -1,5 +1,6 @@
 //! Source-backed WebIDL AST. Every identifier borrows the original source bytes.
 //! Node arrays are allocated by the caller's allocator, ideally an arena.
+const std = @import("std");
 pub const Span = struct {
     start: usize = 0,
     end: usize = 0,
@@ -185,6 +186,51 @@ pub const Include = struct {
     span: Span = .{},
 };
 
+/// Compilation-local name indexes. Keys borrow source-backed declaration
+/// names; the owning allocator only manages the hash-table storage.
+pub const SymbolIndex = struct {
+    allocator: std.mem.Allocator,
+    interfaces: std.StringHashMap(usize),
+    dictionaries: std.StringHashMap(usize),
+    enumerations: std.StringHashMap(usize),
+    typedefs: std.StringHashMap(usize),
+    callbacks: std.StringHashMap(usize),
+    namespaces: std.StringHashMap(usize),
+    resolved_typedefs: ?[]?Type = null,
+
+    pub fn init(allocator: std.mem.Allocator, doc: Document) !SymbolIndex {
+        var result = SymbolIndex{
+            .allocator = allocator,
+            .interfaces = std.StringHashMap(usize).init(allocator),
+            .dictionaries = std.StringHashMap(usize).init(allocator),
+            .enumerations = std.StringHashMap(usize).init(allocator),
+            .typedefs = std.StringHashMap(usize).init(allocator),
+            .callbacks = std.StringHashMap(usize).init(allocator),
+            .namespaces = std.StringHashMap(usize).init(allocator),
+        };
+        errdefer result.deinit();
+        for (doc.interfaces, 0..) |item, index| if (result.interfaces.get(item.name) == null) try result.interfaces.put(item.name, index);
+        for (doc.dictionaries, 0..) |item, index| if (result.dictionaries.get(item.name) == null) try result.dictionaries.put(item.name, index);
+        for (doc.enumerations, 0..) |item, index| if (result.enumerations.get(item.name) == null) try result.enumerations.put(item.name, index);
+        for (doc.typedefs, 0..) |item, index| if (result.typedefs.get(item.name) == null) try result.typedefs.put(item.name, index);
+        for (doc.callbacks, 0..) |item, index| if (result.callbacks.get(item.name) == null) try result.callbacks.put(item.name, index);
+        for (doc.namespaces, 0..) |item, index| if (result.namespaces.get(item.name) == null) try result.namespaces.put(item.name, index);
+        result.resolved_typedefs = try allocator.alloc(?Type, doc.typedefs.len);
+        for (result.resolved_typedefs.?) |*item| item.* = null;
+        return result;
+    }
+
+    pub fn deinit(self: *SymbolIndex) void {
+        self.interfaces.deinit();
+        self.dictionaries.deinit();
+        self.enumerations.deinit();
+        self.typedefs.deinit();
+        self.callbacks.deinit();
+        self.namespaces.deinit();
+        if (self.resolved_typedefs) |items| self.allocator.free(items);
+    }
+};
+
 pub const Definition = union(enum) {
     interface: Interface,
     dictionary: Dictionary,
@@ -204,4 +250,5 @@ pub const Document = struct {
     namespaces: []const Namespace = &.{},
     includes: []const Include = &.{},
     definitions: []const Definition = &.{},
+    symbol_index: ?*const SymbolIndex = null,
 };

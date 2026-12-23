@@ -95,7 +95,7 @@ pub fn codeFor(err: anyerror) Code {
         error.UnterminatedString => .unterminated_string,
         error.InvalidEscape => .invalid_escape,
         error.UnsupportedSyntax, error.NestingTooDeep => .unsupported_syntax,
-        error.TooManyDefinitions, error.TooManyTokens, error.SourceTooLarge => .resource_limit,
+        error.TooManyDefinitions, error.TooManyTokens, error.SourceTooLarge, error.ResourceLimit, error.OutputTooLarge => .resource_limit,
         else => .semantic_error,
     };
 }

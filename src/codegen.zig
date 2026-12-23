@@ -4,7 +4,11 @@ const std = @import("std");
 const ast = @import("ast.zig");
 const ir = @import("ir.zig");
 
-pub const Error = ir.Error || error{ OutOfMemory, UnsupportedType, UnsupportedOverload, InvalidDefinitionSequence, InvalidParameterList };
+pub const Limits = struct {
+    pub const max_output_bytes: usize = 128 * 1024 * 1024;
+};
+
+pub const Error = ir.Error || error{ OutOfMemory, UnsupportedType, UnsupportedOverload, InvalidDefinitionSequence, InvalidParameterList, OutputTooLarge };
 
 fn emit(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: []const u8) error{OutOfMemory}!void {
     try out.appendSlice(allocator, value);
@@ -398,6 +402,22 @@ fn emitEnum(out: *std.ArrayList(u8), allocator: std.mem.Allocator, enumeration: 
         try emitIdentifier(out, allocator, text);
     }
     try emit(out, allocator, " };\n");
+}
+
+fn emitEnumWireMetadata(out: *std.ArrayList(u8), allocator: std.mem.Allocator, enumerations: []const ir.Enumeration) Error!void {
+    try emit(out, allocator, "pub const __koko_idl_enum_wire_values = [_]struct { name: []const u8, values: []const []const u8 }{\n");
+    for (enumerations) |enumeration| {
+        try emit(out, allocator, "    .{ .name = ");
+        try emitStringLiteral(out, allocator, enumeration.name);
+        try emit(out, allocator, ", .values = &[_][]const u8{");
+        for (enumeration.values, 0..) |value, index| {
+            if (index != 0) try emit(out, allocator, ", ");
+            if (value.len < 2 or value[0] != '"' or value[value.len - 1] != '"') return error.InvalidIdentifier;
+            try emitStringLiteral(out, allocator, value[1 .. value.len - 1]);
+        }
+        try emit(out, allocator, "} },\n");
+    }
+    try emit(out, allocator, "};\n\n");
 }
 
 fn emitDictionary(out: *std.ArrayList(u8), allocator: std.mem.Allocator, dictionary: ir.Dictionary) Error!void {
@@ -903,7 +923,7 @@ fn validateDeclarationGraph(allocator: std.mem.Allocator, module: ir.Module) Err
     const add = struct {
         fn run(map: *std.StringHashMap(u8), name: []const u8, tag: u8) Error!void {
             if (name.len == 0) return error.InvalidIdentifier;
-            if (std.mem.eql(u8, name, "__koko_idl_manifest")) return error.DuplicateDefinition;
+            if (std.mem.eql(u8, name, "__koko_idl_manifest") or std.mem.eql(u8, name, "__koko_idl_enum_wire_values")) return error.DuplicateDefinition;
             if (map.get(name)) |old_tag| {
                 if (old_tag != tag) return error.DuplicateDefinition;
                 return;
@@ -1924,6 +1944,7 @@ pub fn generateIR(allocator: std.mem.Allocator, doc: ir.Module) Error![]u8 {
     // remain compilable without importing a host runtime or narrowing limbs.
     try emit(&out, allocator, "pub const __koko_idl_BigInt = struct { negative: bool, limbs: []const u64 };\n\n");
     try emitGeneratedManifest(&out, allocator, doc);
+    try emitEnumWireMetadata(&out, allocator, doc.enumerations);
     if (doc.definitions.len != 0) {
         var emitted: std.StringHashMap(void) = .init(allocator);
         defer emitted.deinit();
@@ -1954,9 +1975,13 @@ pub fn generateIR(allocator: std.mem.Allocator, doc: ir.Module) Error![]u8 {
             },
             .include => {},
         };
+        if (out.items.len > Limits.max_output_bytes) return error.OutputTooLarge;
         return out.toOwnedSlice(allocator);
     }
-    if (try emitSourceOrderedArrays(&out, allocator, doc)) return out.toOwnedSlice(allocator);
+    if (try emitSourceOrderedArrays(&out, allocator, doc)) {
+        if (out.items.len > Limits.max_output_bytes) return error.OutputTooLarge;
+        return out.toOwnedSlice(allocator);
+    }
     for (doc.enumerations) |enumeration| try emitEnum(&out, allocator, enumeration);
     for (doc.dictionaries, 0..) |dictionary, dictionary_index| {
         var first = true;
@@ -2008,6 +2033,7 @@ pub fn generateIR(allocator: std.mem.Allocator, doc: ir.Module) Error![]u8 {
         if (!first) continue;
         try emitNamespaceDeclaration(&out, allocator, doc, namespace.name);
     }
+    if (out.items.len > Limits.max_output_bytes) return error.OutputTooLarge;
     return out.toOwnedSlice(allocator);
 }
 
@@ -3035,6 +3061,7 @@ test "enum empty-string mapping avoids reserved sentinel collisions" {
     const generated = try generate(std.testing.allocator, try parser.parseDocument(arena.allocator(), idl));
     defer std.testing.allocator.free(generated);
     try std.testing.expect(std.mem.indexOf(u8, generated, "enum { __koko_idl_empty_2, __koko_idl_empty, __koko_idl_empty_1 }") != null);
+    try std.testing.expect(std.mem.indexOf(u8, generated, ".name = \"ResponseType\", .values = &[_][]const u8{\"\", \"__koko_idl_empty\", \"__koko_idl_empty_1\"}") != null);
     try expectGeneratedZigCompiles(generated);
 }
 

@@ -11,6 +11,12 @@ pub const Input = struct {
     source: []const u8,
 };
 
+pub const Limits = struct {
+    pub const max_total_source_bytes: usize = 128 * 1024 * 1024;
+    pub const max_total_definitions: usize = 100_000;
+    pub const max_dependencies: usize = 500_000;
+};
+
 pub const SymbolKind = enum { interface, callback_interface, dictionary, enumeration, typedef, callback, namespace };
 pub const Symbol = struct {
     id: u64,
@@ -31,7 +37,7 @@ pub const Compilation = struct {
     symbols: []const Symbol,
     dependencies: []const Dependency,
 };
-pub const Error = parser.Error || semantic.Error || ir.Error || error{OutOfMemory};
+pub const Error = parser.Error || semantic.Error || ir.Error || error{ OutOfMemory, ResourceLimit };
 
 fn hash(kind: SymbolKind, name: []const u8) u64 {
     var result: u64 = 14695981039346656037;
@@ -140,9 +146,15 @@ pub fn compile(allocator: std.mem.Allocator, inputs: []const Input, report: *dia
     var definitions: std.ArrayList(ast.Definition) = .empty;
     var symbols: std.ArrayList(Symbol) = .empty;
     var dependencies: std.ArrayList(Dependency) = .empty;
+    var total_source_bytes: usize = 0;
+    var total_definitions: usize = 0;
 
     for (inputs) |input| {
+        total_source_bytes = std.math.add(usize, total_source_bytes, input.source.len) catch return error.ResourceLimit;
+        if (total_source_bytes > Limits.max_total_source_bytes) return error.ResourceLimit;
         const doc = parser.parseDocumentWithDiagnostics(allocator, input.source, report, input.path) catch |err| return err;
+        total_definitions = std.math.add(usize, total_definitions, doc.definitions.len) catch return error.ResourceLimit;
+        if (total_definitions > Limits.max_total_definitions) return error.ResourceLimit;
         for (doc.interfaces) |item| {
             try interfaces.append(allocator, item);
             try definitions.append(allocator, .{ .interface = item });
@@ -189,6 +201,8 @@ pub fn compile(allocator: std.mem.Allocator, inputs: []const Input, report: *dia
         }
     }
 
+    if (dependencies.items.len > Limits.max_dependencies) return error.ResourceLimit;
+
     const document: ast.Document = .{
         .interfaces = try interfaces.toOwnedSlice(allocator),
         .dictionaries = try dictionaries.toOwnedSlice(allocator),
@@ -200,7 +214,7 @@ pub fn compile(allocator: std.mem.Allocator, inputs: []const Input, report: *dia
         .definitions = try definitions.toOwnedSlice(allocator),
     };
     semantic.analyzeWithAllocator(allocator, document) catch |err| {
-        try report.add(.{ .code = .semantic_error, .message = @errorName(err) });
+        try report.add(.{ .code = diagnostic.codeFor(err), .message = @errorName(err) });
         return err;
     };
     const dependency_items = try dependencies.toOwnedSlice(allocator);

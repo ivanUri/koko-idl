@@ -26,7 +26,7 @@ It does not import V8 or `koko-core`.
 
 ## Evidence
 
-The isolated root suite passes `419/419` tests on Zig 0.17.1. The async
+The isolated root suite passes `422/422` tests on Zig 0.17.1. The async
 scheduler contract is an official `zig build test-async-scheduler-contract`
 target and is run in Debug, ReleaseSafe, ReleaseFast and ReleaseSmall modes.
 Generated binding, allocation-failure, parser, semantic, conversion, runtime,
@@ -70,6 +70,18 @@ symbol presence or mock-only evidence.
   deterministic suffixed field when a real enum value occupies that name.
 - Parser source, token and declaration limits report the structured
   `resource_limit` diagnostic code.
+- Nullable state is accumulated across every hop of an iterative typedef
+  resolution, with regression coverage for nullable aliases in sequences,
+  unions, dictionaries and `undefined` checks.
+- Semantic analysis builds a caller-owned, compilation-local symbol index and
+  caches direct typedef-chain resolution; no global symbol or type cache is
+  used.
+- Remaining inheritance and typedef helper walks use explicit iteration with
+  bounded guards rather than machine-stack recursion.
+- Generated output includes a two-way enum wire-value metadata table, retaining
+  the original IDL string values alongside valid Zig enum field names.
+- Multi-file compilation enforces total source, definition and dependency
+  budgets, and code generation enforces a maximum output budget.
 
 ## Explicit boundaries
 

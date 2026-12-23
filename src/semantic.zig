@@ -120,7 +120,7 @@ fn interfaceObjectBuiltin(name: []const u8) bool {
 fn typeExists(doc: ast.Document, name: []const u8) bool {
     if (builtin(name)) return true;
     if (doc.symbol_index) |index| {
-        const declared_interface = if (index.primary_interfaces.get(name)) |interface_index| !doc.interfaces[interface_index].mixin else false;
+        const declared_interface = if (index.interfaces.get(name)) |interface_index| !doc.interfaces[interface_index].mixin else false;
         return declared_interface or index.dictionaries.get(name) != null or
             index.enumerations.get(name) != null or index.typedefs.get(name) != null or index.callbacks.get(name) != null;
     }
@@ -2282,7 +2282,7 @@ fn validateObservableArrayUse(doc: ast.Document, ty: ast.Type, allow_regular_att
 }
 
 fn interfaceIndex(doc: ast.Document, name: []const u8) ?usize {
-    if (doc.symbol_index) |index| return index.primary_interfaces.get(name);
+    if (doc.symbol_index) |index| return index.interfaces.get(name);
     for (doc.interfaces, 0..) |item, i| if (equal(item.name, name) and !item.partial) return i;
     for (doc.interfaces, 0..) |item, i| if (equal(item.name, name)) return i;
     return null;
@@ -2290,7 +2290,7 @@ fn interfaceIndex(doc: ast.Document, name: []const u8) ?usize {
 
 fn interfaceInheritance(doc: ast.Document, name: []const u8) ?[]const u8 {
     if (doc.symbol_index) |index| {
-        const item = doc.interfaces[index.primary_interfaces.get(name) orelse return null];
+        const item = doc.interfaces[index.interfaces.get(name) orelse return null];
         return item.inheritance;
     }
     for (doc.interfaces) |item| if (equal(item.name, name) and !item.partial) return item.inheritance;

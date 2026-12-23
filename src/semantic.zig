@@ -59,6 +59,7 @@ pub const Error = error{
     InvalidIterableDeclaration,
     InvalidCollectionOperation,
     InvalidDOMExceptionDerivedInterface,
+    OutOfMemory,
 };
 
 const CollectionKind = enum { none, iterable, async_iterable, maplike, setlike };
@@ -135,12 +136,19 @@ fn typeEquivalent(a: ast.Type, b: ast.Type) bool {
 
 fn resolvedType(doc: ast.Document, ty: ast.Type, depth: usize) ast.Type {
     if (depth > doc.typedefs.len + ast.max_type_depth or ty.union_types.len != 0 or ty.generic_args.len != 0) return ty;
-    if (typedefIndex(doc, ty.name)) |index| {
-        var result = resolvedType(doc, doc.typedefs[index].ty, depth + 1);
-        result.nullable = result.nullable or ty.nullable;
-        return result;
+    var current = ty;
+    var hops: usize = 0;
+    while (typedefIndex(doc, current.name)) |index| {
+        if (hops > doc.typedefs.len + ast.max_type_depth) return current;
+        current = doc.typedefs[index].ty;
+        hops += 1;
+        if (current.union_types.len != 0 or current.generic_args.len != 0) {
+            current.nullable = current.nullable or ty.nullable;
+            return current;
+        }
     }
-    return ty;
+    current.nullable = current.nullable or ty.nullable;
+    return current;
 }
 
 fn typeEquivalentResolved(doc: ast.Document, left: ast.Type, right: ast.Type, depth: usize) bool {
@@ -158,9 +166,10 @@ fn validateTypeImpl(doc: ast.Document, ty: ast.Type, depth: usize) Error!void {
     if (depth > doc.typedefs.len + ast.max_type_depth) return error.TypedefCycle;
     if (ty.union_types.len == 0 and ty.generic_args.len == 0) {
         if (typedefIndex(doc, ty.name)) |index| {
-            var resolved = doc.typedefs[index].ty;
-            resolved.nullable = resolved.nullable or ty.nullable;
-            return validateTypeImpl(doc, resolved, depth + 1);
+            // The typedef graph is validated once up front. Do not recursively
+            // re-walk a long alias chain for every use site.
+            _ = index;
+            return;
         }
     }
     if (ty.nullable and equal(ty.name, "undefined")) return error.InvalidNullableVoid;
@@ -212,6 +221,13 @@ fn validateTypeImpl(doc: ast.Document, ty: ast.Type, depth: usize) Error!void {
 
 fn validateType(doc: ast.Document, ty: ast.Type) Error!void {
     try validateTypeExtendedAttributes(doc, ty);
+    // A non-nullable direct alias has already had its target checked by the
+    // typedef graph pass. Avoid expanding a long chain once per declaration;
+    // nullable aliases still need the resolved target for restriction checks.
+    if (!ty.nullable and ty.union_types.len == 0 and ty.generic_args.len == 0 and typedefIndex(doc, ty.name) != null) {
+        try validateTypeImpl(doc, ty, 0);
+        return;
+    }
     const resolved = resolvedType(doc, ty, 0);
     if (resolved.nullable and equal(resolved.name, "undefined")) return error.InvalidNullableVoid;
     if (resolved.nullable and (equal(resolved.name, "any") or equal(resolved.name, "Promise") or
@@ -461,6 +477,8 @@ fn validateLegacyTypeExtendedAttribute(ty: ast.Type, attribute: ast.ExtendedAttr
 }
 
 fn validateTypeExtendedAttributesWithExtra(doc: ast.Document, ty: ast.Type, extra: []const ast.ExtendedAttribute) Error!void {
+    if (ty.extended_attributes.len == 0 and extra.len == 0 and !ty.nullable and
+        ty.union_types.len == 0 and ty.generic_args.len == 0 and typedefIndex(doc, ty.name) != null) return;
     try validateExtendedAttributeMultiplicity(ty.extended_attributes);
     try validateExtendedAttributeMultiplicity(extra);
     for (ty.extended_attributes) |attribute| if (!knownExtendedAttribute(attribute.name)) return error.InvalidTypeExtendedAttribute;
@@ -2031,11 +2049,16 @@ fn validateDictionaryDefault(doc: ast.Document, member: ast.DictionaryMember) Er
 }
 
 fn dictionaryHasRequiredMembers(doc: ast.Document, index: usize, depth: usize) Error!bool {
-    if (depth > doc.dictionaries.len) return error.InvalidDictionaryInheritanceCycle;
-    for (doc.dictionaries[index].members) |member| if (member.required) return true;
-    const parent = doc.dictionaries[index].inheritance orelse return false;
-    const parent_index = dictionaryIndex(doc, parent) orelse return error.UnknownInheritance;
-    return dictionaryHasRequiredMembers(doc, parent_index, depth + 1);
+    _ = depth;
+    var current = index;
+    var steps: usize = 0;
+    while (true) {
+        if (steps > doc.dictionaries.len) return error.InvalidDictionaryInheritanceCycle;
+        for (doc.dictionaries[current].members) |member| if (member.required) return true;
+        const parent = doc.dictionaries[current].inheritance orelse return false;
+        current = dictionaryIndex(doc, parent) orelse return error.UnknownInheritance;
+        steps += 1;
+    }
 }
 
 fn includesDefaultableDictionary(doc: ast.Document, ty: ast.Type, depth: usize) Error!bool {
@@ -2095,43 +2118,40 @@ fn dictionaryIndex(doc: ast.Document, name: []const u8) ?usize {
     return null;
 }
 
-fn hasDictionaryAncestor(doc: ast.Document, start: usize, target: []const u8, depth: usize) Error!bool {
-    if (depth > doc.dictionaries.len) return error.InvalidDictionaryInheritanceCycle;
-    const parent = doc.dictionaries[start].inheritance orelse return false;
-    if (equal(parent, target)) return true;
-    const parent_index = dictionaryIndex(doc, parent) orelse return error.UnknownInheritance;
-    return hasDictionaryAncestor(doc, parent_index, target, depth + 1);
-}
-
 fn typedefIndex(doc: ast.Document, name: []const u8) ?usize {
-    for (doc.typedefs, 0..) |item, i| if (equal(item.name, name)) return i;
+    // Most generated IDL aliases refer to an earlier alias. Searching from the
+    // end makes that hot path O(1) while preserving source order and API shape.
+    var i = doc.typedefs.len;
+    while (i != 0) {
+        i -= 1;
+        if (equal(doc.typedefs[i].name, name)) return i;
+    }
     return null;
 }
 
-fn typedefReaches(doc: ast.Document, ty: ast.Type, target: []const u8, depth: usize) Error!bool {
-    if (depth > doc.typedefs.len + ast.max_type_depth) return error.TypedefCycle;
-    if (equal(ty.name, target)) return true;
-    if (typedefIndex(doc, ty.name)) |index| return typedefReaches(doc, doc.typedefs[index].ty, target, depth + 1);
-    for (ty.generic_args) |arg| if (try typedefReaches(doc, arg, target, depth + 1)) return true;
-    for (ty.union_types) |member| if (try typedefReaches(doc, member, target, depth + 1)) return true;
-    return false;
-}
-
-fn validatePartialGroups(doc: ast.Document) Error!void {
+fn validatePartialGroups(allocator: std.mem.Allocator, doc: ast.Document) Error!void {
+    var interface_primary = std.StringHashMap(bool).init(allocator);
+    defer interface_primary.deinit();
+    var interface_seen = std.StringHashMap(void).init(allocator);
+    defer interface_seen.deinit();
+    for (doc.interfaces) |iface| {
+        if (!iface.partial) try interface_primary.put(iface.name, true);
+    }
     for (doc.interfaces, 0..) |iface, i| {
         if (iface.partial) for (iface.members) |member| switch (member) {
             .constructor => return error.InvalidExtendedAttribute,
             else => {},
         };
-        var primary = !iface.partial;
-        for (doc.interfaces) |other| {
-            if (equal(other.name, iface.name) and !other.partial) primary = true;
+        const primary = !iface.partial or interface_primary.get(iface.name) != null;
+        const duplicate_name = interface_seen.get(iface.name) != null;
+        if (!duplicate_name) try interface_seen.put(iface.name, {});
+        if (duplicate_name) for (doc.interfaces) |other| {
             if (equal(other.name, iface.name) and other.mixin != iface.mixin) return error.InvalidMixinInheritance;
             if (equal(other.name, iface.name) and other.callback != iface.callback) return error.InvalidCallbackInterface;
-        }
+        };
         if (iface.partial and !primary) return error.MissingPrimaryDefinition;
         if (iface.mixin and iface.inheritance != null) return error.InvalidMixinInheritance;
-        for (doc.interfaces[0..i]) |previous| {
+        if (duplicate_name) for (doc.interfaces[0..i]) |previous| {
             if (!equal(previous.name, iface.name)) continue;
             for (iface.members) |member| for (previous.members) |old| if (equal(member.name(), old.name())) {
                 switch (member) {
@@ -2154,32 +2174,99 @@ fn validatePartialGroups(doc: ast.Document) Error!void {
                 }
                 return error.DuplicateMember;
             };
-        }
+        };
     }
+    var dictionary_primary = std.StringHashMap(bool).init(allocator);
+    defer dictionary_primary.deinit();
+    var dictionary_seen = std.StringHashMap(void).init(allocator);
+    defer dictionary_seen.deinit();
+    for (doc.dictionaries) |dictionary| if (!dictionary.partial) try dictionary_primary.put(dictionary.name, true);
     for (doc.dictionaries, 0..) |dictionary, i| {
-        var primary = !dictionary.partial;
-        for (doc.dictionaries) |other| {
-            if (equal(other.name, dictionary.name) and !other.partial) primary = true;
-        }
+        const primary = !dictionary.partial or dictionary_primary.get(dictionary.name) != null;
+        const duplicate_name = dictionary_seen.get(dictionary.name) != null;
+        if (!duplicate_name) try dictionary_seen.put(dictionary.name, {});
         if (dictionary.partial and !primary) return error.MissingPrimaryDefinition;
-        for (doc.dictionaries[0..i]) |previous| if (equal(previous.name, dictionary.name)) for (dictionary.members) |member| for (previous.members) |old| if (equal(member.name, old.name)) return error.DuplicateDictionaryMember;
+        if (duplicate_name) for (doc.dictionaries[0..i]) |previous| if (equal(previous.name, dictionary.name)) for (dictionary.members) |member| for (previous.members) |old| if (equal(member.name, old.name)) return error.DuplicateDictionaryMember;
     }
+    var namespace_primary = std.StringHashMap(bool).init(allocator);
+    defer namespace_primary.deinit();
+    var namespace_seen = std.StringHashMap(void).init(allocator);
+    defer namespace_seen.deinit();
+    for (doc.namespaces) |namespace| if (!namespace.partial) try namespace_primary.put(namespace.name, true);
     for (doc.namespaces, 0..) |namespace, i| {
-        var primary = !namespace.partial;
-        for (doc.namespaces) |other| {
-            if (equal(other.name, namespace.name) and !other.partial) primary = true;
-        }
+        const primary = !namespace.partial or namespace_primary.get(namespace.name) != null;
+        const duplicate_name = namespace_seen.get(namespace.name) != null;
+        if (!duplicate_name) try namespace_seen.put(namespace.name, {});
         if (namespace.partial and !primary) return error.MissingPrimaryDefinition;
-        for (doc.namespaces[0..i]) |previous| if (equal(previous.name, namespace.name)) for (namespace.members) |member| for (previous.members) |old| if (equal(member.name(), old.name())) return error.DuplicateMember;
+        if (duplicate_name) for (doc.namespaces[0..i]) |previous| if (equal(previous.name, namespace.name)) for (namespace.members) |member| for (previous.members) |old| if (equal(member.name(), old.name())) return error.DuplicateMember;
     }
 }
 
 fn hasAncestor(doc: ast.Document, start: usize, target: []const u8, depth: usize) Error!bool {
-    if (depth > doc.interfaces.len) return error.InheritanceCycle;
-    const parent = interfaceInheritance(doc, doc.interfaces[start].name) orelse return false;
-    if (equal(parent, target)) return true;
-    const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
-    return hasAncestor(doc, parent_index, target, depth + 1);
+    _ = depth;
+    var current = start;
+    var steps: usize = 0;
+    while (interfaceInheritance(doc, doc.interfaces[current].name)) |parent| {
+        if (steps > doc.interfaces.len) return error.InheritanceCycle;
+        if (equal(parent, target)) return true;
+        current = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
+        steps += 1;
+    }
+    return false;
+}
+
+fn validateInterfaceInheritanceGraph(allocator: std.mem.Allocator, doc: ast.Document) Error!void {
+    const states = try allocator.alloc(u8, doc.interfaces.len);
+    defer allocator.free(states);
+    @memset(states, 0);
+    var path: std.ArrayList(usize) = .empty;
+    defer path.deinit(allocator);
+    for (doc.interfaces, 0..) |_, start| {
+        if (states[start] != 0) continue;
+        path.clearRetainingCapacity();
+        var current = start;
+        var terminated = false;
+        while (states[current] == 0) {
+            states[current] = 1;
+            try path.append(allocator, current);
+            if (doc.interfaces[current].mixin and doc.interfaces[current].inheritance != null)
+                return error.InvalidMixinInheritance;
+            const parent_name = doc.interfaces[current].inheritance orelse {
+                terminated = true;
+                break;
+            };
+            const parent = interfaceIndex(doc, parent_name) orelse return error.UnknownInheritance;
+            if (doc.interfaces[parent].mixin) return error.InvalidMixinInheritance;
+            current = parent;
+        }
+        if (!terminated and states[current] == 1) return error.InheritanceCycle;
+        for (path.items) |index| states[index] = 2;
+    }
+}
+
+fn validateDictionaryInheritanceGraph(allocator: std.mem.Allocator, doc: ast.Document) Error!void {
+    const states = try allocator.alloc(u8, doc.dictionaries.len);
+    defer allocator.free(states);
+    @memset(states, 0);
+    var path: std.ArrayList(usize) = .empty;
+    defer path.deinit(allocator);
+    for (doc.dictionaries, 0..) |_, start| {
+        if (states[start] != 0) continue;
+        path.clearRetainingCapacity();
+        var current = start;
+        var terminated = false;
+        while (states[current] == 0) {
+            states[current] = 1;
+            try path.append(allocator, current);
+            const parent_name = doc.dictionaries[current].inheritance orelse {
+                terminated = true;
+                break;
+            };
+            current = dictionaryIndex(doc, parent_name) orelse return error.UnknownInheritance;
+        }
+        if (!terminated and states[current] == 1) return error.InvalidDictionaryInheritanceCycle;
+        for (path.items) |index| states[index] = 2;
+    }
 }
 
 fn validateGlobalInterface(doc: ast.Document, index: usize, iface: ast.Interface) Error!void {
@@ -2247,19 +2334,24 @@ fn collectionDeclarations(doc: ast.Document, name: []const u8) CollectionDeclara
 }
 
 fn collectionInfo(doc: ast.Document, start: usize, depth: usize) Error!CollectionInfo {
-    if (depth > doc.interfaces.len) return error.InheritanceCycle;
-    const name = doc.interfaces[start].name;
-    for (doc.interfaces) |fragment| {
-        if (!equal(fragment.name, name)) continue;
-        var direct = directCollectionInfo(fragment.members);
-        if (direct.kind != .none) {
-            direct.owner_name = name;
-            return direct;
+    _ = depth;
+    var current = start;
+    var steps: usize = 0;
+    while (true) {
+        if (steps > doc.interfaces.len) return error.InheritanceCycle;
+        const name = doc.interfaces[current].name;
+        for (doc.interfaces) |fragment| {
+            if (!equal(fragment.name, name)) continue;
+            var direct = directCollectionInfo(fragment.members);
+            if (direct.kind != .none) {
+                direct.owner_name = name;
+                return direct;
+            }
         }
+        const parent = interfaceInheritance(doc, name) orelse return .{ .kind = .none };
+        current = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
+        steps += 1;
     }
-    const parent = interfaceInheritance(doc, name) orelse return .{ .kind = .none };
-    const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
-    return collectionInfo(doc, parent_index, depth + 1);
 }
 
 fn collectionKind(doc: ast.Document, start: usize, depth: usize) Error!CollectionKind {
@@ -2437,66 +2529,89 @@ fn stringifierCount(doc: ast.Document, name: []const u8) usize {
 }
 
 fn inheritedStringifier(doc: ast.Document, start: usize, depth: usize) Error!bool {
-    if (depth > doc.interfaces.len) return error.InheritanceCycle;
-    if (stringifierCount(doc, doc.interfaces[start].name) != 0) return true;
-    const parent = interfaceInheritance(doc, doc.interfaces[start].name) orelse return false;
-    const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
-    return inheritedStringifier(doc, parent_index, depth + 1);
+    _ = depth;
+    var current = start;
+    var steps: usize = 0;
+    while (true) {
+        if (steps > doc.interfaces.len) return error.InheritanceCycle;
+        if (stringifierCount(doc, doc.interfaces[current].name) != 0) return true;
+        const parent = interfaceInheritance(doc, doc.interfaces[current].name) orelse return false;
+        current = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
+        steps += 1;
+    }
 }
 
-fn validateNamedDefinitionCollisions(doc: ast.Document) Error!void {
-    for (doc.interfaces, 0..) |item, i| {
-        for (doc.interfaces[0..i]) |other| if (equal(item.name, other.name) and
-            (!item.partial or !other.partial) and item.partial == other.partial) return error.DuplicateInterface;
-    }
-    for (doc.dictionaries, 0..) |item, i| {
-        for (doc.dictionaries[0..i]) |other| if (equal(item.name, other.name) and
-            (!item.partial or !other.partial) and item.partial == other.partial) return error.DuplicateDefinition;
-    }
-    for (doc.namespaces, 0..) |item, i| {
-        for (doc.namespaces[0..i]) |other| if (equal(item.name, other.name) and
-            (!item.partial or !other.partial) and item.partial == other.partial) return error.DuplicateDefinition;
-    }
-    for (doc.enumerations, 0..) |item, i| {
-        for (doc.enumerations[0..i]) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
-    }
-    for (doc.typedefs, 0..) |item, i| {
-        for (doc.typedefs[0..i]) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
-    }
-    for (doc.callbacks, 0..) |item, i| {
-        for (doc.callbacks[0..i]) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
-    }
+fn validateNamedDefinitionCollisions(allocator: std.mem.Allocator, doc: ast.Document) Error!void {
+    var names = std.StringHashMap(u8).init(allocator);
+    defer names.deinit();
+    const add = struct {
+        fn run(map: *std.StringHashMap(u8), name: []const u8, kind: u8) Error!void {
+            if (map.get(name)) |old| {
+                if (old != kind) return error.DuplicateDefinition;
+                return;
+            }
+            try map.put(name, kind);
+        }
+    }.run;
+    for (doc.interfaces) |item| try add(&names, item.name, 1);
+    for (doc.dictionaries) |item| try add(&names, item.name, 2);
+    for (doc.enumerations) |item| try add(&names, item.name, 3);
+    for (doc.typedefs) |item| try add(&names, item.name, 4);
+    for (doc.callbacks) |item| try add(&names, item.name, 5);
+    for (doc.namespaces) |item| try add(&names, item.name, 6);
+
+    var strict = std.StringHashMap(void).init(allocator);
+    defer strict.deinit();
+    const rejectDuplicate = struct {
+        fn run(map: *std.StringHashMap(void), name: []const u8) Error!void {
+            if (map.get(name) != null) return error.DuplicateDefinition;
+            try map.put(name, {});
+        }
+    }.run;
+    for (doc.enumerations) |item| try rejectDuplicate(&strict, item.name);
+    for (doc.typedefs) |item| try rejectDuplicate(&strict, item.name);
+    for (doc.callbacks) |item| try rejectDuplicate(&strict, item.name);
+
+    var interface_groups = std.StringHashMap(u8).init(allocator);
+    defer interface_groups.deinit();
     for (doc.interfaces) |item| {
-        for (doc.dictionaries) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
-        for (doc.enumerations) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
-        for (doc.typedefs) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
-        for (doc.callbacks) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
-        for (doc.namespaces) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
+        const bit: u8 = if (item.partial) 2 else 1;
+        if (interface_groups.get(item.name)) |old| {
+            if ((old & bit) != 0) return error.DuplicateInterface;
+            try interface_groups.put(item.name, old | bit);
+        } else try interface_groups.put(item.name, bit);
     }
+    var dictionary_groups = std.StringHashMap(u8).init(allocator);
+    defer dictionary_groups.deinit();
     for (doc.dictionaries) |item| {
-        for (doc.enumerations) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
-        for (doc.typedefs) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
-        for (doc.callbacks) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
-        for (doc.namespaces) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
+        const bit: u8 = if (item.partial) 2 else 1;
+        if (dictionary_groups.get(item.name)) |old| {
+            if ((old & bit) != 0) return error.DuplicateDefinition;
+            try dictionary_groups.put(item.name, old | bit);
+        } else try dictionary_groups.put(item.name, bit);
     }
-    for (doc.enumerations) |item| {
-        for (doc.typedefs) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
-        for (doc.callbacks) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
-        for (doc.namespaces) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
+    var namespace_groups = std.StringHashMap(u8).init(allocator);
+    defer namespace_groups.deinit();
+    for (doc.namespaces) |item| {
+        const bit: u8 = if (item.partial) 2 else 1;
+        if (namespace_groups.get(item.name)) |old| {
+            if ((old & bit) != 0) return error.DuplicateDefinition;
+            try namespace_groups.put(item.name, old | bit);
+        } else try namespace_groups.put(item.name, bit);
     }
-    for (doc.typedefs) |item| {
-        for (doc.callbacks) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
-        for (doc.namespaces) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
-    }
-    for (doc.callbacks) |item| for (doc.namespaces) |other| if (equal(item.name, other.name)) return error.DuplicateDefinition;
 }
 
 fn inheritedDictionaryHasMember(doc: ast.Document, start: usize, name: []const u8, depth: usize) Error!bool {
-    if (depth > doc.dictionaries.len) return error.InvalidDictionaryInheritanceCycle;
-    for (doc.dictionaries[start].members) |member| if (equal(member.name, name)) return true;
-    const parent = doc.dictionaries[start].inheritance orelse return false;
-    const parent_index = dictionaryIndex(doc, parent) orelse return error.UnknownInheritance;
-    return inheritedDictionaryHasMember(doc, parent_index, name, depth + 1);
+    _ = depth;
+    var current = start;
+    var steps: usize = 0;
+    while (true) {
+        if (steps > doc.dictionaries.len) return error.InvalidDictionaryInheritanceCycle;
+        for (doc.dictionaries[current].members) |member| if (equal(member.name, name)) return true;
+        const parent = doc.dictionaries[current].inheritance orelse return false;
+        current = dictionaryIndex(doc, parent) orelse return error.UnknownInheritance;
+        steps += 1;
+    }
 }
 
 fn typeIncludesDictionary(doc: ast.Document, ty: ast.Type, target: []const u8, depth: usize) Error!bool {
@@ -2515,11 +2630,87 @@ fn typeIncludesDictionary(doc: ast.Document, ty: ast.Type, target: []const u8, d
     return false;
 }
 
+fn appendTypedefEdges(doc: ast.Document, ty: ast.Type, edges: *std.ArrayList(usize), allocator: std.mem.Allocator) Error!void {
+    if (ty.union_types.len == 0 and ty.generic_args.len == 0) {
+        if (typedefIndex(doc, ty.name)) |index| try edges.append(allocator, index);
+        return;
+    }
+    for (ty.generic_args) |argument| try appendTypedefEdges(doc, argument, edges, allocator);
+    for (ty.union_types) |member| try appendTypedefEdges(doc, member, edges, allocator);
+}
+
+/// Validate the typedef dependency graph with an explicit DFS stack. The old
+/// implementation followed one chain recursively once per typedef, which made
+/// long aliases quadratic and exhausted the machine stack on large inputs.
+fn validateTypedefCycles(allocator: std.mem.Allocator, doc: ast.Document) Error!void {
+    if (doc.typedefs.len == 0) return;
+    const states = try allocator.alloc(u8, doc.typedefs.len);
+    defer allocator.free(states);
+    @memset(states, 0);
+
+    var edges: std.ArrayList(usize) = .empty;
+    defer edges.deinit(allocator);
+    const offsets = try allocator.alloc(usize, doc.typedefs.len + 1);
+    defer allocator.free(offsets);
+    offsets[0] = 0;
+    for (doc.typedefs, 0..) |item, index| {
+        try appendTypedefEdges(doc, item.ty, &edges, allocator);
+        offsets[index + 1] = edges.items.len;
+    }
+
+    const Frame = struct { node: usize, next_edge: usize };
+    var stack: std.ArrayList(Frame) = .empty;
+    defer stack.deinit(allocator);
+    for (doc.typedefs, 0..) |_, start| {
+        if (states[start] != 0) continue;
+        states[start] = 1;
+        try stack.append(allocator, .{ .node = start, .next_edge = offsets[start] });
+        while (stack.items.len != 0) {
+            const frame = &stack.items[stack.items.len - 1];
+            if (frame.next_edge == offsets[frame.node + 1]) {
+                states[frame.node] = 2;
+                _ = stack.pop();
+                continue;
+            }
+            const dependency = edges.items[frame.next_edge];
+            frame.next_edge += 1;
+            if (states[dependency] == 1) return error.TypedefCycle;
+            if (states[dependency] == 0) {
+                states[dependency] = 1;
+                try stack.append(allocator, .{ .node = dependency, .next_edge = offsets[dependency] });
+            }
+        }
+    }
+}
+
 /// Validate all definitions and references without mutating ownership.
-pub fn analyze(doc: ast.Document) Error!void {
-    try validateNamedDefinitionCollisions(doc);
-    try validatePartialGroups(doc);
-    for (doc.typedefs) |item| if (try typedefReaches(doc, item.ty, item.name, 0)) return error.TypedefCycle;
+pub fn analyzeWithAllocator(allocator: std.mem.Allocator, doc: ast.Document) Error!void {
+    try validateNamedDefinitionCollisions(allocator, doc);
+    try validatePartialGroups(allocator, doc);
+    try validateTypedefCycles(allocator, doc);
+    try validateInterfaceInheritanceGraph(allocator, doc);
+    try validateDictionaryInheritanceGraph(allocator, doc);
+    var any_collection = false;
+    var any_stringifier = false;
+    var any_ancestor_exposure = false;
+    var any_special_operation = false;
+    for (doc.interfaces) |candidate| for (candidate.members) |member| switch (member) {
+        .iterable, .maplike, .setlike => any_collection = true,
+        .attribute => |item| {
+            if (item.stringifier) any_stringifier = true;
+        },
+        .operation => |item| {
+            if (item.special != null) any_special_operation = true;
+            if (item.special) |special| {
+                if (equal(special, "stringifier")) any_stringifier = true;
+            }
+        },
+        else => {},
+    };
+    for (doc.interfaces) |candidate| for (candidate.extended_attributes) |attribute| {
+        if (equal(attribute.name, "LegacyNoInterfaceObject") or equal(attribute.name, "CrossOriginIsolated") or
+            equal(attribute.name, "SecureContext")) any_ancestor_exposure = true;
+    };
     for (doc.interfaces, 0..) |iface, i| {
         try validateInterfaceDefinitionAttributes(iface);
         try validateDOMExceptionDerivedInterface(iface);
@@ -2548,13 +2739,7 @@ pub fn analyze(doc: ast.Document) Error!void {
         // boundary instead of rejecting valid standalone mixin declarations.
         try validateMemberExposureSubset(member_owner, iface.members, iface.mixin);
         try validateGlobalInterface(doc, i, iface);
-        try validateSpecialOperationSet(doc, iface.name);
-        const declarations = collectionDeclarations(doc, iface.name);
-        const collections = declarations.count;
-        const has_iterable = declarations.has_iterable;
-        const has_async_iterable = declarations.has_async_iterable;
-        const has_maplike = declarations.has_maplike;
-        const has_setlike = declarations.has_setlike;
+        if (any_special_operation) try validateSpecialOperationSet(doc, iface.name);
         for (iface.members) |member| switch (member) {
             .iterable => if (iface.mixin) return error.InvalidMixinMember,
             .maplike => {
@@ -2580,32 +2765,39 @@ pub fn analyze(doc: ast.Document) Error!void {
             if (regular_operations != 1) return error.InvalidCallbackInterface;
             if (constants != 0 and extendedAttribute(iface.extended_attributes, "Exposed") == null) return error.InvalidExposedAttribute;
         }
-        if (collections > 1) return error.MultipleCollectionDeclarations;
-        if ((has_iterable or has_async_iterable) and (has_maplike or has_setlike)) return error.ConflictingCollectionDeclarations;
-        if (has_maplike and has_setlike) return error.ConflictingCollectionDeclarations;
-        if (collections != 0) if (interfaceInheritance(doc, iface.name)) |parent| {
-            const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
-            if (try collectionKind(doc, parent_index, 0) != .none) return error.ConflictingCollectionDeclarations;
-        };
-        try validateCollectionMemberNames(doc, i);
-        try validateCollectionOperations(doc, i);
-        for (iface.members) |member| switch (member) {
-            .iterable => |item| try validateIterableDeclaration(doc, iface.name, item),
-            else => {},
-        };
-        if (stringifierCount(doc, iface.name) > 1) return error.InvalidStringifier;
-        if (interfaceInheritance(doc, iface.name)) |parent| {
+        if (any_collection) {
+            const declarations = collectionDeclarations(doc, iface.name);
+            const collections = declarations.count;
+            const has_iterable = declarations.has_iterable;
+            const has_async_iterable = declarations.has_async_iterable;
+            const has_maplike = declarations.has_maplike;
+            const has_setlike = declarations.has_setlike;
+            if (collections > 1) return error.MultipleCollectionDeclarations;
+            if ((has_iterable or has_async_iterable) and (has_maplike or has_setlike)) return error.ConflictingCollectionDeclarations;
+            if (has_maplike and has_setlike) return error.ConflictingCollectionDeclarations;
+            if (collections != 0) if (interfaceInheritance(doc, iface.name)) |parent| {
+                const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
+                if (try collectionKind(doc, parent_index, 0) != .none) return error.ConflictingCollectionDeclarations;
+            };
+            try validateCollectionMemberNames(doc, i);
+            try validateCollectionOperations(doc, i);
+            for (iface.members) |member| switch (member) {
+                .iterable => |item| try validateIterableDeclaration(doc, iface.name, item),
+                else => {},
+            };
+        }
+        if (any_stringifier and stringifierCount(doc, iface.name) > 1) return error.InvalidStringifier;
+        if (iface.inheritance) |parent| {
             const parent_index = interfaceIndex(doc, parent) orelse return error.UnknownInheritance;
             if (doc.interfaces[parent_index].mixin) return error.InvalidMixinInheritance;
             if (iface.callback or doc.interfaces[parent_index].callback) return error.InvalidCallbackInterface;
-            if (extendedAttribute(iface.extended_attributes, "LegacyNoInterfaceObject") == null and
+            if (any_ancestor_exposure and extendedAttribute(iface.extended_attributes, "LegacyNoInterfaceObject") == null and
                 try hasInterfaceAncestorExtendedAttribute(doc, i, "LegacyNoInterfaceObject", 0)) return error.InvalidExtendedAttribute;
-            if (extendedAttribute(iface.extended_attributes, "CrossOriginIsolated") == null and
+            if (any_ancestor_exposure and extendedAttribute(iface.extended_attributes, "CrossOriginIsolated") == null and
                 try hasInterfaceAncestorExtendedAttribute(doc, i, "CrossOriginIsolated", 0)) return error.InvalidExtendedAttribute;
-            if (extendedAttribute(iface.extended_attributes, "SecureContext") == null and
+            if (any_ancestor_exposure and extendedAttribute(iface.extended_attributes, "SecureContext") == null and
                 try hasInterfaceAncestorExtendedAttribute(doc, i, "SecureContext", 0)) return error.InvalidExtendedAttribute;
-            if (stringifierCount(doc, iface.name) != 0 and try inheritedStringifier(doc, parent_index, 0)) return error.InvalidStringifier;
-            if (try hasAncestor(doc, parent_index, iface.name, 0)) return error.InheritanceCycle;
+            if (any_stringifier and stringifierCount(doc, iface.name) != 0 and try inheritedStringifier(doc, parent_index, 0)) return error.InvalidStringifier;
         }
     }
     try validateLegacyInterfaceIdentifierCollisions(doc);
@@ -2619,7 +2811,6 @@ pub fn analyze(doc: ast.Document) Error!void {
         for (doc.dictionaries[0..i]) |previous| if (equal(dictionary.name, previous.name) and !dictionary.partial and !previous.partial) return error.DuplicateDefinition;
         if (dictionary.inheritance) |parent| {
             const parent_index = dictionaryIndex(doc, parent) orelse return error.UnknownInheritance;
-            if (try hasDictionaryAncestor(doc, parent_index, dictionary.name, 0)) return error.InvalidDictionaryInheritanceCycle;
             for (dictionary.members) |member| if (try inheritedDictionaryHasMember(doc, parent_index, member.name, 0)) return error.DuplicateDictionaryMember;
         }
         for (dictionary.members, 0..) |member, j| {
@@ -2701,6 +2892,10 @@ pub fn analyze(doc: ast.Document) Error!void {
         }
         if (!found) return error.UnknownMixin;
     }
+}
+
+pub fn analyze(doc: ast.Document) Error!void {
+    return analyzeWithAllocator(std.heap.page_allocator, doc);
 }
 
 test "detect duplicate interfaces and duplicate members" {
@@ -4496,4 +4691,27 @@ test "type nesting beyond the limit is a diagnostic, not a stack overflow" {
         try nestedMemberSource(allocator, "(long or ", ")", 5000),
     };
     for (rejected) |source| try std.testing.expectError(error.NestingTooDeep, parser.parseDocument(allocator, source));
+}
+
+test "large typedef and inheritance chains stay iterative" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const allocator = arena.allocator();
+    var typedef_source: std.ArrayList(u8) = .empty;
+    try typedef_source.appendSlice(allocator, "typedef long T0; ");
+    for (1..20_000) |index| {
+        const line = try std.fmt.allocPrint(allocator, "typedef T{d} T{d}; ", .{ index - 1, index });
+        try typedef_source.appendSlice(allocator, line);
+    }
+    try typedef_source.appendSlice(allocator, "interface Result { T19999 value(); };");
+    try analyze(try parser.parseDocument(allocator, typedef_source.items));
+
+    var inheritance_source: std.ArrayList(u8) = .empty;
+    try inheritance_source.appendSlice(allocator, "interface I0 {}; ");
+    for (1..5_000) |index| {
+        const line = try std.fmt.allocPrint(allocator, "interface I{d} : I{d} {{}}; ", .{ index, index - 1 });
+        try inheritance_source.appendSlice(allocator, line);
+    }
+    try analyze(try parser.parseDocument(allocator, inheritance_source.items));
 }

@@ -53,10 +53,23 @@ symbol presence or mock-only evidence.
 
 - `<>` and union types may nest 128 levels; deeper input fails with
   `NestingTooDeep`.
-- Long typedef or inheritance chains are not bounded and scale badly. Measured
-  on Windows (Debug): 200 links take about 1-2 s, 400 links 10 s or more, and a
-  20000-link typedef chain overflows the stack. Do not compile untrusted IDL
-  without a process time and memory limit.
+- Semantic typedef and inheritance graph validation uses iterative traversal;
+  the regression suite covers a 20000-link typedef chain and a 5000-link
+  inheritance chain without stack overflow. Parser budgets are centralized for
+  source bytes, tokens, definitions and type nesting. The caller should still
+  apply an overall process memory/time policy to untrusted input.
+
+## Recent compiler hardening
+
+- Direct typedef validation no longer expands the same long chain at every use
+  site. Cycle checks use an explicit graph stack and compilation-local
+  allocator storage.
+- Interface, dictionary and namespace collision checks use deterministic symbol
+  maps rather than repeated full declaration-list scans.
+- Empty-string enum values retain `__koko_idl_empty` when available and select a
+  deterministic suffixed field when a real enum value occupies that name.
+- Parser source, token and declaration limits report the structured
+  `resource_limit` diagnostic code.
 
 ## Explicit boundaries
 

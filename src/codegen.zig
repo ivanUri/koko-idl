@@ -363,11 +363,39 @@ fn emitEnum(out: *std.ArrayList(u8), allocator: std.mem.Allocator, enumeration: 
         if (i != 0) try emit(out, allocator, ", ");
         if (value.len < 2 or value[0] != '"' or value[value.len - 1] != '"') return error.InvalidIdentifier;
         const text = value[1 .. value.len - 1];
-        const name = if (text.len == 0) empty_enum_value_name else text;
+        if (text.len == 0) {
+            // Preserve the historical spelling when it is available, but do
+            // not let a real WebIDL value steal the empty-string tag. The
+            // suffix is deterministic and considers values that appear later
+            // in the enum as well as fields already emitted.
+            var suffix: usize = 0;
+            while (true) {
+                const candidate = if (suffix == 0)
+                    try allocator.dupe(u8, empty_enum_value_name)
+                else
+                    try std.fmt.allocPrint(allocator, "{s}_{d}", .{ empty_enum_value_name, suffix });
+                var collision = false;
+                for (emitted_names.names.items) |existing| {
+                    if (std.mem.eql(u8, existing, candidate)) collision = true;
+                }
+                for (enumeration.values) |other| {
+                    if (other.len >= 2 and other[0] == '"' and other[other.len - 1] == '"' and
+                        std.mem.eql(u8, other[1 .. other.len - 1], candidate)) collision = true;
+                }
+                if (!collision) {
+                    try emitted_names.addOwned(candidate);
+                    try emitIdentifier(out, allocator, candidate);
+                    break;
+                }
+                allocator.free(candidate);
+                suffix += 1;
+            }
+            continue;
+        }
         // Validate the generated field set too. This protects hand-built IR
         // and keeps the backend invariant independent of semantic analysis.
-        try emitted_names.add(name);
-        try emitIdentifier(out, allocator, name);
+        try emitted_names.add(text);
+        try emitIdentifier(out, allocator, text);
     }
     try emit(out, allocator, " };\n");
 }
@@ -2996,6 +3024,17 @@ test "generate an enumeration containing the empty string" {
     const generated = try generate(std.testing.allocator, try parser.parseDocument(arena.allocator(), idl));
     defer std.testing.allocator.free(generated);
     try std.testing.expect(std.mem.indexOf(u8, generated, "enum { " ++ empty_enum_value_name ++ ", blob, ") != null);
+    try expectGeneratedZigCompiles(generated);
+}
+
+test "enum empty-string mapping avoids reserved sentinel collisions" {
+    const parser = @import("parser.zig");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const idl = "enum ResponseType { \"\", \"__koko_idl_empty\", \"__koko_idl_empty_1\" };";
+    const generated = try generate(std.testing.allocator, try parser.parseDocument(arena.allocator(), idl));
+    defer std.testing.allocator.free(generated);
+    try std.testing.expect(std.mem.indexOf(u8, generated, "enum { __koko_idl_empty_2, __koko_idl_empty, __koko_idl_empty_1 }") != null);
     try expectGeneratedZigCompiles(generated);
 }
 

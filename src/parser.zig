@@ -20,7 +20,13 @@ fn withMemberSpan(member: ast.Member, span: ast.Span) ast.Member {
     return result;
 }
 
-pub const Error = lexer.Error || error{ UnexpectedToken, UnsupportedSyntax, TooManyDefinitions, NestingTooDeep, OutOfMemory };
+pub const Limits = struct {
+    pub const max_source_bytes: usize = 64 * 1024 * 1024;
+    pub const max_tokens: usize = 2_000_000;
+    pub const max_definitions: usize = 100_000;
+};
+
+pub const Error = lexer.Error || error{ UnexpectedToken, UnsupportedSyntax, TooManyDefinitions, TooManyTokens, SourceTooLarge, NestingTooDeep, OutOfMemory };
 
 pub const Summary = struct {
     interfaces: usize = 0,
@@ -37,14 +43,18 @@ const Parser = struct {
     recovery_path: ?[]const u8 = null,
     recovery_first_error: ?Error = null,
     type_depth: usize = 0,
+    token_count: usize = 1,
 
     fn init(allocator: std.mem.Allocator, source: []const u8) Error!Parser {
+        if (source.len > Limits.max_source_bytes) return error.SourceTooLarge;
         var scanner = lexer.Scanner.init(source);
         const current = try scanner.next();
         return .{ .scanner = scanner, .current = current, .last_end = 0, .allocator = allocator };
     }
 
     fn take(self: *Parser) Error!void {
+        if (self.token_count >= Limits.max_tokens) return error.TooManyTokens;
+        self.token_count += 1;
         self.last_end = self.current.offset + self.current.lexeme.len;
         self.current = try self.scanner.next();
     }
@@ -602,7 +612,7 @@ const Parser = struct {
         var namespaces: std.ArrayList(ast.Namespace) = .empty;
         var includes: std.ArrayList(ast.Include) = .empty;
         while (self.current.kind != .eof) {
-            if (definitions.items.len >= 100000) return error.TooManyDefinitions;
+            if (definitions.items.len >= Limits.max_definitions) return error.TooManyDefinitions;
             const definition = try self.parseDefinition();
             try definitions.append(self.allocator, definition);
             switch (definition) {
@@ -705,7 +715,7 @@ const Parser = struct {
         self.recovery_path = path;
         self.recovery_first_error = null;
         while (self.current.kind != .eof) {
-            if (definitions.items.len >= 100000) return error.TooManyDefinitions;
+            if (definitions.items.len >= Limits.max_definitions) return error.TooManyDefinitions;
             const definition = self.parseDefinition() catch |err| {
                 if (err == error.OutOfMemory) return err;
                 try self.recordRecoveryError(err);

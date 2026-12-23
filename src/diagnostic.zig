@@ -11,6 +11,7 @@ pub const Code = enum {
     unterminated_string,
     invalid_escape,
     unsupported_syntax,
+    resource_limit,
     semantic_error,
 };
 
@@ -94,6 +95,7 @@ pub fn codeFor(err: anyerror) Code {
         error.UnterminatedString => .unterminated_string,
         error.InvalidEscape => .invalid_escape,
         error.UnsupportedSyntax, error.NestingTooDeep => .unsupported_syntax,
+        error.TooManyDefinitions, error.TooManyTokens, error.SourceTooLarge => .resource_limit,
         else => .semantic_error,
     };
 }

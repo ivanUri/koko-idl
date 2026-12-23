@@ -12,6 +12,10 @@ The following items are the remaining bounded work for the standalone scope:
 - Keep engine-backed object materialization, JavaScript iterator jobs, Promise
   scheduling, V8 and koko-core as explicit host/integration gates.
 
+The large typedef/inheritance traversal bottleneck, centralized parser resource
+limits, and enum empty-string sentinel collision are implemented and covered by
+the Zig regression suite. They are not open items in this list.
+
 Already completed in the standalone ABI: fixed-arity extra-argument handling,
 explicit-`undefined` defaulting, omitted/undefined/null/default distinction,
 optional-before-variadic conversion slots, maplike missing-key `undefined`,

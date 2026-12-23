@@ -199,7 +199,7 @@ pub fn compile(allocator: std.mem.Allocator, inputs: []const Input, report: *dia
         .includes = try includes.toOwnedSlice(allocator),
         .definitions = try definitions.toOwnedSlice(allocator),
     };
-    semantic.analyze(document) catch |err| {
+    semantic.analyzeWithAllocator(allocator, document) catch |err| {
         try report.add(.{ .code = .semantic_error, .message = @errorName(err) });
         return err;
     };

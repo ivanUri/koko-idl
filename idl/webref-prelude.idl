@@ -1,0 +1,13 @@
+// Names that specifications use as types but define only in prose, or as legacy
+// aliases. Pass this file together with the WebRef IDL set.
+
+// CSSOM leaves CSSOMString as either DOMString or USVString.
+typedef USVString CSSOMString;
+
+// HTML defines WindowProxy outside Web IDL.
+[Exposed=Window] interface WindowProxy {};
+
+// SVG's legacy names for the Geometry Interfaces types.
+typedef DOMPoint SVGPoint;
+typedef DOMRect SVGRect;
+typedef DOMMatrix SVGMatrix;

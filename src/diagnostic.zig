@@ -20,6 +20,8 @@ pub const Diagnostic = struct {
     code: Code,
     message: []const u8,
     path: ?[]const u8 = null,
+    /// Name of the offending definition. Borrows the input source.
+    subject: ?[]const u8 = null,
     offset: usize = 0,
     line: usize = 1,
     column: usize = 1,
@@ -76,6 +78,10 @@ pub const Report = struct {
             if (item.path) |path| {
                 try out.appendSlice(allocator, ",\"path\":");
                 try jsonString(&out, allocator, path);
+            }
+            if (item.subject) |subject| {
+                try out.appendSlice(allocator, ",\"subject\":");
+                try jsonString(&out, allocator, subject);
             }
             var numbers: [128]u8 = undefined;
             const suffix = try std.fmt.bufPrint(&numbers, ",\"offset\":{d},\"line\":{d},\"column\":{d}}}", .{ item.offset, item.line, item.column });

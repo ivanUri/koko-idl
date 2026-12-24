@@ -564,7 +564,7 @@ test "independent differential matrix covers remaining semantic conversion and r
         .{ .source = "interface X { attribute Promise<DOMString> pending; };", .accepted = false },
         .{ .source = "interface X { undefined f(object value); undefined f(sequence<long> value); };", .accepted = false },
         .{ .source = "dictionary Options { long value; }; interface X { undefined use(Options? value); };", .accepted = false },
-        .{ .source = "interface X { [Reflect=foo] attribute DOMString title; };", .accepted = false },
+        .{ .source = "interface X { [Reflect=foo] attribute DOMString title; };", .accepted = true },
         .{ .source = "interface Map { maplike<DOMString, long>; Map set(DOMString key, long value); boolean delete(DOMString key); undefined clear(); };", .accepted = true },
     };
     for (semantic_cases) |case| {

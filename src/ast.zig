@@ -6,6 +6,9 @@ pub const Span = struct {
     end: usize = 0,
     line: usize = 1,
     column: usize = 1,
+    /// Which input of a multi-file compilation the offsets refer to. Set on
+    /// top-level declarations only.
+    source: usize = 0,
 };
 
 pub const ExtendedAttribute = struct {
@@ -211,7 +214,7 @@ pub const SymbolIndex = struct {
         errdefer result.deinit();
         for (doc.interfaces, 0..) |item, index| if (!item.partial and result.interfaces.get(item.name) == null)
             try result.interfaces.put(item.name, index);
-        for (doc.dictionaries, 0..) |item, index| if (result.dictionaries.get(item.name) == null) try result.dictionaries.put(item.name, index);
+        for (doc.dictionaries, 0..) |item, index| if (!item.partial and result.dictionaries.get(item.name) == null) try result.dictionaries.put(item.name, index);
         for (doc.enumerations, 0..) |item, index| if (result.enumerations.get(item.name) == null) try result.enumerations.put(item.name, index);
         for (doc.typedefs, 0..) |item, index| if (result.typedefs.get(item.name) == null) try result.typedefs.put(item.name, index);
         for (doc.callbacks, 0..) |item, index| if (result.callbacks.get(item.name) == null) try result.callbacks.put(item.name, index);

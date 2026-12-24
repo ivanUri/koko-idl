@@ -171,14 +171,16 @@ pub fn compile(allocator: std.mem.Allocator, inputs: []const Input, report: *dia
     var total_source_bytes: usize = 0;
     var total_definitions: usize = 0;
 
-    for (inputs) |input| {
+    for (inputs, 0..) |input, source_index| {
         total_source_bytes = std.math.add(usize, total_source_bytes, input.source.len) catch return error.ResourceLimit;
         if (total_source_bytes > Limits.max_total_source_bytes) return error.ResourceLimit;
         const doc = parser.parseDocumentWithDiagnostics(allocator, input.source, report, input.path) catch |err| return err;
         defer freeDocument(allocator, doc);
         total_definitions = std.math.add(usize, total_definitions, doc.definitions.len) catch return error.ResourceLimit;
         if (total_definitions > Limits.max_total_definitions) return error.ResourceLimit;
-        for (doc.interfaces) |item| {
+        for (doc.interfaces) |parsed| {
+            var item = parsed;
+            item.span.source = source_index;
             try interfaces.append(allocator, item);
             try definitions.append(allocator, .{ .interface = item });
             const symbol_kind: SymbolKind = if (item.callback) .callback_interface else .interface;
@@ -186,7 +188,9 @@ pub fn compile(allocator: std.mem.Allocator, inputs: []const Input, report: *dia
             if (item.inheritance) |parent| try appendDependency(&dependencies, allocator, .{ .path = input.path, .from = item.name, .to = parent, .kind = .inheritance });
             try appendMemberDependencies(&dependencies, allocator, input.path, item.name, item.members);
         }
-        for (doc.dictionaries) |item| {
+        for (doc.dictionaries) |parsed| {
+            var item = parsed;
+            item.span.source = source_index;
             try dictionaries.append(allocator, item);
             try definitions.append(allocator, .{ .dictionary = item });
             try appendSymbol(&symbols, allocator, .{ .id = hash(.dictionary, item.name), .name = item.name, .path = input.path, .kind = .dictionary });
@@ -211,7 +215,9 @@ pub fn compile(allocator: std.mem.Allocator, inputs: []const Input, report: *dia
             try appendTypeDependencies(&dependencies, allocator, input.path, item.name, item.result);
             for (item.arguments) |argument| try appendTypeDependencies(&dependencies, allocator, input.path, item.name, argument.ty);
         }
-        for (doc.namespaces) |item| {
+        for (doc.namespaces) |parsed| {
+            var item = parsed;
+            item.span.source = source_index;
             try namespaces.append(allocator, item);
             try definitions.append(allocator, .{ .namespace = item });
             try appendSymbol(&symbols, allocator, .{ .id = hash(.namespace, item.name), .name = item.name, .path = input.path, .kind = .namespace });
@@ -237,8 +243,9 @@ pub fn compile(allocator: std.mem.Allocator, inputs: []const Input, report: *dia
         .definitions = try definitions.toOwnedSlice(allocator),
     };
     errdefer freeDocument(allocator, document);
-    semantic.analyzeWithAllocator(allocator, document) catch |err| {
-        try report.add(.{ .code = diagnostic.codeFor(err), .message = @errorName(err) });
+    var subject: ?[]const u8 = null;
+    semantic.analyzeWithSubject(allocator, document, &subject) catch |err| {
+        try report.add(.{ .code = diagnostic.codeFor(err), .message = @errorName(err), .subject = subject });
         return err;
     };
     const dependency_items = try dependencies.toOwnedSlice(allocator);
@@ -348,4 +355,20 @@ test "dependency limit is checked before append or buffer growth" {
         .to = "Target",
         .kind = .type_reference,
     }));
+}
+
+test "partial declarations from later files lower and generate" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    var report = diagnostic.Report.init(arena.allocator());
+    // The partials sit at smaller offsets than the primary declaration.
+    const inputs = [_]Input{
+        .{ .path = "primary.idl", .source = "// a long leading comment\ninterface X {}; dictionary D { required long a; };" },
+        .{ .path = "first.idl", .source = "partial dictionary D { long b; }; partial interface X { attribute long a; };" },
+        .{ .path = "second.idl", .source = "partial interface X { undefined f(D options); };" },
+    };
+    const module = try compileIR(arena.allocator(), &inputs, &report);
+    const output = try @import("codegen.zig").generateIR(std.testing.allocator, module);
+    defer std.testing.allocator.free(output);
+    try std.testing.expect(output.len != 0);
 }

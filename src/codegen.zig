@@ -201,9 +201,12 @@ fn emitOperationFlags(out: *std.ArrayList(u8), allocator: std.mem.Allocator, ope
 }
 
 fn isIdentifierSyntax(name: []const u8) bool {
-    if (name.len == 0 or !(std.ascii.isAlphabetic(name[0]) or name[0] == '_')) return false;
-    for (name[1..]) |ch| {
-        if (!std.ascii.isAlphanumeric(ch) and ch != '_') return false;
+    // Web IDL identifiers may contain hyphens, and begin with one, as CSS
+    // property names do; emitIdentifier quotes those.
+    const start: usize = if (name.len > 1 and name[0] == '-') 1 else 0;
+    if (start == name.len or !(std.ascii.isAlphabetic(name[start]) or name[start] == '_')) return false;
+    for (name[start + 1 ..]) |ch| {
+        if (!std.ascii.isAlphanumeric(ch) and ch != '_' and ch != '-') return false;
     }
     return true;
 }
@@ -225,7 +228,7 @@ fn isZigKeyword(name: []const u8) bool {
 }
 
 fn emitIdentifier(out: *std.ArrayList(u8), allocator: std.mem.Allocator, value: []const u8) Error!void {
-    if (isIdentifierSyntax(value) and !isZigKeyword(value)) {
+    if (isIdentifierSyntax(value) and std.mem.findScalar(u8, value, '-') == null and !isZigKeyword(value)) {
         try emit(out, allocator, value);
     } else {
         try emitQuotedIdentifier(out, allocator, value);
@@ -645,7 +648,8 @@ fn validateDeclarationMetadata(source_order: ?usize, source_orders: []const usiz
     if (spans.len > 1) {
         for (spans[1..], 1..) |span, index| {
             const previous = spans[index - 1];
-            if (previous.start != 0 and span.start != 0 and span.start < previous.start) return error.InvalidSourceSpan;
+            if (previous.source == span.source and previous.start != 0 and span.start != 0 and span.start < previous.start)
+                return error.InvalidSourceSpan;
         }
     }
 }
@@ -745,7 +749,17 @@ const GeneratedNames = struct {
     }
 };
 
-fn addCollectionGeneratedNames(names: *GeneratedNames, member: ir.Member, prefix: []const u8, ordinal: usize) Error!void {
+/// An interface may declare its own `set`, `add`, `delete` or `clear`; that
+/// operation then replaces the collection's default one.
+fn declaresOperation(members: []const ir.Member, name: []const u8) bool {
+    for (members) |member| switch (member) {
+        .operation => |operation| if (!operation.static and std.mem.eql(u8, operation.name, name)) return true,
+        else => {},
+    };
+    return false;
+}
+
+fn addCollectionGeneratedNames(names: *GeneratedNames, members: []const ir.Member, member: ir.Member, prefix: []const u8, ordinal: usize) Error!void {
     const add = struct {
         fn run(set: *GeneratedNames, prefix_name: []const u8, index: usize, suffix: []const u8) Error!void {
             if (prefix_name.len == 0) return set.add(suffix);
@@ -771,9 +785,9 @@ fn addCollectionGeneratedNames(names: *GeneratedNames, member: ir.Member, prefix
             try add(names, prefix, ordinal, "entries");
             try add(names, prefix, ordinal, "iterator");
             if (!item.readonly) {
-                try add(names, prefix, ordinal, "set");
-                try add(names, prefix, ordinal, "delete");
-                try add(names, prefix, ordinal, "clear");
+                if (!declaresOperation(members, "set")) try add(names, prefix, ordinal, "set");
+                if (!declaresOperation(members, "delete")) try add(names, prefix, ordinal, "delete");
+                if (!declaresOperation(members, "clear")) try add(names, prefix, ordinal, "clear");
             }
         },
         .setlike => |item| {
@@ -785,9 +799,9 @@ fn addCollectionGeneratedNames(names: *GeneratedNames, member: ir.Member, prefix
             try add(names, prefix, ordinal, "entries");
             try add(names, prefix, ordinal, "iterator");
             if (!item.readonly) {
-                try add(names, prefix, ordinal, "add");
-                try add(names, prefix, ordinal, "delete");
-                try add(names, prefix, ordinal, "clear");
+                if (!declaresOperation(members, "add")) try add(names, prefix, ordinal, "add");
+                if (!declaresOperation(members, "delete")) try add(names, prefix, ordinal, "delete");
+                if (!declaresOperation(members, "clear")) try add(names, prefix, ordinal, "clear");
             }
         },
         else => {},
@@ -831,9 +845,9 @@ fn validateGeneratedMembers(allocator: std.mem.Allocator, members: []const ir.Me
                 if (ordinal == 0) try names.add("init") else try names.addFormatted("init_overload_{d}", .{ordinal});
                 _ = item;
             },
-            .iterable => try addCollectionGeneratedNames(&names, member, if (qualify_collections) "iterable" else "", collectionOrdinal(members, index)),
-            .maplike => try addCollectionGeneratedNames(&names, member, if (qualify_collections) "maplike" else "", collectionOrdinal(members, index)),
-            .setlike => try addCollectionGeneratedNames(&names, member, if (qualify_collections) "setlike" else "", collectionOrdinal(members, index)),
+            .iterable => try addCollectionGeneratedNames(&names, members, member, if (qualify_collections) "iterable" else "", collectionOrdinal(members, index)),
+            .maplike => try addCollectionGeneratedNames(&names, members, member, if (qualify_collections) "maplike" else "", collectionOrdinal(members, index)),
+            .setlike => try addCollectionGeneratedNames(&names, members, member, if (qualify_collections) "setlike" else "", collectionOrdinal(members, index)),
         }
     }
 }
@@ -1408,7 +1422,7 @@ fn emitIterable(out: *std.ArrayList(u8), allocator: std.mem.Allocator, item: ir.
     }
 }
 
-fn emitMaplike(out: *std.ArrayList(u8), allocator: std.mem.Allocator, item: ir.Maplike, prefix: []const u8, collection_index: usize) Error!void {
+fn emitMaplike(out: *std.ArrayList(u8), allocator: std.mem.Allocator, members: []const ir.Member, item: ir.Maplike, prefix: []const u8, collection_index: usize) Error!void {
     try emitCollectionMember(out, allocator, prefix, collection_index, "key_type");
     try emitType(out, allocator, item.key);
     try emit(out, allocator, ";\n");
@@ -1436,22 +1450,28 @@ fn emitMaplike(out: *std.ArrayList(u8), allocator: std.mem.Allocator, item: ir.M
     try emitCollectionMember(out, allocator, prefix, collection_index, "iterator");
     try emit(out, allocator, "*const fn () *anyopaque;\n");
     if (!item.readonly) {
-        try emitCollectionMember(out, allocator, prefix, collection_index, "set");
-        try emit(out, allocator, "*const fn (key: ");
-        try emitType(out, allocator, item.key);
-        try emit(out, allocator, ", value: ");
-        try emitType(out, allocator, item.value);
-        try emit(out, allocator, ") void;\n");
-        try emitCollectionMember(out, allocator, prefix, collection_index, "delete");
-        try emit(out, allocator, "*const fn (key: ");
-        try emitType(out, allocator, item.key);
-        try emit(out, allocator, ") bool;\n");
-        try emitCollectionMember(out, allocator, prefix, collection_index, "clear");
-        try emit(out, allocator, "*const fn () void;\n");
+        if (!declaresOperation(members, "set")) {
+            try emitCollectionMember(out, allocator, prefix, collection_index, "set");
+            try emit(out, allocator, "*const fn (key: ");
+            try emitType(out, allocator, item.key);
+            try emit(out, allocator, ", value: ");
+            try emitType(out, allocator, item.value);
+            try emit(out, allocator, ") void;\n");
+        }
+        if (!declaresOperation(members, "delete")) {
+            try emitCollectionMember(out, allocator, prefix, collection_index, "delete");
+            try emit(out, allocator, "*const fn (key: ");
+            try emitType(out, allocator, item.key);
+            try emit(out, allocator, ") bool;\n");
+        }
+        if (!declaresOperation(members, "clear")) {
+            try emitCollectionMember(out, allocator, prefix, collection_index, "clear");
+            try emit(out, allocator, "*const fn () void;\n");
+        }
     }
 }
 
-fn emitSetlike(out: *std.ArrayList(u8), allocator: std.mem.Allocator, item: ir.Setlike, prefix: []const u8, collection_index: usize) Error!void {
+fn emitSetlike(out: *std.ArrayList(u8), allocator: std.mem.Allocator, members: []const ir.Member, item: ir.Setlike, prefix: []const u8, collection_index: usize) Error!void {
     try emitCollectionMember(out, allocator, prefix, collection_index, "value_type");
     try emitType(out, allocator, item.value);
     try emit(out, allocator, ";\n");
@@ -1470,16 +1490,22 @@ fn emitSetlike(out: *std.ArrayList(u8), allocator: std.mem.Allocator, item: ir.S
     try emitCollectionMember(out, allocator, prefix, collection_index, "iterator");
     try emit(out, allocator, "*const fn () *anyopaque;\n");
     if (!item.readonly) {
-        try emitCollectionMember(out, allocator, prefix, collection_index, "add");
-        try emit(out, allocator, "*const fn (value: ");
-        try emitType(out, allocator, item.value);
-        try emit(out, allocator, ") void;\n");
-        try emitCollectionMember(out, allocator, prefix, collection_index, "delete");
-        try emit(out, allocator, "*const fn (value: ");
-        try emitType(out, allocator, item.value);
-        try emit(out, allocator, ") bool;\n");
-        try emitCollectionMember(out, allocator, prefix, collection_index, "clear");
-        try emit(out, allocator, "*const fn () void;\n");
+        if (!declaresOperation(members, "add")) {
+            try emitCollectionMember(out, allocator, prefix, collection_index, "add");
+            try emit(out, allocator, "*const fn (value: ");
+            try emitType(out, allocator, item.value);
+            try emit(out, allocator, ") void;\n");
+        }
+        if (!declaresOperation(members, "delete")) {
+            try emitCollectionMember(out, allocator, prefix, collection_index, "delete");
+            try emit(out, allocator, "*const fn (value: ");
+            try emitType(out, allocator, item.value);
+            try emit(out, allocator, ") bool;\n");
+        }
+        if (!declaresOperation(members, "clear")) {
+            try emitCollectionMember(out, allocator, prefix, collection_index, "clear");
+            try emit(out, allocator, "*const fn () void;\n");
+        }
     }
 }
 
@@ -1580,12 +1606,12 @@ fn emitNamespace(out: *std.ArrayList(u8), allocator: std.mem.Allocator, namespac
         .maplike => |item| {
             try emitMemberSourceMetadata(out, allocator, item.span, "    ");
             try emitExtendedAttributeComments(out, allocator, item.extended_attributes, "    ");
-            try emitMaplike(out, allocator, item, if (qualify_collections) "maplike" else "", collectionOrdinal(namespace.members, index));
+            try emitMaplike(out, allocator, namespace.members, item, if (qualify_collections) "maplike" else "", collectionOrdinal(namespace.members, index));
         },
         .setlike => |item| {
             try emitMemberSourceMetadata(out, allocator, item.span, "    ");
             try emitExtendedAttributeComments(out, allocator, item.extended_attributes, "    ");
-            try emitSetlike(out, allocator, item, if (qualify_collections) "setlike" else "", collectionOrdinal(namespace.members, index));
+            try emitSetlike(out, allocator, namespace.members, item, if (qualify_collections) "setlike" else "", collectionOrdinal(namespace.members, index));
         },
     };
     try emit(out, allocator, "};\n");
@@ -1714,12 +1740,12 @@ fn emitInterfaceDeclaration(out: *std.ArrayList(u8), allocator: std.mem.Allocato
         .maplike => |item| {
             try emitMemberSourceMetadata(out, allocator, item.span, "    ");
             try emitExtendedAttributeComments(out, allocator, item.extended_attributes, "    ");
-            try emitMaplike(out, allocator, item, if (qualify_collections) "maplike" else "", collectionOrdinal(members, member_index));
+            try emitMaplike(out, allocator, members, item, if (qualify_collections) "maplike" else "", collectionOrdinal(members, member_index));
         },
         .setlike => |item| {
             try emitMemberSourceMetadata(out, allocator, item.span, "    ");
             try emitExtendedAttributeComments(out, allocator, item.extended_attributes, "    ");
-            try emitSetlike(out, allocator, item, if (qualify_collections) "setlike" else "", collectionOrdinal(members, member_index));
+            try emitSetlike(out, allocator, members, item, if (qualify_collections) "setlike" else "", collectionOrdinal(members, member_index));
         },
     };
     try emit(out, allocator, "};\n");
@@ -2514,7 +2540,7 @@ test "reject generated member collisions and malformed source identifiers" {
     const collision = [_]ir.Interface{.{ .name = "Collision", .members = &members }};
     try std.testing.expectError(error.DuplicateDefinition, generateIR(std.testing.allocator, .{ .interfaces = &collision }));
 
-    const malformed = [_]ir.Interface{.{ .name = "not-valid", .members = &.{} }};
+    const malformed = [_]ir.Interface{.{ .name = "not valid", .members = &.{} }};
     try std.testing.expectError(error.InvalidIdentifier, generateIR(std.testing.allocator, .{ .interfaces = &malformed }));
 }
 

@@ -85508,34 +85508,6 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-04-2da9956de7f5": {
-      "package": "p2_04_v8_runtime",
-      "kind": "ownership-lifetime",
-      "source": [
-        {
-          "source_id": "koko-core",
-          "path": "bench/adapters/lightpanda-cdp.mjs",
-          "anchor": "line:94",
-          "role": "runtime-observation"
-        }
-      ],
-      "implementation": [
-        "koko-core:bench/adapters/lightpanda-cdp.mjs"
-      ],
-      "tests": [
-        "koko-core:tests"
-      ],
-      "acceptance": [
-        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
-        "The implementation mapping remains explicit; absence and partial coverage are not promoted without matching evidence."
-      ],
-      "dependencies": [
-        "p2_01_inventory",
-        "p2_03_migration"
-      ],
-      "status": "IMPLEMENTED",
-      "verification": "UNTESTED"
-    },
     "P2-04-791e68aa802e": {
       "package": "p2_04_v8_runtime",
       "kind": "ownership-lifetime",
@@ -104561,34 +104533,6 @@
       ],
       "implementation": [
         "koko-core:bench/adapters/koko-core.mjs"
-      ],
-      "tests": [
-        "koko-core:tests"
-      ],
-      "acceptance": [
-        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
-        "The implementation mapping remains explicit; absence and partial coverage are not promoted without matching evidence."
-      ],
-      "dependencies": [
-        "p2_01_inventory",
-        "p2_03_migration"
-      ],
-      "status": "IMPLEMENTED",
-      "verification": "UNTESTED"
-    },
-    "P2-04-6bf0fe47aa55": {
-      "package": "p2_04_v8_runtime",
-      "kind": "runtime-adapter",
-      "source": [
-        {
-          "source_id": "koko-core",
-          "path": "bench/adapters/lightpanda-cdp.mjs",
-          "anchor": "line:30",
-          "role": "runtime-observation"
-        }
-      ],
-      "implementation": [
-        "koko-core:bench/adapters/lightpanda-cdp.mjs"
       ],
       "tests": [
         "koko-core:tests"
@@ -181758,36 +181702,6 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-07-8e2f7812a7b5": {
-      "package": "p2_07_performance",
-      "kind": "benchmark-surface",
-      "source": [
-        {
-          "source_id": "koko-core",
-          "path": "bench/adapters/lightpanda-cdp.mjs",
-          "anchor": "benchmark",
-          "role": "runtime-observation"
-        }
-      ],
-      "implementation": [
-        "koko-core:bench/adapters/lightpanda-cdp.mjs"
-      ],
-      "tests": [
-        "koko-core:bench/adapters/lightpanda-cdp.mjs"
-      ],
-      "acceptance": [
-        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
-        "The implementation mapping remains explicit; absence and partial coverage are not promoted without matching evidence.",
-        "Performance conclusions require a repeatable benchmark result; source presence alone is not an improvement claim."
-      ],
-      "dependencies": [
-        "p2_02_compiler",
-        "p2_03_migration",
-        "p2_04_v8_runtime"
-      ],
-      "status": "IMPLEMENTED",
-      "verification": "UNTESTED"
-    },
     "P2-07-61b652bff306": {
       "package": "p2_07_performance",
       "kind": "benchmark-surface",
@@ -182914,36 +182828,6 @@
       ],
       "tests": [
         "koko-core:bench/real-kokoio-only.json"
-      ],
-      "acceptance": [
-        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
-        "The implementation mapping remains explicit; absence and partial coverage are not promoted without matching evidence.",
-        "Performance conclusions require a repeatable benchmark result; source presence alone is not an improvement claim."
-      ],
-      "dependencies": [
-        "p2_02_compiler",
-        "p2_03_migration",
-        "p2_04_v8_runtime"
-      ],
-      "status": "IMPLEMENTED",
-      "verification": "UNTESTED"
-    },
-    "P2-07-df2e949007e5": {
-      "package": "p2_07_performance",
-      "kind": "benchmark-surface",
-      "source": [
-        {
-          "source_id": "koko-core",
-          "path": "bench/real-site-lightpanda.json",
-          "anchor": "benchmark",
-          "role": "runtime-observation"
-        }
-      ],
-      "implementation": [
-        "koko-core:bench/real-site-lightpanda.json"
-      ],
-      "tests": [
-        "koko-core:bench/real-site-lightpanda.json"
       ],
       "acceptance": [
         "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
@@ -184450,38 +184334,6 @@
       "status": "IMPLEMENTED",
       "verification": "UNTESTED"
     },
-    "P2-08-27c45fe88152": {
-      "package": "p2_08_release",
-      "kind": "source-artifact",
-      "source": [
-        {
-          "source_id": "koko-core",
-          "path": "bench/adapters/lightpanda-cdp.mjs",
-          "anchor": "file",
-          "role": "runtime-observation"
-        }
-      ],
-      "implementation": [
-        "koko-core:bench/adapters/lightpanda-cdp.mjs"
-      ],
-      "tests": [
-        "koko-core:tests"
-      ],
-      "acceptance": [
-        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
-        "The implementation mapping remains explicit; absence and partial coverage are not promoted without matching evidence."
-      ],
-      "dependencies": [
-        "p2_01_inventory",
-        "p2_02_compiler",
-        "p2_03_migration",
-        "p2_04_v8_runtime",
-        "p2_06_browser_compat",
-        "p2_07_performance"
-      ],
-      "status": "IMPLEMENTED",
-      "verification": "UNTESTED"
-    },
     "P2-08-f7ce04786fdc": {
       "package": "p2_08_release",
       "kind": "source-artifact",
@@ -185679,38 +185531,6 @@
       ],
       "implementation": [
         "koko-core:bench/real-kokoio-only.json"
-      ],
-      "tests": [
-        "koko-core:tests"
-      ],
-      "acceptance": [
-        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
-        "The implementation mapping remains explicit; absence and partial coverage are not promoted without matching evidence."
-      ],
-      "dependencies": [
-        "p2_01_inventory",
-        "p2_02_compiler",
-        "p2_03_migration",
-        "p2_04_v8_runtime",
-        "p2_06_browser_compat",
-        "p2_07_performance"
-      ],
-      "status": "IMPLEMENTED",
-      "verification": "UNTESTED"
-    },
-    "P2-08-7b56011b40a9": {
-      "package": "p2_08_release",
-      "kind": "source-artifact",
-      "source": [
-        {
-          "source_id": "koko-core",
-          "path": "bench/real-site-lightpanda.json",
-          "anchor": "file",
-          "role": "runtime-observation"
-        }
-      ],
-      "implementation": [
-        "koko-core:bench/real-site-lightpanda.json"
       ],
       "tests": [
         "koko-core:tests"

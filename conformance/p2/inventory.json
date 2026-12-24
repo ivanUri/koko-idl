@@ -1178,14 +1178,6 @@
     },
     {
       "repository": "koko-core",
-      "path": "bench/adapters/lightpanda-cdp.mjs",
-      "scope": "benchmark",
-      "sha256": "72f3ea67059b9a740fd9c773ef03a897b8fcff49fde5e59eebbf7ac5aefac411",
-      "bytes": 3766,
-      "lines": 109
-    },
-    {
-      "repository": "koko-core",
       "path": "bench/adapters/playwright.mjs",
       "scope": "benchmark",
       "sha256": "105e9b079316ba60fab9cea3ca6dc874e608858ca3e0aedfd2e466b2ea0af800",
@@ -1486,14 +1478,6 @@
       "scope": "benchmark",
       "sha256": "f7e0df87d82755001acbb81d2fb654c6db8f29a0671dc0d62b0741f2633f9e22",
       "bytes": 91,
-      "lines": 7
-    },
-    {
-      "repository": "koko-core",
-      "path": "bench/real-site-lightpanda.json",
-      "scope": "benchmark",
-      "sha256": "c98266522520488ea8c9ecbcd1109e233f1d25529b76c5f496c277501aaba1b1",
-      "bytes": 146,
       "lines": 7
     },
     {
@@ -148692,49 +148676,6 @@
       }
     },
     {
-      "id": "P2-04-2da9956de7f5",
-      "group_id": "04",
-      "group": "P2.04: V8 Runtime Integration",
-      "kind": "ownership-lifetime",
-      "name": "ownership-lifetime in bench/adapters/lightpanda-cdp.mjs",
-      "requirement": "Track discovered ownership-lifetime ownership-lifetime in bench/adapters/lightpanda-cdp.mjs",
-      "owner": "runtime integration",
-      "source": [
-        {
-          "source_id": "koko-core",
-          "path": "bench/adapters/lightpanda-cdp.mjs",
-          "anchor": "line:94",
-          "role": "runtime-observation"
-        }
-      ],
-      "dependencies": [
-        "p2_01_inventory",
-        "p2_03_migration"
-      ],
-      "acceptance_criteria": [
-        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
-        "The implementation mapping remains explicit; absence and partial coverage are not promoted without matching evidence."
-      ],
-      "implementation_mapping": [
-        "koko-core:bench/adapters/lightpanda-cdp.mjs"
-      ],
-      "tests": [
-        "koko-core:tests"
-      ],
-      "evidence_key": null,
-      "implementation_status": "IMPLEMENTED",
-      "blocker": null,
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "IMPLEMENTED",
-      "observation": {
-        "match_count": 1,
-        "sample_lines": [
-          94
-        ]
-      }
-    },
-    {
       "id": "P2-04-791e68aa802e",
       "group_id": "04",
       "group": "P2.04: V8 Runtime Integration",
@@ -183646,55 +183587,6 @@
           248,
           249,
           269
-        ]
-      }
-    },
-    {
-      "id": "P2-04-6bf0fe47aa55",
-      "group_id": "04",
-      "group": "P2.04: V8 Runtime Integration",
-      "kind": "runtime-adapter",
-      "name": "runtime-adapter in bench/adapters/lightpanda-cdp.mjs",
-      "requirement": "Track discovered runtime-adapter runtime-adapter in bench/adapters/lightpanda-cdp.mjs",
-      "owner": "runtime integration",
-      "source": [
-        {
-          "source_id": "koko-core",
-          "path": "bench/adapters/lightpanda-cdp.mjs",
-          "anchor": "line:30",
-          "role": "runtime-observation"
-        }
-      ],
-      "dependencies": [
-        "p2_01_inventory",
-        "p2_03_migration"
-      ],
-      "acceptance_criteria": [
-        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
-        "The implementation mapping remains explicit; absence and partial coverage are not promoted without matching evidence."
-      ],
-      "implementation_mapping": [
-        "koko-core:bench/adapters/lightpanda-cdp.mjs"
-      ],
-      "tests": [
-        "koko-core:tests"
-      ],
-      "evidence_key": null,
-      "implementation_status": "IMPLEMENTED",
-      "blocker": null,
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "IMPLEMENTED",
-      "observation": {
-        "match_count": 9,
-        "sample_lines": [
-          30,
-          36,
-          37,
-          53,
-          60,
-          61,
-          72
         ]
       }
     },
@@ -305602,48 +305494,6 @@
       }
     },
     {
-      "id": "P2-07-8e2f7812a7b5",
-      "group_id": "07",
-      "group": "P2.07: Performance & Resource Optimization",
-      "kind": "benchmark-surface",
-      "name": "bench/adapters/lightpanda-cdp.mjs",
-      "requirement": "Track discovered benchmark-surface bench/adapters/lightpanda-cdp.mjs",
-      "owner": "performance",
-      "source": [
-        {
-          "source_id": "koko-core",
-          "path": "bench/adapters/lightpanda-cdp.mjs",
-          "anchor": "benchmark",
-          "role": "runtime-observation"
-        }
-      ],
-      "dependencies": [
-        "p2_02_compiler",
-        "p2_03_migration",
-        "p2_04_v8_runtime"
-      ],
-      "acceptance_criteria": [
-        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
-        "The implementation mapping remains explicit; absence and partial coverage are not promoted without matching evidence.",
-        "Performance conclusions require a repeatable benchmark result; source presence alone is not an improvement claim."
-      ],
-      "implementation_mapping": [
-        "koko-core:bench/adapters/lightpanda-cdp.mjs"
-      ],
-      "tests": [
-        "koko-core:bench/adapters/lightpanda-cdp.mjs"
-      ],
-      "evidence_key": null,
-      "implementation_status": "IMPLEMENTED",
-      "blocker": null,
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "IMPLEMENTED",
-      "observation": {
-        "sha256": "72f3ea67059b9a740fd9c773ef03a897b8fcff49fde5e59eebbf7ac5aefac411"
-      }
-    },
-    {
       "id": "P2-07-61b652bff306",
       "group_id": "07",
       "group": "P2.07: Performance & Resource Optimization",
@@ -307237,48 +307087,6 @@
       "status": "IMPLEMENTED",
       "observation": {
         "sha256": "f7e0df87d82755001acbb81d2fb654c6db8f29a0671dc0d62b0741f2633f9e22"
-      }
-    },
-    {
-      "id": "P2-07-df2e949007e5",
-      "group_id": "07",
-      "group": "P2.07: Performance & Resource Optimization",
-      "kind": "benchmark-surface",
-      "name": "bench/real-site-lightpanda.json",
-      "requirement": "Track discovered benchmark-surface bench/real-site-lightpanda.json",
-      "owner": "performance",
-      "source": [
-        {
-          "source_id": "koko-core",
-          "path": "bench/real-site-lightpanda.json",
-          "anchor": "benchmark",
-          "role": "runtime-observation"
-        }
-      ],
-      "dependencies": [
-        "p2_02_compiler",
-        "p2_03_migration",
-        "p2_04_v8_runtime"
-      ],
-      "acceptance_criteria": [
-        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
-        "The implementation mapping remains explicit; absence and partial coverage are not promoted without matching evidence.",
-        "Performance conclusions require a repeatable benchmark result; source presence alone is not an improvement claim."
-      ],
-      "implementation_mapping": [
-        "koko-core:bench/real-site-lightpanda.json"
-      ],
-      "tests": [
-        "koko-core:bench/real-site-lightpanda.json"
-      ],
-      "evidence_key": null,
-      "implementation_status": "IMPLEMENTED",
-      "blocker": null,
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "IMPLEMENTED",
-      "observation": {
-        "sha256": "c98266522520488ea8c9ecbcd1109e233f1d25529b76c5f496c277501aaba1b1"
       }
     },
     {
@@ -309395,53 +309203,6 @@
       }
     },
     {
-      "id": "P2-08-27c45fe88152",
-      "group_id": "08",
-      "group": "P2.08: Stability & Release Readiness",
-      "kind": "source-artifact",
-      "name": "bench/adapters/lightpanda-cdp.mjs",
-      "requirement": "Track discovered source-artifact bench/adapters/lightpanda-cdp.mjs",
-      "owner": "release",
-      "source": [
-        {
-          "source_id": "koko-core",
-          "path": "bench/adapters/lightpanda-cdp.mjs",
-          "anchor": "file",
-          "role": "runtime-observation"
-        }
-      ],
-      "dependencies": [
-        "p2_01_inventory",
-        "p2_02_compiler",
-        "p2_03_migration",
-        "p2_04_v8_runtime",
-        "p2_06_browser_compat",
-        "p2_07_performance"
-      ],
-      "acceptance_criteria": [
-        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
-        "The implementation mapping remains explicit; absence and partial coverage are not promoted without matching evidence."
-      ],
-      "implementation_mapping": [
-        "koko-core:bench/adapters/lightpanda-cdp.mjs"
-      ],
-      "tests": [
-        "koko-core:tests"
-      ],
-      "evidence_key": null,
-      "implementation_status": "IMPLEMENTED",
-      "blocker": null,
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "IMPLEMENTED",
-      "observation": {
-        "scope": "benchmark",
-        "sha256": "72f3ea67059b9a740fd9c773ef03a897b8fcff49fde5e59eebbf7ac5aefac411",
-        "bytes": 3766,
-        "lines": 109
-      }
-    },
-    {
       "id": "P2-08-f7ce04786fdc",
       "group_id": "08",
       "group": "P2.08: Stability & Release Readiness",
@@ -311224,53 +310985,6 @@
         "scope": "benchmark",
         "sha256": "f7e0df87d82755001acbb81d2fb654c6db8f29a0671dc0d62b0741f2633f9e22",
         "bytes": 91,
-        "lines": 7
-      }
-    },
-    {
-      "id": "P2-08-7b56011b40a9",
-      "group_id": "08",
-      "group": "P2.08: Stability & Release Readiness",
-      "kind": "source-artifact",
-      "name": "bench/real-site-lightpanda.json",
-      "requirement": "Track discovered source-artifact bench/real-site-lightpanda.json",
-      "owner": "release",
-      "source": [
-        {
-          "source_id": "koko-core",
-          "path": "bench/real-site-lightpanda.json",
-          "anchor": "file",
-          "role": "runtime-observation"
-        }
-      ],
-      "dependencies": [
-        "p2_01_inventory",
-        "p2_02_compiler",
-        "p2_03_migration",
-        "p2_04_v8_runtime",
-        "p2_06_browser_compat",
-        "p2_07_performance"
-      ],
-      "acceptance_criteria": [
-        "The observed source identity, repository path and content hash remain reproducible at the pinned commits.",
-        "The implementation mapping remains explicit; absence and partial coverage are not promoted without matching evidence."
-      ],
-      "implementation_mapping": [
-        "koko-core:bench/real-site-lightpanda.json"
-      ],
-      "tests": [
-        "koko-core:tests"
-      ],
-      "evidence_key": null,
-      "implementation_status": "IMPLEMENTED",
-      "blocker": null,
-      "verification": "UNTESTED",
-      "test_evidence": [],
-      "status": "IMPLEMENTED",
-      "observation": {
-        "scope": "benchmark",
-        "sha256": "c98266522520488ea8c9ecbcd1109e233f1d25529b76c5f496c277501aaba1b1",
-        "bytes": 146,
         "lines": 7
       }
     },

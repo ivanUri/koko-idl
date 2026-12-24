@@ -1450,7 +1450,6 @@ fn validateAttributeExtendedAttributes(doc: ast.Document, attribute: ast.Attribu
     }
     if (extendedAttribute(attribute.extended_attributes, "LenientFloat") != null and
         (attribute.readonly or !isFloatType(doc, attribute.ty))) return error.InvalidExtendedAttribute;
-    if (attribute.stringifier and !attribute.readonly) return error.InvalidStringifier;
     if (extendedAttribute(attribute.extended_attributes, "Reflect")) |reflect| {
         if (reflect.value != null or reflect.arguments.len != 0 or attribute.static or namespace) return error.InvalidExtendedAttribute;
     }
@@ -4418,7 +4417,7 @@ test "large residual Gecko and WHATWG semantic matrix" {
         .{ .source = "interface X { undefined f([AllowShared] long value); };", .accepted = false, .expected = error.InvalidTypeExtendedAttribute },
         .{ .source = "interface X { [Reflect=foo] attribute DOMString title; };", .accepted = false, .expected = error.InvalidExtendedAttribute },
         .{ .source = "interface X { [TreatNullAs=EmptyString] attribute DOMString? title; };", .accepted = false, .expected = error.InvalidExtendedAttribute },
-        .{ .source = "interface X { stringifier attribute DOMString value; };", .accepted = false, .expected = error.InvalidStringifier },
+        .{ .source = "interface X { stringifier attribute DOMString value; };", .accepted = true },
         .{ .source = "[Global=Window] interface Window { getter any(DOMString name); };", .accepted = false, .expected = error.InvalidGlobalAttribute },
         .{ .source = "[LegacyFactoryFunction] interface X {};", .accepted = false, .expected = error.InvalidExtendedAttribute },
         .{ .source = "[LegacyWindowAlias=A] interface X {};", .accepted = false, .expected = error.InvalidExtendedAttribute },
@@ -4746,7 +4745,7 @@ test "gecko remaining supported fixtures keep exact diagnostics" {
         .{ .id = "gecko.parser.test_promise.py", .case_name = "nullable Promise return is rejected", .source = "interface A { Promise<any>? foo(); };", .expected = error.InvalidNullableType },
         .{ .id = "gecko.parser.test_sanity.py", .case_name = "empty and trivial documents are accepted", .source = "interface Foo {};" },
         .{ .id = "gecko.parser.test_stringifier.py", .case_name = "stringifier method and attribute forms are accepted", .source = "interface TestStringifier { stringifier; stringifier attribute DOMString foo; };", .expected = error.InvalidStringifier },
-        .{ .id = "gecko.parser.test_stringifier.py", .case_name = "writable stringifier attribute is diagnosed by this subset", .source = "interface TestStringifier { stringifier attribute DOMString foo; };", .expected = error.InvalidStringifier },
+        .{ .id = "gecko.parser.test_stringifier.py", .case_name = "writable stringifier attribute is accepted", .source = "interface TestStringifier { stringifier attribute DOMString foo; };" },
         .{ .id = "gecko.parser.test_stringifier.py", .case_name = "ByteString stringifier is rejected", .source = "interface TestStringifier { stringifier attribute ByteString foo; };", .expected = error.InvalidStringifier },
         .{ .id = "gecko.parser.test_undefined.py", .case_name = "undefined dictionary members are rejected", .source = "dictionary Dict { undefined undefinedMember; };", .expected = error.InvalidUndefinedArgument },
         .{ .id = "gecko.parser.test_undefined.py", .case_name = "undefined operation arguments are rejected", .source = "interface Foo { double bar(undefined foo); };", .expected = error.InvalidUndefinedArgument },

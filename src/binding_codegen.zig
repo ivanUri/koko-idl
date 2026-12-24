@@ -273,6 +273,20 @@ fn emitTypeDescriptorDepth(out: *std.ArrayList(u8), allocator: std.mem.Allocator
         }
         try emit(out, allocator, " }");
     }
+    if (std.mem.eql(u8, kind, "enumeration")) {
+        for (module.enumerations) |item| {
+            if (!std.mem.eql(u8, item.name, ty.name)) continue;
+            try emit(out, allocator, ", .values = &.{");
+            for (item.values) |value| {
+                try emit(out, allocator, " ");
+                // IR keeps the source quotes of each enumeration value.
+                try emitStringLiteral(out, allocator, std.mem.trim(u8, value, "\""));
+                try emit(out, allocator, ",");
+            }
+            try emit(out, allocator, " }");
+            break;
+        }
+    }
     if (std.mem.eql(u8, kind, "dictionary")) {
         if (namedDictionary(module, ty.name)) |dictionary| {
             const fields = if (dictionary.materialized) dictionary.effective_members else dictionary.members;
@@ -964,7 +978,7 @@ test "map composite and named declarations without object fallback" {
     const module = try ir.lower(arena.allocator(), try parser.parseDocument(arena.allocator(), source));
     const generated = try generateIR(std.testing.allocator, module, "src/binding.zig");
     defer std.testing.allocator.free(generated);
-    for ([_][]const u8{ ".return_kind = .enumeration", ".return_kind = .dictionary", ".return_kind = .interface", ".return_kind = .callback_function", ".return_kind = .callback_interface", ".return_kind = .sequence", ".return_kind = .record", ".return_kind = .promise", ".return_kind = .union_type" }) |expected| {
+    for ([_][]const u8{ ".return_kind = .enumeration", ".values = &.{ \"fast\", }", ".return_kind = .dictionary", ".return_kind = .interface", ".return_kind = .callback_function", ".return_kind = .callback_interface", ".return_kind = .sequence", ".return_kind = .record", ".return_kind = .promise", ".return_kind = .union_type" }) |expected| {
         try std.testing.expect(std.mem.indexOf(u8, generated, expected) != null);
     }
 }

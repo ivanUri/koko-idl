@@ -164,6 +164,9 @@ pub const TypeDescriptor = struct {
     inheritance: ?[]const u8 = null,
     arguments: []const TypeDescriptor = &.{},
     fields: []const TypeFieldDescriptor = &.{},
+    /// Enumeration values in declaration order; `NativeValue.enumeration`
+    /// is an index into this list.
+    values: []const []const u8 = &.{},
     callback_result: ?*const TypeDescriptor = null,
     callback_parameters: []const CallbackParameterDescriptor = &.{},
     extended_attributes: []const ExtendedAttribute = &.{},

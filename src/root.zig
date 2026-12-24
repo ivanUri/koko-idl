@@ -35,4 +35,5 @@ test {
     _ = diagnostic;
     _ = compiler;
     _ = fuzz;
+    _ = @import("reference_vectors.zig");
 }
